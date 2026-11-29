@@ -49,22 +49,38 @@
       z-index: 20;
     }
 
-    .brand h1 {
-      font-size: 1.2rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    .brand p {
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-
     .header-actions {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       align-items: center;
+    }
+
+    .lang-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 3px;
+      border-radius: 8px;
+    }
+
+    .lang-btn {
+      padding: 5px 9px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--primary);
+      color: #fff;
     }
 
     button, select, input, a.btn {
@@ -137,7 +153,6 @@
       gap: 24px;
     }
 
-    /* Filter Bar */
     .filter-panel {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -220,7 +235,6 @@
       font-weight: 700;
     }
 
-    /* Kanban Board */
     .kanban-grid {
       display: grid;
       grid-template-columns: repeat(5, minmax(245px, 1fr));
@@ -388,7 +402,6 @@
       border-radius: 6px;
     }
 
-    /* Calendar & Scheduling */
     .schedule-layout {
       display: grid;
       grid-template-columns: 1.35fr 1fr;
@@ -531,7 +544,6 @@
       flex-shrink: 0;
     }
 
-    /* History Table & Pagination */
     .history-toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -650,7 +662,6 @@
       cursor: not-allowed;
     }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -862,38 +873,11 @@
         page-break-inside: avoid;
         break-inside: avoid;
       }
-
-      .letter-header {
-        padding-bottom: 6px !important;
-      }
-
-      .letter-title {
-        font-size: 12pt !important;
-      }
-
-      .letter-table {
-        font-size: 10pt !important;
-        margin: 0 !important;
-      }
-
-      .letter-table td {
-        padding: 2px 6px 2px 0 !important;
-      }
-
-      .letter-sign {
-        margin-top: 4px !important;
-        padding-top: 7px !important;
-      }
     }
 
-    /* Mobile Breakpoints */
     @media (max-width: 640px) {
       header {
         padding: 12px 14px;
-      }
-
-      .brand h1 {
-        font-size: 1.05rem;
       }
 
       .header-actions {
@@ -977,15 +961,20 @@
 </head>
 <body>
   <header>
-    <a href="index.html" class="btn-link" a href = "index.html">Home </a>
+    <a href="index.html" class="btn-link" data-btn-i18n="home">Home</a>
     <div class="header-actions">
-      <button class="btn btn-primary" id="btnOpenAddCandidate">+ Tambah Kandidat</button>
-      <button class="btn btn-reset" id="btnClearStorage">Clear Storage</button>
+      <div class="lang-switcher" role="group" aria-label="Language Selector">
+        <button type="button" class="lang-btn" data-lang="id">ID</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+        <button type="button" class="lang-btn" data-lang="zh">中文</button>
+        <button type="button" class="lang-btn" data-lang="nl">NL</button>
+      </div>
+      <button type="button" class="btn btn-primary" id="btnOpenAddCandidate" data-btn-i18n="addCandidate">+ Tambah Kandidat</button>
+      <button type="button" class="btn btn-reset" id="btnClearStorage" data-btn-i18n="clearStorage">Clear Storage</button>
     </div>
   </header>
 
   <main>
-    <!-- Penyaring Kandidat -->
     <section aria-label="Penyaring Kandidat">
       <div class="filter-panel">
         <div class="field">
@@ -1016,7 +1005,6 @@
       </div>
     </section>
 
-    <!-- Kanban Board -->
     <section aria-label="Kanban Board Rekrutmen">
       <div class="section-header">
         <h2>Pipeline Rekrutmen (Kanban Board)</h2>
@@ -1024,7 +1012,6 @@
       <div class="kanban-grid" id="kanbanBoard"></div>
     </section>
 
-    <!-- Kalender dan Penjadwalan -->
     <section aria-label="Kalender dan Penjadwalan">
       <div class="section-header">
         <h2>Kalender &amp; Penjadwalan Wawancara</h2>
@@ -1032,9 +1019,9 @@
       <div class="schedule-layout">
         <div class="panel">
           <div class="cal-top">
-            <button class="btn btn-sm" id="prevMonth">&lsaquo; Bulan Lalu</button>
+            <button type="button" class="btn btn-sm" id="prevMonth" data-btn-i18n="prevMonth">&lsaquo; Bulan Lalu</button>
             <div class="cal-title" id="calMonthTitle"></div>
-            <button class="btn btn-sm" id="nextMonth">Bulan Depan &rsaquo;</button>
+            <button type="button" class="btn btn-sm" id="nextMonth" data-btn-i18n="nextMonth">Bulan Depan &rsaquo;</button>
           </div>
           <div class="cal-weekdays">
             <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
@@ -1071,7 +1058,7 @@
               <label for="schedNote">Catatan / Pewawancara</label>
               <input type="text" id="schedNote" placeholder="Catatan atau nama pewawancara" />
             </div>
-            <button type="submit" class="btn btn-primary" id="btnSubmitSchedule">Simpan Jadwal</button>
+            <button type="submit" class="btn btn-primary" id="btnSubmitSchedule" data-btn-i18n="saveSchedule">Simpan Jadwal</button>
           </form>
 
           <h3 style="font-size: 0.9rem; margin-bottom: 8px; color: var(--muted);">
@@ -1082,20 +1069,15 @@
       </div>
     </section>
 
-    <!-- Tabel Histori Kandidat -->
     <section aria-label="Tabel Histori Kandidat">
       <div class="section-header">
         <h2>Histori Kandidat</h2>
-        <button type="button" class="btn btn-success" id="btnExportExcel">Download Excel</button>
+        <button type="button" class="btn btn-success" id="btnExportExcel" data-btn-i18n="exportExcel">Download Excel</button>
       </div>
       <div class="panel">
         <div class="history-toolbar">
           <div class="history-search-group">
-            <input
-              type="text"
-              id="historySearch"
-              placeholder="Cari nama, posisi, status, atau aktivitas..."
-            />
+            <input type="text" id="historySearch" placeholder="Cari nama, posisi, status, atau aktivitas..." />
             <select id="historyStageFilter" aria-label="Filter status di histori">
               <option value="">Semua Status</option>
               <option value="Applied">Applied</option>
@@ -1139,7 +1121,6 @@
     </section>
   </main>
 
-  <!-- Modal Tambah / Edit Kandidat (Tanpa Fitur Hapus) -->
   <div class="modal-backdrop" id="candidateModal">
     <div class="modal">
       <h3 style="font-size: 1rem;" id="candidateModalTitle">Tambah Kandidat Baru</h3>
@@ -1155,16 +1136,7 @@
         </div>
         <div class="field">
           <label for="candSalary">Ekspektasi Gaji (Rp / bulan)</label>
-          <input
-            type="number"
-            id="candSalary"
-            required
-            min="5000000"
-            max="65000000"
-            step="1"
-            value="5315000"
-            placeholder="Contoh: 5315000"
-          />
+          <input type="number" id="candSalary" required min="5000000" max="65000000" step="1" value="5315000" />
           <span class="field-hint">Minimal Rp 5.000.000 — Maksimal Rp 65.000.000 (bebas nominal)</span>
         </div>
         <div class="field">
@@ -1186,14 +1158,13 @@
           </select>
         </div>
         <div class="modal-actions">
-          <button type="button" class="btn" id="btnCancelCandidateModal">Batal</button>
-          <button type="submit" class="btn btn-primary" id="btnSubmitCandidateModal">Simpan Kandidat</button>
+          <button type="button" class="btn" id="btnCancelCandidateModal" data-btn-i18n="cancel">Batal</button>
+          <button type="submit" class="btn btn-primary" id="btnSubmitCandidateModal" data-btn-i18n="saveCandidate">Simpan Kandidat</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Modal Edit Jadwal Wawancara -->
   <div class="modal-backdrop" id="editScheduleModal">
     <div class="modal">
       <h3 style="font-size: 1rem;">Perbarui Jadwal Wawancara</h3>
@@ -1223,14 +1194,13 @@
           <input type="text" id="editSchedNote" placeholder="Catatan atau nama pewawancara" />
         </div>
         <div class="modal-actions">
-          <button type="button" class="btn" id="btnCancelEditSchedule">Batal</button>
-          <button type="submit" class="btn btn-primary">Perbarui Jadwal</button>
+          <button type="button" class="btn" id="btnCancelEditSchedule" data-btn-i18n="cancel">Batal</button>
+          <button type="submit" class="btn btn-primary" id="btnUpdateScheduleModal" data-btn-i18n="updateSchedule">Perbarui Jadwal</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Modal Detail Status Kandidat -->
   <div class="modal-backdrop" id="detailModal">
     <div class="modal modal-lg">
       <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
@@ -1239,14 +1209,13 @@
       </div>
       <div id="detailModalContent"></div>
       <div class="modal-actions">
-        <button type="button" class="btn btn-success" id="btnOpenLetterFromDetail" style="display: none;">Surat Diterima Bekerja</button>
-        <button type="button" class="btn" id="btnEditFromDetail">Edit Kandidat</button>
-        <button type="button" class="btn btn-primary" id="btnCloseDetailModal">Tutup</button>
+        <button type="button" class="btn btn-success" id="btnOpenLetterFromDetail" style="display: none;" data-btn-i18n="offerLetter">Surat Diterima Bekerja</button>
+        <button type="button" class="btn" id="btnEditFromDetail" data-btn-i18n="editCandidate">Edit Kandidat</button>
+        <button type="button" class="btn btn-primary" id="btnCloseDetailModal" data-btn-i18n="close">Tutup</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal Surat Pemberitahuan Diterima Bekerja (Hired) -->
   <div class="modal-backdrop" id="hiredLetterModal">
     <div class="modal modal-letter">
       <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
@@ -1255,8 +1224,8 @@
       </div>
       <div class="offer-letter" id="hiredLetterBody"></div>
       <div class="modal-actions">
-        <button type="button" class="btn" id="btnPrintLetter">Cetak Surat</button>
-        <button type="button" class="btn btn-primary" id="btnCloseLetterModal">Selesai</button>
+        <button type="button" class="btn" id="btnPrintLetter" data-btn-i18n="printLetter">Cetak Surat</button>
+        <button type="button" class="btn btn-primary" id="btnCloseLetterModal" data-btn-i18n="done">Selesai</button>
       </div>
     </div>
   </div>
@@ -1265,9 +1234,199 @@
 
   <script>
     const STORAGE_KEY = "recruitment_hub_data_v6";
+    const LANG_STORAGE_KEY = "recruitment_hub_lang_v1";
     const STAGES = ["Applied", "Screening", "Interview", "Offering", "Hired"];
     const MIN_SALARY = 5000000;
     const MAX_SALARY = 65000000;
+
+    /**
+     * Terjemahan tombol:
+     * id = Bahasa Indonesia
+     * en = English
+     * zh = Mandarin (简体中文)
+     * nl = Nederlands (Belanda)
+     */
+    const BUTTON_I18N = {
+      home: {
+        id: "Home",
+        en: "Home",
+        zh: "首页",
+        nl: "Home"
+      },
+      addCandidate: {
+        id: "+ Tambah Kandidat",
+        en: "+ Add Candidate",
+        zh: "+ 添加候选人",
+        nl: "+ Kandidaat Toevoegen"
+      },
+      clearStorage: {
+        id: "Clear Storage",
+        en: "Clear Storage",
+        zh: "清除存储",
+        nl: "Opslag Wissen"
+      },
+      prevMonth: {
+        id: "‹ Bulan Lalu",
+        en: "‹ Prev Month",
+        zh: "‹ 上个月",
+        nl: "‹ Vorige Maand"
+      },
+      nextMonth: {
+        id: "Bulan Depan ›",
+        en: "Next Month ›",
+        zh: "下个月 ›",
+        nl: "Volgende Maand ›"
+      },
+      saveSchedule: {
+        id: "Simpan Jadwal",
+        en: "Save Schedule",
+        zh: "保存日程",
+        nl: "Planning Opslaan"
+      },
+      updateSchedule: {
+        id: "Perbarui Jadwal",
+        en: "Update Schedule",
+        zh: "更新日程",
+        nl: "Planning Bijwerken"
+      },
+      exportExcel: {
+        id: "Download Excel",
+        en: "Download Excel",
+        zh: "导出 Excel",
+        nl: "Excel Downloaden"
+      },
+      edit: {
+        id: "Edit",
+        en: "Edit",
+        zh: "编辑",
+        nl: "Bewerken"
+      },
+      schedule: {
+        id: "Jadwalkan",
+        en: "Schedule",
+        zh: "安排面试",
+        nl: "Inplannen"
+      },
+      letter: {
+        id: "Surat",
+        en: "Letter",
+        zh: "录用信",
+        nl: "Brief"
+      },
+      doneHR: {
+        id: "Done HR",
+        en: "Done HR",
+        zh: "HR面试完成",
+        nl: "HR Klaar"
+      },
+      doneUser: {
+        id: "Done User",
+        en: "Done User",
+        zh: "业务面试完成",
+        nl: "User Klaar"
+      },
+      detail: {
+        id: "Detail",
+        en: "Detail",
+        zh: "详情",
+        nl: "Details"
+      },
+      prevPage: {
+        id: "Sebelumnya",
+        en: "Previous",
+        zh: "上一页",
+        nl: "Vorige"
+      },
+      nextPage: {
+        id: "Berikutnya",
+        en: "Next",
+        zh: "下一页",
+        nl: "Volgende"
+      },
+      cancel: {
+        id: "Batal",
+        en: "Cancel",
+        zh: "取消",
+        nl: "Annuleren"
+      },
+      saveCandidate: {
+        id: "Simpan Kandidat",
+        en: "Save Candidate",
+        zh: "保存候选人",
+        nl: "Kandidaat Opslaan"
+      },
+      saveChanges: {
+        id: "Simpan Perubahan",
+        en: "Save Changes",
+        zh: "保存更改",
+        nl: "Wijzigingen Opslaan"
+      },
+      offerLetter: {
+        id: "Surat Diterima Bekerja",
+        en: "Offer Letter",
+        zh: "录用通知书",
+        nl: "Aanstellingsbrief"
+      },
+      editCandidate: {
+        id: "Edit Kandidat",
+        en: "Edit Candidate",
+        zh: "编辑候选人",
+        nl: "Kandidaat Bewerken"
+      },
+      close: {
+        id: "Tutup",
+        en: "Close",
+        zh: "关闭",
+        nl: "Sluiten"
+      },
+      printLetter: {
+        id: "Cetak Surat",
+        en: "Print Letter",
+        zh: "打印信函",
+        nl: "Brief Afdrukken"
+      },
+      done: {
+        id: "Selesai",
+        en: "Done",
+        zh: "完成",
+        nl: "Voltooid"
+      }
+    };
+
+    function getSavedLang() {
+      const saved = localStorage.getItem(LANG_STORAGE_KEY);
+      return ["id", "en", "zh", "nl"].includes(saved) ? saved : "id";
+    }
+
+    let currentLang = getSavedLang();
+
+    function btnText(key) {
+      const entry = BUTTON_I18N[key];
+      if (!entry) return key;
+      return entry[currentLang] || entry.id;
+    }
+
+    function applyButtonTranslations() {
+      document.documentElement.lang = currentLang === "zh" ? "zh-CN" : currentLang;
+
+      document.querySelectorAll(".lang-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.lang === currentLang);
+      });
+
+      document.querySelectorAll("[data-btn-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-btn-i18n");
+        if (key) {
+          el.textContent = btnText(key);
+        }
+      });
+    }
+
+    function setLanguage(lang) {
+      if (!["id", "en", "zh", "nl"].includes(lang)) return;
+      currentLang = lang;
+      localStorage.setItem(LANG_STORAGE_KEY, lang);
+      renderAll();
+    }
 
     const todayObj = new Date();
     const pad = (n) => String(n).padStart(2, "0");
@@ -1279,7 +1438,7 @@
       schedules: [],
       histories: [],
       letterCounter: 0,
-      candidateLetters: {} // { [candidateId]: "HR/mmddyyyy/001" }
+      candidateLetters: {}
     };
 
     let state = loadState();
@@ -1313,71 +1472,33 @@
       return Number.isFinite(num) && num >= MIN_SALARY && num <= MAX_SALARY;
     }
 
-    
-function loadState() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_DATA);
+        const parsed = JSON.parse(raw);
+        const rawSchedules = Array.isArray(parsed.schedules) ? parsed.schedules : [];
+        const uniqueSchedules = new Map();
 
-    if (!raw) {
-      return structuredClone(DEFAULT_DATA);
+        rawSchedules.forEach((s) => {
+          if (!s || !s.candidateId) return;
+          const type = s.type === "User" ? "User" : "HR";
+          const schedule = { ...s, type, done: Boolean(s.done) };
+          uniqueSchedules.set(`${schedule.candidateId}_${type}`, schedule);
+        });
+
+        return {
+          candidates: Array.isArray(parsed.candidates) ? parsed.candidates : [],
+          schedules: Array.from(uniqueSchedules.values()),
+          histories: Array.isArray(parsed.histories) ? parsed.histories : [],
+          letterCounter: Number.isFinite(Number(parsed.letterCounter)) ? Number(parsed.letterCounter) : 0,
+          candidateLetters: parsed.candidateLetters && typeof parsed.candidateLetters === "object" ? parsed.candidateLetters : {}
+        };
+      } catch (error) {
+        console.error("Gagal membaca data:", error);
+        return structuredClone(DEFAULT_DATA);
+      }
     }
-
-    const parsed = JSON.parse(raw);
-
-    // Ambil seluruh data jadwal yang tersimpan
-    const rawSchedules = Array.isArray(parsed.schedules)
-      ? parsed.schedules
-      : [];
-
-    // Pisahkan jadwal berdasarkan kandidat dan jenis interview
-    const uniqueSchedules = new Map();
-
-    rawSchedules.forEach((s) => {
-      if (!s || !s.candidateId) return;
-
-      // Jadwal lama yang belum memiliki type dianggap sebagai HR
-      const type = s.type === "User" ? "User" : "HR";
-
-      const schedule = {
-        ...s,
-        type: type,
-        done: Boolean(s.done)
-      };
-
-      // Satu kandidat maksimal memiliki satu jadwal HR
-      // dan satu jadwal User
-      const key = `${schedule.candidateId}_${type}`;
-
-      uniqueSchedules.set(key, schedule);
-    });
-
-    return {
-      candidates: Array.isArray(parsed.candidates)
-        ? parsed.candidates
-        : [],
-
-      schedules: Array.from(uniqueSchedules.values()),
-
-      histories: Array.isArray(parsed.histories)
-        ? parsed.histories
-        : [],
-
-      letterCounter: Number.isFinite(Number(parsed.letterCounter))
-        ? Number(parsed.letterCounter)
-        : 0,
-
-      candidateLetters:
-        parsed.candidateLetters &&
-        typeof parsed.candidateLetters === "object"
-          ? parsed.candidateLetters
-          : {}
-    };
-
-  } catch (error) {
-    console.error("Gagal membaca data:", error);
-    return structuredClone(DEFAULT_DATA);
-  }
-}
 
     function saveState() {
       try {
@@ -1385,28 +1506,21 @@ function loadState() {
         return true;
       } catch (error) {
         console.error("Gagal menyimpan data:", error);
-        showToast("Penyimpanan gagal. Periksa kapasitas browser atau ukuran data.");
+        showToast("Penyimpanan gagal.");
         return false;
       }
     }
 
-    /**
-     * Format nomor surat: HR/mmddyyyy/001
-     * Mengambil atau membuat nomor surat tetap per kandidat Hired.
-     */
     function getOrCreateLetterNumber(candidateId, dateObj = new Date()) {
       if (state.candidateLetters[candidateId]) {
         return state.candidateLetters[candidateId];
       }
-
       const mm = pad(dateObj.getMonth() + 1);
       const dd = pad(dateObj.getDate());
       const yyyy = String(dateObj.getFullYear());
-
       state.letterCounter = (Number(state.letterCounter) || 0) + 1;
       const seq = String(state.letterCounter).padStart(3, "0");
       const docNumber = `HR/${mm}${dd}${yyyy}/${seq}`;
-
       state.candidateLetters[candidateId] = docNumber;
       saveState();
       return docNumber;
@@ -1474,46 +1588,16 @@ function loadState() {
             <strong style="color:var(--text);">${escapeHtml(issuedDate)}</strong>
           </div>
         </div>
-
         <p>Kepada Yth. <strong>${escapeHtml(cand.name)}</strong><br />di Tempat</p>
-
-        <p>
-          Selamat! Berdasarkan hasil seleksi dan evaluasi wawancara, kami menyatakan bahwa Anda
-          <strong>DITERIMA BEKERJA</strong> dengan rincian posisi dan kompensasi sebagai berikut:
-        </p>
-
+        <p>Selamat! Berdasarkan hasil seleksi dan evaluasi wawancara, kami menyatakan bahwa Anda <strong>DITERIMA BEKERJA</strong>:</p>
         <table class="letter-table">
-          <tr>
-            <td>Nomor Surat</td>
-            <td>: <strong>${escapeHtml(docNumber)}</strong></td>
-          </tr>
-          <tr>
-            <td>Nama Lengkap</td>
-            <td>: <strong>${escapeHtml(cand.name)}</strong></td>
-          </tr>
-          <tr>
-            <td>Posisi / Jabatan</td>
-            <td>: <strong>${escapeHtml(cand.role)}</strong></td>
-          </tr>
-          <tr>
-            <td>Gaji / Bulan</td>
-            <td>: <strong>${formatRupiah(cand.salary)}</strong></td>
-          </tr>
-          <tr>
-            <td>Ketersediaan Gabung</td>
-            <td>: <strong>${escapeHtml(cand.availability)}</strong></td>
-          </tr>
-          <tr>
-            <td>Status Kepegawaian</td>
-            <td>: <strong>Diterima (Hired)</strong></td>
-          </tr>
+          <tr><td>Nomor Surat</td><td>: <strong>${escapeHtml(docNumber)}</strong></td></tr>
+          <tr><td>Nama Lengkap</td><td>: <strong>${escapeHtml(cand.name)}</strong></td></tr>
+          <tr><td>Posisi / Jabatan</td><td>: <strong>${escapeHtml(cand.role)}</strong></td></tr>
+          <tr><td>Gaji / Bulan</td><td>: <strong>${formatRupiah(cand.salary)}</strong></td></tr>
+          <tr><td>Ketersediaan Gabung</td><td>: <strong>${escapeHtml(cand.availability)}</strong></td></tr>
+          <tr><td>Status Kepegawaian</td><td>: <strong>Diterima (Hired)</strong></td></tr>
         </table>
-
-        <p>
-          Silakan melakukan konfirmasi kesediaan bergabung serta melengkapi berkas administrasi kepada tim HRD.
-          Terima kasih atas partisipasi Anda dan selamat bergabung bersama kami.
-        </p>
-
         <div class="letter-sign">
           <div>
             <div style="font-size:0.75rem; color:var(--muted);">Hormat kami,</div>
@@ -1523,6 +1607,7 @@ function loadState() {
         </div>
       `;
 
+      applyButtonTranslations();
       document.getElementById("hiredLetterModal").classList.add("open");
     }
 
@@ -1546,6 +1631,7 @@ function loadState() {
       syncScheduleFormWithSelectedCandidate();
       renderAgenda();
       renderHistory();
+      applyButtonTranslations();
     }
 
     function renderKanban() {
@@ -1566,14 +1652,11 @@ function loadState() {
           e.preventDefault();
           col.classList.add("drag-over");
         });
-
         col.addEventListener("dragleave", () => col.classList.remove("drag-over"));
-
         col.addEventListener("drop", (e) => {
           e.preventDefault();
           col.classList.remove("drag-over");
-          const id = e.dataTransfer.getData("text/plain");
-          moveCandidateStage(id, stage);
+          moveCandidateStage(e.dataTransfer.getData("text/plain"), stage);
         });
 
         const header = document.createElement("div");
@@ -1590,8 +1673,10 @@ function loadState() {
 
         items.forEach((c) => {
           const isHired = c.stage === "Hired";
-          const candidateSchedules = state.schedules.filter((s) => s.candidateId === c.id).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
-          const sched = candidateSchedules[0];
+          const candidateSchedules = state.schedules
+            .filter((s) => s.candidateId === c.id)
+            .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+
           const card = document.createElement("div");
           card.className = "card" + (isHired ? " is-hired" : "");
           card.draggable = !isHired;
@@ -1613,39 +1698,32 @@ function loadState() {
                 <div class="card-name">${escapeHtml(c.name)}</div>
                 <div class="card-role">${escapeHtml(c.role)}</div>
               </div>
-              ${isHired ? `<span class="badge badge-hired">Hired (Terkunci)</span>` : ""}
+              ${isHired ? `<span class="badge badge-hired">Hired</span>` : ""}
             </div>
             <div class="card-meta">
               <span>Gaji: <strong>${formatRupiah(c.salary)}</strong></span>
-              <span class="badge badge-time">Siap: ${escapeHtml(c.availability)}</span>
+              <span class="badge badge-time">${escapeHtml(c.availability)}</span>
             </div>
-            ${candidateSchedules.length ? `<div class="schedule-tag">${candidateSchedules.map(x => `${x.type}: ${escapeHtml(x.date)} ${escapeHtml(x.time)}`).join("<br>")}</div>` : ""}
+            ${candidateSchedules.length ? `<div class="schedule-tag">${candidateSchedules.map((x) => `${x.type}: ${escapeHtml(x.date)} ${escapeHtml(x.time)}`).join("<br>")}</div>` : ""}
             <div class="card-footer">
-              <select class="stage-select" ${isHired ? "disabled" : ""} aria-label="Pindah tahap ${escapeHtml(c.name)}">${stageOptions}</select>
+              <select class="stage-select" ${isHired ? "disabled" : ""}>${stageOptions}</select>
               <div class="card-actions">
-                ${isHired ? `<button type="button" class="btn btn-sm btn-success btn-letter">Surat</button>` : ""}
-                <button type="button" class="btn btn-sm btn-edit-cand" ${isHired ? "disabled title='Data kandidat Hired tidak dapat diedit'" : ""}>Edit</button>
-                <button type="button" class="btn btn-sm btn-schedule" ${isHired ? "disabled title='Kandidat Hired tidak dapat mengubah jadwal'" : ""}>Jadwalkan</button>
+                ${isHired ? `<button type="button" class="btn btn-sm btn-success btn-letter">${escapeHtml(btnText("letter"))}</button>` : ""}
+                <button type="button" class="btn btn-sm btn-edit-cand" ${isHired ? "disabled" : ""}>${escapeHtml(btnText("edit"))}</button>
+                <button type="button" class="btn btn-sm btn-schedule" ${isHired ? "disabled" : ""}>${escapeHtml(btnText("schedule"))}</button>
               </div>
             </div>
           `;
 
-          const selectEl = card.querySelector(".stage-select");
-          selectEl.addEventListener("change", (e) => {
-            moveCandidateStage(c.id, e.target.value, selectEl);
+          card.querySelector(".stage-select").addEventListener("change", (e) => {
+            moveCandidateStage(c.id, e.target.value, e.target);
           });
 
           const letterBtn = card.querySelector(".btn-letter");
-          if (letterBtn) {
-            letterBtn.addEventListener("click", () => openHiredLetterModal(c.id));
-          }
+          if (letterBtn) letterBtn.addEventListener("click", () => openHiredLetterModal(c.id));
 
           const editBtn = card.querySelector(".btn-edit-cand");
-          if (editBtn && !isHired) {
-            editBtn.addEventListener("click", () => {
-              openEditCandidateModal(c.id);
-            });
-          }
+          if (editBtn && !isHired) editBtn.addEventListener("click", () => openEditCandidateModal(c.id));
 
           card.querySelector(".btn-schedule").addEventListener("click", () => {
             const selCand = document.getElementById("schedCandidate");
@@ -1663,13 +1741,11 @@ function loadState() {
 
     function moveCandidateStage(id, newStage, selectEl = null) {
       const cand = state.candidates.find((c) => c.id === id);
-      if (!cand) return;
-
-      if (!STAGES.includes(newStage)) return;
+      if (!cand || !STAGES.includes(newStage)) return;
 
       if (cand.stage === "Hired") {
         if (selectEl) selectEl.value = "Hired";
-        showToast(`${cand.name} sudah Hired dan tidak bisa dipindahkan lagi`);
+        showToast(`${cand.name} sudah Hired`);
         return;
       }
 
@@ -1677,11 +1753,7 @@ function loadState() {
 
       const oldStage = cand.stage;
       cand.stage = newStage;
-
-      let letterNo = "";
-      if (newStage === "Hired") {
-        letterNo = getOrCreateLetterNumber(cand.id, new Date());
-      }
+      const letterNo = newStage === "Hired" ? getOrCreateLetterNumber(cand.id, new Date()) : "";
 
       recordHistory(
         cand.id,
@@ -1693,11 +1765,8 @@ function loadState() {
 
       saveState();
       renderAll();
-      showToast(`${cand.name} dipindahkan ke ${newStage}`);
-
-      if (newStage === "Hired") {
-        openHiredLetterModal(cand.id);
-      }
+      showToast(`${cand.name} → ${newStage}`);
+      if (newStage === "Hired") openHiredLetterModal(cand.id);
     }
 
     function renderCalendar() {
@@ -1727,16 +1796,8 @@ function loadState() {
 
         const cell = document.createElement("button");
         cell.type = "button";
-        cell.className =
-          "cal-day" +
-          (isPast ? " past" : "") +
-          (!isPast && dateStr === selectedDate ? " selected" : "");
+        cell.className = "cal-day" + (isPast ? " past" : "") + (!isPast && dateStr === selectedDate ? " selected" : "");
         cell.disabled = isPast;
-        cell.setAttribute("aria-disabled", isPast ? "true" : "false");
-        if (isPast) {
-          cell.title = "Tanggal sudah berlalu (tidak dapat dipilih)";
-        }
-
         cell.innerHTML = `<div class="day-num">${day}</div>`;
 
         daySchedules.slice(0, 2).forEach((s) => {
@@ -1747,14 +1808,6 @@ function loadState() {
           cell.appendChild(dot);
         });
 
-        if (daySchedules.length > 2) {
-          const more = document.createElement("div");
-          more.style.fontSize = "0.68rem";
-          more.style.color = "var(--muted)";
-          more.textContent = `+${daySchedules.length - 2} lagi`;
-          cell.appendChild(more);
-        }
-
         if (!isPast) {
           cell.addEventListener("click", () => {
             selectedDate = dateStr;
@@ -1763,9 +1816,7 @@ function loadState() {
             const existing = state.schedules.find(
               (s) => s.candidateId === selectedCandidateId && s.type === selectedType
             );
-            if (!existing) {
-              document.getElementById("schedDate").value = dateStr;
-            }
+            if (!existing) document.getElementById("schedDate").value = dateStr;
             renderCalendar();
             renderAgenda();
           });
@@ -1781,12 +1832,11 @@ function loadState() {
       const submitBtn = document.getElementById("btnSubmitSchedule");
       const bannerEl = document.getElementById("scheduleModeBanner");
       const currentVal = sel.value;
-      const optionsHtml = state.candidates.map((c) => {
-        const hasHR = state.schedules.some((s) => s.candidateId === c.id && s.type === "HR");
-        const hasUser = state.schedules.some((s) => s.candidateId === c.id && s.type === "User");
-        return `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)} — ${escapeHtml(c.role)}${hasHR || hasUser ? ` [${[hasHR ? "HR" : "", hasUser ? "User" : ""].filter(Boolean).join(" & ")}]` : ""}</option>`;
-      }).join("");
-      editSel.innerHTML = state.candidates.map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)} — ${escapeHtml(c.role)}</option>`).join("");
+
+      editSel.innerHTML = state.candidates
+        .map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)} — ${escapeHtml(c.role)}</option>`)
+        .join("");
+
       if (!state.candidates.length) {
         sel.innerHTML = `<option value="">-- Belum ada kandidat --</option>`;
         sel.disabled = true;
@@ -1795,8 +1845,17 @@ function loadState() {
         bannerEl.textContent = "Tambahkan kandidat terlebih dahulu untuk mengatur jadwal wawancara.";
         return;
       }
+
       sel.disabled = false;
-      sel.innerHTML = optionsHtml;
+      sel.innerHTML = state.candidates
+        .map((c) => {
+          const hasHR = state.schedules.some((s) => s.candidateId === c.id && s.type === "HR");
+          const hasUser = state.schedules.some((s) => s.candidateId === c.id && s.type === "User");
+          const tags = [hasHR ? "HR" : "", hasUser ? "User" : ""].filter(Boolean).join(" & ");
+          return `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)} — ${escapeHtml(c.role)}${tags ? ` [${tags}]` : ""}</option>`;
+        })
+        .join("");
+
       if (currentVal && state.candidates.some((c) => c.id === currentVal)) sel.value = currentVal;
       else sel.selectedIndex = 0;
     }
@@ -1811,32 +1870,37 @@ function loadState() {
       const noteInput = document.getElementById("schedNote");
       const candidate = state.candidates.find((c) => c.id === candidateId);
       const inputs = [dateInput, timeInput, noteInput];
+
       if (!candidate) {
-        inputs.forEach((el) => el.disabled = true);
+        inputs.forEach((el) => (el.disabled = true));
         submitBtn.disabled = true;
-        submitBtn.textContent = "Simpan Jadwal";
+        submitBtn.textContent = btnText("saveSchedule");
         return;
       }
+
       const locked = candidate.stage === "Hired";
       const existing = state.schedules.find((s) => s.candidateId === candidateId && s.type === type);
-      inputs.forEach((el) => el.disabled = locked);
+      inputs.forEach((el) => (el.disabled = locked));
       submitBtn.disabled = locked;
+
       if (locked) {
         bannerEl.className = "schedule-mode-banner";
-        bannerEl.textContent = "Kandidat sudah Hired. Jadwal tidak dapat diubah.";
+        bannerEl.textContent = "Kandidat sudah Hired.";
+        submitBtn.textContent = btnText("saveSchedule");
         return;
       }
+
       if (existing) {
         bannerEl.className = "schedule-mode-banner is-update";
-        bannerEl.textContent = `Jadwal Interview ${type} sudah tersedia. Menyimpan akan memperbarui jadwal ini.`;
-        submitBtn.textContent = "Perbarui Jadwal";
+        bannerEl.textContent = `Jadwal Interview ${type} sudah ada.`;
+        submitBtn.textContent = btnText("updateSchedule");
         dateInput.value = existing.date;
         timeInput.value = existing.time;
         noteInput.value = existing.note || "";
       } else {
         bannerEl.className = "schedule-mode-banner";
-        bannerEl.textContent = `Buat jadwal Interview ${type} untuk kandidat ini.`;
-        submitBtn.textContent = "Simpan Jadwal";
+        bannerEl.textContent = `Buat jadwal Interview ${type}.`;
+        submitBtn.textContent = btnText("saveSchedule");
         dateInput.value = selectedDate >= minInterviewDate ? selectedDate : minInterviewDate;
         timeInput.value = "10:00";
         noteInput.value = "";
@@ -1847,132 +1911,78 @@ function loadState() {
       const sched = state.schedules.find((item) => item.id === scheduleId);
       if (!sched || sched.done) return;
       const candidate = state.candidates.find((item) => item.id === sched.candidateId);
-      if (!candidate) {
-        showToast("Data kandidat untuk jadwal ini tidak ditemukan.");
-        return;
-      }
-      if (candidate.stage === "Hired") {
-        showToast("Kandidat sudah Hired; status jadwal tidak dapat diubah.");
-        return;
-      }
+      if (!candidate || candidate.stage === "Hired") return;
+
       sched.done = true;
       recordHistory(candidate.id, `Interview ${sched.type} selesai pada ${sched.date} ${sched.time}`, candidate.stage);
       saveState();
       renderAll();
-      showToast(`Interview ${sched.type} ${candidate.name} ditandai selesai.`);
+      showToast(`Interview ${sched.type} selesai.`);
     }
 
     function renderAgenda() {
-  document.getElementById("selectedDateLabel").textContent =
-    selectedDate;
+      document.getElementById("selectedDateLabel").textContent = selectedDate;
+      const list = document.getElementById("agendaList");
+      const items = state.schedules
+        .filter((s) => s.date === selectedDate)
+        .sort((a, b) => a.time.localeCompare(b.time));
 
-  const list = document.getElementById("agendaList");
+      if (!items.length) {
+        list.innerHTML = `<div style="font-size:.82rem;color:var(--muted)">Belum ada jadwal wawancara pada tanggal ini.</div>`;
+        return;
+      }
 
-  const items = state.schedules
-    .filter(s => s.date === selectedDate)
-    .sort((a, b) => a.time.localeCompare(b.time));
+      list.innerHTML = items
+        .map((s) => {
+          const cand = state.candidates.find((c) => c.id === s.candidateId);
+          const isHired = cand?.stage === "Hired";
+          const typeLabel = s.type === "HR" ? "Interview HR" : "Interview User";
+          const doneLabel = s.type === "HR" ? btnText("doneHR") : btnText("doneUser");
 
-  if (!items.length) {
-    list.innerHTML = `
-      <div style="font-size:.82rem;color:var(--muted)">
-        Belum ada jadwal wawancara pada tanggal ini.
-      </div>
-    `;
-    return;
-  }
+          return `
+            <div class="agenda-item">
+              <div>
+                <strong>${escapeHtml(s.time)}</strong> &bull; <strong>${escapeHtml(cand?.name || "Kandidat")}</strong>
+                <div style="font-size:.78rem;color:var(--primary);font-weight:600">${typeLabel}</div>
+                <div style="font-size:.76rem;color:var(--muted)">${escapeHtml(cand?.role || "")}${s.note ? " — " + escapeHtml(s.note) : ""}</div>
+                <span class="badge ${s.done ? "badge-hired" : ""}">${s.done ? "Selesai" : "Belum selesai"}</span>
+              </div>
+              <div class="agenda-right">
+                <button type="button" class="btn btn-sm btn-edit-sched" data-sched-id="${escapeHtml(s.id)}" ${isHired ? "disabled" : ""}>${escapeHtml(btnText("edit"))}</button>
+                <button type="button" class="btn btn-sm ${s.done ? "" : "btn-success"} btn-done-interview" data-sched-id="${escapeHtml(s.id)}" ${s.done || isHired ? "disabled" : ""}>${s.done ? "✓ " : ""}${escapeHtml(doneLabel)}</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
 
-  list.innerHTML = items.map(s => {
-    const cand = state.candidates.find(
-      c => c.id === s.candidateId
-    );
+      list.querySelectorAll(".btn-edit-sched").forEach((btn) => {
+        btn.addEventListener("click", () => openEditScheduleModal(btn.dataset.schedId));
+      });
+      list.querySelectorAll(".btn-done-interview").forEach((btn) => {
+        btn.addEventListener("click", () => markInterviewDone(btn.dataset.schedId));
+      });
+    }
 
-    const isHired = cand?.stage === "Hired";
-    const typeLabel =
-      s.type === "HR" ? "Interview HR" : "Interview User";
-
-    const doneButtonLabel =
-      s.type === "HR" ? "Done HR" : "Done User";
-
-    return `
-      <div class="agenda-item">
-        <div>
-          <strong>${escapeHtml(s.time)}</strong>
-          &bull;
-          <strong>${escapeHtml(cand?.name || "Kandidat")}</strong>
-
-          <div style="font-size:.78rem;color:var(--primary);font-weight:600">
-            ${typeLabel}
-          </div>
-
-          <div style="font-size:.76rem;color:var(--muted)">
-            ${escapeHtml(cand?.role || "")}
-            ${s.note ? " — " + escapeHtml(s.note) : ""}
-          </div>
-
-          <span class="badge ${s.done ? "badge-hired" : ""}">
-            ${s.done ? "Selesai" : "Belum selesai"}
-          </span>
-        </div>
-
-        <div class="agenda-right">
-          <button
-            type="button"
-            class="btn btn-sm btn-edit-sched"
-            data-sched-id="${escapeHtml(s.id)}"
-            ${isHired ? "disabled title='Kandidat Hired'" : ""}
-          >
-            Edit
-          </button>
-
-          <button
-            type="button"
-            class="btn btn-sm ${s.done ? "" : "btn-success"} btn-done-interview"
-            data-sched-id="${escapeHtml(s.id)}"
-            ${s.done || isHired ? "disabled" : ""}
-          >
-            ${s.done ? "✓ " : ""}${doneButtonLabel}
-          </button>
-        </div>
-      </div>
-    `;
-  }).join("");
-
-  list.querySelectorAll(".btn-edit-sched").forEach(btn => {
-    btn.addEventListener("click", () => {
-      openEditScheduleModal(btn.dataset.schedId);
-    });
-  });
-
-  list.querySelectorAll(".btn-done-interview").forEach(btn => {
-    btn.addEventListener("click", () => {
-      markInterviewDone(btn.dataset.schedId);
-    });
-  });
-}
-    /* Modal Tambah / Edit Kandidat */
     const candidateModal = document.getElementById("candidateModal");
 
     function openAddCandidateModal() {
       document.getElementById("candidateModalTitle").textContent = "Tambah Kandidat Baru";
-      document.getElementById("btnSubmitCandidateModal").textContent = "Simpan Kandidat";
+      document.getElementById("btnSubmitCandidateModal").textContent = btnText("saveCandidate");
       document.getElementById("candidateForm").reset();
       document.getElementById("editCandidateId").value = "";
       document.getElementById("candSalary").value = "5315000";
       document.getElementById("candStage").disabled = false;
+      applyButtonTranslations();
       candidateModal.classList.add("open");
     }
 
     function openEditCandidateModal(candId) {
       const cand = state.candidates.find((c) => c.id === candId);
-      if (!cand) return;
-
-      if (cand.stage === "Hired") {
-        showToast("Kandidat sudah Hired — data tidak dapat diedit");
-        return;
-      }
+      if (!cand || cand.stage === "Hired") return;
 
       document.getElementById("candidateModalTitle").textContent = "Edit Data Kandidat";
-      document.getElementById("btnSubmitCandidateModal").textContent = "Simpan Perubahan";
+      document.getElementById("btnSubmitCandidateModal").textContent = btnText("saveChanges");
       document.getElementById("editCandidateId").value = cand.id;
       document.getElementById("candName").value = cand.name;
       document.getElementById("candRole").value = cand.role;
@@ -1983,7 +1993,6 @@ function loadState() {
       candidateModal.classList.add("open");
     }
 
-    /* Modal Edit Jadwal */
     const editScheduleModal = document.getElementById("editScheduleModal");
 
     function openEditScheduleModal(schedId) {
@@ -1995,14 +2004,13 @@ function loadState() {
       document.getElementById("editScheduleId").value = sched.id;
       document.getElementById("editSchedCandidate").value = sched.candidateId;
       document.getElementById("editSchedType").value = sched.type || "HR";
-      document.getElementById("editSchedDate").value =
-        sched.date >= minInterviewDate ? sched.date : minInterviewDate;
+      document.getElementById("editSchedDate").value = sched.date >= minInterviewDate ? sched.date : minInterviewDate;
       document.getElementById("editSchedTime").value = sched.time;
       document.getElementById("editSchedNote").value = sched.note || "";
+      applyButtonTranslations();
       editScheduleModal.classList.add("open");
     }
 
-    /* Histori Kandidat: Pencarian, Pagination, Detail & Export Excel */
     function getFilteredHistory() {
       const q = document.getElementById("historySearch").value.trim().toLowerCase();
       const stageFilter = document.getElementById("historyStageFilter").value;
@@ -2010,16 +2018,13 @@ function loadState() {
       return state.histories.filter((h) => {
         const cand = state.candidates.find((c) => c.id === h.candidateId);
         const currentStage = cand ? cand.stage : h.stage;
-
         const matchStage = !stageFilter || currentStage === stageFilter || h.stage === stageFilter;
         const matchText =
           !q ||
           (h.candidateName && h.candidateName.toLowerCase().includes(q)) ||
           (h.role && h.role.toLowerCase().includes(q)) ||
           (h.activity && h.activity.toLowerCase().includes(q)) ||
-          (currentStage && currentStage.toLowerCase().includes(q)) ||
-          (h.timestamp && h.timestamp.toLowerCase().includes(q));
-
+          (currentStage && currentStage.toLowerCase().includes(q));
         return matchStage && matchText;
       });
     }
@@ -2041,20 +2046,13 @@ function loadState() {
       const pageItems = filtered.slice(startIdx, startIdx + pageSize);
 
       if (!pageItems.length) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="6" style="text-align:center; color:var(--muted); padding:24px;">
-              Belum ada data histori kandidat yang sesuai.
-            </td>
-          </tr>
-        `;
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted); padding:24px;">Belum ada data histori kandidat yang sesuai.</td></tr>`;
       } else {
         tbody.innerHTML = pageItems
           .map((h) => {
             const cand = state.candidates.find((c) => c.id === h.candidateId);
             const currentStage = cand ? cand.stage : h.stage;
             const badgeClass = currentStage === "Hired" ? "badge badge-hired" : "badge";
-
             return `
               <tr>
                 <td style="white-space:nowrap; color:var(--muted);">${escapeHtml(h.timestamp)}</td>
@@ -2062,11 +2060,7 @@ function loadState() {
                 <td>${escapeHtml(h.role)}</td>
                 <td><span class="${badgeClass}">${escapeHtml(currentStage)}</span></td>
                 <td>${escapeHtml(h.activity)}</td>
-                <td>
-                  <button type="button" class="btn btn-sm btn-detail" data-history-id="${escapeHtml(h.id)}">
-                    Detail
-                  </button>
-                </td>
+                <td><button type="button" class="btn btn-sm btn-detail" data-history-id="${escapeHtml(h.id)}">${escapeHtml(btnText("detail"))}</button></td>
               </tr>
             `;
           })
@@ -2079,14 +2073,14 @@ function loadState() {
 
       const shownStart = totalItems === 0 ? 0 : startIdx + 1;
       const shownEnd = Math.min(startIdx + pageSize, totalItems);
-      infoEl.textContent = `Menampilkan ${shownStart}–${shownEnd} dari ${totalItems} histori (Halaman ${historyPage} / ${totalPages})`;
+      infoEl.textContent = `Menampilkan ${shownStart}–${shownEnd} dari ${totalItems} histori (${historyPage}/${totalPages})`;
 
       controlsEl.innerHTML = "";
 
       const prevBtn = document.createElement("button");
       prevBtn.type = "button";
       prevBtn.className = "page-btn";
-      prevBtn.textContent = "Sebelumnya";
+      prevBtn.textContent = btnText("prevPage");
       prevBtn.disabled = historyPage <= 1;
       prevBtn.addEventListener("click", () => {
         historyPage--;
@@ -2109,7 +2103,7 @@ function loadState() {
       const nextBtn = document.createElement("button");
       nextBtn.type = "button";
       nextBtn.className = "page-btn";
-      nextBtn.textContent = "Berikutnya";
+      nextBtn.textContent = btnText("nextPage");
       nextBtn.disabled = historyPage >= totalPages;
       nextBtn.addEventListener("click", () => {
         historyPage++;
@@ -2124,7 +2118,6 @@ function loadState() {
 
       const cand = state.candidates.find((c) => c.id === item.candidateId);
       activeDetailCandidateId = cand ? cand.id : null;
-
       const currentStage = cand ? cand.stage : item.stage;
       const isHired = currentStage === "Hired";
       const letterNo = cand && state.candidateLetters[cand.id] ? state.candidateLetters[cand.id] : "-";
@@ -2132,34 +2125,15 @@ function loadState() {
       const editFromDetailBtn = document.getElementById("btnEditFromDetail");
       editFromDetailBtn.style.display = cand ? "inline-flex" : "none";
       editFromDetailBtn.disabled = isHired;
-      editFromDetailBtn.title = isHired ? "Data kandidat Hired tidak dapat diedit" : "";
 
-      const candSchedules = state.schedules.filter((s) => s.candidateId === item.candidateId);
-      const candLogs = state.histories.filter((h) => h.candidateId === item.candidateId);
-
-      document.getElementById("btnOpenLetterFromDetail").style.display =
-        cand && isHired ? "inline-flex" : "none";
+      document.getElementById("btnOpenLetterFromDetail").style.display = cand && isHired ? "inline-flex" : "none";
 
       const badgeEl = document.getElementById("detailCurrentStageBadge");
       badgeEl.textContent = currentStage;
       badgeEl.className = isHired ? "badge badge-hired" : "badge";
 
-      const schedulesHtml = candSchedules.length
-        ? `<ul style="padding-left:18px; font-size:0.82rem; display:flex; flex-direction:column; gap:4px;">
-            ${candSchedules.map((s) => `<li><strong>${escapeHtml(s.date)} ${escapeHtml(s.time)}</strong>${s.note ? " — " + escapeHtml(s.note) : ""}</li>`).join("")}
-           </ul>`
-        : `<div style="font-size:0.82rem; color:var(--muted);">Belum ada jadwal wawancara tercatat.</div>`;
-
-      const logsHtml = candLogs.length
-        ? `<div class="timeline-list">
-            ${candLogs.map((l) => `
-              <div class="timeline-item">
-                <div style="font-weight:600;">${escapeHtml(l.activity)}</div>
-                <div style="color:var(--muted); font-size:0.74rem;">${escapeHtml(l.timestamp)} &bull; Status: ${escapeHtml(l.stage)}</div>
-              </div>
-            `).join("")}
-           </div>`
-        : `<div style="font-size:0.82rem; color:var(--muted);">Tidak ada log aktivitas.</div>`;
+      const candSchedules = state.schedules.filter((s) => s.candidateId === item.candidateId);
+      const candLogs = state.histories.filter((h) => h.candidateId === item.candidateId);
 
       document.getElementById("detailModalContent").innerHTML = `
         <div class="detail-box">
@@ -2167,29 +2141,27 @@ function loadState() {
           <div><strong>Posisi Dilamar:</strong> ${escapeHtml(cand ? cand.role : item.role)}</div>
           <div><strong>Ekspektasi Gaji:</strong> ${cand ? formatRupiah(cand.salary) : "-"}</div>
           <div><strong>Ketersediaan Waktu:</strong> ${cand ? escapeHtml(cand.availability) : "-"}</div>
-          <div><strong>Status Saat Ini:</strong> ${escapeHtml(currentStage)}${isHired ? " (Terkunci — tidak dapat diedit/dipindahkan)" : ""}</div>
+          <div><strong>Status Saat Ini:</strong> ${escapeHtml(currentStage)}</div>
           ${isHired ? `<div><strong>Nomor Surat HR:</strong> ${escapeHtml(letterNo)}</div>` : ""}
-          <div><strong>Aktivitas Baris Dipilih:</strong> ${escapeHtml(item.activity)} (${escapeHtml(item.timestamp)})</div>
         </div>
-
         <div style="margin-top: 8px;">
-          <h4 style="font-size: 0.88rem; margin-bottom: 6px;">Jadwal Wawancara Kandidat</h4>
-          ${schedulesHtml}
+          <h4 style="font-size: 0.88rem; margin-bottom: 6px;">Jadwal Wawancara</h4>
+          ${candSchedules.length ? `<ul style="padding-left:18px;font-size:0.82rem;">${candSchedules.map((s) => `<li><strong>${escapeHtml(s.type)}:</strong> ${escapeHtml(s.date)} ${escapeHtml(s.time)}</li>`).join("")}</ul>` : `<div style="font-size:0.82rem;color:var(--muted);">Belum ada jadwal.</div>`}
         </div>
-
         <div style="margin-top: 8px;">
-          <h4 style="font-size: 0.88rem; margin-bottom: 6px;">Riwayat Perubahan Status Kandidat</h4>
-          ${logsHtml}
+          <h4 style="font-size: 0.88rem; margin-bottom: 6px;">Riwayat</h4>
+          <div class="timeline-list">${candLogs.map((l) => `<div class="timeline-item"><div style="font-weight:600;">${escapeHtml(l.activity)}</div><div style="color:var(--muted);font-size:0.74rem;">${escapeHtml(l.timestamp)}</div></div>`).join("")}</div>
         </div>
       `;
 
+      applyButtonTranslations();
       document.getElementById("detailModal").classList.add("open");
     }
 
     function exportHistoryToExcel() {
       const rows = getFilteredHistory();
       if (!rows.length) {
-        showToast("Tidak ada data histori untuk diunduh");
+        showToast("Tidak ada data histori");
         return;
       }
 
@@ -2197,18 +2169,15 @@ function loadState() {
         .map((h, idx) => {
           const cand = state.candidates.find((c) => c.id === h.candidateId);
           const currentStage = cand ? cand.stage : h.stage;
-          const salaryText = cand ? formatRupiah(cand.salary) : "-";
-          const availText = cand ? cand.availability : "-";
           const letterNo = cand && state.candidateLetters[cand.id] ? state.candidateLetters[cand.id] : "-";
-
           return `
             <tr>
               <td>${idx + 1}</td>
               <td>${escapeHtml(h.timestamp)}</td>
               <td>${escapeHtml(h.candidateName)}</td>
               <td>${escapeHtml(h.role)}</td>
-              <td>${escapeHtml(salaryText)}</td>
-              <td>${escapeHtml(availText)}</td>
+              <td>${escapeHtml(cand ? formatRupiah(cand.salary) : "-")}</td>
+              <td>${escapeHtml(cand ? cand.availability : "-")}</td>
               <td>${escapeHtml(currentStage)}</td>
               <td>${escapeHtml(letterNo)}</td>
               <td>${escapeHtml(h.activity)}</td>
@@ -2217,34 +2186,7 @@ function loadState() {
         })
         .join("");
 
-      const excelHtml = `
-        <html xmlns:o="urn:schemas-microsoft-com:office:office"
-              xmlns:x="urn:schemas-microsoft-com:office:excel"
-              xmlns="http://www.w3.org/TR/REC-html40">
-        <head>
-          <meta charset="UTF-8" />
-        </head>
-        <body>
-          <table border="1">
-            <thead>
-              <tr>
-                <th>No</th>
-                <th>Waktu</th>
-                <th>Nama Kandidat</th>
-                <th>Posisi</th>
-                <th>Ekspektasi Gaji</th>
-                <th>Ketersediaan</th>
-                <th>Status Saat Ini</th>
-                <th>No. Surat HR</th>
-                <th>Aktivitas</th>
-              </tr>
-            </thead>
-            <tbody>${tableRows}</tbody>
-          </table>
-        </body>
-        </html>
-      `;
-
+      const excelHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8" /></head><body><table border="1"><thead><tr><th>No</th><th>Waktu</th><th>Nama</th><th>Posisi</th><th>Gaji</th><th>Ketersediaan</th><th>Status</th><th>No. Surat</th><th>Aktivitas</th></tr></thead><tbody>${tableRows}</tbody></table></body></html>`;
       const blob = new Blob([excelHtml], { type: "application/vnd.ms-excel;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
@@ -2254,7 +2196,6 @@ function loadState() {
       link.click();
       document.body.removeChild(link);
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast("File histori berhasil diunduh");
     }
 
     function escapeHtml(str) {
@@ -2265,7 +2206,10 @@ function loadState() {
         .replace(/"/g, "&quot;");
     }
 
-    // Event Listeners
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setLanguage(btn.dataset.lang));
+    });
+
     ["filterSearch", "filterMaxSalary", "filterAvailability"].forEach((id) => {
       document.getElementById(id).addEventListener("input", renderKanban);
       document.getElementById(id).addEventListener("change", renderKanban);
@@ -2275,17 +2219,14 @@ function loadState() {
       historyPage = 1;
       renderHistory();
     });
-
     document.getElementById("historyStageFilter").addEventListener("change", () => {
       historyPage = 1;
       renderHistory();
     });
-
     document.getElementById("historyPageSize").addEventListener("change", () => {
       historyPage = 1;
       renderHistory();
     });
-
     document.getElementById("btnExportExcel").addEventListener("click", exportHistoryToExcel);
 
     document.getElementById("prevMonth").addEventListener("click", () => {
@@ -2296,7 +2237,6 @@ function loadState() {
       }
       renderCalendar();
     });
-
     document.getElementById("nextMonth").addEventListener("click", () => {
       calMonth++;
       if (calMonth > 11) {
@@ -2314,99 +2254,47 @@ function loadState() {
     document.getElementById("schedDate").addEventListener("change", (e) => {
       if (isPastInterviewDate(e.target.value)) {
         e.target.value = minInterviewDate;
-        showToast("Tanggal wawancara tidak boleh sebelum hari ini.");
       }
       selectedDate = e.target.value || minInterviewDate;
       const [year, month] = selectedDate.split("-").map(Number);
-      calYear = year; calMonth = month - 1;
-      renderCalendar(); renderAgenda();
+      calYear = year;
+      calMonth = month - 1;
+      renderCalendar();
+      renderAgenda();
     });
 
-    document.getElementById("scheduleForm")
-.addEventListener("submit", e => {
-  e.preventDefault();
+    document.getElementById("scheduleForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const candidateId = document.getElementById("schedCandidate").value;
+      const type = document.getElementById("schedType").value;
+      const date = document.getElementById("schedDate").value;
+      const time = document.getElementById("schedTime").value;
+      const note = document.getElementById("schedNote").value.trim();
+      const cand = state.candidates.find((c) => c.id === candidateId);
 
-  const candidateId =
-    document.getElementById("schedCandidate").value;
+      if (!cand || !date || !time || cand.stage === "Hired" || isPastInterviewDate(date)) return;
 
-  const type =
-    document.getElementById("schedType").value;
+      const existing = state.schedules.find((s) => s.candidateId === candidateId && s.type === type);
+      if (existing && existing.done) return;
 
-  const date =
-    document.getElementById("schedDate").value;
+      if (existing) {
+        existing.date = date;
+        existing.time = time;
+        existing.note = note;
+      } else {
+        state.schedules.push({ id: "s-" + Date.now(), candidateId, type, date, time, note, done: false });
+      }
 
-  const time =
-    document.getElementById("schedTime").value;
-
-  const note =
-    document.getElementById("schedNote").value.trim();
-
-  const cand = state.candidates.find(
-    c => c.id === candidateId
-  );
-
-  if (!cand || !date || !time) {
-    showToast("Pilih kandidat, tanggal, dan jam wawancara.");
-    return;
-  }
-
-  if (cand.stage === "Hired") {
-    showToast("Kandidat Hired tidak dapat mengubah jadwal.");
-    return;
-  }
-
-  if (isPastInterviewDate(date)) {
-    showToast("Tanggal wawancara tidak boleh mundur.");
-    return;
-  }
-
-  const existing = state.schedules.find(
-    s => s.candidateId === candidateId &&
-         s.type === type
-  );
-
-  if (existing && existing.done) {
-    showToast("Wawancara yang sudah selesai tidak dapat dijadwalkan ulang dari formulir ini.");
-    return;
-  }
-
-  if (existing) {
-    existing.date = date;
-    existing.time = time;
-    existing.note = note;
-  } else {
-    state.schedules.push({
-      id: "s-" + Date.now(),
-      candidateId,
-      type,
-      date,
-      time,
-      note,
-      done: false
+      recordHistory(candidateId, `Jadwal Interview ${type} diatur pada ${date} ${time}`, cand.stage);
+      selectedDate = date;
+      const [y, m] = date.split("-").map(Number);
+      calYear = y;
+      calMonth = m - 1;
+      saveState();
+      renderAll();
     });
-  }
 
-  recordHistory(
-    candidateId,
-    `Jadwal Interview ${type} diatur pada ${date} ${time}`,
-    cand.stage
-  );
-
-  selectedDate = date;
-
-  const [y, m] = date.split("-").map(Number);
-  calYear = y;
-  calMonth = m - 1;
-
-  saveState();
-  renderAll();
-
-  showToast(`Jadwal Interview ${type} tersimpan.`);
-});
-
-    document.getElementById("btnCancelEditSchedule").addEventListener("click", () => {
-      editScheduleModal.classList.remove("open");
-    });
+    document.getElementById("btnCancelEditSchedule").addEventListener("click", () => editScheduleModal.classList.remove("open"));
     editScheduleModal.addEventListener("click", (e) => {
       if (e.target === editScheduleModal) editScheduleModal.classList.remove("open");
     });
@@ -2417,52 +2305,29 @@ function loadState() {
       const sched = state.schedules.find((s) => s.id === schedId);
       if (!sched) return;
 
-      const candidateId = sched.candidateId;
       const date = document.getElementById("editSchedDate").value;
       const time = document.getElementById("editSchedTime").value;
       const note = document.getElementById("editSchedNote").value.trim();
       const type = document.getElementById("editSchedType").value;
-      const cand = state.candidates.find((c) => c.id === candidateId);
-      if (!cand || cand.stage === "Hired") {
-        showToast("Kandidat tidak ditemukan atau sudah Hired.");
-        return;
-      }
-      const duplicate = state.schedules.find((item) => item.id !== schedId && item.candidateId === candidateId && item.type === type);
-      if (duplicate) {
-        showToast(`Jadwal Interview ${type} untuk kandidat ini sudah ada.`);
-        return;
-      }
-      if (!date || !time) {
-        showToast("Tanggal dan jam wajib diisi.");
-        return;
-      }
+      const cand = state.candidates.find((c) => c.id === sched.candidateId);
 
-      if (isPastInterviewDate(date)) {
-        showToast("Tanggal interview tidak boleh mundur dari hari ini");
-        document.getElementById("editSchedDate").value = minInterviewDate;
-        return;
-      }
+      if (!cand || cand.stage === "Hired" || !date || !time || isPastInterviewDate(date)) return;
+      const duplicate = state.schedules.find((item) => item.id !== schedId && item.candidateId === sched.candidateId && item.type === type);
+      if (duplicate) return;
 
       sched.date = date;
       sched.time = time;
       sched.note = note;
       sched.type = type;
 
-      recordHistory(
-        candidateId,
-        `Jadwal wawancara diperbarui menjadi ${date} ${time}${note ? " (" + note + ")" : ""}`,
-        cand ? cand.stage : "-"
-      );
-
+      recordHistory(sched.candidateId, `Jadwal wawancara diperbarui menjadi ${date} ${time}`, cand.stage);
       selectedDate = date;
       const [y, m] = date.split("-").map(Number);
       calYear = y;
       calMonth = m - 1;
-
       saveState();
       editScheduleModal.classList.remove("open");
       renderAll();
-      showToast("Jadwal wawancara diperbarui");
     });
 
     document.getElementById("btnOpenAddCandidate").addEventListener("click", openAddCandidateModal);
@@ -2478,11 +2343,6 @@ function loadState() {
     });
     document.getElementById("btnEditFromDetail").addEventListener("click", () => {
       if (!activeDetailCandidateId) return;
-      const cand = state.candidates.find((c) => c.id === activeDetailCandidateId);
-      if (!cand || cand.stage === "Hired") {
-        showToast("Kandidat sudah Hired — data tidak dapat diedit");
-        return;
-      }
       detailModal.classList.remove("open");
       openEditCandidateModal(activeDetailCandidateId);
     });
@@ -2508,20 +2368,11 @@ function loadState() {
       const availability = document.getElementById("candAvailability").value;
       const requestedStage = document.getElementById("candStage").value;
 
-      if (!isValidSalary(salary)) {
-        showToast("Gaji harus antara Rp 5.000.000 sampai Rp 65.000.000");
-        return;
-      }
+      if (!isValidSalary(salary)) return;
 
       if (editId) {
         const cand = state.candidates.find((c) => c.id === editId);
-        if (!cand) return;
-
-        if (cand.stage === "Hired") {
-          showToast("Kandidat sudah Hired — perubahan data ditolak");
-          candidateModal.classList.remove("open");
-          return;
-        }
+        if (!cand || cand.stage === "Hired") return;
 
         const oldStage = cand.stage;
         const stageChanged = cand.stage !== requestedStage;
@@ -2533,27 +2384,20 @@ function loadState() {
         cand.stage = requestedStage;
 
         syncCandidateMetaInLogs(cand);
-
-        let letterNo = "";
-        if (stageChanged && requestedStage === "Hired") {
-          letterNo = getOrCreateLetterNumber(cand.id, new Date());
-        }
-
-        const logMsg = stageChanged
-          ? requestedStage === "Hired"
-            ? `Data kandidat diedit & tahap berubah: ${oldStage} → Hired (No. Surat: ${letterNo})`
-            : `Data kandidat diedit & tahap berubah: ${oldStage} → ${requestedStage}`
-          : "Data kandidat diperbarui (nama/posisi/gaji/ketersediaan)";
-
-        recordHistory(cand.id, logMsg, requestedStage);
+        const letterNo = stageChanged && requestedStage === "Hired" ? getOrCreateLetterNumber(cand.id, new Date()) : "";
+        recordHistory(
+          cand.id,
+          stageChanged
+            ? requestedStage === "Hired"
+              ? `Data kandidat diedit & tahap berubah: ${oldStage} → Hired (No. Surat: ${letterNo})`
+              : `Data kandidat diedit & tahap berubah: ${oldStage} → ${requestedStage}`
+            : "Data kandidat diperbarui",
+          requestedStage
+        );
         saveState();
         candidateModal.classList.remove("open");
         renderAll();
-        showToast(`Data ${name} diperbarui`);
-
-        if (stageChanged && requestedStage === "Hired") {
-          openHiredLetterModal(cand.id);
-        }
+        if (stageChanged && requestedStage === "Hired") openHiredLetterModal(cand.id);
       } else {
         const newCand = {
           id: "c-" + Date.now(),
@@ -2563,14 +2407,8 @@ function loadState() {
           availability,
           stage: requestedStage
         };
-
         state.candidates.push(newCand);
-
-        let letterNo = "";
-        if (requestedStage === "Hired") {
-          letterNo = getOrCreateLetterNumber(newCand.id, new Date());
-        }
-
+        const letterNo = requestedStage === "Hired" ? getOrCreateLetterNumber(newCand.id, new Date()) : "";
         recordHistory(
           newCand.id,
           requestedStage === "Hired"
@@ -2578,29 +2416,23 @@ function loadState() {
             : `Kandidat ditambahkan ke tahap ${requestedStage}`,
           requestedStage
         );
-
         saveState();
         e.target.reset();
         document.getElementById("candSalary").value = "5315000";
         candidateModal.classList.remove("open");
         historyPage = 1;
         renderAll();
-        showToast(`Kandidat ${name} ditambahkan`);
-
-        if (requestedStage === "Hired") {
-          openHiredLetterModal(newCand.id);
-        }
+        if (requestedStage === "Hired") openHiredLetterModal(newCand.id);
       }
     });
 
     document.getElementById("btnClearStorage").addEventListener("click", () => {
-      if (!confirm("Hapus seluruh data kandidat, jadwal, histori, dan nomor surat dari browser ini? Tindakan ini tidak dapat dibatalkan.")) return;
+      if (!confirm("Hapus seluruh data kandidat, jadwal, histori, dan nomor surat dari browser ini?")) return;
       localStorage.removeItem(STORAGE_KEY);
       state = structuredClone(DEFAULT_DATA);
       historyPage = 1;
       saveState();
       renderAll();
-      showToast("Storage dibersihkan");
     });
 
     renderAll();
