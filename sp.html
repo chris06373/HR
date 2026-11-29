@@ -482,7 +482,6 @@
       padding: 0 6px;
     }
 
-    /* Cetak 1 halaman */
     @page {
       size: A4 portrait;
       margin: 10mm;
@@ -566,7 +565,6 @@
     </div>
 
     <div class="top-grid">
-      <!-- Form Pengajuan -->
       <section class="card form-panel">
         <h2 data-i18n="formTitle">Form Pengajuan Surat Peringatan</h2>
         <form id="spForm">
@@ -664,7 +662,6 @@
             </div>
           </div>
 
-          <!-- Jenjang Approval Dinamis -->
           <div class="approval-box">
             <div class="approval-title" data-i18n="approvalTitle">Jenjang Persetujuan (Approval Workflow)</div>
             <ol class="step-list" id="approvalSteps"></ol>
@@ -680,7 +677,6 @@
         </form>
       </section>
 
-      <!-- Preview Surat -->
       <section class="card">
         <h2 data-i18n="previewTitle">Preview Draft Surat Peringatan</h2>
         <div class="surat-sheet" id="suratPreview">
@@ -692,7 +688,6 @@
             </div>
           </div>
 
-          <!-- Mode SP -->
           <div id="spBody">
             <p data-i18n="prevSpIntro">Diberikan kepada karyawan berikut:</p>
             <table class="info-table">
@@ -731,10 +726,9 @@
             </p>
           </div>
 
-          <!-- Mode Pernyataan Berhenti (dari SP 3) -->
           <div id="resignBody" style="display: none;">
             <p id="prevResignStatement">
-              Yang bertanda tangan di bawah ini, karyawan dengan data berikut, menyatakan <strong>berhenti / keluar bekerja</strong> dari perusahaan terhitung sejak tanggal terbit (<span id="prevResignTglTerbit">-</span>) setelah tercatat melalui proses SP 3 dan tombol Berhenti:
+              Yang bertanda tangan di bawah ini, karyawan dengan data berikut, menyatakan <strong>berhenti / keluar bekerja</strong> dari perusahaan terhitung sejak tanggal terbit (<span id="prevResignTglTerbit">-</span>) setelah tercatat melalui proses SP 3:
             </p>
             <table class="info-table">
               <tr>
@@ -790,7 +784,6 @@
       </section>
     </div>
 
-    <!-- Histori Karyawan Yang Di-SP -->
     <section class="card history-section">
       <h2 data-i18n="historyTitle">Histori Karyawan yang Diberikan Surat Peringatan</h2>
 
@@ -840,6 +833,7 @@
     const STORAGE_KEY = "hris_sp_history_v1";
     const LANG_KEY = "hris_sp_lang_v1";
     const STATUS_BERHENTI = "BERHENTI";
+    const SP_LEVELS = ["SP 1", "SP 2", "SP 3"];
 
     const i18n = {
       id: {
@@ -923,13 +917,20 @@
         emptyNoData: "Belum ada data histori Surat Peringatan tersimpan.",
         emptyNoMatch: "Tidak ada data yang cocok dengan kata kunci pencarian.",
         savedMsg: (tingkat, noSurat, nama) => `Data ${tingkat} (${noSurat}) untuk ${nama} tersimpan di local storage.`,
+        escalatedMsg: (fromSp, toSp, noSurat, nama, tgl) =>
+          `Notifikasi: ${nama} sudah memiliki ${fromSp} pada tanggal berbeda, sehingga tingkat SP pada tanggal ${tgl} otomatis dinaikkan menjadi ${toSp} (${noSurat}).`,
+        sp3BlockedErr: (nama) =>
+          `Notifikasi: Karyawan (${nama}) sudah memiliki SP 3, sehingga tidak bisa diajukan SP kembali.`,
+        ruleSp3BlockedNotice: (nama) =>
+          `Notifikasi: Karyawan <strong>${nama}</strong> sudah tercatat <strong>SP 3</strong> dan tidak dapat diajukan SP kembali.`,
         updatedMsg: (tingkat, noSurat, nama) => `Data ${tingkat} (${noSurat}) untuk ${nama} diperbarui di local storage.`,
         viewedMsg: (noSurat, nama) => `Menampilkan arsip ${noSurat} milik ${nama} pada preview.`,
         loadedMsg: (noSurat, nama) => `Data ${noSurat} milik ${nama} dimuat ke form untuk diedit.`,
-        berhentiMsg: (noSurat, nama) => `Status ${noSurat} milik ${nama} diubah menjadi BERHENTI (hanya tersedia Lihat & PDF).`,
+        berhentiBaruMsg: (noSuratBerhenti, noSuratSp3, nama) =>
+          `Notifikasi: Surat berhenti baru (${noSuratBerhenti}) untuk ${nama} berhasil dibuat dalam 1 baris baru, sedangkan SP 3 (${noSuratSp3}) tetap ada di histori.`,
         duplicateDateErr: (nama, tgl) => `Gagal menyimpan: Karyawan (${nama}) sudah memiliki SP pada tanggal ${tgl}. 1 orang hanya bisa mendapat 1 kali SP di tanggal yang sama.`,
-        needSp2Err: (nama) => `Wajib memiliki SP 2 terlebih dahulu baru bisa di-save untuk SP 3 (${nama}).`,
-        ruleNeedSp2Notice: "Notifikasi: Untuk menerbitkan/menyimpan <strong>SP 3</strong>, karyawan wajib sudah memiliki catatan <strong>SP 2</strong>.",
+        ruleEscalationNotice: (currSp, nextSp) =>
+          `Notifikasi Aturan: Jika tanggal terbit berbeda namun tingkat <strong>${currSp}</strong> sama dengan riwayat karyawan, tingkat akan otomatis diubah 1 tingkat lebih tinggi menjadi <strong>${nextSp}</strong>.`,
         ruleSameDateNotice: "Notifikasi: 1 orang hanya bisa mendapat <strong>1 kali SP</strong> pada tanggal terbit yang sama.",
         confirmClear: "Hapus seluruh histori tersimpan di browser dan reset nomor urut ke 001?",
         clearedMsg: "Storage berhasil dibersihkan. Nomor surat kembali ke urutan 001.",
@@ -955,15 +956,15 @@
           "<strong>Level 4 - Konfirmasi Karyawan:</strong> Karyawan menerima dan menandatangani SP 2."
         ],
         stepsSp3: [
-          "<strong>Level 1 - Pengaju (Atasan Langsung):</strong> Mengajukan SP 3 setelah memiliki SP 2.",
+          "<strong>Level 1 - Pengaju (Atasan Langsung):</strong> Mengajukan SP 3 (tingkat SP tertinggi; tidak bisa diajukan SP lagi setelahnya).",
           "<strong>Level 2 - Reviewer (HRBP / Industrial Relations & Legal):</strong> Memastikan kepatuhan prosedur hubungan industrial.",
           "<strong>Level 3 - Approver Final (Director Terkait & Head of HR):</strong> Menyetujui penerbitan SP 3.",
-          "<strong>Level 4 - Tindak Lanjut Berhenti:</strong> Pada histori SP 3 tersedia tombol Berhenti di sebelah PDF."
+          "<strong>Level 4 - Tindak Lanjut Berhenti:</strong> Klik tombol Berhenti untuk membuat surat berhenti baru (baris SP 3 tetap ada)."
         ],
         stepsBerhenti: [
-          "<strong>Level 1 - Proses Berhenti dari SP 3:</strong> Diproses langsung dari baris SP 3 tanpa membuat baris baru.",
+          "<strong>Level 1 - Surat Berhenti Baru:</strong> Dibuat sebagai baris baru tanpa menghapus atau mengubah baris SP 3 yang ada.",
           "<strong>Level 2 - Pernyataan Berhenti:</strong> Menampilkan pernyataan berhenti dengan tanda tangan Karyawan, Atasan, dan HRD.",
-          "<strong>Level 3 - Arsip Histori:</strong> Hanya tersedia tombol Lihat dan PDF (tanpa Edit)."
+          "<strong>Level 3 - Arsip Histori:</strong> Tersedia tombol Lihat dan PDF untuk dokumen surat berhenti."
         ]
       },
       en: {
@@ -1011,7 +1012,7 @@
         phHr: "HR officer name & title",
         approvalTitle: "Approval Workflow",
         btnSimpan: "Save",
-        btnBerhenti: "Exit / Stop",
+        btnBerhenti: "Berhenti",
         btnReset: "Reset Form",
         btnClear: "Clear Storage",
         previewTitle: "Warning Letter Draft Preview",
@@ -1047,13 +1048,20 @@
         emptyNoData: "No warning letter history records saved yet.",
         emptyNoMatch: "No records match your search keyword.",
         savedMsg: (tingkat, noSurat, nama) => `${tingkat} (${noSurat}) for ${nama} saved to local storage.`,
+        escalatedMsg: (fromSp, toSp, noSurat, nama, tgl) =>
+          `Notification: ${nama} already has ${fromSp} on a different date, so the level on ${tgl} is automatically upgraded to ${toSp} (${noSurat}).`,
+        sp3BlockedErr: (nama) =>
+          `Notification: Employee (${nama}) already has SP 3, so no new SP can be submitted.`,
+        ruleSp3BlockedNotice: (nama) =>
+          `Notification: Employee <strong>${nama}</strong> already has an <strong>SP 3</strong> record and cannot be submitted for another SP.`,
         updatedMsg: (tingkat, noSurat, nama) => `${tingkat} (${noSurat}) for ${nama} updated in local storage.`,
         viewedMsg: (noSurat, nama) => `Showing archive ${noSurat} for ${nama} in preview.`,
         loadedMsg: (noSurat, nama) => `Loaded ${noSurat} for ${nama} into the form for editing.`,
-        berhentiMsg: (noSurat, nama) => `Status ${noSurat} for ${nama} updated to BERHENTI (View & PDF only).`,
+        berhentiBaruMsg: (noSuratBerhenti, noSuratSp3, nama) =>
+          `Notification: New exit letter (${noSuratBerhenti}) for ${nama} created in a new row, while SP 3 (${noSuratSp3}) remains in history.`,
         duplicateDateErr: (nama, tgl) => `Cannot save: Employee (${nama}) already has an SP on ${tgl}. One person can only receive 1 SP on the same date.`,
-        needSp2Err: (nama) => `SP 2 is required before saving SP 3 (${nama}).`,
-        ruleNeedSp2Notice: "Notice: To issue/save <strong>SP 3</strong>, the employee must already have an <strong>SP 2</strong> record.",
+        ruleEscalationNotice: (currSp, nextSp) =>
+          `Rule Notification: If the issue date differs but the <strong>${currSp}</strong> level matches an existing record for the employee, it will automatically upgrade 1 level higher to <strong>${nextSp}</strong>.`,
         ruleSameDateNotice: "Notice: One person can only receive <strong>1 SP</strong> on the same issue date.",
         confirmClear: "Delete all history saved in browser and reset sequence number to 001?",
         clearedMsg: "Storage cleared. Letter sequence reset to 001.",
@@ -1079,15 +1087,15 @@
           "<strong>Level 4 - Employee Acknowledgment:</strong> Employee receives and signs SP 2."
         ],
         stepsSp3: [
-          "<strong>Level 1 - Requester (Direct Supervisor):</strong> Submits SP 3 after having SP 2.",
+          "<strong>Level 1 - Requester (Direct Supervisor):</strong> Submits SP 3 (maximum level; no further SP can be submitted).",
           "<strong>Level 2 - Reviewer (HRBP / Industrial Relations & Legal):</strong> Ensures industrial relations compliance.",
           "<strong>Level 3 - Final Approver (Relevant Director & Head of HR):</strong> Approves issuance of SP 3.",
-          "<strong>Level 4 - Exit / Stop Action:</strong> SP 3 history row includes the Exit/Stop button next to PDF."
+          "<strong>Level 4 - Exit / Stop Action:</strong> Click Berhenti to create a new exit letter (SP 3 row remains)."
         ],
         stepsBerhenti: [
-          "<strong>Level 1 - Processed from SP 3:</strong> Updated directly on the SP 3 row without creating a new row.",
+          "<strong>Level 1 - New Exit Letter:</strong> Created as a new row without removing or changing the existing SP 3 row.",
           "<strong>Level 2 - Exit Statement:</strong> Displays exit statement signed by Employee, Supervisor, and HRD.",
-          "<strong>Level 3 - History Archive:</strong> Only View and PDF actions are available (no Edit)."
+          "<strong>Level 3 - History Archive:</strong> View and PDF actions are available for the exit letter."
         ]
       }
     };
@@ -1196,8 +1204,9 @@
       };
     }
 
-    function generateNextLetterNumber() {
-      const { monthRoman, year } = getMonthYearFromDate(tanggalTerbitInput.value);
+    function generateNextLetterNumber(customDateStr) {
+      const targetDate = customDateStr || tanggalTerbitInput.value;
+      const { monthRoman, year } = getMonthYearFromDate(targetDate);
       const nextSeq = spHistory.length + 1;
       const paddedSeq = String(nextSeq).padStart(3, "0");
       return `${paddedSeq}/HRD-SP/${monthRoman}/${year}`;
@@ -1251,11 +1260,11 @@
       return false;
     }
 
-    function hasSp2Record(nik, nama, excludeId) {
+    function hasSp3Record(nik, nama, excludeId) {
       if (!nik.trim() && !nama.trim()) return false;
       return spHistory.some(item => {
         if (excludeId && item.id === excludeId) return false;
-        return isSameEmployee(item, nik, nama) && item.tingkat === "SP 2";
+        return isSameEmployee(item, nik, nama) && item.tingkat === "SP 3";
       });
     }
 
@@ -1266,6 +1275,25 @@
         if (excludeId && item.id === excludeId) return false;
         return isSameEmployee(item, nik, nama) && item.tanggalTerbit === tanggalTerbit;
       });
+    }
+
+    function hasSameLevelDifferentDate(nik, nama, tingkat, tanggalTerbit, excludeId) {
+      if (!SP_LEVELS.includes(tingkat) || !tanggalTerbit) return false;
+      return spHistory.some(item => {
+        if (excludeId && item.id === excludeId) return false;
+        return (
+          isSameEmployee(item, nik, nama) &&
+          item.tingkat === tingkat &&
+          item.tanggalTerbit !== tanggalTerbit
+        );
+      });
+    }
+
+    function getNextSpLevel(tingkat) {
+      const idx = SP_LEVELS.indexOf(tingkat);
+      if (idx === -1) return tingkat;
+      if (idx < SP_LEVELS.length - 1) return SP_LEVELS[idx + 1];
+      return "SP 3";
     }
 
     function showBanner(message, isError) {
@@ -1282,11 +1310,19 @@
       const excludeId = editRecordIdInput.value.trim();
 
       const notices = [];
-      if (tingkat === "SP 3" && (nama || nik) && !hasSp2Record(nik, nama, excludeId)) {
-        notices.push(t().ruleNeedSp2Notice);
-      }
-      if ((nama || nik) && tglTerbit && hasSameDateSpRecord(nik, nama, tglTerbit, excludeId)) {
-        notices.push(t().ruleSameDateNotice);
+      const alreadyHasSp3 = (nama || nik) && hasSp3Record(nik, nama, excludeId);
+
+      if (alreadyHasSp3 && (!excludeId || SP_LEVELS.includes(tingkat))) {
+        notices.push(t().ruleSp3BlockedNotice(escapeHtml(nama || nik)));
+      } else {
+        if ((nama || nik) && tglTerbit && hasSameDateSpRecord(nik, nama, tglTerbit, excludeId)) {
+          notices.push(t().ruleSameDateNotice);
+        } else if (!excludeId && (nama || nik) && tglTerbit && SP_LEVELS.includes(tingkat)) {
+          if (hasSameLevelDifferentDate(nik, nama, tingkat, tglTerbit, excludeId)) {
+            const nextSp = getNextSpLevel(tingkat);
+            notices.push(t().ruleEscalationNotice(tingkat, nextSp));
+          }
+        }
       }
 
       if (notices.length > 0) {
@@ -1365,7 +1401,7 @@
         document.getElementById("prevSpFooterNote").textContent =
           "If another violation occurs during the validity period or no improvement is made, the company may impose further disciplinary action in accordance with company regulations.";
         document.getElementById("prevResignStatement").innerHTML =
-          `The undersigned employee, with the details below, hereby declares <strong>exit / stopping work</strong> from the company effective from the issue date (<strong>${escapeHtml(tglTerbit)}</strong>) after being processed through SP 3 and the Exit/Stop button:`;
+          `The undersigned employee, with the details below, hereby declares <strong>exit / stopping work</strong> from the company effective from the issue date (<strong>${escapeHtml(tglTerbit)}</strong>) following SP 3:`;
         document.getElementById("prevResignClosing").textContent =
           "This exit statement is made truthfully and will be followed up with administrative settlement and handover of duties/assets according to company policy.";
       } else {
@@ -1374,7 +1410,7 @@
         document.getElementById("prevSpFooterNote").textContent =
           "Apabila dalam masa berlaku terjadi pelanggaran kembali atau tidak ada perbaikan, perusahaan dapat menjatuhkan sanksi lanjutan sesuai peraturan perusahaan yang berlaku.";
         document.getElementById("prevResignStatement").innerHTML =
-          `Yang bertanda tangan di bawah ini, karyawan dengan data berikut, menyatakan <strong>berhenti / keluar bekerja</strong> dari perusahaan terhitung sejak tanggal terbit (<strong>${escapeHtml(tglTerbit)}</strong>) setelah tercatat melalui proses SP 3 dan tombol Berhenti:`;
+          `Yang bertanda tangan di bawah ini, karyawan dengan data berikut, menyatakan <strong>berhenti / keluar bekerja</strong> dari perusahaan terhitung sejak tanggal terbit (<strong>${escapeHtml(tglTerbit)}</strong>) sebagai tindak lanjut SP 3:`;
         document.getElementById("prevResignClosing").textContent =
           "Pernyataan berhenti ini dibuat dengan sebenar-benarnya dan akan ditindaklanjuti dengan penyelesaian administrasi serta serah terima tugas/aset sesuai ketentuan perusahaan.";
       }
@@ -1455,9 +1491,7 @@
             item.tingkat === "SP 1" ? "badge-sp1" :
             item.tingkat === "SP 2" ? "badge-sp2" : "badge-sp3";
 
-          const editBtnHtml = isBerhenti
-            ? ""
-            : `<button type="button" class="btn-primary" style="padding:6px 10px; font-size:0.78rem;" onclick="editRecord('${escapeHtml(item.id)}')">${t().btnEdit}</button>`;
+          const editBtnHtml = `<button type="button" class="btn-primary" style="padding:6px 10px; font-size:0.78rem;" onclick="editRecord('${escapeHtml(item.id)}')">${t().btnEdit}</button>`;
 
           const berhentiBtnHtml = isSp3
             ? `<button type="button" class="btn-berhenti" style="padding:6px 10px; font-size:0.78rem;" onclick="setRecordBerhenti('${escapeHtml(item.id)}')">${t().btnBerhenti}</button>`
@@ -1508,7 +1542,6 @@
       document.getElementById("namaAtasan").value = found.atasan;
       document.getElementById("namaHr").value = found.hr;
 
-      // Khusus mode lihat pada record BERHENTI, tampilkan preview BERHENTI
       if (!isEditMode && found.tingkat === STATUS_BERHENTI) {
         tingkatSelect.value = STATUS_BERHENTI;
       }
@@ -1525,7 +1558,7 @@
 
     window.editRecord = function(id) {
       const found = spHistory.find(item => item.id === id);
-      if (!found || found.tingkat === STATUS_BERHENTI) return;
+      if (!found) return;
       populateFormFromRecord(found, true);
       showBanner(t().loadedMsg(found.noSurat, found.nama), false);
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1539,33 +1572,48 @@
     };
 
     window.setRecordBerhenti = function(id) {
-      const idx = spHistory.findIndex(item => item.id === id);
-      if (idx === -1) return;
-      const target = spHistory[idx];
-      if (target.tingkat !== "SP 3") return;
+      const sp3Record = spHistory.find(item => item.id === id);
+      if (!sp3Record || sp3Record.tingkat !== "SP 3") return;
 
-      const updated = {
-        ...target,
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const tglTerbitBerhenti = tanggalTerbitInput.value || todayIso;
+      const newSuratBerhenti = {
+        id: "BERHENTI-" + Date.now(),
+        refSp3Id: sp3Record.id,
+        noSurat: generateNextLetterNumber(tglTerbitBerhenti),
         tingkat: STATUS_BERHENTI,
-        perbaikan: target.perbaikan || (
+        nama: sp3Record.nama,
+        nik: sp3Record.nik,
+        jabatan: sp3Record.jabatan,
+        departemen: sp3Record.departemen,
+        tanggalKejadian: sp3Record.tanggalKejadian,
+        tanggalTerbit: tglTerbitBerhenti,
+        alasan: sp3Record.alasan,
+        kronologi: sp3Record.kronologi,
+        perbaikan: sp3Record.perbaikan || (
           currentLang === "en"
-            ? "Processed directly from SP 3; asset handover and final administrative settlement completed."
-            : "Diproses langsung dari SP 3; serah terima aset dan penyelesaian administrasi dilaksanakan sesuai ketentuan."
-        )
+            ? "New exit letter issued following SP 3; asset handover and administrative settlement required."
+            : "Surat berhenti baru diterbitkan sebagai tindak lanjut SP 3; serah terima aset dan administrasi wajib diselesaikan."
+        ),
+        atasan: sp3Record.atasan,
+        hr: sp3Record.hr
       };
 
-      spHistory[idx] = updated;
+      spHistory.unshift(newSuratBerhenti);
       saveHistory();
+      currentPage = 1;
       renderHistoryTable();
-      populateFormFromRecord(updated, false);
-      showBanner(t().berhentiMsg(updated.noSurat, updated.nama), false);
+      populateFormFromRecord(newSuratBerhenti, false);
+      noSuratInput.value = generateNextLetterNumber();
+      showBanner(t().berhentiBaruMsg(newSuratBerhenti.noSurat, sp3Record.noSurat, newSuratBerhenti.nama), false);
+      window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
-    function buildRecordFromForm(existingId) {
+    function buildRecordFromForm(existingId, finalTingkat, customNoSurat) {
       return {
         id: existingId || ("SP-" + Date.now()),
-        noSurat: noSuratInput.value.trim(),
-        tingkat: tingkatSelect.value,
+        noSurat: customNoSurat || noSuratInput.value.trim(),
+        tingkat: finalTingkat,
         nama: document.getElementById("namaKaryawan").value.trim(),
         nik: document.getElementById("nikKaryawan").value.trim(),
         jabatan: document.getElementById("jabatan").value.trim(),
@@ -1602,10 +1650,17 @@
     form.addEventListener("submit", function(e) {
       e.preventDefault();
       const existingId = editRecordIdInput.value.trim() || null;
-      const tingkat = tingkatSelect.value;
+      const requestedTingkat = tingkatSelect.value;
       const nama = document.getElementById("namaKaryawan").value.trim();
       const nik = document.getElementById("nikKaryawan").value.trim();
       const tglTerbit = tanggalTerbitInput.value;
+
+      // Jika sudah memiliki SP 3, tidak bisa diajukan SP kembali
+      if (hasSp3Record(nik, nama, existingId)) {
+        evaluateFormRules();
+        showBanner(t().sp3BlockedErr(nama || nik), true);
+        return;
+      }
 
       if (hasSameDateSpRecord(nik, nama, tglTerbit, existingId)) {
         evaluateFormRules();
@@ -1613,13 +1668,21 @@
         return;
       }
 
-      if (tingkat === "SP 3" && !hasSp2Record(nik, nama, existingId)) {
-        evaluateFormRules();
-        showBanner(t().needSp2Err(nama || nik), true);
-        return;
+      let finalTingkat = requestedTingkat;
+      let wasEscalated = false;
+
+      if (!existingId && SP_LEVELS.includes(requestedTingkat)) {
+        if (hasSameLevelDifferentDate(nik, nama, requestedTingkat, tglTerbit, existingId)) {
+          const nextLevel = getNextSpLevel(requestedTingkat);
+          if (nextLevel !== requestedTingkat) {
+            finalTingkat = nextLevel;
+            wasEscalated = true;
+          }
+        }
       }
 
-      const record = buildRecordFromForm(existingId);
+      const assignedNoSurat = existingId ? noSuratInput.value.trim() : generateNextLetterNumber(tglTerbit);
+      const record = buildRecordFromForm(existingId, finalTingkat, assignedNoSurat);
 
       if (existingId) {
         const idx = spHistory.findIndex(item => item.id === existingId);
@@ -1638,7 +1701,15 @@
         currentPage = 1;
         renderHistoryTable();
         clearFormInputs(true);
-        showBanner(t().savedMsg(record.tingkat, record.noSurat, record.nama), false);
+
+        if (wasEscalated) {
+          showBanner(
+            t().escalatedMsg(requestedTingkat, finalTingkat, record.noSurat, record.nama, formatTanggal(tglTerbit)),
+            false
+          );
+        } else {
+          showBanner(t().savedMsg(record.tingkat, record.noSurat, record.nama), false);
+        }
       }
     });
 
