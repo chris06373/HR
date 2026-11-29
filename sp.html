@@ -339,6 +339,22 @@
       margin-bottom: 14px;
     }
 
+    .surat-header.kop-berhenti {
+      border-bottom: 3px double #450a0a;
+      background: #fef2f2;
+      padding: 12px 10px 10px;
+      border-radius: 6px 6px 0 0;
+    }
+
+    .kop-kicker {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+      color: #7f1d1d;
+      margin-bottom: 2px;
+    }
+
     .surat-header h3 {
       font-size: 1.1rem;
       text-transform: uppercase;
@@ -539,6 +555,10 @@
         padding-bottom: 6px !important;
         margin-bottom: 8px !important;
       }
+      .surat-header.kop-berhenti {
+        background: #fff !important;
+        padding: 6px 6px 8px !important;
+      }
       .surat-header h3 {
         font-size: 0.98rem !important;
       }
@@ -575,18 +595,18 @@
 
     <div class="top-grid">
       <section class="card form-panel">
-        <h2 data-i18n="formTitle">Form Pengajuan Surat Peringatan</h2>
+        <h2 id="formHeading" data-i18n="formTitle">Form Pengajuan Surat Peringatan</h2>
         <form id="spForm">
           <input type="hidden" id="editRecordId" />
           <input type="hidden" id="editRecordStatus" />
           <div class="form-grid">
             <div class="form-group">
-              <label for="noSurat" data-i18n="lblNoSurat">Nomor Surat (Otomatis)</label>
+              <label for="noSurat" id="lblNoSuratEl" data-i18n="lblNoSurat">Nomor Surat (Otomatis)</label>
               <input type="text" id="noSurat" readonly />
             </div>
 
             <div class="form-group">
-              <label for="tingkatSp" data-i18n="lblTingkatSp">Tingkat SP</label>
+              <label for="tingkatSp" id="lblTingkatSpEl" data-i18n="lblTingkatSp">Tingkat SP</label>
               <select id="tingkatSp" required>
                 <option value="" data-i18n="optSelectTingkat">-- Pilih Tingkat SP --</option>
                 <option value="SP 1" data-i18n="optSp1">SP 1 (Pelanggaran Ringan - 6 Bulan)</option>
@@ -621,7 +641,7 @@
             </div>
 
             <div class="form-group">
-              <label for="tanggalTerbit" data-i18n="lblTglTerbit">Tanggal Terbit SP</label>
+              <label for="tanggalTerbit" id="lblTglTerbitEl" data-i18n="lblTglTerbit">Tanggal Terbit SP</label>
               <input type="date" id="tanggalTerbit" required />
             </div>
 
@@ -630,7 +650,7 @@
             </div>
 
             <div class="form-group full">
-              <label for="alasanPelanggaran" data-i18n="lblAlasan">Alasan Pelanggaran</label>
+              <label for="alasanPelanggaran" id="lblAlasanEl" data-i18n="lblAlasan">Alasan Pelanggaran</label>
               <select id="alasanPelanggaran" required>
                 <option value="" data-i18n="optSelectAlasan">-- Pilih Alasan Pelanggaran --</option>
                 <optgroup label="Kategori SP 1 - Kedisiplinan Ringan" data-i18n-label="grpSp1">
@@ -652,12 +672,12 @@
             </div>
 
             <div class="form-group full">
-              <label for="kronologi" data-i18n="lblKronologi">Kronologi &amp; Uraian Kejadian</label>
+              <label for="kronologi" id="lblKronologiEl" data-i18n="lblKronologi">Kronologi &amp; Uraian Kejadian</label>
               <textarea id="kronologi" data-i18n-placeholder="phKronologi" placeholder="Tuliskan kronologi kejadian secara jelas dan objektif..." required></textarea>
             </div>
 
             <div class="form-group full">
-              <label for="perbaikan" data-i18n="lblPerbaikan">Rencana Perbaikan (Corrective Action)</label>
+              <label for="perbaikan" id="lblPerbaikanEl" data-i18n="lblPerbaikan">Rencana Perbaikan (Corrective Action)</label>
               <textarea id="perbaikan" data-i18n-placeholder="phPerbaikan" placeholder="Tuliskan target atau tindakan perbaikan yang harus dipenuhi karyawan..." required></textarea>
             </div>
 
@@ -688,9 +708,10 @@
       </section>
 
       <section class="card">
-        <h2 data-i18n="previewTitle">Preview Draft Surat Peringatan</h2>
+        <h2 id="previewHeading" data-i18n="previewTitle">Preview Draft Surat Peringatan</h2>
         <div class="surat-sheet" id="suratPreview">
-          <div class="surat-header">
+          <div class="surat-header" id="suratKopHeader">
+            <div class="kop-kicker" id="kopKicker" style="display: none;">KOP SURAT PERNYATAAN BERHENTI</div>
             <h3 id="prevJudulSp">SURAT PERINGATAN</h3>
             <div class="surat-meta">
               <span data-i18n="prevNoLabel">Nomor</span>: <span id="prevNoSurat">-</span> &nbsp;|&nbsp;
@@ -738,7 +759,7 @@
 
           <div id="resignBody" style="display: none;">
             <p id="prevResignStatement">
-              Yang bertanda tangan di bawah ini, karyawan dengan data berikut, menyatakan <strong>berhenti / keluar bekerja</strong> dari perusahaan terhitung sejak tanggal terbit (<span id="prevResignTglTerbit">-</span>) setelah tercatat melalui proses SP 3:
+              Yang bertanda tangan di bawah ini, karyawan dengan data berikut, menyatakan <strong>berhenti bekerja</strong> dari perusahaan terhitung sejak tanggal efektif <strong id="prevResignTglTerbit">-</strong>:
             </p>
             <table class="info-table">
               <tr>
@@ -758,7 +779,7 @@
                 <td>: <span id="prevResignTglKejadian">-</span></td>
               </tr>
               <tr>
-                <td class="label-col" data-i18n="lblAlasan">Alasan Pelanggaran</td>
+                <td class="label-col" id="prevResignAlasanLabel">Keterangan / Dasar Berhenti</td>
                 <td>: <span id="prevResignAlasan">-</span></td>
               </tr>
             </table>
@@ -766,10 +787,10 @@
             <p><strong data-i18n="prevKronologiTitle">Uraian Kronologi:</strong></p>
             <p id="prevResignKronologi" style="margin-bottom: 10px;">-</p>
 
-            <p><strong data-i18n="prevResignNotesTitle">Pernyataan &amp; Catatan Penyelesaian:</strong></p>
+            <p><strong id="prevResignNotesTitle">Rencana Perbaikan &amp; Penyelesaian Berhenti:</strong></p>
             <p id="prevResignPerbaikan" style="margin-bottom: 10px; font-style: italic;">-</p>
             <p id="prevResignClosing" style="font-size: 0.84rem; color: #374151;">
-              Pernyataan berhenti ini dibuat dengan sebenar-benarnya dan akan ditindaklanjuti dengan penyelesaian administrasi serta serah terima tugas/aset sesuai ketentuan perusahaan.
+              Dengan ini karyawan menyatakan resmi berhenti bekerja dan bersedia menyelesaikan proses administrasi, serah terima pekerjaan, serta pengembalian aset perusahaan sesuai ketentuan yang berlaku.
             </p>
           </div>
 
@@ -850,8 +871,11 @@
         pageTitle: "Sistem Surat Peringatan (SP) Karyawan",
         homeBtn: "Home",
         formTitle: "Form Pengajuan Surat Peringatan",
+        formTitleBerhenti: "Form Pengajuan Surat Berhenti",
         lblNoSurat: "Nomor Surat (Otomatis)",
+        lblNoSuratBerhenti: "Nomor Surat Berhenti",
         lblTingkatSp: "Tingkat SP",
+        lblStatusBerhenti: "Status Dokumen",
         optSelectTingkat: "-- Pilih Tingkat SP --",
         optSp1: "SP 1 (Pelanggaran Ringan - 6 Bulan)",
         optSp2: "SP 2 (Pelanggaran Menengah / Ulangan SP 1 - 6 Bulan)",
@@ -867,7 +891,9 @@
         lblJabatanDept: "Jabatan / Departemen",
         lblTglKejadian: "Tanggal Kejadian",
         lblTglTerbit: "Tanggal Terbit SP",
+        lblTglBerhenti: "Tanggal Efektif Berhenti",
         lblAlasan: "Alasan Pelanggaran",
+        lblAlasanBerhenti: "Keterangan / Dasar Berhenti",
         optSelectAlasan: "-- Pilih Alasan Pelanggaran --",
         grpSp1: "Kategori SP 1 - Kedisiplinan Ringan",
         grpSp2: "Kategori SP 2 - Pelanggaran Menengah / Pengulangan SP 1",
@@ -882,9 +908,13 @@
         alasanSp3_2: "Mangkir 5 hari kerja atau lebih tanpa keterangan",
         alasanSp3_3: "Pelanggaran berat / penyalahgunaan wewenang / data",
         lblKronologi: "Kronologi & Uraian Kejadian",
+        lblKronologiBerhenti: "Kronologi & Uraian Kejadian (Surat Berhenti)",
         phKronologi: "Tuliskan kronologi kejadian secara jelas dan objektif...",
+        phKronologiBerhenti: "Tuliskan kronologi atau uraian kondisi berhenti karyawan...",
         lblPerbaikan: "Rencana Perbaikan (Corrective Action)",
+        lblPerbaikanBerhenti: "Rencana Perbaikan (Corrective Action) / Penyelesaian Berhenti",
         phPerbaikan: "Tuliskan target atau tindakan perbaikan yang harus dipenuhi karyawan...",
+        phPerbaikanBerhenti: "Tuliskan rencana perbaikan / penyelesaian serah terima dan administrasi berhenti...",
         lblAtasan: "Atasan Langsung (Pengaju)",
         phAtasan: "Nama & jabatan atasan langsung",
         lblHr: "Pejabat HR (Approver)",
@@ -895,12 +925,14 @@
         btnReset: "Reset Form",
         btnClear: "Clear Storage",
         previewTitle: "Preview Draft Surat Peringatan",
+        previewTitleBerhenti: "Preview Surat Pernyataan Berhenti",
+        kopKickerBerhenti: "KOP SURAT PERNYATAAN BERHENTI • ADMINISTRASI KEPEGAWAIAN",
         prevNoLabel: "Nomor",
         prevStatusLabel: "Status",
         prevSpIntro: "Diberikan kepada karyawan berikut:",
         prevKronologiTitle: "Uraian Kronologi:",
         prevPerbaikanTitle: "Ketentuan & Rencana Perbaikan:",
-        prevResignNotesTitle: "Pernyataan & Catatan Penyelesaian:",
+        prevResignNotesTitle: "Rencana Perbaikan & Penyelesaian Berhenti:",
         ttdPreparedBy: "Diajukan Oleh,",
         ttdRoleAtasan: "Atasan Langsung",
         ttdApprovedBy: "Disetujui Oleh,",
@@ -976,17 +1008,20 @@
           "<strong>Level 4 - Tindak Lanjut Berhenti:</strong> Klik tombol Berhenti untuk membuat surat berhenti baru (baris SP 3 tetap ada)."
         ],
         stepsBerhenti: [
-          "<strong>Level 1 - Surat Berhenti Baru:</strong> Dibuat sebagai baris baru tanpa menghapus atau mengubah baris SP 3 yang ada.",
-          "<strong>Level 2 - Pernyataan Berhenti:</strong> Menampilkan pernyataan berhenti dengan tanda tangan Karyawan, Atasan, dan HRD.",
-          "<strong>Level 3 - Arsip Histori:</strong> Tersedia tombol Lihat, Edit (kronologi & rencana perbaikan), dan PDF."
+          "<strong>Level 1 - Pernyataan Berhenti:</strong> Dokumen menyatakan berhenti bekerja efektif sejak tanggal yang ditetapkan.",
+          "<strong>Level 2 - Penyesuaian Narasi & Perbaikan:</strong> Kronologi dan rencana perbaikan dapat diperbarui sesuai kebutuhan.",
+          "<strong>Level 3 - Persetujuan & Arsip:</strong> Disetujui oleh HRD & Manajemen serta dapat dilihat atau dicetak PDF."
         ]
       },
       en: {
         pageTitle: "Employee Warning Letter (SP) System",
         homeBtn: "Home",
         formTitle: "Warning Letter Submission Form",
+        formTitleBerhenti: "Exit Letter Submission Form",
         lblNoSurat: "Letter Number (Auto)",
+        lblNoSuratBerhenti: "Exit Letter Number",
         lblTingkatSp: "Warning Level (SP)",
+        lblStatusBerhenti: "Document Status",
         optSelectTingkat: "-- Select Warning Level --",
         optSp1: "SP 1 (Minor Violation - 6 Months)",
         optSp2: "SP 2 (Moderate Violation / Repeat SP 1 - 6 Months)",
@@ -1002,7 +1037,9 @@
         lblJabatanDept: "Title / Department",
         lblTglKejadian: "Incident Date",
         lblTglTerbit: "Issue Date",
+        lblTglBerhenti: "Effective Exit Date",
         lblAlasan: "Violation Reason",
+        lblAlasanBerhenti: "Exit Notes / Basis",
         optSelectAlasan: "-- Select Violation Reason --",
         grpSp1: "Category SP 1 - Minor Discipline",
         grpSp2: "Category SP 2 - Moderate / Repeat SP 1",
@@ -1017,9 +1054,13 @@
         alasanSp3_2: "Unexcused absence for 5 working days or more",
         alasanSp3_3: "Severe misconduct, abuse of authority, or data breach",
         lblKronologi: "Chronology & Incident Description",
+        lblKronologiBerhenti: "Chronology & Incident Description (Exit Letter)",
         phKronologi: "Write a clear and objective chronology of the incident...",
+        phKronologiBerhenti: "Write the chronology or description of the employee's exit...",
         lblPerbaikan: "Corrective Action Plan",
+        lblPerbaikanBerhenti: "Corrective Action Plan / Exit Settlement",
         phPerbaikan: "Write improvement targets or corrective actions required...",
+        phPerbaikanBerhenti: "Write corrective action or handover and exit settlement notes...",
         lblAtasan: "Direct Supervisor (Requester)",
         phAtasan: "Direct supervisor name & title",
         lblHr: "HR Officer (Approver)",
@@ -1030,12 +1071,14 @@
         btnReset: "Reset Form",
         btnClear: "Clear Storage",
         previewTitle: "Warning Letter Draft Preview",
+        previewTitleBerhenti: "Employee Exit Letter Preview",
+        kopKickerBerhenti: "EMPLOYEE EXIT STATEMENT LETTERHEAD • HR ADMINISTRATION",
         prevNoLabel: "Number",
         prevStatusLabel: "Status",
         prevSpIntro: "Issued to the following employee:",
         prevKronologiTitle: "Incident Chronology:",
         prevPerbaikanTitle: "Terms & Corrective Action Plan:",
-        prevResignNotesTitle: "Exit Statement & Settlement Notes:",
+        prevResignNotesTitle: "Corrective Action & Exit Settlement:",
         ttdPreparedBy: "Submitted By,",
         ttdRoleAtasan: "Direct Supervisor",
         ttdApprovedBy: "Approved By,",
@@ -1111,9 +1154,9 @@
           "<strong>Level 4 - Exit / Stop Action:</strong> Click Berhenti to create a new exit letter (SP 3 row remains)."
         ],
         stepsBerhenti: [
-          "<strong>Level 1 - New Exit Letter:</strong> Created as a new row without removing or changing the existing SP 3 row.",
-          "<strong>Level 2 - Exit Statement:</strong> Displays exit statement signed by Employee, Supervisor, and HRD.",
-          "<strong>Level 3 - History Archive:</strong> View, Edit (chronology & corrective action), and PDF actions are available."
+          "<strong>Level 1 - Exit Statement:</strong> States that the employee stops working effective from the specified date.",
+          "<strong>Level 2 - Narrative & Action Update:</strong> Chronology and corrective action can be updated as needed.",
+          "<strong>Level 3 - Approval & Archive:</strong> Approved by HRD & Management with View and PDF actions."
         ]
       }
     };
@@ -1121,6 +1164,10 @@
     let currentLang = localStorage.getItem(LANG_KEY) || "id";
 
     const form = document.getElementById("spForm");
+    const formHeading = document.getElementById("formHeading");
+    const previewHeading = document.getElementById("previewHeading");
+    const suratKopHeader = document.getElementById("suratKopHeader");
+    const kopKicker = document.getElementById("kopKicker");
     const editRecordIdInput = document.getElementById("editRecordId");
     const editRecordStatusInput = document.getElementById("editRecordStatus");
     const noSuratInput = document.getElementById("noSurat");
@@ -1205,6 +1252,20 @@
           el.label = t()[key];
         }
       });
+    }
+
+    function syncFormContextForBerhenti(isBerhentiMode) {
+      document.getElementById("lblNoSuratEl").textContent = isBerhentiMode ? t().lblNoSuratBerhenti : t().lblNoSurat;
+      document.getElementById("lblTingkatSpEl").textContent = isBerhentiMode ? t().lblStatusBerhenti : t().lblTingkatSp;
+      document.getElementById("lblTglTerbitEl").textContent = isBerhentiMode ? t().lblTglBerhenti : t().lblTglTerbit;
+      document.getElementById("lblAlasanEl").textContent = isBerhentiMode ? t().lblAlasanBerhenti : t().lblAlasan;
+      document.getElementById("lblKronologiEl").textContent = isBerhentiMode ? t().lblKronologiBerhenti : t().lblKronologi;
+      document.getElementById("lblPerbaikanEl").textContent = isBerhentiMode ? t().lblPerbaikanBerhenti : t().lblPerbaikan;
+
+      kronologiTextarea.placeholder = isBerhentiMode ? t().phKronologiBerhenti : t().phKronologi;
+      perbaikanTextarea.placeholder = isBerhentiMode ? t().phPerbaikanBerhenti : t().phPerbaikan;
+      formHeading.textContent = isBerhentiMode ? t().formTitleBerhenti : t().formTitle;
+      previewHeading.textContent = isBerhentiMode ? t().previewTitleBerhenti : t().previewTitle;
     }
 
     window.setLanguage = function(lang) {
@@ -1421,6 +1482,8 @@
       const isEditingBerhenti = Boolean(editRecordIdInput.value.trim()) && editRecordStatusInput.value === STATUS_BERHENTI;
       const tingkat = isEditingBerhenti ? STATUS_BERHENTI : tingkatSelect.value;
       const isBerhenti = tingkat === STATUS_BERHENTI;
+      syncFormContextForBerhenti(isBerhenti);
+
       const noSurat = noSuratInput.value.trim() || "-";
       const nama = namaKaryawanInput.value.trim() || "-";
       const nik = nikKaryawanInput.value.trim() || "-";
@@ -1435,6 +1498,10 @@
       const perbaikan = perbaikanTextarea.value.trim() || "-";
       const atasan = namaAtasanInput.value.trim() || "-";
       const hr = namaHrInput.value.trim() || "-";
+
+      suratKopHeader.classList.toggle("kop-berhenti", isBerhenti);
+      kopKicker.style.display = isBerhenti ? "block" : "none";
+      kopKicker.textContent = t().kopKickerBerhenti;
 
       document.getElementById("prevJudulSp").textContent = isBerhenti
         ? (currentLang === "en" ? "EMPLOYEE EXIT STATEMENT LETTER" : "SURAT PERNYATAAN BERHENTI KARYAWAN")
@@ -1462,24 +1529,27 @@
       document.getElementById("spBody").style.display = isBerhenti ? "none" : "block";
       document.getElementById("resignBody").style.display = isBerhenti ? "block" : "none";
 
+      document.getElementById("prevResignAlasanLabel").textContent = t().lblAlasanBerhenti;
+      document.getElementById("prevResignNotesTitle").textContent = t().prevResignNotesTitle;
+
       if (currentLang === "en") {
         document.getElementById("prevSpClauseText").innerHTML =
           `This Warning Letter is valid for <strong>6 (six) months</strong> from the issue date (<strong>${escapeHtml(tglTerbit)}</strong>) until <strong>${escapeHtml(tglBerakhir6Bln)}</strong>. During the validity period, the employee must complete the following corrective actions:`;
         document.getElementById("prevSpFooterNote").textContent =
           "If another violation occurs during the validity period or no improvement is made, the company may impose further disciplinary action in accordance with company regulations.";
         document.getElementById("prevResignStatement").innerHTML =
-          `The undersigned employee, with the details below, hereby declares <strong>exit / stopping work</strong> from the company effective from the issue date (<strong>${escapeHtml(tglTerbit)}</strong>) following SP 3:`;
+          `The undersigned employee, with the details below, hereby declares <strong>exit from work</strong> with the company effective from <strong>${escapeHtml(tglTerbit)}</strong>:`;
         document.getElementById("prevResignClosing").textContent =
-          "This exit statement is made truthfully and will be followed up with administrative settlement and handover of duties/assets according to company policy.";
+          "This letter states that the employee stops working and will complete administrative settlement, handover of duties, and return of company assets in accordance with applicable rules.";
       } else {
         document.getElementById("prevSpClauseText").innerHTML =
           `Surat Peringatan ini berlaku selama <strong>6 (enam) bulan</strong> sejak tanggal terbit (<strong>${escapeHtml(tglTerbit)}</strong>) sampai dengan tanggal <strong>${escapeHtml(tglBerakhir6Bln)}</strong>. Selama masa berlaku, karyawan wajib menjalankan tindakan perbaikan berikut:`;
         document.getElementById("prevSpFooterNote").textContent =
           "Apabila dalam masa berlaku terjadi pelanggaran kembali atau tidak ada perbaikan, perusahaan dapat menjatuhkan sanksi lanjutan sesuai peraturan perusahaan yang berlaku.";
         document.getElementById("prevResignStatement").innerHTML =
-          `Yang bertanda tangan di bawah ini, karyawan dengan data berikut, menyatakan <strong>berhenti / keluar bekerja</strong> dari perusahaan terhitung sejak tanggal terbit (<strong>${escapeHtml(tglTerbit)}</strong>) sebagai tindak lanjut SP 3:`;
+          `Yang bertanda tangan di bawah ini, karyawan dengan data berikut, menyatakan <strong>berhenti bekerja</strong> dari perusahaan terhitung sejak tanggal efektif <strong>${escapeHtml(tglTerbit)}</strong>:`;
         document.getElementById("prevResignClosing").textContent =
-          "Pernyataan berhenti ini dibuat dengan sebenar-benarnya dan akan ditindaklanjuti dengan penyelesaian administrasi serta serah terima tugas/aset sesuai ketentuan perusahaan.";
+          "Dengan ini karyawan menyatakan resmi berhenti bekerja dan bersedia menyelesaikan proses administrasi, serah terima pekerjaan, serta pengembalian aset perusahaan sesuai ketentuan yang berlaku.";
       }
 
       document.getElementById("prevNama").textContent = nama;
@@ -1676,8 +1746,8 @@
         kronologi: sp3Record.kronologi,
         perbaikan: sp3Record.perbaikan || (
           currentLang === "en"
-            ? "New exit letter issued following SP 3; asset handover and administrative settlement required."
-            : "Surat berhenti baru diterbitkan sebagai tindak lanjut SP 3; serah terima aset dan administrasi wajib diselesaikan."
+            ? "Exit letter issued; asset handover and administrative settlement required."
+            : "Surat berhenti diterbitkan; serah terima aset dan penyelesaian administrasi wajib dilengkapi."
         ),
         atasan: sp3Record.atasan,
         hr: sp3Record.hr
