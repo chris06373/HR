@@ -115,29 +115,6 @@
       border-bottom: 2px solid var(--accent-bg);
     }
 
-    .preview-card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-      padding-bottom: 8px;
-      border-bottom: 2px solid var(--accent-bg);
-    }
-
-    .preview-card-header h2 {
-      margin-bottom: 0;
-      padding-bottom: 0;
-      border-bottom: none;
-    }
-
-    .doc-toolbar {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
     .form-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -330,11 +307,6 @@
       color: #fff;
     }
 
-    .btn-template {
-      background: #0369a1;
-      color: #fff;
-    }
-
     .btn-excel {
       background: #15803d;
       color: #fff;
@@ -505,7 +477,7 @@
       width: 100%;
       border-collapse: collapse;
       font-size: 0.85rem;
-      min-width: 960px;
+      min-width: 880px;
     }
 
     table.history-table th {
@@ -563,66 +535,6 @@
       padding: 0 6px;
     }
 
-    .pdf-modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.65);
-      z-index: 999;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-    }
-
-    .pdf-modal-backdrop.open {
-      display: flex;
-    }
-
-    .pdf-modal {
-      background: #fff;
-      border-radius: 10px;
-      width: 100%;
-      max-width: 860px;
-      max-height: 92vh;
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
-      overflow: hidden;
-    }
-
-    .pdf-modal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 14px 18px;
-      background: #f8fafc;
-      border-bottom: 1px solid #e2e8f0;
-      flex-wrap: wrap;
-    }
-
-    .pdf-modal-title {
-      font-weight: 700;
-      font-size: 0.98rem;
-      color: var(--primary);
-    }
-
-    .pdf-modal-body {
-      padding: 20px;
-      overflow-y: auto;
-      background: #e2e8f0;
-    }
-
-    .pdf-a4-page {
-      background: #fff;
-      width: 100%;
-      max-width: 210mm;
-      margin: 0 auto;
-      padding: 18mm 16mm;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
-      border-radius: 4px;
-    }
-
     @page {
       size: A4 portrait;
       margin: 10mm;
@@ -638,9 +550,7 @@
       }
       .page-header,
       .form-panel,
-      .history-section,
-      .doc-toolbar,
-      .pdf-modal-backdrop {
+      .history-section {
         display: none !important;
       }
       .container {
@@ -658,7 +568,7 @@
         padding: 0 !important;
         margin: 0 !important;
       }
-      .preview-card-header {
+      .card > h2 {
         display: none !important;
       }
       .surat-sheet {
@@ -854,15 +764,7 @@
       </section>
 
       <section class="card">
-        <div class="preview-card-header">
-          <h2 id="previewHeading" data-i18n="previewTitle">Preview Draft Surat Peringatan</h2>
-          <div class="doc-toolbar">
-            <button type="button" class="btn-primary" style="padding:7px 11px; font-size:0.8rem;" id="openPdfBtn" data-i18n="btnOpenPdf">Buka PDF</button>
-            <button type="button" class="btn-pdf" style="padding:7px 11px; font-size:0.8rem;" id="printDocBtn" data-i18n="btnPrint">Print</button>
-            <button type="button" class="btn-template" style="padding:7px 11px; font-size:0.8rem;" id="downloadTemplateBtn" data-i18n="btnDownloadTemplate">Download Template</button>
-          </div>
-        </div>
-
+        <h2 id="previewHeading" data-i18n="previewTitle">Preview Draft Surat Peringatan</h2>
         <div class="surat-sheet" id="suratPreview">
           <div class="surat-header" id="suratKopHeader">
             <div class="kop-kicker" id="kopKicker" style="display: none;">SURAT KETERANGAN &amp; PERNYATAAN BERHENTI KERJA</div>
@@ -995,11 +897,7 @@
             <option value="10" data-i18n="optPage10">10 baris / hal</option>
             <option value="20" data-i18n="optPage20">20 baris / hal</option>
           </select>
-          <button type="button" class="btn-primary" style="padding: 8px 12px; font-size: 0.82rem;" id="historyOpenPdfBtn" data-i18n="btnOpenPdf">Buka PDF</button>
-          <button type="button" class="btn-pdf" style="padding: 8px 12px; font-size: 0.82rem;" id="historyPrintBtn" data-i18n="btnPrint">Print</button>
-          <button type="button" class="btn-template" style="padding: 8px 12px; font-size: 0.82rem;" id="historyDownloadTemplateBtn" data-i18n="btnDownloadTemplate">Download Template</button>
-          <button type="button" class="btn-template" style="padding: 8px 12px; font-size: 0.82rem;" id="downloadBlankTemplateBtn" data-i18n="btnDownloadBlankTemplate">Download Template Kosong</button>
-          <button type="button" class="btn-excel" style="padding: 8px 12px; font-size: 0.82rem;" id="downloadExcelBtn" data-i18n="btnExcel">Download Excel</button>
+          <button type="button" class="btn-excel" id="downloadExcelBtn" data-i18n="btnExcel">Download Excel</button>
         </div>
       </div>
 
@@ -1030,22 +928,6 @@
       </div>
     </section>
   </main>
-
-  <div class="pdf-modal-backdrop" id="pdfModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="pdfModalTitle">
-    <div class="pdf-modal">
-      <div class="pdf-modal-header">
-        <span class="pdf-modal-title" id="pdfModalTitle" data-i18n="pdfModalTitle">Pratinjau Dokumen PDF (A4)</span>
-        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <button type="button" class="btn-primary" style="padding: 7px 12px; font-size: 0.82rem;" id="openNewTabPdfBtn" data-i18n="btnOpenPdfTab">Buka di Tab Baru</button>
-          <button type="button" class="btn-pdf" style="padding: 7px 12px; font-size: 0.82rem;" id="modalPrintPdfBtn" data-i18n="btnPrintSavePdf">Print / Simpan PDF</button>
-          <button type="button" class="btn-secondary" style="padding: 7px 12px; font-size: 0.82rem;" id="closePdfModalBtn" data-i18n="btnClose">Tutup</button>
-        </div>
-      </div>
-      <div class="pdf-modal-body">
-        <div class="pdf-a4-page" id="pdfModalContent"></div>
-      </div>
-    </div>
-  </div>
 
   <script>
     const STORAGE_KEY = "hris_sp_history_v1";
@@ -1119,14 +1001,6 @@
         btnBerhenti: "Berhenti",
         btnReset: "Reset Form",
         btnClear: "Clear Storage",
-        btnOpenPdf: "Buka PDF",
-        btnPrint: "Print",
-        btnDownloadTemplate: "Download Template",
-        btnDownloadBlankTemplate: "Download Template Kosong",
-        pdfModalTitle: "Pratinjau Dokumen PDF (A4)",
-        btnOpenPdfTab: "Buka di Tab Baru",
-        btnPrintSavePdf: "Print / Simpan PDF",
-        btnClose: "Tutup",
         previewTitle: "Preview Draft Surat Peringatan",
         previewTitleBerhenti: "Preview Surat Berhenti Kerja Karyawan",
         kopKickerBerhenti: "ADMINISTRASI KEPEGAWAIAN • DOKUMEN OFFBOARDING RESMI",
@@ -1164,8 +1038,6 @@
         btnLihat: "Lihat",
         btnEdit: "Edit",
         btnRowPdf: "PDF",
-        btnRowPrint: "Print",
-        btnRowTemplate: "Template",
         emptyNoData: "Belum ada data histori Surat Peringatan tersimpan.",
         emptyNoMatch: "Tidak ada data yang cocok dengan kata kunci pencarian.",
         savedMsg: (tingkat, noSurat, nama) => `Data ${tingkat} (${noSurat}) untuk ${nama} tersimpan di local storage.`,
@@ -1191,14 +1063,12 @@
         confirmClear: "Hapus seluruh histori tersimpan di browser dan reset nomor urut ke 001?",
         clearedMsg: "Storage berhasil dibersihkan. Nomor surat kembali ke urutan 001.",
         noExcelData: "Tidak ada data histori untuk diunduh.",
-        templateDownloadedMsg: (filename) => `Template dokumen "${filename}" berhasil diunduh.`,
-        popupBlockedErr: "Pop-up diblokir browser. Gunakan tombol Print / Simpan PDF pada jendela pratinjau.",
         summaryText: (start, end, filtered, total) => `Menampilkan ${start}–${end} dari ${filtered} data (Total histori: ${total})`,
         pageText: (curr, total) => `Hal ${curr} / ${total}`,
         approverSp1: "Dept. Head & HR Manager",
         approverSp2: "Div. Head & HR Manager",
         approverSp3: "Director & Head of HR",
-        approverBerhenti: "HRD & Management",
+        approverBerhenti: "HRD & Manajemen",
         approverDefault: "Approver",
         stepsDefault: ["Pilih <strong>Tingkat SP</strong> pada formulir untuk melihat jenjang persetujuan yang berlaku."],
         stepsSp1: [
@@ -1290,14 +1160,6 @@
         btnBerhenti: "Berhenti",
         btnReset: "Reset Form",
         btnClear: "Clear Storage",
-        btnOpenPdf: "Open PDF",
-        btnPrint: "Print",
-        btnDownloadTemplate: "Download Template",
-        btnDownloadBlankTemplate: "Download Blank Template",
-        pdfModalTitle: "PDF Document Preview (A4)",
-        btnOpenPdfTab: "Open in New Tab",
-        btnPrintSavePdf: "Print / Save PDF",
-        btnClose: "Close",
         previewTitle: "Warning Letter Draft Preview",
         previewTitleBerhenti: "Employee Exit Letter Preview",
         kopKickerBerhenti: "HR ADMINISTRATION • OFFICIAL OFFBOARDING DOCUMENT",
@@ -1335,8 +1197,6 @@
         btnLihat: "View",
         btnEdit: "Edit",
         btnRowPdf: "PDF",
-        btnRowPrint: "Print",
-        btnRowTemplate: "Template",
         emptyNoData: "No warning letter history records saved yet.",
         emptyNoMatch: "No records match your search keyword.",
         savedMsg: (tingkat, noSurat, nama) => `${tingkat} (${noSurat}) for ${nama} saved to local storage.`,
@@ -1362,8 +1222,6 @@
         confirmClear: "Delete all history saved in browser and reset sequence number to 001?",
         clearedMsg: "Storage cleared. Letter sequence reset to 001.",
         noExcelData: "No history data available to download.",
-        templateDownloadedMsg: (filename) => `Document template "${filename}" downloaded successfully.`,
-        popupBlockedErr: "Pop-up was blocked by browser. Use Print / Save PDF in the preview modal.",
         summaryText: (start, end, filtered, total) => `Showing ${start}–${end} of ${filtered} records (Total history: ${total})`,
         pageText: (curr, total) => `Page ${curr} / ${total}`,
         approverSp1: "Dept. Head & HR Manager",
@@ -1403,7 +1261,6 @@
     const form = document.getElementById("spForm");
     const formHeading = document.getElementById("formHeading");
     const previewHeading = document.getElementById("previewHeading");
-    const suratPreviewEl = document.getElementById("suratPreview");
     const suratKopHeader = document.getElementById("suratKopHeader");
     const kopKicker = document.getElementById("kopKicker");
     const editRecordIdInput = document.getElementById("editRecordId");
@@ -1438,18 +1295,6 @@
     const statusBanner = document.getElementById("statusBanner");
     const resetFormBtn = document.getElementById("resetFormBtn");
     const clearStorageBtn = document.getElementById("clearStorageBtn");
-    const openPdfBtn = document.getElementById("openPdfBtn");
-    const printDocBtn = document.getElementById("printDocBtn");
-    const downloadTemplateBtn = document.getElementById("downloadTemplateBtn");
-    const historyOpenPdfBtn = document.getElementById("historyOpenPdfBtn");
-    const historyPrintBtn = document.getElementById("historyPrintBtn");
-    const historyDownloadTemplateBtn = document.getElementById("historyDownloadTemplateBtn");
-    const downloadBlankTemplateBtn = document.getElementById("downloadBlankTemplateBtn");
-    const pdfModalBackdrop = document.getElementById("pdfModalBackdrop");
-    const pdfModalContent = document.getElementById("pdfModalContent");
-    const closePdfModalBtn = document.getElementById("closePdfModalBtn");
-    const openNewTabPdfBtn = document.getElementById("openNewTabPdfBtn");
-    const modalPrintPdfBtn = document.getElementById("modalPrintPdfBtn");
     const searchInput = document.getElementById("searchInput");
     const pageSizeSelect = document.getElementById("pageSizeSelect");
     const downloadExcelBtn = document.getElementById("downloadExcelBtn");
@@ -1869,255 +1714,6 @@
       evaluateFormRules();
     }
 
-    function buildPrintableDocumentHtml(docBodyHtml, titleText) {
-      return `<!DOCTYPE html>
-<html lang="${currentLang}">
-<head>
-  <meta charset="UTF-8" />
-  <title>${escapeHtml(titleText)}</title>
-  <style>
-    @page { size: A4 portrait; margin: 14mm; }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif; }
-    body { background: #ffffff; color: #1f2937; line-height: 1.5; padding: 12px; font-size: 0.9rem; }
-    .surat-sheet { border: 1px solid #cbd5e1; padding: 20px; border-radius: 6px; background: #fff; }
-    .surat-header { text-align: center; border-bottom: 2px solid #111827; padding-bottom: 10px; margin-bottom: 14px; }
-    .surat-header.kop-berhenti { border-bottom: 2px solid #1e3a8a; background: #f8fafc; padding: 12px 10px 10px; }
-    .kop-kicker { font-size: 0.72rem; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; color: #1e3a8a; margin-bottom: 3px; }
-    .surat-header h3 { font-size: 1.12rem; text-transform: uppercase; letter-spacing: 0.4px; }
-    .surat-meta { font-size: 0.82rem; color: #4b5563; margin-top: 4px; }
-    .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; background: #e5e7eb; color: #111827; }
-    .info-table { width: 100%; border-collapse: collapse; margin: 10px 0 12px; font-size: 0.88rem; }
-    .info-table td { padding: 4px 6px; vertical-align: top; }
-    .info-table td.label-col { width: 190px; font-weight: 600; color: #374151; }
-    .checklist-table { width: 100%; border-collapse: collapse; margin: 10px 0 12px; font-size: 0.86rem; }
-    .checklist-table th, .checklist-table td { border: 1px solid #cbd5e1; padding: 7px 9px; text-align: left; vertical-align: top; }
-    .checklist-table th { background: #f1f5f9; color: #1e293b; width: 34%; }
-    .ttd-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 22px; text-align: center; font-size: 0.84rem; }
-    .ttd-box { border: 1px dashed #94a3b8; border-radius: 6px; padding: 10px 8px; }
-    .ttd-role { font-weight: 600; margin-bottom: 40px; }
-    .ttd-name { font-weight: 700; text-decoration: underline; }
-    .no-print { margin-bottom: 12px; text-align: right; }
-    @media print { .no-print { display: none; } body { padding: 0; } }
-  </style>
-</head>
-<body>
-  <div class="no-print">
-    <button onclick="window.print()" style="padding:8px 14px;background:#1e3a8a;color:#fff;border:none;border-radius:5px;font-weight:600;cursor:pointer;">Print / Save as PDF</button>
-  </div>
-  ${docBodyHtml}
-</body>
-</html>`;
-    }
-
-    function openPdfModal() {
-      syncPreview();
-      pdfModalContent.innerHTML = suratPreviewEl.outerHTML;
-      pdfModalBackdrop.classList.add("open");
-    }
-
-    function closePdfModal() {
-      pdfModalBackdrop.classList.remove("open");
-    }
-
-    function openPdfInNewTab() {
-      syncPreview();
-      const docTitle = document.getElementById("prevJudulSp").textContent.trim();
-      const html = buildPrintableDocumentHtml(suratPreviewEl.outerHTML, docTitle);
-      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const win = window.open(url, "_blank", "noopener,noreferrer");
-      if (!win) {
-        showBanner(t().popupBlockedErr, true);
-      }
-      setTimeout(() => URL.revokeObjectURL(url), 15000);
-    }
-
-    function buildRecordDocHtml(rec, blankMode) {
-      const isBerhenti = blankMode ? false : (rec.tingkat === STATUS_BERHENTI);
-      const noSurat = blankMode ? "___/HRD-SP/___/2026" : (rec.noSurat || "-");
-      const nama = blankMode ? "________________________" : (rec.nama || "-");
-      const nik = blankMode ? "________________________" : (rec.nik || "-");
-      const jabatan = blankMode ? "________________________" : (rec.jabatan || "-");
-      const dept = blankMode ? "________________________" : (rec.departemen || "-");
-      const tglKejadian = blankMode ? "____ / ____ / 2026" : formatTanggal(rec.tanggalKejadian);
-      const tglTerbitRaw = blankMode ? "" : rec.tanggalTerbit;
-      const tglTerbit = blankMode ? "____ / ____ / 2026" : formatTanggal(tglTerbitRaw);
-      const tglBerakhir = blankMode ? "____ / ____ / 2026" : getSixMonthsEndDateFormatted(tglTerbitRaw);
-      const alasan = blankMode ? "________________________________________" : (rec.alasan || "-");
-      const kronologi = blankMode
-        ? "1. ____________________________________________________\n2. ____________________________________________________"
-        : (rec.kronologi || "-");
-      const perbaikan = blankMode
-        ? "1. ____________________________________________________\n2. ____________________________________________________"
-        : (rec.perbaikan || "-");
-      const jenisBerhenti = blankMode ? "________________________" : (rec.jenisBerhenti || "-");
-      const serahTerima = blankMode ? "________________________________________" : (rec.serahTerimaTugas || "-");
-      const aset = blankMode ? "________________________________________" : (rec.pengembalianAset || "-");
-      const hak = blankMode ? "________________________________________" : (rec.penyelesaianHak || "-");
-      const atasan = blankMode ? "( ____________________ )" : (rec.atasan || "-");
-      const hr = blankMode ? "( ____________________ )" : (rec.hr || "-");
-
-      const title = blankMode
-        ? (currentLang === "en" ? "TEMPLATE - EMPLOYEE WARNING LETTER (SP)" : "TEMPLATE - SURAT PERINGATAN KARYAWAN (SP)")
-        : isBerhenti
-          ? (currentLang === "en" ? "EMPLOYEE EMPLOYMENT EXIT LETTER" : "SURAT KETERANGAN BERHENTI KERJA")
-          : (currentLang === "en" ? `WARNING LETTER (${rec.tingkat || "SP"})` : `SURAT PERINGATAN (${rec.tingkat || "SP"})`);
-
-      if (isBerhenti) {
-        return `<div class="surat-sheet">
-          <div class="surat-header kop-berhenti">
-            <div class="kop-kicker">${escapeHtml(t().kopKickerBerhenti)}</div>
-            <h3>${escapeHtml(title)}</h3>
-            <div class="surat-meta">${escapeHtml(t().prevNoLabel)}: <strong>${escapeHtml(noSurat)}</strong></div>
-          </div>
-          <p>${escapeHtml(currentLang === "en" ? "This letter certifies that the following employee has ceased employment effective from" : "Dengan ini menerangkan bahwa karyawan berikut telah berhenti bekerja terhitung sejak tanggal efektif")} <strong>${escapeHtml(tglTerbit)}</strong>:</p>
-          <table class="info-table">
-            <tr><td class="label-col">${escapeHtml(t().lblNama)}</td><td>: ${escapeHtml(nama)}</td></tr>
-            <tr><td class="label-col">${escapeHtml(t().lblNik)}</td><td>: ${escapeHtml(nik)}</td></tr>
-            <tr><td class="label-col">${escapeHtml(t().lblJabatanDept)}</td><td>: ${escapeHtml(jabatan)} / ${escapeHtml(dept)}</td></tr>
-            <tr><td class="label-col">${escapeHtml(t().prevResignJenisLabel)}</td><td>: ${escapeHtml(jenisBerhenti)}</td></tr>
-            <tr><td class="label-col">${escapeHtml(t().prevResignEfektifLabel)}</td><td>: ${escapeHtml(tglTerbit)}</td></tr>
-          </table>
-          <p><strong>${escapeHtml(t().prevResignKronologiTitle)}</strong></p>
-          <p style="white-space:pre-line;margin-bottom:10px;">${escapeHtml(kronologi)}</p>
-          <table class="checklist-table">
-            <tr><th>${escapeHtml(t().prevThSerahTerima)}</th><td>${escapeHtml(serahTerima)}</td></tr>
-            <tr><th>${escapeHtml(t().prevThAset)}</th><td>${escapeHtml(aset)}</td></tr>
-            <tr><th>${escapeHtml(t().prevThHak)}</th><td>${escapeHtml(hak)}</td></tr>
-          </table>
-          <div class="ttd-grid">
-            <div class="ttd-box"><div>${escapeHtml(t().ttdPreparedBy)}</div><div class="ttd-role">${escapeHtml(t().ttdRoleAtasan)}</div><div class="ttd-name">${escapeHtml(atasan)}</div></div>
-            <div class="ttd-box"><div>${escapeHtml(t().ttdApprovedBy)}</div><div class="ttd-role">${escapeHtml(t().approverBerhenti)}</div><div class="ttd-name">${escapeHtml(hr)}</div></div>
-            <div class="ttd-box"><div>${escapeHtml(t().ttdReceivedBy)}</div><div class="ttd-role">${escapeHtml(t().ttdRoleKaryawan)}</div><div class="ttd-name">${escapeHtml(nama)}</div></div>
-          </div>
-        </div>`;
-      }
-
-      return `<div class="surat-sheet">
-        <div class="surat-header">
-          <h3>${escapeHtml(title)}</h3>
-          <div class="surat-meta">${escapeHtml(t().prevNoLabel)}: <strong>${escapeHtml(noSurat)}</strong></div>
-        </div>
-        <p>${escapeHtml(t().prevSpIntro)}</p>
-        <table class="info-table">
-          <tr><td class="label-col">${escapeHtml(t().lblNama)}</td><td>: ${escapeHtml(nama)}</td></tr>
-          <tr><td class="label-col">${escapeHtml(t().lblNik)}</td><td>: ${escapeHtml(nik)}</td></tr>
-          <tr><td class="label-col">${escapeHtml(t().lblJabatanDept)}</td><td>: ${escapeHtml(jabatan)} / ${escapeHtml(dept)}</td></tr>
-          <tr><td class="label-col">${escapeHtml(t().lblTglKejadian)}</td><td>: ${escapeHtml(tglKejadian)}</td></tr>
-          <tr><td class="label-col">${escapeHtml(t().lblTglTerbit)}</td><td>: ${escapeHtml(tglTerbit)}</td></tr>
-          <tr><td class="label-col">${escapeHtml(t().lblAlasan)}</td><td>: ${escapeHtml(alasan)}</td></tr>
-        </table>
-        <p><strong>${escapeHtml(t().prevKronologiTitle)}</strong></p>
-        <p style="white-space:pre-line;margin-bottom:10px;">${escapeHtml(kronologi)}</p>
-        <p><strong>${escapeHtml(t().prevPerbaikanTitle)}</strong></p>
-        <p style="margin-bottom:6px;">${currentLang === "en" ? `Valid for 6 months (${escapeHtml(tglTerbit)} – ${escapeHtml(tglBerakhir)}).` : `Berlaku 6 bulan (${escapeHtml(tglTerbit)} – ${escapeHtml(tglBerakhir)}).`}</p>
-        <p style="white-space:pre-line;font-style:italic;margin-bottom:10px;">${escapeHtml(perbaikan)}</p>
-        <div class="ttd-grid">
-          <div class="ttd-box"><div>${escapeHtml(t().ttdPreparedBy)}</div><div class="ttd-role">${escapeHtml(t().ttdRoleAtasan)}</div><div class="ttd-name">${escapeHtml(atasan)}</div></div>
-          <div class="ttd-box"><div>${escapeHtml(t().ttdApprovedBy)}</div><div class="ttd-role">${escapeHtml(t().approverDefault)}</div><div class="ttd-name">${escapeHtml(hr)}</div></div>
-          <div class="ttd-box"><div>${escapeHtml(t().ttdReceivedBy)}</div><div class="ttd-role">${escapeHtml(t().ttdRoleKaryawan)}</div><div class="ttd-name">${escapeHtml(nama)}</div></div>
-        </div>
-      </div>`;
-    }
-
-    function openRecordPdfModal(rec) {
-      pdfModalContent.innerHTML = buildRecordDocHtml(rec, false);
-      pdfModalBackdrop.classList.add("open");
-    }
-
-    function printRecordDirectly(rec) {
-      const title = rec.noSurat || "Dokumen";
-      const html = buildPrintableDocumentHtml(buildRecordDocHtml(rec, false), title);
-      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const win = window.open(url, "_blank", "noopener,noreferrer");
-      if (!win) {
-        openRecordPdfModal(rec);
-        setTimeout(() => window.print(), 150);
-      } else {
-        win.addEventListener("load", () => setTimeout(() => win.print(), 150));
-      }
-      setTimeout(() => URL.revokeObjectURL(url), 20000);
-    }
-
-    function downloadTemplateFromRecord(rec, blankMode) {
-      const sourceRec = rec || {
-        noSurat: noSuratInput.value.trim(),
-        tingkat: isBerhentiActive() ? STATUS_BERHENTI : tingkatSelect.value,
-        jenisBerhenti: jenisBerhentiSelect.value,
-        nama: namaKaryawanInput.value.trim(),
-        nik: nikKaryawanInput.value.trim(),
-        jabatan: jabatanInput.value.trim(),
-        departemen: departemenInput.value.trim(),
-        tanggalKejadian: tanggalKejadianInput.value,
-        tanggalTerbit: tanggalTerbitInput.value,
-        alasan: alasanPelanggaranSelect.value,
-        kronologi: kronologiTextarea.value.trim(),
-        perbaikan: perbaikanTextarea.value.trim(),
-        serahTerimaTugas: serahTerimaTextarea.value.trim(),
-        pengembalianAset: pengembalianAsetInput.value.trim(),
-        penyelesaianHak: penyelesaianHakInput.value.trim(),
-        atasan: namaAtasanInput.value.trim(),
-        hr: namaHrInput.value.trim()
-      };
-
-      const bodyHtml = buildRecordDocHtml(sourceRec, blankMode);
-      const title = blankMode
-        ? (currentLang === "en" ? "TEMPLATE - EMPLOYEE WARNING LETTER (SP)" : "TEMPLATE - SURAT PERINGATAN KARYAWAN (SP)")
-        : (sourceRec.tingkat === STATUS_BERHENTI
-          ? (currentLang === "en" ? "TEMPLATE - EMPLOYEE EXIT LETTER" : "TEMPLATE - SURAT KETERANGAN BERHENTI KERJA")
-          : (currentLang === "en" ? "TEMPLATE - EMPLOYEE WARNING LETTER (SP)" : "TEMPLATE - SURAT PERINGATAN KARYAWAN (SP)"));
-
-      const templateDocHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
-<head>
-  <meta charset="utf-8" />
-  <title>${escapeHtml(title)}</title>
-  <style>
-    body { font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif; color: #1f2937; font-size: 11pt; line-height: 1.5; }
-    .surat-sheet { border: 1px solid #cbd5e1; padding: 18px; }
-    .surat-header { text-align: center; border-bottom: 2px solid #111827; padding-bottom: 8px; margin-bottom: 12px; }
-    .surat-header.kop-berhenti { border-bottom: 2px solid #1e3a8a; background: #f8fafc; padding: 10px; }
-    .kop-kicker { font-size: 8pt; font-weight: bold; color: #1e3a8a; text-transform: uppercase; }
-    .surat-header h3 { font-size: 13pt; text-transform: uppercase; margin: 2px 0; }
-    .surat-meta { font-size: 9.5pt; color: #4b5563; }
-    .info-table { width: 100%; border-collapse: collapse; margin: 10px 0 12px; }
-    .info-table td { padding: 4px 6px; vertical-align: top; }
-    .info-table td.label-col { width: 190px; font-weight: bold; }
-    .checklist-table { width: 100%; border-collapse: collapse; margin: 10px 0 12px; }
-    .checklist-table th, .checklist-table td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
-    .checklist-table th { background: #f1f5f9; width: 35%; }
-    .ttd-grid { width: 100%; margin-top: 24px; display: table; table-layout: fixed; text-align: center; }
-    .ttd-box { display: table-cell; border: 1px dashed #94a3b8; padding: 10px 8px; }
-    .ttd-role { font-weight: bold; margin-bottom: 42px; }
-    .ttd-name { font-weight: bold; text-decoration: underline; }
-  </style>
-</head>
-<body>${bodyHtml}</body>
-</html>`;
-
-      const today = new Date().toISOString().slice(0, 10);
-      const safeSlug = (sourceRec.noSurat || "dokumen").replace(/[^a-zA-Z0-9_-]+/g, "-");
-      const prefix = blankMode
-        ? (currentLang === "en" ? "template-sp-blank" : "template-sp-kosong")
-        : `template-${safeSlug}`;
-      const filename = `${prefix}-${today}.doc`;
-
-      const blob = new Blob(["\ufeff", templateDocHtml], { type: "application/msword;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showBanner(t().templateDownloadedMsg(filename), false);
-    }
-
-    function downloadDocumentTemplate(blankMode) {
-      downloadTemplateFromRecord(null, blankMode);
-    }
-
     function getFilteredHistory() {
       const q = searchInput.value.trim().toLowerCase();
       if (!q) return spHistory;
@@ -2193,9 +1789,7 @@
                 <div class="action-group">
                   <button type="button" class="btn-secondary" style="padding:6px 10px; font-size:0.78rem;" onclick="viewRecord('${escapeHtml(item.id)}')">${t().btnLihat}</button>
                   ${editBtnHtml}
-                  <button type="button" class="btn-primary" style="padding:6px 10px; font-size:0.78rem;" onclick="openRowPdf('${escapeHtml(item.id)}')">${t().btnRowPdf}</button>
-                  <button type="button" class="btn-pdf" style="padding:6px 10px; font-size:0.78rem;" onclick="printRowPdf('${escapeHtml(item.id)}')">${t().btnRowPrint}</button>
-                  <button type="button" class="btn-template" style="padding:6px 10px; font-size:0.78rem;" onclick="downloadRowTemplate('${escapeHtml(item.id)}')">${t().btnRowTemplate}</button>
+                  <button type="button" class="btn-pdf" style="padding:6px 10px; font-size:0.78rem;" onclick="printRowPdf('${escapeHtml(item.id)}')">${t().btnRowPdf}</button>
                   ${berhentiBtnHtml}
                 </div>
               </td>
@@ -2260,22 +1854,15 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
-    window.openRowPdf = function(id) {
-      const found = spHistory.find(item => item.id === id);
-      if (!found) return;
-      openRecordPdfModal(found);
-    };
-
     window.printRowPdf = function(id) {
       const found = spHistory.find(item => item.id === id);
       if (!found) return;
-      printRecordDirectly(found);
-    };
-
-    window.downloadRowTemplate = function(id) {
-      const found = spHistory.find(item => item.id === id);
-      if (!found) return;
-      downloadTemplateFromRecord(found, false);
+      populateFormFromRecord(found, false);
+      if (found.tingkat === STATUS_BERHENTI) {
+        editRecordStatusInput.value = STATUS_BERHENTI;
+        syncPreview();
+      }
+      setTimeout(() => window.print(), 120);
     };
 
     window.setRecordBerhenti = function(id) {
@@ -2382,34 +1969,6 @@
       }
       syncPreview();
     }
-
-    openPdfBtn.addEventListener("click", openPdfModal);
-    historyOpenPdfBtn.addEventListener("click", openPdfModal);
-    printDocBtn.addEventListener("click", function() {
-      syncPreview();
-      window.print();
-    });
-    historyPrintBtn.addEventListener("click", function() {
-      syncPreview();
-      window.print();
-    });
-    downloadTemplateBtn.addEventListener("click", function() {
-      downloadDocumentTemplate(false);
-    });
-    historyDownloadTemplateBtn.addEventListener("click", function() {
-      downloadDocumentTemplate(false);
-    });
-    downloadBlankTemplateBtn.addEventListener("click", function() {
-      downloadDocumentTemplate(true);
-    });
-    closePdfModalBtn.addEventListener("click", closePdfModal);
-    pdfModalBackdrop.addEventListener("click", function(e) {
-      if (e.target === pdfModalBackdrop) closePdfModal();
-    });
-    openNewTabPdfBtn.addEventListener("click", openPdfInNewTab);
-    modalPrintPdfBtn.addEventListener("click", function() {
-      window.print();
-    });
 
     form.addEventListener("input", syncPreview);
     form.addEventListener("change", function(e) {
