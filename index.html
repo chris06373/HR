@@ -355,7 +355,7 @@
         }
 
         /* =========================
-           MODULE CONTAINER & GUIDE
+           MODULE CONTAINER
         ========================= */
         #module-container {
             background: #ffffff;
@@ -364,16 +364,6 @@
             padding: 26px;
             box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
             border: 1px solid #e2e8f0;
-        }
-
-        .friendly-banner {
-            background: #eff6ff;
-            border: 1px solid #bfdbfe;
-            color: #1e3a8a;
-            padding: 14px 16px;
-            border-radius: 10px;
-            margin-bottom: 18px;
-            font-size: 14px;
         }
 
         .module-heading {
@@ -394,13 +384,6 @@
             color: #1e293b;
             line-height: 1.75;
             max-width: 72ch;
-        }
-
-        .quick-actions {
-            margin-top: 20px;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
         }
 
         /* =========================
@@ -507,7 +490,7 @@
             <div class="nav-section" data-i18n="sec_it">Teknologi Informasi</div>
             <a class="nav-link" data-mod="tech"><span data-i18n="mod_tech">IT</span></a>
             <a class="nav-link" data-mod="projectm"><span data-i18n="mod_projectm">Manajemen Proyek</span></a>
-            <a class="nav-link" data-mod="ticket"><span data-i18n="mod_ticket">Tiket Bantuan</span></a>
+            <a class="nav-link" data-mod="ticket"><span data-i18n="mod_ticket">Helpdesk</span></a>
 
             <!-- SALES -->
             <div class="nav-section" data-i18n="sec_sales">Penjualan</div>
@@ -550,7 +533,7 @@
             </div>
 
             <div class="topbar-right">
-                <button type="button" class="top-btn" id="toggleNotifBtn" aria-expanded="false">
+                <button type="button" class="top-btn" id="toggleNotifBtn" aria-expanded="false" data-no-click-log="true">
                     Notifikasi <span class="notif-badge" id="notifCount">0</span>
                 </button>
 
@@ -572,10 +555,10 @@
             <div class="panel-header">
                 <div class="panel-title">Notifikasi Proses Berjalan (Tersimpan Lokal)</div>
                 <div class="panel-actions">
-                    <button type="button" class="action-btn" id="simulateProcessBtn">
+                    <button type="button" class="action-btn" id="simulateProcessBtn" data-no-click-log="true">
                         Uji Proses Berjalan
                     </button>
-                    <button type="button" class="clear-btn" id="clearStorageBtn">
+                    <button type="button" class="clear-btn" id="clearStorageBtn" data-no-click-log="true">
                         Clear Storage
                     </button>
                 </div>
@@ -630,7 +613,7 @@ const translations = {
         sec_rnd: "Research & Development", sec_hr: "Human Resources", sec_self: "Self Services", sec_audit: "Audit & Consultation",
         sec_proc: "Procurement & Asset", sec_analytics: "Data Analyst", sec_it: "Information Technology", sec_sales: "Sales",
         sec_mkt: "Marketing", sec_ext: "External Company", sec_fin: "Finance",
-        mod_dashboard: "Dashboard", desc_dashboard: "Welcome to Enterprise Dashboard. Click Notifications or Profile at the top when needed, or pick a menu on the left.",
+        mod_dashboard: "Dashboard", desc_dashboard: "Welcome to Enterprise Dashboard. Select a menu on the left to get started.",
         mod_resedev: "R&D", desc_resedev: "Research and Development Management.",
         mod_esignature: "E-Signature", desc_esignature: "Electronic document signing management.",
         mod_taxm: "Multi Tax", desc_taxm: "Tax management system.",
@@ -669,7 +652,7 @@ const translations = {
         mod_itsdlc: "IT SDLC Project, Budget & Performance", desc_itsdlc: "IT project, budget and performance management.",
         mod_tech: "IT", desc_tech: "Information Technology.",
         mod_projectm: "Project Management", desc_projectm: "Project tracking and management.",
-        mod_ticket: "Ticketing", desc_ticket: "IT ticket management.",
+        mod_ticket: "Helpdesk", desc_ticket: "Helpdesk and IT ticket management.",
         mod_sales: "Sales", desc_sales: "Sales management.",
         mod_visitsales: "Visit Sales", desc_visitsales: "Sales visit management.",
         mod_customer: "Customer", desc_customer: "Customer database management.",
@@ -694,7 +677,7 @@ const translations = {
         sec_rnd: "Riset & Pengembangan", sec_hr: "Sumber Daya Manusia", sec_self: "Layanan Mandiri", sec_audit: "Audit & Konsultasi",
         sec_proc: "Pengadaan & Aset", sec_analytics: "Analis Data", sec_it: "Teknologi Informasi", sec_sales: "Penjualan",
         sec_mkt: "Marketing", sec_ext: "Perusahaan Eksternal", sec_fin: "Keuangan",
-        mod_dashboard: "Dasbor", desc_dashboard: "Selamat datang di Dasbor Perusahaan. Klik tombol Notifikasi atau Profil di atas bila ingin melihat atau mengubahnya, dan pilih menu di sisi kiri untuk memulai.",
+        mod_dashboard: "Dasbor", desc_dashboard: "Selamat datang di Dasbor Perusahaan. Pilih salah satu menu di sisi kiri untuk memulai.",
         mod_resedev: "R&D", desc_resedev: "Manajemen Riset dan Pengembangan.",
         mod_esignature: "Tanda Tangan Elektronik", desc_esignature: "Manajemen penandatanganan dokumen elektronik.",
         mod_taxm: "Multi Pajak", desc_taxm: "Sistem manajemen perpajakan.",
@@ -733,7 +716,7 @@ const translations = {
         mod_itsdlc: "IT SDLC Proyek, Anggaran & Kinerja", desc_itsdlc: "Manajemen proyek, anggaran, dan kinerja IT.",
         mod_tech: "IT", desc_tech: "Teknologi Informasi.",
         mod_projectm: "Manajemen Proyek", desc_projectm: "Pelacakan dan manajemen proyek.",
-        mod_ticket: "Tiket Bantuan", desc_ticket: "Manajemen tiket IT.",
+        mod_ticket: "Helpdesk", desc_ticket: "Layanan bantuan dan manajemen tiket helpdesk.",
         mod_sales: "Penjualan", desc_sales: "Manajemen penjualan.",
         mod_visitsales: "Kunjungan Sales", desc_visitsales: "Manajemen kunjungan sales.",
         mod_customer: "Pelanggan", desc_customer: "Manajemen database pelanggan.",
@@ -758,7 +741,7 @@ const translations = {
         sec_rnd: "Forschung & Entwicklung", sec_hr: "Personalwesen (HR)", sec_self: "Self-Service", sec_audit: "Audit & Beratung",
         sec_proc: "Beschaffung & Anlagen", sec_analytics: "Datenanalyse", sec_it: "Informationstechnologie", sec_sales: "Vertrieb",
         sec_mkt: "Marketing", sec_ext: "Externe Unternehmen", sec_fin: "Finanzen",
-        mod_dashboard: "Dashboard", desc_dashboard: "Willkommen im Enterprise-Dashboard. Öffnen Sie Benachrichtigungen oder Profil oben bei Bedarf oder wählen Sie links ein Modul.",
+        mod_dashboard: "Dashboard", desc_dashboard: "Willkommen im Enterprise-Dashboard. Wählen Sie links ein Modul aus.",
         mod_resedev: "F&E", desc_resedev: "Forschungs- und Entwicklungsmanagement.",
         mod_esignature: "E-Signatur", desc_esignature: "Elektronische Dokumentensignatur.",
         mod_taxm: "Multi-Steuern", desc_taxm: "Steuerverwaltungssystem.",
@@ -797,7 +780,7 @@ const translations = {
         mod_itsdlc: "IT-SDLC Projekt, Budget & Leistung", desc_itsdlc: "IT-Projekt-, Budget- und Leistungsmanagement.",
         mod_tech: "IT", desc_tech: "Informationstechnologie.",
         mod_projectm: "Projektmanagement", desc_projectm: "Projektverfolgung und -steuerung.",
-        mod_ticket: "Ticket-System", desc_ticket: "Verwaltung von IT-Tickets.",
+        mod_ticket: "Helpdesk", desc_ticket: "Helpdesk- und Ticket-Verwaltung.",
         mod_sales: "Vertrieb", desc_sales: "Vertriebsmanagement.",
         mod_visitsales: "Vertriebsbesuche", desc_visitsales: "Verwaltung von Kundenbesuchen.",
         mod_customer: "Kunden", desc_customer: "Kundendatenbankverwaltung.",
@@ -822,7 +805,7 @@ const translations = {
         sec_rnd: "研发中心", sec_hr: "人力资源", sec_self: "自助服务", sec_audit: "审计与咨询",
         sec_proc: "采购与资产", sec_analytics: "数据分析", sec_it: "信息技术", sec_sales: "销售管理",
         sec_mkt: "市场营销", sec_ext: "外部企业", sec_fin: "财务管理",
-        mod_dashboard: "仪表盘", desc_dashboard: "欢迎使用企业仪表盘。需要时点击上方通知或个人资料，或从左侧选择模块开始。",
+        mod_dashboard: "仪表盘", desc_dashboard: "欢迎使用企业仪表盘。请从左侧选择模块开始。",
         mod_resedev: "研发 (R&D)", desc_resedev: "研发项目管理与流程。",
         mod_esignature: "电子签名", desc_esignature: "电子文件签署管理。",
         mod_taxm: "多税制管理", desc_taxm: "税务管理系统。",
@@ -861,7 +844,7 @@ const translations = {
         mod_itsdlc: "IT SDLC 项目、预算与绩效", desc_itsdlc: "IT 项目、预算与绩效管理。",
         mod_tech: "信息技术", desc_tech: "信息技术支持。",
         mod_projectm: "项目管理", desc_projectm: "项目进度跟踪与管理。",
-        mod_ticket: "工单系统", desc_ticket: "IT 运维工单管理。",
+        mod_ticket: "Helpdesk", desc_ticket: "帮助台与 Helpdesk 工单管理。",
         mod_sales: "销售管理", desc_sales: "销售业务管理。",
         mod_visitsales: "销售拜访", desc_visitsales: "销售客户拜访管理。",
         mod_customer: "客户管理", desc_customer: "客户资料库管理。",
@@ -964,7 +947,7 @@ function renderNotifications() {
     if (!notifications.length) {
         listEl.innerHTML = `
             <li class="notif-item">
-                Belum ada notifikasi tersimpan. Klik <strong>Uji Proses Berjalan</strong> atau pilih modul untuk mencatat proses beserta IP.
+                Belum ada notifikasi tersimpan. Setiap klik pada elemen halaman akan tercatat beserta IP address.
             </li>
         `;
         return;
@@ -995,7 +978,7 @@ function recordInProgressNotification(actionLabel) {
     };
 
     notifications.unshift(entry);
-    notifications = notifications.slice(0, 25);
+    notifications = notifications.slice(0, 40);
     saveToStorage(STORAGE_KEYS.notifications, notifications);
     renderNotifications();
 
@@ -1007,7 +990,7 @@ function recordInProgressNotification(actionLabel) {
         );
         saveToStorage(STORAGE_KEYS.notifications, notifications);
         renderNotifications();
-    }, 1800);
+    }, 1500);
 }
 
 function toggleDrawer(panelId, buttonId) {
@@ -1051,27 +1034,10 @@ function renderModuleContent(moduleName, lang = currentLang) {
     }
 
     document.getElementById("module-container").innerHTML = `
-        <div class="friendly-banner">
-            Panduan singkat: Tampilan awal dibuat sederhana agar nyaman digunakan. Klik <strong>Notifikasi</strong> atau <strong>Profil</strong> di bagian atas saat dibutuhkan, atau gunakan kolom <strong>Cari menu</strong> di sisi kiri.
-        </div>
         <h2 class="module-heading">${title}</h2>
         <p class="module-description">${desc}</p>
         ${extraHtml}
-        <div class="quick-actions">
-            <button type="button" class="action-btn" id="runModuleProcessBtn">
-                Jalankan Proses pada Modul Ini
-            </button>
-        </div>
     `;
-
-    const runBtn = document.getElementById("runModuleProcessBtn");
-    if (runBtn) {
-        runBtn.addEventListener("click", () => {
-            recordInProgressNotification(`Sinkronisasi data modul ${title}`);
-            document.getElementById("notifFeedback").textContent =
-                `Proses "${title}" tercatat di Notifikasi (IP: ${currentIpAddress}).`;
-        });
-    }
 }
 
 function showModule(moduleName) {
@@ -1090,7 +1056,6 @@ function showModule(moduleName) {
     document.getElementById("sidebar").classList.remove("show");
 
     const title = getDict()[`mod_${moduleName}`] || moduleName;
-    recordInProgressNotification(`Membuka modul ${title}`);
 
     if (redirectMap[moduleName]) {
         document.getElementById("notifFeedback").textContent =
@@ -1114,7 +1079,23 @@ function changeLang(lang) {
     renderModuleContent(currentModule, lang);
 }
 
-// Event Listeners
+// Catat setiap klik pada elemen interaktif di halaman
+document.addEventListener("click", function (e) {
+    const target = e.target.closest("button, a.nav-link, .drawer-panel, #module-container, .topbar-left");
+    if (!target) return;
+    if (target.closest("[data-no-click-log='true']")) return;
+
+    const label =
+        target.dataset.mod
+            ? `Klik menu modul (${getDict()[`mod_${target.dataset.mod}`] || target.dataset.mod})`
+            : target.dataset.lang
+                ? `Klik bahasa (${target.dataset.lang.toUpperCase()})`
+                : `Klik elemen: ${(target.innerText || target.id || "Area halaman").trim().slice(0, 60)}`;
+
+    recordInProgressNotification(label);
+});
+
+// Event Listeners spesifik
 document.getElementById("toggleNotifBtn").addEventListener("click", function () {
     toggleDrawer("notifPanel", "toggleNotifBtn");
 });
@@ -1195,7 +1176,7 @@ document.getElementById("clearStorageBtn").addEventListener("click", function ()
     document.getElementById("notifFeedback").textContent = "Penyimpanan lokal berhasil dibersihkan.";
 });
 
-// Initial load (panel notifikasi & profil tetap tersembunyi sampai diklik)
+// Initial load
 renderNotifications();
 renderProfile();
 changeLang(currentLang);
