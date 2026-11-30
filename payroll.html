@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mini Payroll & Slip Gaji</title>
+  <title>Payroll</title>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -23,7 +23,7 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      font-family: "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
     }
 
     body {
@@ -57,25 +57,35 @@
       }
     }
 
-    header h1 {
-      font-size: 1.35rem;
-      color: var(--primary);
-    }
-
-    @media (min-width: 768px) {
-      header h1 { font-size: 1.5rem; }
-    }
-
-    header p {
-      font-size: 0.86rem;
-      color: var(--muted);
-    }
-
     .toolbar {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       align-items: center;
+    }
+
+    .lang-group {
+      display: inline-flex;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .lang-btn {
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      color: var(--text);
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .lang-btn.active {
+      background: var(--primary);
+      color: #fff;
     }
 
     button, a.btn-link {
@@ -96,7 +106,19 @@
       .toolbar button, .toolbar a.btn-link {
         flex: 1 1 calc(50% - 4px);
       }
+      .lang-group {
+        width: 100%;
+      }
+      .lang-btn {
+        flex: 1;
+      }
     }
+
+    .btn-link {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+    .btn-link:hover { background: #cbd5e1; }
 
     .btn-primary {
       background: var(--primary);
@@ -432,11 +454,16 @@
 <body>
   <div class="container">
     <header>
-      <a href="index.html" class="btn-link" a href = "index.html">Home </a>
+      <a href="index.html" class="btn-link" id="homeLink">Home</a>
       <div class="toolbar no-print">
-        <button class="btn-accent" onclick="window.print()">Cetak / PDF Slip</button>
-        <button class="btn-primary" onclick="exportExcel()">Export Excel</button>
-        <button class="btn-reset" onclick="resetAllData()">Reset</button>
+        <div class="lang-group" role="group" aria-label="Language">
+          <button type="button" id="lang-id" class="lang-btn active" onclick="setLanguage('id')">ID</button>
+          <button type="button" id="lang-en" class="lang-btn" onclick="setLanguage('en')">EN</button>
+          <button type="button" id="lang-zh" class="lang-btn" onclick="setLanguage('zh')">中文</button>
+        </div>
+        <button type="button" class="btn-accent" id="printBtn" onclick="window.print()">Cetak / PDF Slip</button>
+        <button type="button" class="btn-primary" id="exportBtn" onclick="exportExcel()">Export Excel</button>
+        <button type="button" class="btn-reset" id="resetBtn" onclick="resetAllData()">Reset</button>
       </div>
     </header>
 
@@ -450,60 +477,60 @@
         <form id="payrollForm" onsubmit="handleSaveEmployee(event)">
           <div class="form-grid">
             <div class="form-group">
-              <label for="periode">Periode Gaji</label>
+              <label for="periode" id="lblPeriode">Periode Gaji</label>
               <input type="month" id="periode" value="2026-11" required />
             </div>
 
             <div class="form-group">
-              <label for="nik">NIK</label>
+              <label for="nik" id="lblNik">NIK</label>
               <input type="text" id="nik" placeholder="Contoh: EMP-001" required />
             </div>
 
             <div class="form-group">
-              <label for="nama">Nama Karyawan</label>
+              <label for="nama" id="lblNama">Nama Karyawan</label>
               <input type="text" id="nama" placeholder="Nama lengkap" required />
             </div>
 
             <div class="form-group">
-              <label for="level">Level Jabatan</label>
+              <label for="level" id="lblLevel">Level Jabatan</label>
               <select id="level" onchange="applyLevelDefaults()">
-                <option value="Staff">Staff</option>
-                <option value="SPV">SPV (Supervisor)</option>
-                <option value="Manager">Manager</option>
+                <option value="Staff" id="optStaff">Staff</option>
+                <option value="SPV" id="optSpv">SPV (Supervisor)</option>
+                <option value="Manager" id="optManager">Manager</option>
               </select>
             </div>
 
             <div class="form-group">
-              <label for="gajiPokok">Gaji Pokok (Rp)</label>
-              <input type="number" id="gajiPokok" min="0" step="50000" required oninput="updateLiveCalc()" />
+              <label for="gajiPokok" id="lblGajiPokok">Gaji Pokok (Rp)</label>
+              <input type="number" id="gajiPokok" min="0" step="50000" value="0" required oninput="updateLiveCalc()" />
             </div>
 
             <div class="form-group">
-              <label for="tunjTetap">Tunjangan Tetap (Rp)</label>
-              <input type="number" id="tunjTetap" min="0" step="50000" required oninput="updateLiveCalc()" />
+              <label for="tunjTetap" id="lblTunjTetap">Tunjangan Tetap (Rp)</label>
+              <input type="number" id="tunjTetap" min="0" step="50000" value="0" required oninput="updateLiveCalc()" />
             </div>
 
             <div class="form-group">
-              <label for="jamLembur">Jam Lembur (Jam)</label>
+              <label for="jamLembur" id="lblJamLembur">Jam Lembur (Jam)</label>
               <input type="number" id="jamLembur" min="0" step="0.5" value="0" oninput="updateLiveCalc()" />
             </div>
 
             <div class="form-group">
-              <label for="tarifLembur">Tarif Lembur / Jam (Rp)</label>
-              <input type="number" id="tarifLembur" min="0" step="5000" oninput="updateLiveCalc()" />
+              <label for="tarifLembur" id="lblTarifLembur">Tarif Lembur / Jam (Rp)</label>
+              <input type="number" id="tarifLembur" min="0" step="5000" value="0" oninput="updateLiveCalc()" />
             </div>
 
             <div class="form-group">
-              <label for="potAbsensi">Potongan Absensi / Terlambat (Rp)</label>
+              <label for="potAbsensi" id="lblPotAbsensi">Potongan Absensi / Terlambat (Rp)</label>
               <input type="number" id="potAbsensi" min="0" step="10000" value="0" oninput="updateLiveCalc()" />
             </div>
 
             <div class="form-group">
-              <label for="statusPtkp">Status PTKP (Estimasi PPh 21)</label>
+              <label for="statusPtkp" id="lblStatusPtkp">Status PTKP (Estimasi PPh 21)</label>
               <select id="statusPtkp" onchange="updateLiveCalc()">
-                <option value="TK/0">TK/0 (Tarif 0.5% - 1.5%)</option>
-                <option value="K/0">K/0 (Tarif 0.5% - 1.25%)</option>
-                <option value="K/1">K/1 (Tarif 0.25% - 1%)</option>
+                <option value="TK/0" id="optTk0">TK/0 (Tarif 0.5% - 1.5%)</option>
+                <option value="K/0" id="optK0">K/0 (Tarif 0.5% - 1.25%)</option>
+                <option value="K/1" id="optK1">K/1 (Tarif 0.25% - 1%)</option>
               </select>
             </div>
 
@@ -511,22 +538,22 @@
               <div class="form-actions">
                 <button type="submit" id="submitBtn" class="btn-primary" style="flex: 1;">Simpan & Tampilkan Slip</button>
                 <button type="button" id="cancelEditBtn" class="btn-secondary" style="display: none;" onclick="cancelEdit()">Batal Edit</button>
-                <button type="button" class="btn-secondary" onclick="clearForm()">Bersihkan</button>
+                <button type="button" id="clearBtn" class="btn-secondary" onclick="clearForm()">Bersihkan</button>
               </div>
             </div>
           </div>
 
           <div class="preview-box">
             <div>
-              <span>Total Bruto</span>
+              <span id="lblLiveBruto">Total Bruto</span>
               <strong id="liveBruto">Rp 0</strong>
             </div>
             <div>
-              <span>Total Potongan</span>
+              <span id="lblLivePotongan">Total Potongan</span>
               <strong id="livePotongan" style="color: var(--danger);">Rp 0</strong>
             </div>
             <div>
-              <span>Take Home Pay</span>
+              <span id="lblLiveThp">Take Home Pay</span>
               <strong id="liveThp" style="color: var(--primary);">Rp 0</strong>
             </div>
           </div>
@@ -536,7 +563,7 @@
       <!-- Slip Gaji -->
       <div class="card">
         <div class="card-header-row">
-          <h2>2. Pratinjau Slip Gaji</h2>
+          <h2 id="slipSectionTitle">2. Pratinjau Slip Gaji</h2>
         </div>
         <div id="payslipContainer" class="payslip"></div>
       </div>
@@ -545,23 +572,23 @@
     <!-- Tabel Rekap -->
     <div class="card table-card">
       <div class="card-header-row">
-        <h2>3. Rekap Daftar Payroll (Klik baris untuk slip, atau klik Edit untuk mengubah)</h2>
+        <h2 id="tableSectionTitle">3. Rekap Daftar Payroll (Klik baris untuk slip, atau klik Edit untuk mengubah)</h2>
       </div>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>NIK</th>
-              <th>Nama</th>
-              <th>Level</th>
-              <th class="num">Gaji Pokok</th>
-              <th class="num">Tunj. Tetap</th>
-              <th class="num">Lembur</th>
-              <th class="num">Bruto</th>
-              <th class="num">Pot. Absensi</th>
-              <th class="num">BPJS & PPh 21</th>
-              <th class="num">Gaji Bersih</th>
-              <th class="no-print">Aksi</th>
+              <th id="thNik">NIK</th>
+              <th id="thNama">Nama</th>
+              <th id="thLevel">Level</th>
+              <th class="num" id="thGajiPokok">Gaji Pokok</th>
+              <th class="num" id="thTunjTetap">Tunj. Tetap</th>
+              <th class="num" id="thLembur">Lembur</th>
+              <th class="num" id="thBruto">Bruto</th>
+              <th class="num" id="thPotAbsensi">Pot. Absensi</th>
+              <th class="num" id="thBpjsTax">BPJS & PPh 21</th>
+              <th class="num" id="thThp">Gaji Bersih</th>
+              <th class="no-print" id="thAksi">Aksi</th>
             </tr>
           </thead>
           <tbody id="payrollTableBody"></tbody>
@@ -572,6 +599,241 @@
 
   <script>
     const STORAGE_KEY = "mini_payroll_data_v3";
+    const LANG_KEY = "mini_payroll_lang_v1";
+
+    const I18N = {
+      id: {
+        docTitle: "Mini Payroll & Slip Gaji",
+        home: "Home",
+        print: "Cetak / PDF Slip",
+        exportExcel: "Export Excel",
+        reset: "Reset",
+        formTitleAdd: "1. Input Data Payroll Karyawan",
+        formTitleEdit: "1. Edit Data Payroll Karyawan",
+        editBadge: "Mode Edit",
+        lblPeriode: "Periode Gaji",
+        lblNik: "NIK",
+        phNik: "Contoh: EMP-001",
+        lblNama: "Nama Karyawan",
+        phNama: "Nama lengkap",
+        lblLevel: "Level Jabatan",
+        optStaff: "Staff",
+        optSpv: "SPV (Supervisor)",
+        optManager: "Manager",
+        lblGajiPokok: "Gaji Pokok (Rp)",
+        lblTunjTetap: "Tunjangan Tetap (Rp)",
+        lblJamLembur: "Jam Lembur (Jam)",
+        lblTarifLembur: "Tarif Lembur / Jam (Rp)",
+        lblPotAbsensi: "Potongan Absensi / Terlambat (Rp)",
+        lblStatusPtkp: "Status PTKP (Estimasi PPh 21)",
+        optTk0: "TK/0 (Tarif 0.5% - 1.5%)",
+        optK0: "K/0 (Tarif 0.5% - 1.25%)",
+        optK1: "K/1 (Tarif 0.25% - 1%)",
+        submitAdd: "Simpan & Tampilkan Slip",
+        submitEdit: "Simpan Perubahan",
+        cancelEdit: "Batal Edit",
+        clear: "Bersihkan",
+        liveBruto: "Total Bruto",
+        livePotongan: "Total Potongan",
+        liveThp: "Take Home Pay",
+        slipSectionTitle: "2. Pratinjau Slip Gaji",
+        tableSectionTitle: "3. Rekap Daftar Payroll (Klik baris untuk slip, atau klik Edit untuk mengubah)",
+        thNik: "NIK",
+        thNama: "Nama",
+        thLevel: "Level",
+        thGajiPokok: "Gaji Pokok",
+        thTunjTetap: "Tunj. Tetap",
+        thLembur: "Lembur",
+        thBruto: "Bruto",
+        thPotAbsensi: "Pot. Absensi",
+        thBpjsTax: "BPJS & PPh 21",
+        thThp: "Gaji Bersih",
+        thAksi: "Aksi",
+        editBtn: "Edit",
+        emptyTable: "Belum ada data payroll. Silakan isi form di atas.",
+        emptySlip: "Belum ada karyawan tersimpan. Simpan data karyawan untuk melihat slip gaji.",
+        slipTitle: "SLIP GAJI KARYAWAN",
+        slipPeriod: "Periode",
+        slipLevel: "Level",
+        slipNik: "NIK",
+        slipName: "Nama",
+        earnings: "Penerimaan",
+        basicSalary: "Gaji Pokok",
+        fixedAllowance: "Tunjangan Tetap",
+        overtime: "Lembur",
+        hourUnit: "jam",
+        grossTotal: "Total Bruto",
+        deductions: "Potongan",
+        absenceDeduction: "Absensi / Terlambat",
+        bpjsKes: "BPJS Kesehatan (1%)",
+        bpjsTk: "BPJS TK (JHT 2% + JP 1%)",
+        pph21: "Estimasi PPh 21",
+        deductionTotal: "Total Potongan",
+        netPay: "GAJI BERSIH (TAKE HOME PAY)",
+        alertExportEmpty: "Belum ada data payroll untuk di-export.",
+        confirmReset: "Hapus seluruh data payroll tersimpan dan kosongkan form?",
+        excelHeaders: [
+          "Periode", "NIK", "Nama Karyawan", "Level Jabatan", "Status PTKP",
+          "Gaji Pokok", "Tunjangan Tetap", "Jam Lembur", "Tarif Lembur/Jam", "Upah Lembur",
+          "Total Bruto", "Potongan Absensi", "BPJS Kesehatan (1%)", "BPJS TK (3%)",
+          "Estimasi PPh 21", "Total Potongan", "Gaji Bersih (THP)"
+        ]
+      },
+      en: {
+        docTitle: "Mini Payroll & Payslip",
+        home: "Home",
+        print: "Print / PDF Slip",
+        exportExcel: "Export Excel",
+        reset: "Reset",
+        formTitleAdd: "1. Employee Payroll Input",
+        formTitleEdit: "1. Edit Employee Payroll",
+        editBadge: "Edit Mode",
+        lblPeriode: "Payroll Period",
+        lblNik: "Employee ID (NIK)",
+        phNik: "Example: EMP-001",
+        lblNama: "Employee Name",
+        phNama: "Full name",
+        lblLevel: "Job Level",
+        optStaff: "Staff",
+        optSpv: "SPV (Supervisor)",
+        optManager: "Manager",
+        lblGajiPokok: "Base Salary (IDR)",
+        lblTunjTetap: "Fixed Allowance (IDR)",
+        lblJamLembur: "Overtime Hours (Hrs)",
+        lblTarifLembur: "Overtime Rate / Hr (IDR)",
+        lblPotAbsensi: "Absence / Late Deduction (IDR)",
+        lblStatusPtkp: "PTKP Status (Est. PPh 21)",
+        optTk0: "TK/0 (Rate 0.5% - 1.5%)",
+        optK0: "K/0 (Rate 0.5% - 1.25%)",
+        optK1: "K/1 (Rate 0.25% - 1%)",
+        submitAdd: "Save & Show Payslip",
+        submitEdit: "Save Changes",
+        cancelEdit: "Cancel Edit",
+        clear: "Clear",
+        liveBruto: "Gross Total",
+        livePotongan: "Total Deductions",
+        liveThp: "Take Home Pay",
+        slipSectionTitle: "2. Payslip Preview",
+        tableSectionTitle: "3. Payroll Summary (Click a row for payslip, or click Edit to modify)",
+        thNik: "ID / NIK",
+        thNama: "Name",
+        thLevel: "Level",
+        thGajiPokok: "Base Salary",
+        thTunjTetap: "Fixed Allow.",
+        thLembur: "Overtime",
+        thBruto: "Gross",
+        thPotAbsensi: "Abs. Ded.",
+        thBpjsTax: "BPJS & PPh 21",
+        thThp: "Net Pay",
+        thAksi: "Action",
+        editBtn: "Edit",
+        emptyTable: "No payroll records yet. Please fill out the form above.",
+        emptySlip: "No saved employees yet. Save an employee record to view the payslip.",
+        slipTitle: "EMPLOYEE PAYSLIP",
+        slipPeriod: "Period",
+        slipLevel: "Level",
+        slipNik: "ID / NIK",
+        slipName: "Name",
+        earnings: "Earnings",
+        basicSalary: "Base Salary",
+        fixedAllowance: "Fixed Allowance",
+        overtime: "Overtime",
+        hourUnit: "hrs",
+        grossTotal: "Gross Total",
+        deductions: "Deductions",
+        absenceDeduction: "Absence / Late",
+        bpjsKes: "BPJS Health (1%)",
+        bpjsTk: "BPJS Manpower (JHT 2% + JP 1%)",
+        pph21: "Est. PPh 21",
+        deductionTotal: "Total Deductions",
+        netPay: "NET PAY (TAKE HOME PAY)",
+        alertExportEmpty: "No payroll data available to export.",
+        confirmReset: "Delete all saved payroll data and clear the form?",
+        excelHeaders: [
+          "Period", "ID / NIK", "Employee Name", "Job Level", "PTKP Status",
+          "Base Salary", "Fixed Allowance", "Overtime Hours", "Overtime Rate/Hr", "Overtime Pay",
+          "Gross Total", "Absence Deduction", "BPJS Health (1%)", "BPJS Manpower (3%)",
+          "Est. PPh 21", "Total Deductions", "Net Pay (THP)"
+        ]
+      },
+      zh: {
+        docTitle: "迷你薪资与工资条",
+        home: "首页",
+        print: "打印 / PDF 工资条",
+        exportExcel: "导出 Excel",
+        reset: "重置",
+        formTitleAdd: "1. 录入员工薪资数据",
+        formTitleEdit: "1. 编辑员工薪资数据",
+        editBadge: "编辑模式",
+        lblPeriode: "薪资月份",
+        lblNik: "员工编号 (NIK)",
+        phNik: "例如：EMP-001",
+        lblNama: "员工姓名",
+        phNama: "输入全名",
+        lblLevel: "职级",
+        optStaff: "普通员工 (Staff)",
+        optSpv: "主管 (SPV)",
+        optManager: "经理 (Manager)",
+        lblGajiPokok: "基本工资 (IDR)",
+        lblTunjTetap: "固定补贴 (IDR)",
+        lblJamLembur: "加班时长 (小时)",
+        lblTarifLembur: "每小时加班费 (IDR)",
+        lblPotAbsensi: "缺勤 / 迟到扣款 (IDR)",
+        lblStatusPtkp: "税务状态 PTKP（预估 PPh 21）",
+        optTk0: "TK/0（税率 0.5% - 1.5%）",
+        optK0: "K/0（税率 0.5% - 1.25%）",
+        optK1: "K/1（税率 0.25% - 1%）",
+        submitAdd: "保存并显示工资条",
+        submitEdit: "保存修改",
+        cancelEdit: "取消编辑",
+        clear: "清空",
+        liveBruto: "应发总额 (Bruto)",
+        livePotongan: "扣款总额",
+        liveThp: "实发工资 (THP)",
+        slipSectionTitle: "2. 工资条预览",
+        tableSectionTitle: "3. 薪资汇总列表（点击行查看工资条，或点击编辑修改）",
+        thNik: "编号",
+        thNama: "姓名",
+        thLevel: "职级",
+        thGajiPokok: "基本工资",
+        thTunjTetap: "固定补贴",
+        thLembur: "加班费",
+        thBruto: "应发总额",
+        thPotAbsensi: "缺勤扣款",
+        thBpjsTax: "社保与个税",
+        thThp: "实发工资",
+        thAksi: "操作",
+        editBtn: "编辑",
+        emptyTable: "暂无薪资记录，请在上方填写表单。",
+        emptySlip: "暂无已保存的员工，保存员工数据后即可查看工资条。",
+        slipTitle: "员工工资条",
+        slipPeriod: "月份",
+        slipLevel: "职级",
+        slipNik: "编号",
+        slipName: "姓名",
+        earnings: "应发项目",
+        basicSalary: "基本工资",
+        fixedAllowance: "固定补贴",
+        overtime: "加班费",
+        hourUnit: "小时",
+        grossTotal: "应发合计",
+        deductions: "扣款项目",
+        absenceDeduction: "缺勤 / 迟到",
+        bpjsKes: "医疗保险 BPJS Kes (1%)",
+        bpjsTk: "劳工保险 BPJS TK (JHT 2% + JP 1%)",
+        pph21: "预估个税 PPh 21",
+        deductionTotal: "扣款合计",
+        netPay: "实发工资 (TAKE HOME PAY)",
+        alertExportEmpty: "没有可导出的薪资数据。",
+        confirmReset: "确定删除所有已保存的薪资数据并清空表单吗？",
+        excelHeaders: [
+          "薪资月份", "编号", "员工姓名", "职级", "PTKP状态",
+          "基本工资", "固定补贴", "加班小时", "每小时加班费", "加班费合计",
+          "应发总额", "缺勤扣款", "医疗保险 (1%)", "劳工保险 (3%)",
+          "预估个税 PPh 21", "扣款总额", "实发工资 (THP)"
+        ]
+      }
+    };
 
     const LEVEL_DEFAULTS = {
       Staff: {
@@ -594,9 +856,85 @@
       }
     };
 
+    let currentLang = loadLang();
     let employees = loadEmployees();
     let selectedId = employees[0]?.id || null;
     let editingId = null;
+
+    function loadLang() {
+      const saved = localStorage.getItem(LANG_KEY);
+      return ["id", "en", "zh"].includes(saved) ? saved : "id";
+    }
+
+    function t(key) {
+      return I18N[currentLang]?.[key] ?? I18N.id[key] ?? key;
+    }
+
+    function setLanguage(lang) {
+      if (!I18N[lang]) return;
+      currentLang = lang;
+      localStorage.setItem(LANG_KEY, lang);
+      document.documentElement.lang = lang === "zh" ? "zh-CN" : lang;
+      applyTranslations();
+      updateLiveCalc();
+      renderAll();
+    }
+
+    function applyTranslations() {
+      document.title = t("docTitle");
+      ["id", "en", "zh"].forEach(code => {
+        document.getElementById(`lang-${code}`).classList.toggle("active", code === currentLang);
+      });
+
+      document.getElementById("homeLink").textContent = t("home");
+      document.getElementById("printBtn").textContent = t("print");
+      document.getElementById("exportBtn").textContent = t("exportExcel");
+      document.getElementById("resetBtn").textContent = t("reset");
+
+      document.getElementById("editIndicator").textContent = t("editBadge");
+      document.getElementById("formTitle").textContent = editingId ? t("formTitleEdit") : t("formTitleAdd");
+      document.getElementById("submitBtn").textContent = editingId ? t("submitEdit") : t("submitAdd");
+      document.getElementById("cancelEditBtn").textContent = t("cancelEdit");
+      document.getElementById("clearBtn").textContent = t("clear");
+
+      document.getElementById("lblPeriode").textContent = t("lblPeriode");
+      document.getElementById("lblNik").textContent = t("lblNik");
+      document.getElementById("nik").placeholder = t("phNik");
+      document.getElementById("lblNama").textContent = t("lblNama");
+      document.getElementById("nama").placeholder = t("phNama");
+      document.getElementById("lblLevel").textContent = t("lblLevel");
+      document.getElementById("optStaff").textContent = t("optStaff");
+      document.getElementById("optSpv").textContent = t("optSpv");
+      document.getElementById("optManager").textContent = t("optManager");
+      document.getElementById("lblGajiPokok").textContent = t("lblGajiPokok");
+      document.getElementById("lblTunjTetap").textContent = t("lblTunjTetap");
+      document.getElementById("lblJamLembur").textContent = t("lblJamLembur");
+      document.getElementById("lblTarifLembur").textContent = t("lblTarifLembur");
+      document.getElementById("lblPotAbsensi").textContent = t("lblPotAbsensi");
+      document.getElementById("lblStatusPtkp").textContent = t("lblStatusPtkp");
+      document.getElementById("optTk0").textContent = t("optTk0");
+      document.getElementById("optK0").textContent = t("optK0");
+      document.getElementById("optK1").textContent = t("optK1");
+
+      document.getElementById("lblLiveBruto").textContent = t("liveBruto");
+      document.getElementById("lblLivePotongan").textContent = t("livePotongan");
+      document.getElementById("lblLiveThp").textContent = t("liveThp");
+
+      document.getElementById("slipSectionTitle").textContent = t("slipSectionTitle");
+      document.getElementById("tableSectionTitle").textContent = t("tableSectionTitle");
+
+      document.getElementById("thNik").textContent = t("thNik");
+      document.getElementById("thNama").textContent = t("thNama");
+      document.getElementById("thLevel").textContent = t("thLevel");
+      document.getElementById("thGajiPokok").textContent = t("thGajiPokok");
+      document.getElementById("thTunjTetap").textContent = t("thTunjTetap");
+      document.getElementById("thLembur").textContent = t("thLembur");
+      document.getElementById("thBruto").textContent = t("thBruto");
+      document.getElementById("thPotAbsensi").textContent = t("thPotAbsensi");
+      document.getElementById("thBpjsTax").textContent = t("thBpjsTax");
+      document.getElementById("thThp").textContent = t("thThp");
+      document.getElementById("thAksi").textContent = t("thAksi");
+    }
 
     function loadEmployees() {
       try {
@@ -614,7 +952,8 @@
     }
 
     function formatIDR(num) {
-      return "Rp " + Math.round(num || 0).toLocaleString("id-ID");
+      const locale = currentLang === "zh" ? "zh-CN" : currentLang === "en" ? "en-US" : "id-ID";
+      return "Rp " + Math.round(num || 0).toLocaleString(locale);
     }
 
     function getTerRate(bruto, statusPtkp) {
@@ -705,10 +1044,8 @@
     function setEditMode(isEditing) {
       document.getElementById("editIndicator").style.display = isEditing ? "inline-block" : "none";
       document.getElementById("cancelEditBtn").style.display = isEditing ? "inline-flex" : "none";
-      document.getElementById("submitBtn").textContent = isEditing ? "Simpan Perubahan" : "Simpan & Tampilkan Slip";
-      document.getElementById("formTitle").textContent = isEditing
-        ? "1. Edit Data Payroll Karyawan"
-        : "1. Input Data Payroll Karyawan";
+      document.getElementById("submitBtn").textContent = isEditing ? t("submitEdit") : t("submitAdd");
+      document.getElementById("formTitle").textContent = isEditing ? t("formTitleEdit") : t("formTitleAdd");
     }
 
     function startEditEmployee(id, event) {
@@ -772,14 +1109,19 @@
       clearForm(true);
     }
 
-    function clearForm(resetLevel = true) {
+    // Mengosongkan input teks dan mengembalikan seluruh field angka serta kalkulasi ke 0
+    function clearForm(loadDefaultsAfter = false) {
       editingId = null;
       setEditMode(false);
       document.getElementById("nik").value = "";
       document.getElementById("nama").value = "";
+      document.getElementById("gajiPokok").value = 0;
+      document.getElementById("tunjTetap").value = 0;
       document.getElementById("jamLembur").value = 0;
+      document.getElementById("tarifLembur").value = 0;
       document.getElementById("potAbsensi").value = 0;
-      if (resetLevel) {
+
+      if (loadDefaultsAfter) {
         document.getElementById("level").value = "Staff";
         applyLevelDefaults();
       } else {
@@ -813,7 +1155,7 @@
     function renderTable() {
       const tbody = document.getElementById("payrollTableBody");
       if (!employees.length) {
-        tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;color:#64748b;">Belum ada data payroll. Silakan isi form di atas.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;color:#64748b;">${t("emptyTable")}</td></tr>`;
         return;
       }
 
@@ -828,14 +1170,14 @@
             <td>${renderBadge(emp.level)}</td>
             <td class="num">${formatIDR(emp.gajiPokok)}</td>
             <td class="num">${formatIDR(emp.tunjTetap)}</td>
-            <td class="num">${formatIDR(c.upahLembur)} (${emp.jamLembur}j)</td>
+            <td class="num">${formatIDR(c.upahLembur)} (${emp.jamLembur}${t("hourUnit")})</td>
             <td class="num"><strong>${formatIDR(c.totalBruto)}</strong></td>
             <td class="num">${formatIDR(emp.potAbsensi)}</td>
             <td class="num">${formatIDR(bpjsAndTax)}</td>
             <td class="num" style="color:var(--primary);font-weight:700;">${formatIDR(c.thp)}</td>
             <td class="no-print">
               <div class="action-cell">
-                <button class="btn-edit" onclick="startEditEmployee('${emp.id}', event)">Edit</button>
+                <button type="button" class="btn-edit" onclick="startEditEmployee('${emp.id}', event)">${t("editBtn")}</button>
               </div>
             </td>
           </tr>
@@ -848,7 +1190,7 @@
       const emp = employees.find(e => e.id === selectedId) || employees[0];
 
       if (!emp) {
-        container.innerHTML = `<p style="color:#64748b;">Belum ada karyawan tersimpan. Simpan data karyawan untuk melihat slip gaji.</p>`;
+        container.innerHTML = `<p style="color:#64748b;">${t("emptySlip")}</p>`;
         return;
       }
 
@@ -857,41 +1199,41 @@
       container.innerHTML = `
         <div class="payslip-header">
           <div>
-            <h3>SLIP GAJI KARYAWAN</h3>
-            <div style="font-size:0.82rem;color:#64748b;">Periode: ${emp.periode}</div>
+            <h3>${t("slipTitle")}</h3>
+            <div style="font-size:0.82rem;color:#64748b;">${t("slipPeriod")}: ${emp.periode}</div>
           </div>
           <div style="text-align:right;font-size:0.84rem;">
-            <strong>Level: ${emp.level}</strong><br/>
+            <strong>${t("slipLevel")}: ${emp.level}</strong><br/>
             PTKP: ${emp.statusPtkp}
           </div>
         </div>
 
         <div class="payslip-meta">
-          <div><strong>NIK:</strong> ${emp.nik}</div>
-          <div><strong>Nama:</strong> ${emp.nama}</div>
+          <div><strong>${t("slipNik")}:</strong> ${emp.nik}</div>
+          <div><strong>${t("slipName")}:</strong> ${emp.nama}</div>
         </div>
 
         <div class="payslip-cols">
           <div class="slip-section">
-            <h4>Penerimaan</h4>
-            <div class="slip-row"><span>Gaji Pokok</span><span>${formatIDR(emp.gajiPokok)}</span></div>
-            <div class="slip-row"><span>Tunjangan Tetap</span><span>${formatIDR(emp.tunjTetap)}</span></div>
-            <div class="slip-row"><span>Lembur (${emp.jamLembur} jam × ${formatIDR(emp.tarifLembur)})</span><span>${formatIDR(c.upahLembur)}</span></div>
-            <div class="slip-total"><span>Total Bruto</span><span>${formatIDR(c.totalBruto)}</span></div>
+            <h4>${t("earnings")}</h4>
+            <div class="slip-row"><span>${t("basicSalary")}</span><span>${formatIDR(emp.gajiPokok)}</span></div>
+            <div class="slip-row"><span>${t("fixedAllowance")}</span><span>${formatIDR(emp.tunjTetap)}</span></div>
+            <div class="slip-row"><span>${t("overtime")} (${emp.jamLembur} ${t("hourUnit")} × ${formatIDR(emp.tarifLembur)})</span><span>${formatIDR(c.upahLembur)}</span></div>
+            <div class="slip-total"><span>${t("grossTotal")}</span><span>${formatIDR(c.totalBruto)}</span></div>
           </div>
 
           <div class="slip-section">
-            <h4>Potongan</h4>
-            <div class="slip-row"><span>Absensi / Terlambat</span><span>${formatIDR(emp.potAbsensi)}</span></div>
-            <div class="slip-row"><span>BPJS Kesehatan (1%)</span><span>${formatIDR(c.bpjsKes)}</span></div>
-            <div class="slip-row"><span>BPJS TK (JHT 2% + JP 1%)</span><span>${formatIDR(c.bpjsTk)}</span></div>
-            <div class="slip-row"><span>Estimasi PPh 21 (${(c.terRate * 100).toFixed(2)}%)</span><span>${formatIDR(c.pph21)}</span></div>
-            <div class="slip-total"><span>Total Potongan</span><span>${formatIDR(c.totalPotongan)}</span></div>
+            <h4>${t("deductions")}</h4>
+            <div class="slip-row"><span>${t("absenceDeduction")}</span><span>${formatIDR(emp.potAbsensi)}</span></div>
+            <div class="slip-row"><span>${t("bpjsKes")}</span><span>${formatIDR(c.bpjsKes)}</span></div>
+            <div class="slip-row"><span>${t("bpjsTk")}</span><span>${formatIDR(c.bpjsTk)}</span></div>
+            <div class="slip-row"><span>${t("pph21")} (${(c.terRate * 100).toFixed(2)}%)</span><span>${formatIDR(c.pph21)}</span></div>
+            <div class="slip-total"><span>${t("deductionTotal")}</span><span>${formatIDR(c.totalPotongan)}</span></div>
           </div>
         </div>
 
         <div class="thp-box">
-          <span>GAJI BERSIH (TAKE HOME PAY)</span>
+          <span>${t("netPay")}</span>
           <span>${formatIDR(c.thp)}</span>
         </div>
       `;
@@ -907,16 +1249,11 @@
 
     function exportExcel() {
       if (!employees.length) {
-        alert("Belum ada data payroll untuk di-export.");
+        alert(t("alertExportEmpty"));
         return;
       }
 
-      const headers = [
-        "Periode", "NIK", "Nama Karyawan", "Level Jabatan", "Status PTKP",
-        "Gaji Pokok", "Tunjangan Tetap", "Jam Lembur", "Tarif Lembur/Jam", "Upah Lembur",
-        "Total Bruto", "Potongan Absensi", "BPJS Kesehatan (1%)", "BPJS TK (3%)",
-        "Estimasi PPh 21", "Total Potongan", "Gaji Bersih (THP)"
-      ];
+      const headers = t("excelHeaders");
 
       const rowsHtml = employees.map(emp => {
         const c = calculatePayroll(emp);
@@ -955,7 +1292,7 @@
     }
 
     function resetAllData() {
-      if (!confirm("Hapus seluruh data payroll tersimpan dan kosongkan form?")) return;
+      if (!confirm(t("confirmReset"))) return;
       employees = [];
       selectedId = null;
       editingId = null;
@@ -970,6 +1307,7 @@
       renderPayslip();
     }
 
+    applyTranslations();
     applyLevelDefaults();
     renderAll();
   </script>
