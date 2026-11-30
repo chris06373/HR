@@ -3,177 +3,130 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>e-Sign Workspace</title>
+  <title data-i18n="appTitle">e-Sign Workspace</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
   <style>
-    body {
-      background-color: #f4f6f9;
-      font-size: 0.95rem;
-    }
-
+    body { background-color: #f4f6f9; font-size: 0.95rem; }
     .sig-canvas {
-      width: 100%;
-      height: 155px;
-      border: 2px dashed #adb5bd;
-      border-radius: 0.5rem;
-      background-color: #ffffff;
-      touch-action: none;
-      cursor: crosshair;
+      width: 100%; height: 155px; border: 2px dashed #adb5bd;
+      border-radius: 0.5rem; background-color: #ffffff; touch-action: none; cursor: crosshair;
     }
-
     .doc-paper {
-      background: #ffffff;
-      border: 1px solid #dee2e6;
-      border-radius: 0.5rem;
-      padding: 1.25rem;
+      background: #ffffff; border: 1px solid #dee2e6; border-radius: 0.5rem; padding: 1.25rem;
     }
-
     .sig-box-preview {
-      border: 1px solid #ced4da;
-      border-radius: 0.375rem;
-      padding: 0.4rem;
-      min-height: 76px;
-      background: #fafafa;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
+      border: 1px solid #ced4da; border-radius: 0.375rem; padding: 0.4rem;
+      min-height: 76px; background: #fafafa; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
     }
-
-    .sig-box-preview img {
-      max-height: 52px;
-      max-width: 100%;
-    }
-
-    #areaCetakKhusus {
-      display: none;
-    }
-
+    .sig-box-preview img { max-height: 52px; max-width: 100%; }
+    #areaCetakKhusus { display: none; }
     @media print {
-      @page {
-        size: A4 portrait;
-        margin: 10mm;
-      }
-
-      body * {
-        visibility: hidden !important;
-      }
-
-      #areaCetakKhusus,
-      #areaCetakKhusus * {
-        visibility: visible !important;
-      }
-
+      @page { size: A4 portrait; margin: 10mm; }
+      body * { visibility: hidden !important; }
+      #areaCetakKhusus, #areaCetakKhusus * { visibility: visible !important; }
       #areaCetakKhusus {
-        display: block !important;
-        position: fixed !important;
-        left: 0 !important;
-        top: 0 !important;
-        width: 100% !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        background: #ffffff !important;
+        display: block !important; position: fixed !important; left: 0 !important; top: 0 !important;
+        width: 100% !important; margin: 0 !important; padding: 0 !important; background: #ffffff !important;
       }
-
       .doc-paper {
-        border: 1px solid #ccc !important;
-        border-radius: 0 !important;
-        padding: 12px !important;
-        page-break-inside: avoid !important;
-        break-inside: avoid !important;
-        max-height: 270mm;
-        overflow: hidden;
+        border: 1px solid #ccc !important; border-radius: 0 !important; padding: 12px !important;
+        page-break-inside: avoid !important; break-inside: avoid !important; max-height: 270mm; overflow: hidden;
       }
     }
   </style>
 </head>
 <body>
 
-  <!-- Navbar -->
+  <!-- Navbar + Language Switcher -->
   <nav class="navbar navbar-dark bg-dark sticky-top shadow-sm">
-    <div class="container-fluid">
-    <a href="index.html" class="btn-link" a href = "index.html">Home </a>
+    <div class="container-fluid d-flex justify-content-between align-items-center">
+      <a href="index.html" class="btn btn-outline-light btn-sm" data-i18n="navHome">Home</a>
+      <div class="d-flex align-items-center gap-2">
+        <label for="langSelect" class="text-light small mb-0"><i class="bi bi-translate me-1"></i></label>
+        <select id="langSelect" class="form-select form-select-sm bg-dark text-light border-secondary" style="width: auto;" onchange="setLanguage(this.value)">
+          <option value="id">Indonesia (ID)</option>
+          <option value="en">English (EN)</option>
+          <option value="zh">中文 (ZH)</option>
+        </select>
+      </div>
     </div>
   </nav>
 
-  <!-- Kontainer 1 Halaman -->
   <main class="container py-3 py-md-4">
-
-    <!-- Tab Navigasi -->
     <ul class="nav nav-tabs nav-fill mb-3 bg-white rounded-top shadow-sm pt-1 px-1" id="mainTabs" role="tablist">
       <li class="nav-item" role="presentation">
         <button class="nav-link active fw-semibold" id="tab-template-btn" data-bs-toggle="tab" data-bs-target="#tab-template" type="button" role="tab">
-          <i class="bi bi-file-earmark-text me-1"></i>1. Template Surat
+          <i class="bi bi-file-earmark-text me-1"></i><span data-i18n="tabTemplate">1. Template Surat</span>
         </button>
       </li>
       <li class="nav-item" role="presentation">
         <button class="nav-link fw-semibold" id="tab-ttd-btn" data-bs-toggle="tab" data-bs-target="#tab-ttd" type="button" role="tab">
-          <i class="bi bi-pen me-1"></i>2. Buat &amp; TTD
+          <i class="bi bi-pen me-1"></i><span data-i18n="tabSign">2. Buat &amp; TTD</span>
         </button>
       </li>
       <li class="nav-item" role="presentation">
         <button class="nav-link fw-semibold" id="tab-histori-btn" data-bs-toggle="tab" data-bs-target="#tab-histori" type="button" role="tab">
-          <i class="bi bi-clock-history me-1"></i>3. Histori Arsip
+          <i class="bi bi-clock-history me-1"></i><span data-i18n="tabHistory">3. Histori Arsip</span>
         </button>
       </li>
     </ul>
 
     <div class="tab-content" id="mainTabsContent">
-
-      <!-- ==================== TAB 1: TEMPLATE SURAT (DEFAULT KOSONG) ==================== -->
+      <!-- TAB 1 -->
       <div class="tab-pane fade show active" id="tab-template" role="tabpanel">
         <div class="row g-3">
           <div class="col-12 col-lg-5">
             <div class="card shadow-sm border-0">
               <div class="card-header bg-white fw-bold">
-                <i class="bi bi-sliders me-1 text-primary"></i>Modifikasi Template Surat
+                <i class="bi bi-sliders me-1 text-primary"></i><span data-i18n="tplCardTitle">Modifikasi Template Surat</span>
               </div>
               <div class="card-body">
                 <div class="mb-2">
-                  <label class="form-label small fw-semibold">Jenis Template</label>
+                  <label class="form-label small fw-semibold" data-i18n="tplTypeLabel">Jenis Template</label>
                   <select class="form-select form-select-sm" id="jenisTemplate" onchange="perbaruiNomorTemplateOtomatis(); renderTemplate();">
-                    <option value="PO">Surat Purchase Order (PO)</option>
-                    <option value="Invoice">Surat Tagihan (Invoice)</option>
-                    <option value="PKWT">Surat Perjanjian Kerja Karyawan</option>
+                    <option value="PO" data-i18n="docTypePOOpt">Surat Purchase Order (PO)</option>
+                    <option value="Invoice" data-i18n="docTypeInvOpt">Surat Tagihan (Invoice)</option>
+                    <option value="PKWT" data-i18n="docTypePkwtOpt">Surat Perjanjian Kerja Karyawan</option>
                   </select>
                 </div>
 
                 <div class="mb-2">
-                  <label class="form-label small fw-semibold">Nomor Dokumen (Otomatis)</label>
+                  <label class="form-label small fw-semibold" data-i18n="docNoAutoLabel">Nomor Dokumen (Otomatis)</label>
                   <input type="text" class="form-control form-control-sm" id="tplNomor" oninput="renderTemplate()" />
                 </div>
 
                 <div class="mb-2">
-                  <label class="form-label small fw-semibold">Pihak Pertama (Perusahaan / Pembuat)</label>
-                  <input type="text" class="form-control form-control-sm" id="tplPerusahaan" oninput="renderTemplate()" />
+                  <label class="form-label small fw-semibold" data-i18n="tplParty1Label">Pihak Pertama (Perusahaan / Pembuat)</label>
+                  <input type="text" class="form-control form-control-sm" id="tplPerusahaan" data-i18n-placeholder="phParty1" oninput="renderTemplate()" />
                 </div>
 
                 <div class="mb-2">
-                  <label class="form-label small fw-semibold">Pihak Kedua (Vendor / Klien / Karyawan)</label>
-                  <input type="text" class="form-control form-control-sm" id="tplPihakKedua" oninput="renderTemplate()" />
+                  <label class="form-label small fw-semibold" data-i18n="tplParty2Label">Pihak Kedua (Vendor / Klien / Karyawan)</label>
+                  <input type="text" class="form-control form-control-sm" id="tplPihakKedua" data-i18n-placeholder="phParty2" oninput="renderTemplate()" />
                 </div>
 
                 <div class="mb-2">
-                  <label class="form-label small fw-semibold">Rincian Utama</label>
-                  <input type="text" class="form-control form-control-sm" id="tplDetail" oninput="renderTemplate()" />
+                  <label class="form-label small fw-semibold" data-i18n="detailLabel">Rincian Utama</label>
+                  <input type="text" class="form-control form-control-sm" id="tplDetail" data-i18n-placeholder="phDetail" oninput="renderTemplate()" />
                 </div>
 
                 <div class="mb-3">
-                  <label class="form-label small fw-semibold">Isi / Klausul Tambahan</label>
-                  <textarea class="form-control form-control-sm" id="tplCatatan" rows="3" oninput="renderTemplate()"></textarea>
+                  <label class="form-label small fw-semibold" data-i18n="tplClauseLabel">Isi / Klausul Tambahan</label>
+                  <textarea class="form-control form-control-sm" id="tplCatatan" rows="3" data-i18n-placeholder="phClause" oninput="renderTemplate()"></textarea>
                 </div>
 
                 <div class="d-grid gap-2">
                   <button type="button" class="btn btn-primary btn-sm" onclick="panggilTemplateKeTTD()">
-                    <i class="bi bi-box-arrow-in-right me-1"></i>Panggil ke Buat &amp; TTD
+                    <i class="bi bi-box-arrow-in-right me-1"></i><span data-i18n="btnCallToSign">Panggil ke Buat &amp; TTD</span>
                   </button>
                   <div class="btn-group" role="group">
                     <button type="button" class="btn btn-outline-dark btn-sm" onclick="cetakDokumenTerpilih(buatHTMLTemplate())">
-                      <i class="bi bi-printer me-1"></i>Print (1 Hal)
+                      <i class="bi bi-printer me-1"></i><span data-i18n="btnPrint1Page">Print (1 Hal)</span>
                     </button>
                     <button type="button" class="btn btn-outline-success btn-sm" onclick="bagikanTemplate()">
-                      <i class="bi bi-share me-1"></i>Bagikan
+                      <i class="bi bi-share me-1"></i><span data-i18n="btnShare">Bagikan</span>
                     </button>
                   </div>
                 </div>
@@ -187,57 +140,56 @@
         </div>
       </div>
 
-      <!-- ==================== TAB 2: BUAT & TTD (WAJIB 2 TTD) ==================== -->
+      <!-- TAB 2 -->
       <div class="tab-pane fade" id="tab-ttd" role="tabpanel">
         <div class="card shadow-sm border-0">
           <div class="card-header bg-white fw-bold">
-            <i class="bi bi-pencil-square me-1 text-primary"></i>Form Dokumen &amp; Dua Tanda Tangan (Wajib Keduanya)
+            <i class="bi bi-pencil-square me-1 text-primary"></i><span data-i18n="signCardTitle">Form Dokumen &amp; Dua Tanda Tangan (Wajib Keduanya)</span>
           </div>
           <div class="card-body">
             <form id="formTTD" onsubmit="simpanDokumenTTD(event)">
               <div class="row g-2 mb-2">
                 <div class="col-12 col-sm-4">
-                  <label class="form-label small fw-semibold">Kategori</label>
+                  <label class="form-label small fw-semibold" data-i18n="categoryLabel">Kategori</label>
                   <select class="form-select form-select-sm" id="docKategori" onchange="perbaruiNomorDokumenOtomatis()">
                     <option value="PO">Purchase Order (PO)</option>
                     <option value="Invoice">Invoice</option>
-                    <option value="PKWT">Surat Perjanjian Kerja</option>
+                    <option value="PKWT" data-i18n="catPkwtOpt">Surat Perjanjian Kerja</option>
                   </select>
                 </div>
                 <div class="col-12 col-sm-8">
-                  <label class="form-label small fw-semibold">Nomor Dokumen (Otomatis)</label>
+                  <label class="form-label small fw-semibold" data-i18n="docNoAutoLabel">Nomor Dokumen (Otomatis)</label>
                   <input type="text" class="form-control form-control-sm" id="docNomor" required />
                 </div>
               </div>
 
               <div class="row g-2 mb-2">
                 <div class="col-12 col-sm-6">
-                  <label class="form-label small fw-semibold">Nama Pihak Pertama</label>
+                  <label class="form-label small fw-semibold" data-i18n="party1NameLabel">Nama Pihak Pertama</label>
                   <input type="text" class="form-control form-control-sm" id="docPihakPertama" required />
                 </div>
                 <div class="col-12 col-sm-6">
-                  <label class="form-label small fw-semibold">Nama Pihak Kedua</label>
+                  <label class="form-label small fw-semibold" data-i18n="party2NameLabel">Nama Pihak Kedua</label>
                   <input type="text" class="form-control form-control-sm" id="docPihakKedua" required />
                 </div>
               </div>
 
               <div class="mb-2">
-                <label class="form-label small fw-semibold">Rincian Utama</label>
+                <label class="form-label small fw-semibold" data-i18n="detailLabel">Rincian Utama</label>
                 <input type="text" class="form-control form-control-sm" id="docDetail" />
               </div>
 
               <div class="mb-3">
-                <label class="form-label small fw-semibold">Catatan / Klausul</label>
+                <label class="form-label small fw-semibold" data-i18n="noteClauseLabel">Catatan / Klausul</label>
                 <textarea class="form-control form-control-sm" id="docCatatan" rows="2"></textarea>
               </div>
 
-              <!-- Dua Kanvas Tanda Tangan Wajib -->
               <div class="row g-3 mb-3">
                 <div class="col-12 col-md-6">
                   <div class="d-flex justify-content-between align-items-center mb-1">
-                    <label class="form-label small fw-semibold mb-0">TTD Pihak Pertama (Wajib)</label>
+                    <label class="form-label small fw-semibold mb-0" data-i18n="sigParty1Req">TTD Pihak Pertama (Wajib)</label>
                     <button type="button" class="btn btn-sm btn-outline-danger py-0" onclick="bersihkanKanvas('pihak1')">
-                      <i class="bi bi-eraser me-1"></i>Hapus
+                      <i class="bi bi-eraser me-1"></i><span data-i18n="btnClear">Hapus</span>
                     </button>
                   </div>
                   <canvas id="canvasPihak1" class="sig-canvas"></canvas>
@@ -245,9 +197,9 @@
 
                 <div class="col-12 col-md-6">
                   <div class="d-flex justify-content-between align-items-center mb-1">
-                    <label class="form-label small fw-semibold mb-0">TTD Pihak Kedua (Wajib)</label>
+                    <label class="form-label small fw-semibold mb-0" data-i18n="sigParty2Req">TTD Pihak Kedua (Wajib)</label>
                     <button type="button" class="btn btn-sm btn-outline-danger py-0" onclick="bersihkanKanvas('pihak2')">
-                      <i class="bi bi-eraser me-1"></i>Hapus
+                      <i class="bi bi-eraser me-1"></i><span data-i18n="btnClear">Hapus</span>
                     </button>
                   </div>
                   <canvas id="canvasPihak2" class="sig-canvas"></canvas>
@@ -256,7 +208,7 @@
 
               <div class="d-grid gap-2 d-sm-flex justify-content-sm-end">
                 <button type="submit" class="btn btn-primary btn-sm px-3">
-                  <i class="bi bi-check2-circle me-1"></i>Simpan ke Histori
+                  <i class="bi bi-check2-circle me-1"></i><span data-i18n="btnSaveHistory">Simpan ke Histori</span>
                 </button>
               </div>
             </form>
@@ -264,41 +216,38 @@
         </div>
       </div>
 
-      <!-- ==================== TAB 3: HISTORI ARSIP ==================== -->
+      <!-- TAB 3 -->
       <div class="tab-pane fade" id="tab-histori" role="tabpanel">
         <div class="card shadow-sm border-0">
           <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
             <span class="fw-bold">
-              <i class="bi bi-archive me-1 text-primary"></i>Histori Hasil TTD
+              <i class="bi bi-archive me-1 text-primary"></i><span data-i18n="historyTitle">Histori Hasil TTD</span>
             </span>
             <button type="button" class="btn btn-sm btn-outline-danger" onclick="clearStorageHistori()">
-              <i class="bi bi-trash3 me-1"></i>Clear Storage
+              <i class="bi bi-trash3 me-1"></i><span data-i18n="btnClearStorage">Clear Storage</span>
             </button>
           </div>
           <div class="card-body">
-
             <div class="row g-2 mb-3">
               <div class="col-12 col-md-5">
                 <div class="input-group input-group-sm">
                   <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
-                  <input type="text" class="form-control" id="searchHistori" placeholder="Cari nomor, pihak pertama, atau pihak kedua..." oninput="resetHalamanDanRender()" />
+                  <input type="text" class="form-control" id="searchHistori" data-i18n-placeholder="phSearchHistory" oninput="resetHalamanDanRender()" />
                 </div>
               </div>
-
               <div class="col-6 col-md-4">
                 <select class="form-select form-select-sm" id="filterKategori" onchange="resetHalamanDanRender()">
-                  <option value="">Semua Kategori</option>
+                  <option value="" data-i18n="allCategories">Semua Kategori</option>
                   <option value="PO">PO</option>
                   <option value="Invoice">Invoice</option>
-                  <option value="PKWT">Perjanjian Kerja</option>
+                  <option value="PKWT" data-i18n="catPkwtShort">Perjanjian Kerja</option>
                 </select>
               </div>
-
               <div class="col-6 col-md-3">
                 <select class="form-select form-select-sm" id="perPageSelect" onchange="resetHalamanDanRender()">
-                  <option value="5" selected>5 / hal</option>
-                  <option value="10">10 / hal</option>
-                  <option value="20">20 / hal</option>
+                  <option value="5" selected data-i18n-template="perPage" data-n="5">5 / hal</option>
+                  <option value="10" data-i18n-template="perPage" data-n="10">10 / hal</option>
+                  <option value="20" data-i18n-template="perPage" data-n="20">20 / hal</option>
                 </select>
               </div>
             </div>
@@ -307,12 +256,12 @@
               <table class="table table-hover align-middle mb-0">
                 <thead class="table-light small">
                   <tr>
-                    <th>Nomor Dokumen</th>
-                    <th>Kategori</th>
-                    <th>Pihak Pertama</th>
-                    <th>Pihak Kedua</th>
-                    <th>Tanggal</th>
-                    <th class="text-end">Aksi</th>
+                    <th data-i18n="thDocNo">Nomor Dokumen</th>
+                    <th data-i18n="thCategory">Kategori</th>
+                    <th data-i18n="thParty1">Pihak Pertama</th>
+                    <th data-i18n="thParty2">Pihak Kedua</th>
+                    <th data-i18n="thDate">Tanggal</th>
+                    <th class="text-end" data-i18n="thAction">Aksi</th>
                   </tr>
                 </thead>
                 <tbody id="tbodyHistori" class="small"></tbody>
@@ -320,118 +269,202 @@
             </div>
 
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 pt-2 border-top">
-              <div class="text-muted small" id="infoPagination">Menampilkan 0 data</div>
-              <nav aria-label="Navigasi halaman histori">
-                <ul class="pagination pagination-sm mb-0" id="paginationList"></ul>
-              </nav>
+              <div class="text-muted small" id="infoPagination"></div>
+              <nav><ul class="pagination pagination-sm mb-0" id="paginationList"></ul></nav>
             </div>
-
           </div>
         </div>
       </div>
-
     </div>
   </main>
 
-  <!-- Modal Detail Dokumen Tersimpan -->
+  <!-- Modal -->
   <div class="modal fade" id="modalDetailDok" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title fw-bold" id="modalJudulDok">Detail Dokumen</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+          <h5 class="modal-title fw-bold" id="modalJudulDok" data-i18n="modalDocDetail">Detail Dokumen</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" data-i18n-aria="btnClose"></button>
         </div>
         <div class="modal-body" id="modalIsiDok"></div>
         <div class="modal-footer">
           <button type="button" class="btn btn-outline-success btn-sm" onclick="bagikanModalAktif()">
-            <i class="bi bi-share me-1"></i>Bagikan
+            <i class="bi bi-share me-1"></i><span data-i18n="btnShare">Bagikan</span>
           </button>
           <button type="button" class="btn btn-dark btn-sm" onclick="cetakDokumenModalAktif()">
-            <i class="bi bi-printer me-1"></i>Print (1 Hal)
+            <i class="bi bi-printer me-1"></i><span data-i18n="btnPrint1Page">Print (1 Hal)</span>
           </button>
-          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal" data-i18n="btnClose">Tutup</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Container Cetak Khusus -->
   <div id="areaCetakKhusus"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script>
+    const I18N_ESIGN = {
+      id: {
+        appTitle: "e-Sign Workspace", navHome: "Home",
+        tabTemplate: "1. Template Surat", tabSign: "2. Buat & TTD", tabHistory: "3. Histori Arsip",
+        tplCardTitle: "Modifikasi Template Surat", tplTypeLabel: "Jenis Template",
+        docTypePOOpt: "Surat Purchase Order (PO)", docTypeInvOpt: "Surat Tagihan (Invoice)", docTypePkwtOpt: "Surat Perjanjian Kerja Karyawan",
+        docNoAutoLabel: "Nomor Dokumen (Otomatis)", tplParty1Label: "Pihak Pertama (Perusahaan / Pembuat)",
+        tplParty2Label: "Pihak Kedua (Vendor / Klien / Karyawan)", detailLabel: "Rincian Utama",
+        tplClauseLabel: "Isi / Klausul Tambahan", btnCallToSign: "Panggil ke Buat & TTD",
+        btnPrint1Page: "Print (1 Hal)", btnShare: "Bagikan", signCardTitle: "Form Dokumen & Dua Tanda Tangan (Wajib Keduanya)",
+        categoryLabel: "Kategori", catPkwtOpt: "Surat Perjanjian Kerja", party1NameLabel: "Nama Pihak Pertama",
+        party2NameLabel: "Nama Pihak Kedua", noteClauseLabel: "Catatan / Klausul",
+        sigParty1Req: "TTD Pihak Pertama (Wajib)", sigParty2Req: "TTD Pihak Kedua (Wajib)",
+        btnClear: "Hapus", btnSaveHistory: "Simpan ke Histori", historyTitle: "Histori Hasil TTD",
+        btnClearStorage: "Clear Storage", phSearchHistory: "Cari nomor, pihak pertama, atau pihak kedua...",
+        allCategories: "Semua Kategori", catPkwtShort: "Perjanjian Kerja", perPage: "{n} / hal",
+        thDocNo: "Nomor Dokumen", thCategory: "Kategori", thParty1: "Pihak Pertama",
+        thParty2: "Pihak Kedua", thDate: "Tanggal", thAction: "Aksi", modalDocDetail: "Detail Dokumen", btnClose: "Tutup",
+        emptyStorageAlert: "Storage sudah kosong.", confirmClearStorage: "Hapus seluruh data histori yang tersimpan di browser?",
+        bothSigsRequired: "Tanda tangan Pihak Pertama dan Pihak Kedua wajib diisi keduanya sebelum dokumen dapat disimpan ke histori.",
+        letterTitlePO: "PURCHASE ORDER (PO)", letterTitleInv: "INVOICE / TAGIHAN RESMI", letterTitlePkwt: "SURAT PERJANJIAN KERJA KARYAWAN",
+        categoryPrefix: "Kategori", party1Short: "Pihak Pertama", party2Short: "Pihak Kedua",
+        clauseLabel: "Catatan", filledOnSignTab: "Diisi pada Tab Buat & TTD", sharePrefix: "Dokumen",
+        copiedInfo: "Info dokumen disalin:\n", badgeComplete2Sig: "2 TTD Lengkap", dateLabel: "Tanggal",
+        emptyHistory: "Belum ada dokumen tersimpan atau tidak ada data yang sesuai filter.",
+        btnView: "Lihat", showingRange: "Menampilkan {start}–{end} dari {total} dokumen (Hal {page}/{pages})", showingZero: "Menampilkan 0 data"
+      },
+      en: {
+        appTitle: "e-Sign Workspace", navHome: "Home",
+        tabTemplate: "1. Letter Template", tabSign: "2. Create & Sign", tabHistory: "3. Archive History",
+        tplCardTitle: "Customize Letter Template", tplTypeLabel: "Template Type",
+        docTypePOOpt: "Purchase Order (PO)", docTypeInvOpt: "Official Invoice", docTypePkwtOpt: "Employment Agreement",
+        docNoAutoLabel: "Document Number (Auto)", tplParty1Label: "First Party (Company / Issuer)",
+        tplParty2Label: "Second Party (Vendor / Client / Employee)", detailLabel: "Main Details",
+        tplClauseLabel: "Body / Additional Clauses", btnCallToSign: "Send to Create & Sign",
+        btnPrint1Page: "Print (1 Page)", btnShare: "Share", signCardTitle: "Document Form & Two Signatures (Both Required)",
+        categoryLabel: "Category", catPkwtOpt: "Employment Agreement", party1NameLabel: "First Party Name",
+        party2NameLabel: "Second Party Name", noteClauseLabel: "Notes / Clauses",
+        sigParty1Req: "First Party Signature (Required)", sigParty2Req: "Second Party Signature (Required)",
+        btnClear: "Clear", btnSaveHistory: "Save to History", historyTitle: "Signed History",
+        btnClearStorage: "Clear Storage", phSearchHistory: "Search number, first party, or second party...",
+        allCategories: "All Categories", catPkwtShort: "Employment", perPage: "{n} / page",
+        thDocNo: "Doc Number", thCategory: "Category", thParty1: "First Party",
+        thParty2: "Second Party", thDate: "Date", thAction: "Action", modalDocDetail: "Document Details", btnClose: "Close",
+        emptyStorageAlert: "Storage is already empty.", confirmClearStorage: "Delete all archive history stored in the browser?",
+        bothSigsRequired: "Both First Party and Second Party signatures are required before saving to history.",
+        letterTitlePO: "PURCHASE ORDER (PO)", letterTitleInv: "OFFICIAL INVOICE", letterTitlePkwt: "EMPLOYMENT AGREEMENT",
+        categoryPrefix: "Category", party1Short: "First Party", party2Short: "Second Party",
+        clauseLabel: "Notes", filledOnSignTab: "Completed on Create & Sign Tab", sharePrefix: "Document",
+        copiedInfo: "Document info copied:\n", badgeComplete2Sig: "2 Signatures Complete", dateLabel: "Date",
+        emptyHistory: "No saved documents or no records match the current filter.",
+        btnView: "View", showingRange: "Showing {start}–{end} of {total} documents (Page {page}/{pages})", showingZero: "Showing 0 records"
+      },
+      zh: {
+        appTitle: "电子签署工作台", navHome: "主页",
+        tabTemplate: "1. 公文模板", tabSign: "2. 填写与签署", tabHistory: "3. 归档历史",
+        tplCardTitle: "自定义公文模板", tplTypeLabel: "模板类型",
+        docTypePOOpt: "采购订单 (PO)", docTypeInvOpt: "正式发票 (Invoice)", docTypePkwtOpt: "员工劳动合同",
+        docNoAutoLabel: "文件编号（自动生成）", tplParty1Label: "甲方（公司 / 发起方）",
+        tplParty2Label: "乙方（供应商 / 客户 / 员工）", detailLabel: "主要明细",
+        tplClauseLabel: "正文 / 补充条款", btnCallToSign: "带入填写与签署",
+        btnPrint1Page: "打印（1页）", btnShare: "分享", signCardTitle: "文件表单与双签区（双方均必填）",
+        categoryLabel: "类别", catPkwtOpt: "劳动合同", party1NameLabel: "甲方名称",
+        party2NameLabel: "乙方名称", noteClauseLabel: "备注 / 条款",
+        sigParty1Req: "甲方签名（必填）", sigParty2Req: "乙方签名（必填）",
+        btnClear: "清除", btnSaveHistory: "保存至历史", historyTitle: "签署历史记录",
+        btnClearStorage: "清空存储", phSearchHistory: "搜索编号、甲方或乙方...",
+        allCategories: "全部类别", catPkwtShort: "劳动合同", perPage: "{n} 条/页",
+        thDocNo: "文件编号", thCategory: "类别", thParty1: "甲方",
+        thParty2: "乙方", thDate: "日期", thAction: "操作", modalDocDetail: "文件详情", btnClose: "关闭",
+        emptyStorageAlert: "存储空间已为空。", confirmClearStorage: "确定要删除浏览器中保存的所有历史记录吗？",
+        bothSigsRequired: "保存至历史前，甲方和乙方签名均须填写。",
+        letterTitlePO: "采购订单 (PO)", letterTitleInv: "正式发票", letterTitlePkwt: "员工劳动合同",
+        categoryPrefix: "类别", party1Short: "甲方", party2Short: "乙方",
+        clauseLabel: "备注", filledOnSignTab: "在“填写与签署”标签页填写", sharePrefix: "文件",
+        copiedInfo: "已复制文件信息：\n", badgeComplete2Sig: "双签已完成", dateLabel: "日期",
+        emptyHistory: "暂无已保存文件，或没有符合筛选条件的记录。",
+        btnView: "查看", showingRange: "显示第 {start}–{end} 条，共 {total} 份文件（第 {page}/{pages} 页）", showingZero: "显示 0 条记录"
+      }
+    };
+
+    const LANG_STORAGE_KEY = "esign_lang_v1";
+    let currentLang = localStorage.getItem(LANG_STORAGE_KEY) || "id";
+
+    function t(key, vars = {}) {
+      const dict = I18N_ESIGN[currentLang] || I18N_ESIGN.id;
+      let str = dict[key] ?? I18N_ESIGN.id[key] ?? key;
+      Object.entries(vars).forEach(([k, v]) => {
+        str = str.replaceAll(`{${k}}`, String(v));
+      });
+      return str;
+    }
+
+    function applyLanguageToDOM() {
+      document.documentElement.lang = currentLang === "zh" ? "zh-CN" : currentLang;
+      document.getElementById("langSelect").value = currentLang;
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        el.textContent = t(el.dataset.i18n);
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+        el.placeholder = t(el.dataset.i18nPlaceholder);
+      });
+      document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+        el.setAttribute("aria-label", t(el.dataset.i18nAria));
+      });
+      document.querySelectorAll("[data-i18n-template]").forEach((el) => {
+        el.textContent = t(el.dataset.i18nTemplate, { n: el.dataset.n });
+      });
+    }
+
+    function setLanguage(lang) {
+      if (!I18N_ESIGN[lang]) return;
+      currentLang = lang;
+      localStorage.setItem(LANG_STORAGE_KEY, lang);
+      applyLanguageToDOM();
+      renderTemplate();
+      renderHistori();
+      if (dokumenModalAktif) {
+        document.getElementById("modalJudulDok").textContent = dokumenModalAktif.nomor;
+        document.getElementById("modalIsiDok").innerHTML = buatHTMLDokumenArsip(dokumenModalAktif);
+      }
+    }
+
     const STORAGE_KEY = "esign_suite_arsip_v2";
-    let halamanSaatIni = 1;
-    let dokumenModalAktif = null;
-    let arsipDokumen = muatDariStorage();
+    let halamanSaatIni = 1, dokumenModalAktif = null, arsipDokumen = muatDariStorage();
 
     function muatDariStorage() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         const parsed = raw ? JSON.parse(raw) : [];
         return Array.isArray(parsed) ? parsed : [];
-      } catch (e) {
-        return [];
-      }
+      } catch (e) { return []; }
     }
-
-    function simpanKeStorage() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(arsipDokumen));
-    }
+    function simpanKeStorage() { localStorage.setItem(STORAGE_KEY, JSON.stringify(arsipDokumen)); }
 
     function clearStorageHistori() {
-      if (!arsipDokumen.length) {
-        alert("Storage sudah kosong.");
-        return;
-      }
-      if (confirm("Hapus seluruh data histori yang tersimpan di browser?")) {
-        arsipDokumen = [];
-        localStorage.removeItem(STORAGE_KEY);
-        halamanSaatIni = 1;
-        renderHistori();
+      if (!arsipDokumen.length) { alert(t("emptyStorageAlert")); return; }
+      if (confirm(t("confirmClearStorage"))) {
+        arsipDokumen = []; localStorage.removeItem(STORAGE_KEY); halamanSaatIni = 1; renderHistori();
       }
     }
 
-    // ==================== NOMOR OTOMATIS (PO-tgl-bulan-tahun) ====================
     function buatNomorOtomatis(kategori) {
       const now = new Date();
       const tgl = String(now.getDate()).padStart(2, "0");
       const bln = String(now.getMonth() + 1).padStart(2, "0");
       const thn = now.getFullYear();
-      const tanggalFormat = `${tgl}-${bln}-${thn}`;
-
-      if (kategori === "PO") {
-        return `PO-${tanggalFormat}`;
-      }
-      return `${kategori.toUpperCase()}-${tanggalFormat}`;
+      return `${kategori.toUpperCase()}-${tgl}-${bln}-${thn}`;
     }
-
     function perbaruiNomorTemplateOtomatis() {
-      const jenis = document.getElementById("jenisTemplate").value;
-      document.getElementById("tplNomor").value = buatNomorOtomatis(jenis);
+      document.getElementById("tplNomor").value = buatNomorOtomatis(document.getElementById("jenisTemplate").value);
     }
-
     function perbaruiNomorDokumenOtomatis() {
-      const kat = document.getElementById("docKategori").value;
-      document.getElementById("docNomor").value = buatNomorOtomatis(kat);
+      document.getElementById("docNomor").value = buatNomorOtomatis(document.getElementById("docKategori").value);
     }
 
-    // ==================== DUA KANVAS TANDA TANGAN ====================
     const stateKanvas = {
-      pihak1: {
-        canvas: document.getElementById("canvasPihak1"),
-        ctx: null,
-        menggambar: false,
-        adaGoresan: false
-      },
-      pihak2: {
-        canvas: document.getElementById("canvasPihak2"),
-        ctx: null,
-        menggambar: false,
-        adaGoresan: false
-      }
+      pihak1: { canvas: document.getElementById("canvasPihak1"), ctx: null, menggambar: false, adaGoresan: false },
+      pihak2: { canvas: document.getElementById("canvasPihak2"), ctx: null, menggambar: false, adaGoresan: false }
     };
-
     stateKanvas.pihak1.ctx = stateKanvas.pihak1.canvas.getContext("2d");
     stateKanvas.pihak2.ctx = stateKanvas.pihak2.canvas.getContext("2d");
 
@@ -462,33 +495,20 @@
 
     function pasangEventKanvas(key) {
       const st = stateKanvas[key];
-
       const mulai = (evt) => {
-        evt.preventDefault();
-        st.menggambar = true;
-        st.adaGoresan = true;
+        evt.preventDefault(); st.menggambar = true; st.adaGoresan = true;
         const pos = ambilKoordinat(st.canvas, evt);
-        st.ctx.beginPath();
-        st.ctx.moveTo(pos.x, pos.y);
+        st.ctx.beginPath(); st.ctx.moveTo(pos.x, pos.y);
       };
-
       const gerak = (evt) => {
-        if (!st.menggambar) return;
-        evt.preventDefault();
+        if (!st.menggambar) return; evt.preventDefault();
         const pos = ambilKoordinat(st.canvas, evt);
-        st.ctx.lineTo(pos.x, pos.y);
-        st.ctx.stroke();
+        st.ctx.lineTo(pos.x, pos.y); st.ctx.stroke();
       };
-
-      const berhenti = () => {
-        st.menggambar = false;
-        st.ctx.closePath();
-      };
-
+      const berhenti = () => { st.menggambar = false; st.ctx.closePath(); };
       st.canvas.addEventListener("mousedown", mulai);
       st.canvas.addEventListener("mousemove", gerak);
       window.addEventListener("mouseup", berhenti);
-
       st.canvas.addEventListener("touchstart", mulai, { passive: false });
       st.canvas.addEventListener("touchmove", gerak, { passive: false });
       window.addEventListener("touchend", berhenti);
@@ -512,51 +532,31 @@
 
     function simpanDokumenTTD(event) {
       event.preventDefault();
-
-      // Wajib kedua tanda tangan terisi
       if (!stateKanvas.pihak1.adaGoresan || !stateKanvas.pihak2.adaGoresan) {
-        alert("Tanda tangan Pihak Pertama dan Pihak Kedua wajib diisi keduanya sebelum dokumen dapat disimpan ke histori.");
+        alert(t("bothSigsRequired"));
         return;
       }
-
-      const kategori = document.getElementById("docKategori").value;
-      const nomor = document.getElementById("docNomor").value.trim();
-      const pihakPertama = document.getElementById("docPihakPertama").value.trim();
-      const pihakKedua = document.getElementById("docPihakKedua").value.trim();
-      const detail = document.getElementById("docDetail").value.trim() || "-";
-      const catatan = document.getElementById("docCatatan").value.trim() || "-";
-
-      const ttd1 = stateKanvas.pihak1.canvas.toDataURL("image/png");
-      const ttd2 = stateKanvas.pihak2.canvas.toDataURL("image/png");
-      const tanggal = new Date().toISOString().slice(0, 16).replace("T", " ");
-
       arsipDokumen.unshift({
         id: "ARC-" + Date.now().toString().slice(-6),
-        nomor,
-        kategori,
-        pihakPertama,
-        pihakKedua,
-        detail,
-        catatan,
-        tanggal,
-        ttd1,
-        ttd2
+        nomor: document.getElementById("docNomor").value.trim(),
+        kategori: document.getElementById("docKategori").value,
+        pihakPertama: document.getElementById("docPihakPertama").value.trim(),
+        pihakKedua: document.getElementById("docPihakKedua").value.trim(),
+        detail: document.getElementById("docDetail").value.trim() || "-",
+        catatan: document.getElementById("docCatatan").value.trim() || "-",
+        tanggal: new Date().toISOString().slice(0, 16).replace("T", " "),
+        ttd1: stateKanvas.pihak1.canvas.toDataURL("image/png"),
+        ttd2: stateKanvas.pihak2.canvas.toDataURL("image/png")
       });
-
       simpanKeStorage();
       renderHistori();
-
-      // Bersihkan form TTD & kembalikan ke halaman template kosong
       document.getElementById("formTTD").reset();
       bersihkanKanvas("pihak1");
       bersihkanKanvas("pihak2");
       resetTemplateKosong();
-
-      const tabTemplate = new bootstrap.Tab(document.getElementById("tab-template-btn"));
-      tabTemplate.show();
+      new bootstrap.Tab(document.getElementById("tab-template-btn")).show();
     }
 
-    // ==================== TEMPLATE SURAT ====================
     function buatHTMLTemplate() {
       const jenis = document.getElementById("jenisTemplate").value;
       const nomor = document.getElementById("tplNomor").value.trim() || "-";
@@ -565,47 +565,34 @@
       const detail = document.getElementById("tplDetail").value.trim() || "-";
       const catatan = document.getElementById("tplCatatan").value.trim() || "-";
 
-      let judulSurat = "PURCHASE ORDER (PO)";
-      if (jenis === "Invoice") judulSurat = "INVOICE / TAGIHAN RESMI";
-      if (jenis === "PKWT") judulSurat = "SURAT PERJANJIAN KERJA KARYAWAN";
+      let judulSurat = t("letterTitlePO");
+      if (jenis === "Invoice") judulSurat = t("letterTitleInv");
+      if (jenis === "PKWT") judulSurat = t("letterTitlePkwt");
 
       return `
         <div class="doc-paper">
           <div class="d-flex justify-content-between align-items-start border-bottom pb-2 mb-2">
             <div>
               <h6 class="fw-bold mb-0">${judulSurat}</h6>
-              <small class="text-muted">Kategori: ${jenis}</small>
+              <small class="text-muted">${t("categoryPrefix")}: ${jenis}</small>
             </div>
             <span class="badge bg-secondary">${nomor}</span>
           </div>
-
           <div class="row g-2 mb-2 small">
-            <div class="col-6">
-              <div class="text-muted">Pihak Pertama:</div>
-              <div class="fw-bold">${pihak1}</div>
-            </div>
-            <div class="col-6">
-              <div class="text-muted">Pihak Kedua:</div>
-              <div class="fw-bold">${pihak2}</div>
-            </div>
+            <div class="col-6"><div class="text-muted">${t("party1Short")}:</div><div class="fw-bold">${pihak1}</div></div>
+            <div class="col-6"><div class="text-muted">${t("party2Short")}:</div><div class="fw-bold">${pihak2}</div></div>
           </div>
-
-          <div class="mb-2 small">
-            <div class="text-muted">Rincian Utama:</div>
-            <div class="fw-bold">${detail}</div>
-          </div>
-
+          <div class="mb-2 small"><div class="text-muted">${t("detailLabel")}:</div><div class="fw-bold">${detail}</div></div>
           <p class="small mb-3" style="white-space: pre-line;">${catatan}</p>
-
           <div class="row g-2 pt-2 border-top small">
             <div class="col-6">
-              <div class="text-muted mb-1">TTD Pihak Pertama:</div>
-              <div class="sig-box-preview"><span class="text-muted small">Diisi pada Tab Buat &amp; TTD</span></div>
+              <div class="text-muted mb-1">${t("party1Short")}:</div>
+              <div class="sig-box-preview"><span class="text-muted small">${t("filledOnSignTab")}</span></div>
               <div class="fw-semibold mt-1">${pihak1}</div>
             </div>
             <div class="col-6">
-              <div class="text-muted mb-1">TTD Pihak Kedua:</div>
-              <div class="sig-box-preview"><span class="text-muted small">Diisi pada Tab Buat &amp; TTD</span></div>
+              <div class="text-muted mb-1">${t("party2Short")}:</div>
+              <div class="sig-box-preview"><span class="text-muted small">${t("filledOnSignTab")}</span></div>
               <div class="fw-semibold mt-1">${pihak2}</div>
             </div>
           </div>
@@ -613,48 +600,31 @@
       `;
     }
 
-    function renderTemplate() {
-      document.getElementById("areaPreviewSurat").innerHTML = buatHTMLTemplate();
-    }
+    function renderTemplate() { document.getElementById("areaPreviewSurat").innerHTML = buatHTMLTemplate(); }
 
     function panggilTemplateKeTTD() {
       const jenis = document.getElementById("jenisTemplate").value;
-      const nomor = document.getElementById("tplNomor").value.trim() || buatNomorOtomatis(jenis);
-      const pihak1 = document.getElementById("tplPerusahaan").value.trim();
-      const pihak2 = document.getElementById("tplPihakKedua").value.trim();
-      const detail = document.getElementById("tplDetail").value.trim();
-      const catatan = document.getElementById("tplCatatan").value.trim();
-
       document.getElementById("docKategori").value = jenis;
-      document.getElementById("docNomor").value = nomor;
-      document.getElementById("docPihakPertama").value = pihak1;
-      document.getElementById("docPihakKedua").value = pihak2;
-      document.getElementById("docDetail").value = detail;
-      document.getElementById("docCatatan").value = catatan;
-
-      const tabTTD = new bootstrap.Tab(document.getElementById("tab-ttd-btn"));
-      tabTTD.show();
+      document.getElementById("docNomor").value = document.getElementById("tplNomor").value.trim() || buatNomorOtomatis(jenis);
+      document.getElementById("docPihakPertama").value = document.getElementById("tplPerusahaan").value.trim();
+      document.getElementById("docPihakKedua").value = document.getElementById("tplPihakKedua").value.trim();
+      document.getElementById("docDetail").value = document.getElementById("tplDetail").value.trim();
+      document.getElementById("docCatatan").value = document.getElementById("tplCatatan").value.trim();
+      new bootstrap.Tab(document.getElementById("tab-ttd-btn")).show();
       sesuaikanSemuaKanvas();
     }
 
     function bagikanTemplate() {
-      const nomor = document.getElementById("tplNomor").value.trim() || "Dokumen";
+      const nomor = document.getElementById("tplNomor").value.trim() || t("sharePrefix");
       const pihak1 = document.getElementById("tplPerusahaan").value.trim() || "-";
       const pihak2 = document.getElementById("tplPihakKedua").value.trim() || "-";
-      const teks = `Dokumen ${nomor} (${pihak1} & ${pihak2}).`;
-
-      if (navigator.share) {
-        navigator.share({ title: nomor, text: teks }).catch(() => {});
-      } else {
-        navigator.clipboard?.writeText(teks);
-        alert("Info dokumen disalin:\n" + teks);
-      }
+      const teks = `${t("sharePrefix")} ${nomor} (${pihak1} & ${pihak2}).`;
+      if (navigator.share) navigator.share({ title: nomor, text: teks }).catch(() => {});
+      else { navigator.clipboard?.writeText(teks); alert(t("copiedInfo") + teks); }
     }
 
-    // ==================== PRINT 1 HALAMAN SESUAI DOKUMEN TERPILIH ====================
     function cetakDokumenTerpilih(htmlDokumen) {
-      const targetCetak = document.getElementById("areaCetakKhusus");
-      targetCetak.innerHTML = htmlDokumen;
+      document.getElementById("areaCetakKhusus").innerHTML = htmlDokumen;
       window.print();
     }
 
@@ -664,77 +634,54 @@
           <div class="d-flex justify-content-between align-items-start border-bottom pb-2 mb-2">
             <div>
               <h6 class="fw-bold mb-0">${dok.nomor}</h6>
-              <small class="text-muted">Kategori: ${dok.kategori} &bull; Tanggal: ${dok.tanggal}</small>
+              <small class="text-muted">${t("categoryPrefix")}: ${dok.kategori} &bull; ${t("dateLabel")}: ${dok.tanggal}</small>
             </div>
-            <span class="badge bg-success">2 TTD Lengkap</span>
+            <span class="badge bg-success">${t("badgeComplete2Sig")}</span>
           </div>
           <div class="row g-2 mb-2 small">
-            <div class="col-6"><strong>Pihak Pertama:</strong> ${dok.pihakPertama}</div>
-            <div class="col-6"><strong>Pihak Kedua:</strong> ${dok.pihakKedua}</div>
+            <div class="col-6"><strong>${t("party1Short")}:</strong> ${dok.pihakPertama}</div>
+            <div class="col-6"><strong>${t("party2Short")}:</strong> ${dok.pihakKedua}</div>
           </div>
-          <p class="small mb-1"><strong>Rincian:</strong> ${dok.detail}</p>
-          <p class="small mb-3"><strong>Catatan:</strong> ${dok.catatan}</p>
+          <p class="small mb-1"><strong>${t("detailLabel")}:</strong> ${dok.detail}</p>
+          <p class="small mb-3"><strong>${t("clauseLabel")}:</strong> ${dok.catatan}</p>
           <div class="row g-2 pt-2 border-top small">
             <div class="col-6">
-              <div class="text-muted mb-1">TTD Pihak Pertama:</div>
-              <div class="sig-box-preview">
-                <img src="${dok.ttd1}" alt="TTD Pihak Pertama" />
-                <div class="small fw-semibold mt-1">${dok.pihakPertama}</div>
-              </div>
+              <div class="text-muted mb-1">${t("party1Short")}:</div>
+              <div class="sig-box-preview"><img src="${dok.ttd1}" alt="Sig 1" /><div class="small fw-semibold mt-1">${dok.pihakPertama}</div></div>
             </div>
             <div class="col-6">
-              <div class="text-muted mb-1">TTD Pihak Kedua:</div>
-              <div class="sig-box-preview">
-                <img src="${dok.ttd2}" alt="TTD Pihak Kedua" />
-                <div class="small fw-semibold mt-1">${dok.pihakKedua}</div>
-              </div>
+              <div class="text-muted mb-1">${t("party2Short")}:</div>
+              <div class="sig-box-preview"><img src="${dok.ttd2}" alt="Sig 2" /><div class="small fw-semibold mt-1">${dok.pihakKedua}</div></div>
             </div>
           </div>
         </div>
       `;
     }
 
-    // ==================== HISTORI (SEARCH, FILTER, PAGINATION) ====================
     function ambilDataTerfilter() {
       const kataKunci = document.getElementById("searchHistori").value.toLowerCase().trim();
       const kategori = document.getElementById("filterKategori").value;
-
       return arsipDokumen.filter((item) => {
-        const cocokKata =
-          !kataKunci ||
-          item.nomor.toLowerCase().includes(kataKunci) ||
-          item.pihakPertama.toLowerCase().includes(kataKunci) ||
-          item.pihakKedua.toLowerCase().includes(kataKunci);
-        const cocokKat = !kategori || item.kategori === kategori;
-        return cocokKata && cocokKat;
+        const cocokKata = !kataKunci || item.nomor.toLowerCase().includes(kataKunci) ||
+          item.pihakPertama.toLowerCase().includes(kataKunci) || item.pihakKedua.toLowerCase().includes(kataKunci);
+        return cocokKata && (!kategori || item.kategori === kategori);
       });
     }
 
-    function resetHalamanDanRender() {
-      halamanSaatIni = 1;
-      renderHistori();
-    }
+    function resetHalamanDanRender() { halamanSaatIni = 1; renderHistori(); }
 
     function renderHistori() {
       const hasil = ambilDataTerfilter();
       const perPage = parseInt(document.getElementById("perPageSelect").value, 10) || 5;
       const totalHalaman = Math.max(1, Math.ceil(hasil.length / perPage));
       if (halamanSaatIni > totalHalaman) halamanSaatIni = totalHalaman;
-
       const mulai = (halamanSaatIni - 1) * perPage;
       const potong = hasil.slice(mulai, mulai + perPage);
 
       const tbody = document.getElementById("tbodyHistori");
-      if (potong.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="6" class="text-center text-muted py-4">
-              Belum ada dokumen tersimpan atau tidak ada data yang sesuai filter.
-            </td>
-          </tr>
-        `;
-      } else {
-        tbody.innerHTML = potong.map((dok) => `
+      tbody.innerHTML = potong.length === 0
+        ? `<tr><td colspan="6" class="text-center text-muted py-4">${t("emptyHistory")}</td></tr>`
+        : potong.map((dok) => `
           <tr>
             <td class="fw-bold">${dok.nomor}</td>
             <td><span class="badge bg-light text-dark border">${dok.kategori}</span></td>
@@ -742,93 +689,49 @@
             <td>${dok.pihakKedua}</td>
             <td class="text-nowrap">${dok.tanggal}</td>
             <td class="text-end text-nowrap">
-              <button class="btn btn-sm btn-outline-primary me-1" onclick="bukaModalDetail('${dok.id}')" title="Lihat">
-                <i class="bi bi-eye"></i> Lihat
-              </button>
-              <button class="btn btn-sm btn-outline-dark" onclick="cetakById('${dok.id}')" title="Print 1 Halaman">
-                <i class="bi bi-printer"></i>
-              </button>
+              <button class="btn btn-sm btn-outline-primary me-1" onclick="bukaModalDetail('${dok.id}')"><i class="bi bi-eye"></i> ${t("btnView")}</button>
+              <button class="btn btn-sm btn-outline-dark" onclick="cetakById('${dok.id}')"><i class="bi bi-printer"></i></button>
             </td>
           </tr>
         `).join("");
-      }
 
-      const info = document.getElementById("infoPagination");
-      info.textContent = hasil.length === 0
-        ? "Menampilkan 0 data"
-        : `Menampilkan ${mulai + 1}–${Math.min(mulai + perPage, hasil.length)} dari ${hasil.length} dokumen (Hal ${halamanSaatIni}/${totalHalaman})`;
+      document.getElementById("infoPagination").textContent = hasil.length === 0
+        ? t("showingZero")
+        : t("showingRange", { start: mulai + 1, end: Math.min(mulai + perPage, hasil.length), total: hasil.length, page: halamanSaatIni, pages: totalHalaman });
 
-      const pagList = document.getElementById("paginationList");
-      let htmlPag = `
-        <li class="page-item ${halamanSaatIni === 1 ? "disabled" : ""}">
-          <button class="page-link" onclick="pindahHalaman(${halamanSaatIni - 1})">&laquo;</button>
-        </li>
-      `;
+      let htmlPag = `<li class="page-item ${halamanSaatIni === 1 ? "disabled" : ""}"><button class="page-link" onclick="pindahHalaman(${halamanSaatIni - 1})">&laquo;</button></li>`;
       for (let i = 1; i <= totalHalaman; i++) {
-        htmlPag += `
-          <li class="page-item ${i === halamanSaatIni ? "active" : ""}">
-            <button class="page-link" onclick="pindahHalaman(${i})">${i}</button>
-          </li>
-        `;
+        htmlPag += `<li class="page-item ${i === halamanSaatIni ? "active" : ""}"><button class="page-link" onclick="pindahHalaman(${i})">${i}</button></li>`;
       }
-      htmlPag += `
-        <li class="page-item ${halamanSaatIni === totalHalaman ? "disabled" : ""}">
-          <button class="page-link" onclick="pindahHalaman(${halamanSaatIni + 1})">&raquo;</button>
-        </li>
-      `;
-      pagList.innerHTML = htmlPag;
+      htmlPag += `<li class="page-item ${halamanSaatIni === totalHalaman ? "disabled" : ""}"><button class="page-link" onclick="pindahHalaman(${halamanSaatIni + 1})">&raquo;</button></li>`;
+      document.getElementById("paginationList").innerHTML = htmlPag;
     }
 
-    function pindahHalaman(hal) {
-      halamanSaatIni = hal;
-      renderHistori();
-    }
-
-    function cetakById(idDok) {
-      const dok = arsipDokumen.find((d) => d.id === idDok);
-      if (!dok) return;
-      cetakDokumenTerpilih(buatHTMLDokumenArsip(dok));
-    }
-
+    function pindahHalaman(hal) { halamanSaatIni = hal; renderHistori(); }
+    function cetakById(idDok) { const dok = arsipDokumen.find((d) => d.id === idDok); if (dok) cetakDokumenTerpilih(buatHTMLDokumenArsip(dok)); }
     function bukaModalDetail(idDok) {
-      const dok = arsipDokumen.find((d) => d.id === idDok);
-      if (!dok) return;
+      const dok = arsipDokumen.find((d) => d.id === idDok); if (!dok) return;
       dokumenModalAktif = dok;
-
       document.getElementById("modalJudulDok").textContent = dok.nomor;
       document.getElementById("modalIsiDok").innerHTML = buatHTMLDokumenArsip(dok);
-
-      const modal = new bootstrap.Modal(document.getElementById("modalDetailDok"));
-      modal.show();
+      new bootstrap.Modal(document.getElementById("modalDetailDok")).show();
     }
-
-    function cetakDokumenModalAktif() {
-      if (!dokumenModalAktif) return;
-      cetakDokumenTerpilih(buatHTMLDokumenArsip(dokumenModalAktif));
-    }
-
+    function cetakDokumenModalAktif() { if (dokumenModalAktif) cetakDokumenTerpilih(buatHTMLDokumenArsip(dokumenModalAktif)); }
     function bagikanModalAktif() {
       if (!dokumenModalAktif) return;
-      const info = `Dokumen ${dokumenModalAktif.nomor} (${dokumenModalAktif.pihakPertama} & ${dokumenModalAktif.pihakKedua})`;
-      if (navigator.share) {
-        navigator.share({ title: dokumenModalAktif.nomor, text: info }).catch(() => {});
-      } else {
-        navigator.clipboard?.writeText(info);
-        alert("Info dokumen disalin:\n" + info);
-      }
+      const info = `${t("sharePrefix")} ${dokumenModalAktif.nomor} (${dokumenModalAktif.pihakPertama} & ${dokumenModalAktif.pihakKedua})`;
+      if (navigator.share) navigator.share({ title: dokumenModalAktif.nomor, text: info }).catch(() => {});
+      else { navigator.clipboard?.writeText(info); alert(t("copiedInfo") + info); }
     }
 
-    // Inisialisasi awal
     pasangEventKanvas("pihak1");
     pasangEventKanvas("pihak2");
     window.addEventListener("resize", sesuaikanSemuaKanvas);
     document.getElementById("tab-ttd-btn").addEventListener("shown.bs.tab", sesuaikanSemuaKanvas);
-
     perbaruiNomorTemplateOtomatis();
     perbaruiNomorDokumenOtomatis();
     sesuaikanSemuaKanvas();
-    renderTemplate();
-    renderHistori();
+    setLanguage(currentLang);
   </script>
 </body>
 </html>
