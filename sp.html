@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title data-i18n="pageTitle">Sistem Surat Peringatan (SP) Karyawan</title>
+  <title data-i18n="pageTitle">Surat Peringatan (SP) Karyawan</title>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -944,7 +944,6 @@
         lblNoSurat: "Nomor Surat (Otomatis)",
         lblNoSuratBerhenti: "Nomor Surat Berhenti",
         lblTingkatSp: "Tingkat SP",
-        lblStatusBerhenti: "Status Dokumen",
         lblJenisBerhenti: "Jenis / Dasar Berhenti",
         optResign: "Pengunduran Diri (Resign)",
         optPhk: "Pemutusan Hubungan Kerja (PHK)",
@@ -1035,7 +1034,6 @@
         thAksi: "Aksi",
         btnPrev: "Sebelumnya",
         btnNext: "Berikutnya",
-        btnLihat: "Lihat",
         btnEdit: "Edit",
         btnRowPdf: "PDF",
         emptyNoData: "Belum ada data histori Surat Peringatan tersimpan.",
@@ -1048,14 +1046,14 @@
         ruleSp3BlockedNotice: (nama) =>
           `Notifikasi: Karyawan <strong>${nama}</strong> sudah tercatat <strong>SP 3</strong> dan tidak dapat diajukan SP kembali.`,
         berhentiEditNotice:
-          `Mode <strong>SURAT BERHENTI</strong>: Anda dapat menyesuaikan Jenis/Dasar Berhenti, Tanggal Efektif Berhenti, Uraian Berhenti, Serah Terima Pekerjaan, Pengembalian Aset, dan Penyelesaian Administrasi/Hak. Identitas karyawan (Nama, NIK, Jabatan, Departemen) dikunci agar tetap konsisten.`,
+          `Mode <strong>EDIT SURAT BERHENTI</strong>: Seluruh kolom surat berhenti, nama approval, dan nama karyawan telah dimuat ke draft surat. Identitas utama karyawan (Nama, NIK, Jabatan, Departemen) dikunci agar tetap konsisten.`,
         berhentiAlreadyExistsErr: (nama, noBerhenti) =>
           `Notifikasi: Karyawan (${nama}) sudah memiliki surat BERHENTI (${noBerhenti}), tidak bisa dibuat berhenti dua kali.`,
         updatedMsg: (tingkat, noSurat, nama) => `Data ${tingkat} (${noSurat}) untuk ${nama} diperbarui di local storage.`,
-        viewedMsg: (noSurat, nama) => `Menampilkan arsip ${noSurat} milik ${nama} pada preview.`,
-        loadedMsg: (noSurat, nama) => `Data ${noSurat} milik ${nama} dimuat ke form untuk diedit.`,
+        loadedMsg: (noSurat, nama) => `Data ${noSurat} milik ${nama} dimuat ke form & draft surat untuk diedit.`,
+        pdfOpenedMsg: (noSurat, nama) => `Draft PDF ${noSurat} milik ${nama} siap dibuka/dicetak.`,
         berhentiBaruMsg: (noSuratBerhenti, noSuratSp3, nama) =>
-          `Notifikasi: Surat berhenti baru (${noSuratBerhenti}) untuk ${nama} berhasil dibuat dalam 1 baris baru dan langsung ditampilkan pada surat berhenti, sedangkan SP 3 (${noSuratSp3}) tetap ada di histori.`,
+          `Notifikasi: Surat berhenti baru (${noSuratBerhenti}) untuk ${nama} berhasil dibuat dan seluruh kolom draft serta nama approval telah terisi, sedangkan SP 3 (${noSuratSp3}) tetap ada di histori.`,
         duplicateDateErr: (nama, tgl) => `Gagal menyimpan: Karyawan (${nama}) sudah memiliki SP pada tanggal ${tgl}. 1 orang hanya bisa mendapat 1 kali SP di tanggal yang sama.`,
         ruleEscalationNotice: (currSp, nextSp) =>
           `Notifikasi Aturan: Jika tanggal terbit berbeda namun tingkat <strong>${currSp}</strong> sama dengan riwayat karyawan, tingkat akan otomatis diubah 1 tingkat lebih tinggi menjadi <strong>${nextSp}</strong>.`,
@@ -1070,6 +1068,11 @@
         approverSp3: "Director & Head of HR",
         approverBerhenti: "HRD & Manajemen",
         approverDefault: "Approver",
+        defaultAtasan: "Atasan Langsung / Dept. Head",
+        defaultHr: "Pejabat HR / HR Manager",
+        defaultSerahTerima: "Serah terima pekerjaan, dokumen proyek, dan akses tugas kepada atasan langsung.",
+        defaultAset: "Pengembalian ID card, perangkat kerja, kunci, dan atribut perusahaan.",
+        defaultHak: "Penyelesaian gaji berjalan, surat keterangan kerja, BPJS, dan pajak PPh 21.",
         stepsDefault: ["Pilih <strong>Tingkat SP</strong> pada formulir untuk melihat jenjang persetujuan yang berlaku."],
         stepsSp1: [
           "<strong>Level 1 - Pengaju (Atasan Langsung):</strong> Membuat draf SP 1 dan mengisi kronologi kejadian.",
@@ -1092,7 +1095,7 @@
         stepsBerhenti: [
           "<strong>Level 1 - Penetapan Berhenti Kerja:</strong> Menetapkan tanggal efektif berhenti serta jenis/dasar penghentian kerja.",
           "<strong>Level 2 - Kelengkapan Offboarding:</strong> Mengisi serah terima tugas, pengembalian aset perusahaan, dan penyelesaian hak/administrasi.",
-          "<strong>Level 3 - Persetujuan & Arsip:</strong> Disetujui oleh HRD & Manajemen serta siap dilihat, diedit, atau dicetak ke PDF."
+          "<strong>Level 3 - Persetujuan & Arsip:</strong> Disetujui oleh HRD & Manajemen serta siap diedit atau dicetak ke PDF."
         ]
       },
       en: {
@@ -1103,7 +1106,6 @@
         lblNoSurat: "Letter Number (Auto)",
         lblNoSuratBerhenti: "Exit Letter Number",
         lblTingkatSp: "Warning Level (SP)",
-        lblStatusBerhenti: "Document Status",
         lblJenisBerhenti: "Exit Type / Basis",
         optResign: "Resignation (Voluntary Exit)",
         optPhk: "Termination of Employment",
@@ -1194,7 +1196,6 @@
         thAksi: "Actions",
         btnPrev: "Previous",
         btnNext: "Next",
-        btnLihat: "View",
         btnEdit: "Edit",
         btnRowPdf: "PDF",
         emptyNoData: "No warning letter history records saved yet.",
@@ -1207,14 +1208,14 @@
         ruleSp3BlockedNotice: (nama) =>
           `Notification: Employee <strong>${nama}</strong> already has an <strong>SP 3</strong> record and cannot be submitted for another SP.`,
         berhentiEditNotice:
-          `<strong>EXIT LETTER</strong> Mode: You can update Exit Type/Basis, Effective Exit Date, Exit Summary, Work Handover, Asset Return, and Administrative/Entitlement Settlement. Core employee identity (Name, NIK, Title, Department) remains locked for consistency.`,
+          `<strong>EDIT EXIT LETTER</strong> Mode: All exit letter fields, approver names, and employee name are loaded into the draft. Core employee identity (Name, NIK, Title, Department) remains locked for consistency.`,
         berhentiAlreadyExistsErr: (nama, noBerhenti) =>
           `Notification: Employee (${nama}) already has a BERHENTI letter (${noBerhenti}) and cannot be set to berhenti again.`,
         updatedMsg: (tingkat, noSurat, nama) => `${tingkat} (${noSurat}) for ${nama} updated in local storage.`,
-        viewedMsg: (noSurat, nama) => `Showing archive ${noSurat} for ${nama} in preview.`,
-        loadedMsg: (noSurat, nama) => `Loaded ${noSurat} for ${nama} into the form for editing.`,
+        loadedMsg: (noSurat, nama) => `Loaded ${noSurat} for ${nama} into the form & letter draft for editing.`,
+        pdfOpenedMsg: (noSurat, nama) => `PDF draft ${noSurat} for ${nama} is ready to open/print.`,
         berhentiBaruMsg: (noSuratBerhenti, noSuratSp3, nama) =>
-          `Notification: New exit letter (${noSuratBerhenti}) for ${nama} created in a new row and immediately displayed as an exit letter, while SP 3 (${noSuratSp3}) remains in history.`,
+          `Notification: New exit letter (${noSuratBerhenti}) for ${nama} created with all draft fields and approver names filled, while SP 3 (${noSuratSp3}) remains in history.`,
         duplicateDateErr: (nama, tgl) => `Cannot save: Employee (${nama}) already has an SP on ${tgl}. One person can only receive 1 SP on the same date.`,
         ruleEscalationNotice: (currSp, nextSp) =>
           `Rule Notification: If the issue date differs but the <strong>${currSp}</strong> level matches an existing record for the employee, it will automatically upgrade 1 level higher to <strong>${nextSp}</strong>.`,
@@ -1229,6 +1230,11 @@
         approverSp3: "Director & Head of HR",
         approverBerhenti: "HRD & Management",
         approverDefault: "Approver",
+        defaultAtasan: "Direct Supervisor / Dept. Head",
+        defaultHr: "HR Officer / HR Manager",
+        defaultSerahTerima: "Handover of ongoing tasks, work files, and operational access to direct supervisor.",
+        defaultAset: "Return of ID badge, company device/equipment, keys, and work uniform.",
+        defaultHak: "Final payroll settlement, employment certificate, BPJS, and tax clearance.",
         stepsDefault: ["Select <strong>Warning Level (SP)</strong> in the form to view the applicable approval workflow."],
         stepsSp1: [
           "<strong>Level 1 - Requester (Direct Supervisor):</strong> Drafts SP 1 and records the incident chronology.",
@@ -1251,7 +1257,7 @@
         stepsBerhenti: [
           "<strong>Level 1 - Effective Exit Setup:</strong> Sets effective exit date and exit type/basis.",
           "<strong>Level 2 - Offboarding Completion:</strong> Records work handover, company asset return, and entitlement/admin settlement.",
-          "<strong>Level 3 - Approval & Archive:</strong> Approved by HRD & Management with View, Edit, and PDF export."
+          "<strong>Level 3 - Approval & Archive:</strong> Approved by HRD & Management with Edit and PDF export."
         ]
       }
     };
@@ -1356,7 +1362,7 @@
     }
 
     function isBerhentiActive() {
-      return Boolean(editRecordIdInput.value.trim()) && editRecordStatusInput.value === STATUS_BERHENTI;
+      return editRecordStatusInput.value === STATUS_BERHENTI;
     }
 
     function syncFormContextForBerhenti(isBerhentiMode) {
@@ -1532,24 +1538,15 @@
     }
 
     function applyFormFieldLockState() {
-      const editingBerhenti = isBerhentiActive();
+      const editingBerhenti = isBerhentiActive() && Boolean(editRecordIdInput.value.trim());
       identityLockedForBerhenti.forEach(field => {
         field.disabled = editingBerhenti;
       });
-
-      jenisBerhentiSelect.disabled = false;
-      tanggalTerbitInput.disabled = false;
-      kronologiTextarea.disabled = false;
-      serahTerimaTextarea.disabled = false;
-      pengembalianAsetInput.disabled = false;
-      penyelesaianHakInput.disabled = false;
-      namaAtasanInput.disabled = false;
-      namaHrInput.disabled = false;
     }
 
     function evaluateFormRules() {
-      const editingBerhenti = isBerhentiActive();
-      const tingkat = editingBerhenti ? STATUS_BERHENTI : tingkatSelect.value;
+      const editingBerhenti = isBerhentiActive() && Boolean(editRecordIdInput.value.trim());
+      const tingkat = isBerhentiActive() ? STATUS_BERHENTI : tingkatSelect.value;
       const nama = namaKaryawanInput.value.trim();
       const nik = nikKaryawanInput.value.trim();
       const tglTerbit = tanggalTerbitInput.value;
@@ -1604,8 +1601,7 @@
     }
 
     function syncPreview() {
-      const editingBerhenti = isBerhentiActive();
-      const tingkat = editingBerhenti ? STATUS_BERHENTI : tingkatSelect.value;
+      const tingkat = isBerhentiActive() ? STATUS_BERHENTI : tingkatSelect.value;
       const isBerhenti = tingkat === STATUS_BERHENTI;
       syncFormContextForBerhenti(isBerhenti);
 
@@ -1615,18 +1611,26 @@
       const jabatan = jabatanInput.value.trim() || "-";
       const dept = departemenInput.value.trim() || "-";
       const tglKejadian = formatTanggal(tanggalKejadianInput.value);
-      const tglTerbitRaw = tanggalTerbitInput.value;
+      const tglTerbitRaw = tanggalTerbitInput.value || new Date().toISOString().slice(0, 10);
       const tglTerbit = formatTanggal(tglTerbitRaw);
       const tglBerakhir6Bln = getSixMonthsEndDateFormatted(tglTerbitRaw);
       const alasan = alasanPelanggaranSelect.value || "-";
-      const kronologi = kronologiTextarea.value.trim() || "-";
+      const kronologi = kronologiTextarea.value.trim() || (
+        isBerhenti
+          ? (currentLang === "en"
+              ? `Official exit processing for ${nama} (${nik}) as of ${tglTerbit}.`
+              : `Pelaksanaan berhenti bekerja bagi ${nama} (${nik}) terhitung efektif ${tglTerbit}.`)
+          : "-"
+      );
       const perbaikan = perbaikanTextarea.value.trim() || "-";
-      const jenisBerhenti = jenisBerhentiSelect.value || "-";
-      const serahTerima = serahTerimaTextarea.value.trim() || "-";
-      const pengembalianAset = pengembalianAsetInput.value.trim() || "-";
-      const penyelesaianHak = penyelesaianHakInput.value.trim() || "-";
-      const atasan = namaAtasanInput.value.trim() || "-";
-      const hr = namaHrInput.value.trim() || "-";
+      const jenisBerhenti = jenisBerhentiSelect.value || (
+        currentLang === "en" ? "Follow-Up to SP 3 Evaluation" : "Tindak Lanjut Evaluasi SP 3"
+      );
+      const serahTerima = serahTerimaTextarea.value.trim() || t().defaultSerahTerima;
+      const pengembalianAset = pengembalianAsetInput.value.trim() || t().defaultAset;
+      const penyelesaianHak = penyelesaianHakInput.value.trim() || t().defaultHak;
+      const atasan = namaAtasanInput.value.trim() || t().defaultAtasan;
+      const hr = namaHrInput.value.trim() || t().defaultHr;
 
       suratKopHeader.classList.toggle("kop-berhenti", isBerhenti);
       kopKicker.style.display = isBerhenti ? "block" : "none";
@@ -1787,7 +1791,6 @@
               <td>${escapeHtml(keteranganKolom)}</td>
               <td>
                 <div class="action-group">
-                  <button type="button" class="btn-secondary" style="padding:6px 10px; font-size:0.78rem;" onclick="viewRecord('${escapeHtml(item.id)}')">${t().btnLihat}</button>
                   ${editBtnHtml}
                   <button type="button" class="btn-pdf" style="padding:6px 10px; font-size:0.78rem;" onclick="printRowPdf('${escapeHtml(item.id)}')">${t().btnRowPdf}</button>
                   ${berhentiBtnHtml}
@@ -1808,43 +1811,44 @@
 
     function populateFormFromRecord(found, isEditMode) {
       const isBerhenti = found.tingkat === STATUS_BERHENTI;
+      const todayIso = new Date().toISOString().slice(0, 10);
+
       editRecordIdInput.value = isEditMode ? found.id : "";
-      editRecordStatusInput.value = isEditMode ? found.tingkat : "";
-      noSuratInput.value = found.noSurat;
-      tingkatSelect.value = isBerhenti ? "" : found.tingkat;
-      jenisBerhentiSelect.value = found.jenisBerhenti || (
-        currentLang === "en" ? "Follow-Up to SP 3 Evaluation" : "Tindak Lanjut Evaluasi SP 3"
-      );
-      namaKaryawanInput.value = found.nama;
-      nikKaryawanInput.value = found.nik;
-      jabatanInput.value = found.jabatan;
-      departemenInput.value = found.departemen;
-      tanggalKejadianInput.value = found.tanggalKejadian || "";
-      tanggalTerbitInput.value = found.tanggalTerbit || "";
-      alasanPelanggaranSelect.value = found.alasan || "";
-      kronologiTextarea.value = found.kronologi || "";
-      perbaikanTextarea.value = found.perbaikan || "";
-      serahTerimaTextarea.value = found.serahTerimaTugas || "";
-      pengembalianAsetInput.value = found.pengembalianAset || "";
-      penyelesaianHakInput.value = found.penyelesaianHak || "";
-      namaAtasanInput.value = found.atasan || "";
-      namaHrInput.value = found.hr || "";
+      editRecordStatusInput.value = isBerhenti ? STATUS_BERHENTI : "";
+      noSuratInput.value = found.noSurat || generateNextLetterNumber(found.tanggalTerbit, isBerhenti ? "HRD-EXIT" : "HRD-SP");
+      tingkatSelect.value = isBerhenti ? "" : (found.tingkat || "");
+
+      namaKaryawanInput.value = found.nama || "-";
+      nikKaryawanInput.value = found.nik || "-";
+      jabatanInput.value = found.jabatan || "-";
+      departemenInput.value = found.departemen || "-";
+      tanggalTerbitInput.value = found.tanggalTerbit || todayIso;
+
+      if (isBerhenti) {
+        jenisBerhentiSelect.value = found.jenisBerhenti || (
+          currentLang === "en" ? "Follow-Up to SP 3 Evaluation" : "Tindak Lanjut Evaluasi SP 3"
+        );
+        kronologiTextarea.value = found.kronologi || (
+          currentLang === "en"
+            ? `Employment cessation processed for ${found.nama || "-"} effective ${formatTanggal(tanggalTerbitInput.value)}.`
+            : `Pelaksanaan berhenti bekerja bagi ${found.nama || "-"} terhitung efektif ${formatTanggal(tanggalTerbitInput.value)}.`
+        );
+        serahTerimaTextarea.value = found.serahTerimaTugas || t().defaultSerahTerima;
+        pengembalianAsetInput.value = found.pengembalianAset || t().defaultAset;
+        penyelesaianHakInput.value = found.penyelesaianHak || t().defaultHak;
+      } else {
+        tanggalKejadianInput.value = found.tanggalKejadian || "";
+        alasanPelanggaranSelect.value = found.alasan || "";
+        kronologiTextarea.value = found.kronologi || "";
+        perbaikanTextarea.value = found.perbaikan || "";
+      }
+
+      namaAtasanInput.value = found.atasan || t().defaultAtasan;
+      namaHrInput.value = found.hr || t().defaultHr;
 
       applyFormFieldLockState();
       syncPreview();
     }
-
-    window.viewRecord = function(id) {
-      const found = spHistory.find(item => item.id === id);
-      if (!found) return;
-      populateFormFromRecord(found, false);
-      if (found.tingkat === STATUS_BERHENTI) {
-        editRecordStatusInput.value = STATUS_BERHENTI;
-        syncPreview();
-      }
-      showBanner(t().viewedMsg(found.noSurat, found.nama), false);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    };
 
     window.editRecord = function(id) {
       const found = spHistory.find(item => item.id === id);
@@ -1858,11 +1862,12 @@
       const found = spHistory.find(item => item.id === id);
       if (!found) return;
       populateFormFromRecord(found, false);
-      if (found.tingkat === STATUS_BERHENTI) {
-        editRecordStatusInput.value = STATUS_BERHENTI;
-        syncPreview();
-      }
-      setTimeout(() => window.print(), 120);
+      showBanner(t().pdfOpenedMsg(found.noSurat, found.nama), false);
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          window.print();
+        }, 120);
+      });
     };
 
     window.setRecordBerhenti = function(id) {
@@ -1895,17 +1900,11 @@
           ? `Employment cessation processed for ${sp3Record.nama} following SP 3 (${sp3Record.noSurat}).`
           : `Pelaksanaan berhenti bekerja bagi ${sp3Record.nama} sebagai tindak lanjut penerbitan SP 3 (${sp3Record.noSurat}).`,
         perbaikan: sp3Record.perbaikan || "",
-        serahTerimaTugas: currentLang === "en"
-          ? "Handover of ongoing tasks, work files, and operational access to direct supervisor."
-          : "Serah terima dokumen pekerjaan, progres tugas berjalan, dan akses kerja kepada atasan langsung.",
-        pengembalianAset: currentLang === "en"
-          ? "ID card, company device/equipment, and work uniform."
-          : "Kartu identitas karyawan (ID card), perangkat/inventaris kerja, dan atribut perusahaan.",
-        penyelesaianHak: currentLang === "en"
-          ? "Final salary calculation, employment certificate, BPJS, and tax administration."
-          : "Perhitungan gaji berjalan, penerbitan surat keterangan kerja, BPJS, dan administrasi pajak.",
-        atasan: sp3Record.atasan,
-        hr: sp3Record.hr
+        serahTerimaTugas: t().defaultSerahTerima,
+        pengembalianAset: t().defaultAset,
+        penyelesaianHak: t().defaultHak,
+        atasan: sp3Record.atasan || t().defaultAtasan,
+        hr: sp3Record.hr || t().defaultHr
       };
 
       spHistory.unshift(newSuratBerhenti);
