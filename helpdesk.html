@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Laporan Lingkungan & IT Helpdesk Otomatis</title>
+  <title>Sys Helpdesk</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -41,7 +41,6 @@
       margin: 0 auto;
     }
 
-    /* HEADER */
     header {
       background: linear-gradient(135deg, #1e293b, #0f172a);
       color: white;
@@ -95,7 +94,6 @@
       font-weight: 800;
     }
 
-    /* MAIN GRID */
     .main-grid {
       display: grid;
       grid-template-columns: 410px 1fr;
@@ -124,7 +122,6 @@
       justify-content: space-between;
     }
 
-    /* FORM */
     .form-group {
       margin-bottom: 15px;
     }
@@ -159,7 +156,6 @@
       min-height: 92px;
     }
 
-    /* AUTO ROUTING PREVIEW BOX */
     .routing-box {
       background: #f8fafc;
       border: 1.5px dashed #cbd5e1;
@@ -222,7 +218,6 @@
       color: var(--primary);
     }
 
-    /* UPLOAD AREA */
     .upload-area {
       border: 2px dashed #cbd5e1;
       border-radius: 12px;
@@ -270,7 +265,6 @@
       background: var(--primary-hover);
     }
 
-    /* RIGHT SIDE: FILTERS & TICKETS */
     .toolbar {
       display: flex;
       justify-content: space-between;
@@ -469,7 +463,6 @@
       border-color: #f59e0b;
     }
 
-    /* HISTORY LOG DRAWER / LIST */
     .history-box {
       margin-top: 8px;
       background: #f8fafc;
@@ -493,7 +486,6 @@
       border-bottom: none;
     }
 
-    /* IMAGE MODAL */
     .modal {
       display: none;
       position: fixed;
@@ -541,7 +533,6 @@
     </header>
 
     <div class="main-grid">
-      <!-- FORM INPUT LAPORAN -->
       <div class="card">
         <div class="card-title">
           <span>📝 Buat Laporan Baru</span>
@@ -564,7 +555,6 @@
             </div>
           </div>
 
-          <!-- OTOMASI ROUTING PREVIEW -->
           <div class="routing-box" id="routingBox">
             <div class="routing-header">
               <span style="font-size: 0.76rem; font-weight: 700; color: #475569;">🎯 OTOMASI TUJUAN TIM IT:</span>
@@ -601,7 +591,6 @@
         </form>
       </div>
 
-      <!-- DAFTAR TICKET & HISTORI -->
       <div class="card">
         <div class="toolbar">
           <div class="filter-tabs" id="statusTabs">
@@ -624,13 +613,11 @@
     </div>
   </div>
 
-  <!-- MODAL PREVIEW FOTO -->
   <div class="modal" id="imgModal" onclick="this.classList.remove('active')">
     <img id="modalImgSrc" src="" alt="Bukti Foto" />
   </div>
 
   <script>
-    // --- KONFIGURASI OTOMASI KEYWORD & DIVISI IT ---
     const IT_RULES = [
       {
         team: 'Infrastruktur (Jaringan)',
@@ -666,47 +653,11 @@
       }
     ];
 
-    // --- STATE & STORAGE ---
-    let tickets = JSON.parse(localStorage.getItem('env_it_tickets_v1')) || [
-      {
-        id: 'TKT-1001',
-        reporter: 'Budi - Ruang Operasional Lt.2',
-        description: 'Koneksi WiFi dan kabel LAN di area operasional sering putus nyambung sejak pagi.',
-        team: 'Infrastruktur (Jaringan)',
-        autoExplanation: IT_RULES[0].explanation,
-        matchedKeywords: ['wifi', 'kabel', 'lan', 'putus'],
-        slaMinutes: 30,
-        createdAt: Date.now() - 12 * 60000,
-        status: 'OPEN',
-        photo: null,
-        history: [
-          { time: formatClock(new Date(Date.now() - 12 * 60000)), action: 'Laporan dibuat & otomatis dialihkan ke Tim Infrastruktur (Jaringan) (SLA 30 Menit).' }
-        ]
-      },
-      {
-        id: 'TKT-1002',
-        reporter: 'Sinta - Divisi Finance',
-        description: 'Monitor kedua berkedip-kedip dan bracket meja agak longgar, butuh pengecekan asset.',
-        team: 'Asset',
-        autoExplanation: IT_RULES[2].explanation,
-        matchedKeywords: ['monitor', 'meja', 'asset'],
-        slaMinutes: 60,
-        createdAt: Date.now() - 85 * 60000,
-        closedAt: Date.now() - 30 * 60000,
-        status: 'CLOSED',
-        photo: null,
-        history: [
-          { time: formatClock(new Date(Date.now() - 85 * 60000)), action: 'Laporan dibuat & otomatis dialihkan ke Tim Asset (SLA 60 Menit).' },
-          { time: formatClock(new Date(Date.now() - 30 * 60000)), action: 'Status diubah menjadi CLOSED — Unit monitor telah diganti & bracket dikencangkan.' }
-        ]
-      }
-    ];
-
+    let tickets = JSON.parse(localStorage.getItem('env_it_tickets_v1')) || [];
     let currentStatusFilter = 'ALL';
     let currentTeamFilter = 'ALL';
     let uploadedPhotoBase64 = null;
 
-    // --- DETEKSI KEYWORD OTOMATIS ---
     function analyzeKeywords(text) {
       const lower = text.toLowerCase();
       let bestMatch = null;
@@ -721,7 +672,7 @@
       });
 
       if (!bestMatch) {
-        const fallback = IT_RULES[3]; // Helpdesk default
+        const fallback = IT_RULES[3];
         return { ...fallback, found: [] };
       }
       return bestMatch;
@@ -756,7 +707,6 @@
       descInput.focus();
     }
 
-    // --- UPLOAD FOTO ---
     document.getElementById('photoInput').addEventListener('change', function (e) {
       const file = e.target.files[0];
       if (!file) return;
@@ -770,7 +720,6 @@
       reader.readAsDataURL(file);
     });
 
-    // --- SUBMIT LAPORAN ---
     document.getElementById('reportForm').addEventListener('submit', function (e) {
       e.preventDefault();
       const reporter = document.getElementById('reporterInput').value.trim();
@@ -800,14 +749,12 @@
       tickets.unshift(newTicket);
       saveAndRender();
 
-      // Reset form
       this.reset();
       uploadedPhotoBase64 = null;
       document.getElementById('photoPreview').style.display = 'none';
       descInput.dispatchEvent(new Event('input'));
     });
 
-    // --- OPEN / CLOSE TICKET ---
     function toggleTicketStatus(id) {
       const t = tickets.find(item => item.id === id);
       if (!t) return;
@@ -821,7 +768,7 @@
         });
       } else {
         t.status = 'OPEN';
-        t.createdAt = Date.now(); // Reset timer menunggu saat dibuka kembali
+        t.createdAt = Date.now();
         delete t.closedAt;
         t.history.push({
           time: formatClock(new Date()),
@@ -852,7 +799,6 @@
       document.getElementById('imgModal').classList.add('active');
     }
 
-    // --- FORMATTER & TIMER ---
     function formatClock(date) {
       return date.toLocaleString('id-ID', {
         day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'
@@ -880,7 +826,6 @@
       return { text: `⏳ Sisa ${mins}m ${secs < 10 ? '0' : ''}${secs}s`, overdue: false };
     }
 
-    // --- RENDER LIST ---
     function renderTickets() {
       const listEl = document.getElementById('ticketList');
       const openCount = tickets.filter(t => t.status === 'OPEN').length;
@@ -969,7 +914,6 @@
       renderTickets();
     }
 
-    // --- FILTER EVENTS ---
     document.querySelectorAll('#statusTabs .tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('#statusTabs .tab-btn').forEach(b => b.classList.remove('active'));
@@ -984,7 +928,6 @@
       renderTickets();
     });
 
-    // --- LIVE COUNTDOWN TIMER SETIAP DETIK ---
     setInterval(() => {
       tickets.forEach(t => {
         if (t.status === 'OPEN') {
@@ -998,7 +941,6 @@
       });
     }, 1000);
 
-    // INIT
     renderTickets();
   </script>
 </body>
