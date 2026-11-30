@@ -254,13 +254,6 @@
             color: #0f172a;
         }
 
-        .panel-actions {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
         .notif-list {
             list-style: none;
             max-height: 250px;
@@ -554,14 +547,9 @@
         <section class="drawer-panel" id="notifPanel" aria-label="Panel Notifikasi">
             <div class="panel-header">
                 <div class="panel-title">Notifikasi Proses Berjalan (Tersimpan Lokal)</div>
-                <div class="panel-actions">
-                    <button type="button" class="action-btn" id="simulateProcessBtn" data-no-click-log="true">
-                        Uji Proses Berjalan
-                    </button>
-                    <button type="button" class="clear-btn" id="clearStorageBtn" data-no-click-log="true">
-                        Clear Storage
-                    </button>
-                </div>
+                <button type="button" class="clear-btn" id="clearStorageBtn" data-no-click-log="true">
+                    Clear Storage
+                </button>
             </div>
             <ul class="notif-list" id="notifList"></ul>
             <div class="status-feedback" id="notifFeedback"></div>
@@ -1141,11 +1129,6 @@ document.querySelectorAll(".lang-switcher button").forEach(button => {
     button.addEventListener("click", function () {
         changeLang(this.dataset.lang);
     });
-});
-
-document.getElementById("simulateProcessBtn").addEventListener("click", function () {
-    recordInProgressNotification("Pemeriksaan & pembaruan status sistem");
-    document.getElementById("notifFeedback").textContent = "Proses uji ditambahkan ke daftar notifikasi.";
 });
 
 document.getElementById("profileForm").addEventListener("submit", function (e) {
