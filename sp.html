@@ -1054,6 +1054,8 @@
         updatedMsg: (tingkat, noSurat, nama) => `Data ${tingkat} (${noSurat}) untuk ${nama} diperbarui di local storage.`,
         viewedMsg: (noSurat, nama) => `Menampilkan arsip ${noSurat} milik ${nama} pada preview.`,
         loadedMsg: (noSurat, nama) => `Data ${noSurat} milik ${nama} dimuat ke form untuk diedit.`,
+        pdfOpenedMsg: (noSurat, nama) => `Membuka jendela cetak/PDF untuk ${noSurat} milik ${nama}.`,
+        pdfBlockedErr: (noSurat) => `Jendela cetak/PDF untuk ${noSurat} diblokir oleh browser. Izinkan pop-up/cetak lalu coba lagi.`,
         berhentiBaruMsg: (noSuratBerhenti, noSuratSp3, nama) =>
           `Notifikasi: Surat berhenti baru (${noSuratBerhenti}) untuk ${nama} berhasil dibuat dalam 1 baris baru dan langsung ditampilkan pada surat berhenti, sedangkan SP 3 (${noSuratSp3}) tetap ada di histori.`,
         duplicateDateErr: (nama, tgl) => `Gagal menyimpan: Karyawan (${nama}) sudah memiliki SP pada tanggal ${tgl}. 1 orang hanya bisa mendapat 1 kali SP di tanggal yang sama.`,
@@ -1213,6 +1215,8 @@
         updatedMsg: (tingkat, noSurat, nama) => `${tingkat} (${noSurat}) for ${nama} updated in local storage.`,
         viewedMsg: (noSurat, nama) => `Showing archive ${noSurat} for ${nama} in preview.`,
         loadedMsg: (noSurat, nama) => `Loaded ${noSurat} for ${nama} into the form for editing.`,
+        pdfOpenedMsg: (noSurat, nama) => `Opening print/PDF dialog for ${noSurat} (${nama}).`,
+        pdfBlockedErr: (noSurat) => `Print/PDF dialog for ${noSurat} was blocked by the browser. Please allow print/pop-ups and try again.`,
         berhentiBaruMsg: (noSuratBerhenti, noSuratSp3, nama) =>
           `Notification: New exit letter (${noSuratBerhenti}) for ${nama} created in a new row and immediately displayed as an exit letter, while SP 3 (${noSuratSp3}) remains in history.`,
         duplicateDateErr: (nama, tgl) => `Cannot save: Employee (${nama}) already has an SP on ${tgl}. One person can only receive 1 SP on the same date.`,
@@ -1862,7 +1866,12 @@
         editRecordStatusInput.value = STATUS_BERHENTI;
         syncPreview();
       }
-      setTimeout(() => window.print(), 120);
+      showBanner(t().pdfOpenedMsg(found.noSurat, found.nama), false);
+      try {
+        window.print();
+      } catch (err) {
+        showBanner(t().pdfBlockedErr(found.noSurat), true);
+      }
     };
 
     window.setRecordBerhenti = function(id) {
