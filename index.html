@@ -3,12 +3,38 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Enterprise Dashboard</title>
+    <title>ERP Next Future</title>
 
     <style>
         /* =========================
-           GENERAL & ACCESSIBLE BASE
+           WCAG AA CONTRAST & LOW VISION BASE
         ========================= */
+        :root {
+            --bg-app: #eef2f6;
+            --bg-surface: #ffffff;
+            --bg-subtle: #f8fafc;
+            --bg-sidebar: #0f172a;
+            --bg-sidebar-hover: #1e293b;
+            --border-sidebar: #334155;
+            --border-light: #94a3b8;
+            --text-primary: #0f172a;
+            --text-secondary: #334155;
+            --text-on-dark: #ffffff;
+            --text-on-dark-muted: #e2e8f0;
+            --accent: #1d4ed8;
+            --accent-hover: #1e40af;
+            --accent-text: #ffffff;
+            --success-bg: #dcfce7;
+            --success-text: #14532d;
+            --success-border: #15803d;
+            --info-bg: #dbeafe;
+            --info-text: #1e3a8a;
+            --danger-bg: #fee2e2;
+            --danger-text: #7f1d1d;
+            --danger-border: #b91c1c;
+            --focus-ring: #f59e0b;
+        }
+
         * {
             margin: 0;
             padding: 0;
@@ -17,22 +43,34 @@
 
         body {
             font-family: Arial, Helvetica, sans-serif;
-            font-size: 15px;
-            line-height: 1.55;
-            background: #f4f6f9;
-            color: #1e293b;
+            font-size: 16px;
+            line-height: 1.6;
+            background: var(--bg-app);
+            color: var(--text-primary);
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
         }
 
         button,
         input {
             font-family: inherit;
-            font-size: 14px;
+            font-size: 15px;
         }
 
         button:focus-visible,
         input:focus-visible,
         a:focus-visible {
-            outline: 3px solid #93c5fd;
+            outline: 3px solid var(--focus-ring);
             outline-offset: 2px;
         }
 
@@ -45,57 +83,61 @@
            SIDEBAR
         ========================= */
         .sidebar {
-            width: 270px;
-            min-width: 270px;
-            background: #1e293b;
-            color: #ffffff;
+            width: 280px;
+            min-width: 280px;
+            background: var(--bg-sidebar);
+            color: var(--text-on-dark);
             min-height: 100vh;
             padding: 20px 14px;
             overflow-y: auto;
-            transition: 0.25s ease;
+            transition: transform 0.2s ease, left 0.2s ease;
         }
 
         .sidebar-header {
             font-size: 20px;
-            font-weight: bold;
+            font-weight: 700;
             padding: 8px 14px 18px;
-            color: #ffffff;
-            border-bottom: 1px solid #334155;
+            color: var(--text-on-dark);
+            border-bottom: 1px solid var(--border-sidebar);
         }
 
         .nav-link {
             display: flex;
             align-items: center;
-            gap: 10px;
-            padding: 12px 14px;
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            border: 1px solid transparent;
+            padding: 11px 14px;
             margin: 4px 0;
-            color: #e2e8f0;
-            text-decoration: none;
+            color: var(--text-on-dark-muted);
             border-radius: 8px;
             cursor: pointer;
-            font-size: 14px;
-            transition: 0.2s ease;
+            font-size: 15px;
+            line-height: 1.4;
+            transition: background 0.15s ease, color 0.15s ease;
         }
 
         .nav-link:hover {
-            background: #334155;
-            color: #ffffff;
+            background: var(--bg-sidebar-hover);
+            color: var(--text-on-dark);
         }
 
         .nav-link.active {
-            background: #2563eb;
-            color: #ffffff;
-            font-weight: bold;
+            background: var(--accent);
+            color: var(--accent-text);
+            font-weight: 700;
+            border-color: #93c5fd;
         }
 
         .nav-section {
             margin: 20px 0 8px;
             padding: 6px 14px;
             font-size: 12px;
-            color: #cbd5e1;
+            color: #e2e8f0;
             text-transform: uppercase;
             letter-spacing: 0.6px;
-            font-weight: bold;
+            font-weight: 700;
         }
 
         /* =========================
@@ -108,13 +150,13 @@
 
         .menu-search input {
             width: 100%;
-            padding: 12px 14px;
-            border: 1px solid #475569;
-            outline: none;
+            min-height: 44px;
+            padding: 10px 14px;
+            border: 1.5px solid #94a3b8;
             border-radius: 8px;
-            background: #0f172a;
-            color: #ffffff;
-            font-size: 14px;
+            background: #1e293b;
+            color: var(--text-on-dark);
+            font-size: 15px;
         }
 
         .menu-search input::placeholder {
@@ -122,7 +164,7 @@
         }
 
         /* =========================
-           TOPBAR & DROPDOWN PANELS
+           TOPBAR & DRAWER PANELS
         ========================= */
         .content-area {
             flex: 1;
@@ -137,10 +179,11 @@
             flex-wrap: wrap;
             gap: 16px;
             margin-bottom: 18px;
-            background: #ffffff;
+            background: var(--bg-surface);
             padding: 16px 20px;
             border-radius: 12px;
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+            border: 1px solid #cbd5e1;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
         }
 
         .topbar-left {
@@ -151,8 +194,8 @@
 
         .page-title {
             font-size: 22px;
-            font-weight: bold;
-            color: #0f172a;
+            font-weight: 700;
+            color: var(--text-primary);
         }
 
         .topbar-right {
@@ -168,32 +211,37 @@
         }
 
         .lang-switcher button {
-            padding: 8px 12px;
-            border: 1px solid #cbd5e1;
-            background: #ffffff;
-            color: #1e293b;
+            min-height: 42px;
+            padding: 8px 13px;
+            border: 1.5px solid #475569;
+            background: var(--bg-surface);
+            color: var(--text-primary);
             border-radius: 6px;
             cursor: pointer;
-            font-weight: bold;
+            font-weight: 700;
         }
 
-        .lang-switcher button:hover,
+        .lang-switcher button:hover {
+            background: #e2e8f0;
+        }
+
         .lang-switcher button.active {
-            background: #2563eb;
-            color: #ffffff;
-            border-color: #2563eb;
+            background: var(--accent);
+            color: var(--accent-text);
+            border-color: var(--accent);
         }
 
         .top-btn,
         .clear-btn,
         .action-btn {
+            min-height: 42px;
             padding: 9px 14px;
             border-radius: 8px;
             cursor: pointer;
-            font-weight: bold;
-            border: 1px solid #cbd5e1;
-            background: #f8fafc;
-            color: #0f172a;
+            font-weight: 700;
+            border: 1.5px solid #475569;
+            background: var(--bg-subtle);
+            color: var(--text-primary);
         }
 
         .top-btn.open,
@@ -202,37 +250,48 @@
             background: #e2e8f0;
         }
 
+        .action-btn {
+            background: var(--accent);
+            color: var(--accent-text);
+            border-color: var(--accent);
+        }
+
+        .action-btn:hover {
+            background: var(--accent-hover);
+        }
+
         .notif-badge {
             display: inline-block;
             margin-left: 6px;
             padding: 2px 8px;
             border-radius: 999px;
-            background: #2563eb;
-            color: #ffffff;
-            font-size: 12px;
+            background: var(--accent);
+            color: var(--accent-text);
+            font-size: 13px;
+            font-weight: 700;
         }
 
         .clear-btn {
-            background: #fef2f2;
-            color: #991b1b;
-            border-color: #fecaca;
+            background: var(--danger-bg);
+            color: var(--danger-text);
+            border-color: var(--danger-border);
         }
 
         .clear-btn:hover {
-            background: #fee2e2;
+            background: #fecaca;
         }
 
         /* =========================
-           HIDDEN BY DEFAULT UNTIL CLICKED
+           DRAWER PANELS
         ========================= */
         .drawer-panel {
             display: none;
-            background: #ffffff;
+            background: var(--bg-surface);
             border-radius: 12px;
             padding: 18px 20px;
             margin-bottom: 18px;
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
-            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+            border: 1.5px solid #94a3b8;
         }
 
         .drawer-panel.show {
@@ -245,18 +304,18 @@
             justify-content: space-between;
             flex-wrap: wrap;
             gap: 10px;
-            margin-bottom: 12px;
+            margin-bottom: 14px;
         }
 
         .panel-title {
-            font-size: 16px;
-            font-weight: bold;
-            color: #0f172a;
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text-primary);
         }
 
         .notif-list {
             list-style: none;
-            max-height: 250px;
+            max-height: 260px;
             overflow-y: auto;
             display: flex;
             flex-direction: column;
@@ -266,16 +325,17 @@
         .notif-item {
             padding: 12px 14px;
             border-radius: 8px;
-            background: #f8fafc;
-            border-left: 4px solid #2563eb;
-            border-top: 1px solid #e2e8f0;
-            border-right: 1px solid #e2e8f0;
-            border-bottom: 1px solid #e2e8f0;
-            font-size: 13px;
+            background: var(--bg-subtle);
+            border-left: 4px solid var(--accent);
+            border-top: 1px solid #cbd5e1;
+            border-right: 1px solid #cbd5e1;
+            border-bottom: 1px solid #cbd5e1;
+            font-size: 14px;
+            color: var(--text-primary);
         }
 
         .notif-item.done {
-            border-left-color: #16a34a;
+            border-left-color: var(--success-border);
             background: #f0fdf4;
         }
 
@@ -283,34 +343,36 @@
             display: inline-block;
             padding: 2px 8px;
             border-radius: 6px;
-            font-size: 11px;
-            font-weight: bold;
+            font-size: 12px;
+            font-weight: 700;
             margin-right: 6px;
-            background: #dbeafe;
-            color: #1d4ed8;
+            background: var(--info-bg);
+            color: var(--info-text);
+            border: 1px solid #93c5fd;
         }
 
         .notif-item.done .notif-status {
-            background: #dcfce7;
-            color: #15803d;
+            background: var(--success-bg);
+            color: var(--success-text);
+            border-color: #86efac;
         }
 
         .notif-ip {
-            color: #334155;
-            font-weight: bold;
+            color: var(--text-primary);
+            font-weight: 700;
             margin-top: 4px;
         }
 
         .notif-time {
-            color: #64748b;
-            font-size: 12px;
+            color: var(--text-secondary);
+            font-size: 13px;
             margin-top: 2px;
         }
 
         .profile-form {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 12px;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 14px;
             align-items: end;
         }
 
@@ -321,62 +383,67 @@
         }
 
         .form-field label {
-            font-size: 13px;
-            font-weight: bold;
-            color: #334155;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
         }
 
         .form-field input {
+            min-height: 44px;
             padding: 10px 12px;
-            border: 1px solid #cbd5e1;
+            border: 1.5px solid #475569;
             border-radius: 8px;
-            color: #0f172a;
-            background: #ffffff;
+            color: var(--text-primary);
+            background: var(--bg-surface);
         }
 
         .profile-ip-note {
-            margin-top: 10px;
-            font-size: 13px;
-            color: #475569;
+            margin-top: 12px;
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-weight: 600;
         }
 
         .status-feedback {
             margin-top: 10px;
-            font-size: 13px;
-            color: #1e40af;
-            min-height: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--info-text);
+            min-height: 22px;
         }
 
         /* =========================
            MODULE CONTAINER
         ========================= */
         #module-container {
-            background: #ffffff;
+            background: var(--bg-surface);
             border-radius: 12px;
             min-height: 360px;
             padding: 26px;
-            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
-            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+            border: 1px solid #cbd5e1;
         }
 
         .module-heading {
-            font-size: 23px;
-            margin-bottom: 10px;
-            color: #0f172a;
+            font-size: 24px;
+            margin-bottom: 12px;
+            color: var(--text-primary);
         }
 
         .module-description {
-            color: #475569;
-            line-height: 1.65;
+            color: var(--text-secondary);
+            line-height: 1.7;
             max-width: 72ch;
+            font-size: 16px;
         }
 
         .hr-summary-list {
             margin-top: 16px;
-            padding-left: 22px;
-            color: #1e293b;
-            line-height: 1.75;
+            padding-left: 24px;
+            color: var(--text-primary);
+            line-height: 1.8;
             max-width: 72ch;
+            font-size: 16px;
         }
 
         /* =========================
@@ -384,19 +451,24 @@
         ========================= */
         .menu-toggle {
             display: none;
+            min-height: 44px;
             padding: 10px 14px;
-            background: #2563eb;
-            color: #ffffff;
-            border: none;
+            background: var(--accent);
+            color: var(--accent-text);
+            border: 1.5px solid var(--accent-hover);
             border-radius: 8px;
             cursor: pointer;
-            font-weight: bold;
+            font-weight: 700;
+        }
+
+        .menu-toggle:hover {
+            background: var(--accent-hover);
         }
 
         @media (max-width: 768px) {
             .sidebar {
                 position: fixed;
-                left: -280px;
+                left: -290px;
                 top: 0;
                 z-index: 1000;
                 height: 100vh;
@@ -412,7 +484,9 @@
             }
 
             .menu-toggle {
-                display: inline-block;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
             }
         }
     </style>
@@ -424,96 +498,97 @@
 
     <!-- SIDEBAR -->
     <aside class="sidebar" id="sidebar" aria-label="Sidebar Navigation">
-        <div class="sidebar-header" data-i18n="appName">ENTERPRISE APP</div>
+        <div class="sidebar-header" data-i18n="appName">APLIKASI ENTERPRISE</div>
 
-        <nav id="sidebar-nav">
-            <a class="nav-link active" data-mod="dashboard">
-                <span data-i18n="mod_dashboard">Dashboard</span>
-            </a>
+        <nav id="sidebar-nav" aria-label="Main Modules">
+            <button type="button" class="nav-link active" data-mod="dashboard">
+                <span data-i18n="mod_dashboard">Dasbor</span>
+            </button>
 
             <div class="menu-search">
+                <label for="menuSearch" class="sr-only" data-i18n="searchLabel">Cari menu</label>
                 <input type="text" id="menuSearch" placeholder="Cari menu...">
             </div>
 
             <!-- R&D -->
             <div class="nav-section" data-i18n="sec_rnd">Riset &amp; Pengembangan</div>
-            <a class="nav-link" data-mod="resedev"><span data-i18n="mod_resedev">R&amp;D</span></a>
-            <a class="nav-link" data-mod="esignature"><span data-i18n="mod_esignature">Tanda Tangan Elektronik</span></a>
-            <a class="nav-link" data-mod="taxm"><span data-i18n="mod_taxm">Multi Pajak</span></a>
+            <button type="button" class="nav-link" data-mod="resedev"><span data-i18n="mod_resedev">R&amp;D</span></button>
+            <button type="button" class="nav-link" data-mod="esignature"><span data-i18n="mod_esignature">Tanda Tangan Elektronik</span></button>
+            <button type="button" class="nav-link" data-mod="taxm"><span data-i18n="mod_taxm">Multi Pajak</span></button>
 
             <!-- HR -->
             <div class="nav-section" data-i18n="sec_hr">Sumber Daya Manusia</div>
-            <a class="nav-link" data-mod="hr"><span data-i18n="mod_hr">Sistem HR</span></a>
-            <a class="nav-link" data-mod="database"><span data-i18n="mod_database">Database Karyawan</span></a>
-            <a class="nav-link" data-mod="attendance"><span data-i18n="mod_attendance">Absensi</span></a>
-            <a class="nav-link" data-mod="recruitment"><span data-i18n="mod_recruitment">Rekrutmen</span></a>
-            <a class="nav-link" data-mod="leave"><span data-i18n="mod_leave">Izin &amp; Cuti</span></a>
-            <a class="nav-link" data-mod="payroll"><span data-i18n="mod_payroll">Penggajian (Payroll)</span></a>
-            <a class="nav-link" data-mod="tckp"><span data-i18n="mod_tckp">Pusat Pelatihan</span></a>
-            <a class="nav-link" data-mod="kpi"><span data-i18n="mod_kpi">KPI</span></a>
-            <a class="nav-link" data-mod="sp"><span data-i18n="mod_sp">Pengajuan SP</span></a>
+            <button type="button" class="nav-link" data-mod="hr"><span data-i18n="mod_hr">Sistem HR</span></button>
+            <button type="button" class="nav-link" data-mod="database"><span data-i18n="mod_database">Database Karyawan</span></button>
+            <button type="button" class="nav-link" data-mod="attendance"><span data-i18n="mod_attendance">Absensi</span></button>
+            <button type="button" class="nav-link" data-mod="recruitment"><span data-i18n="mod_recruitment">Rekrutmen</span></button>
+            <button type="button" class="nav-link" data-mod="leave"><span data-i18n="mod_leave">Izin &amp; Cuti</span></button>
+            <button type="button" class="nav-link" data-mod="payroll"><span data-i18n="mod_payroll">Penggajian (Payroll)</span></button>
+            <button type="button" class="nav-link" data-mod="tckp"><span data-i18n="mod_tckp">Pusat Pelatihan</span></button>
+            <button type="button" class="nav-link" data-mod="kpi"><span data-i18n="mod_kpi">KPI</span></button>
+            <button type="button" class="nav-link" data-mod="sp"><span data-i18n="mod_sp">Pengajuan SP</span></button>
 
             <!-- SELF SERVICES -->
             <div class="nav-section" data-i18n="sec_self">Layanan Mandiri</div>
-            <a class="nav-link" data-mod="self"><span data-i18n="mod_self">Layanan Mandiri</span></a>
-            <a class="nav-link" data-mod="ess"><span data-i18n="mod_ess">ESS</span></a>
-            <a class="nav-link" data-mod="empeng"><span data-i18n="mod_empeng">Keterlibatan Karyawan</span></a>
-            <a class="nav-link" data-mod="kgame"><span data-i18n="mod_kgame">Hiburan</span></a>
+            <button type="button" class="nav-link" data-mod="self"><span data-i18n="mod_self">Layanan Mandiri</span></button>
+            <button type="button" class="nav-link" data-mod="ess"><span data-i18n="mod_ess">ESS</span></button>
+            <button type="button" class="nav-link" data-mod="empeng"><span data-i18n="mod_empeng">Keterlibatan Karyawan</span></button>
+            <button type="button" class="nav-link" data-mod="kgame"><span data-i18n="mod_kgame">Hiburan</span></button>
 
             <!-- AUDIT -->
             <div class="nav-section" data-i18n="sec_audit">Audit &amp; Konsultasi</div>
-            <a class="nav-link" data-mod="iaudit"><span data-i18n="mod_iaudit">Audit Internal</span></a>
-            <a class="nav-link" data-mod="white"><span data-i18n="mod_white">Sistem Konsultasi</span></a>
+            <button type="button" class="nav-link" data-mod="iaudit"><span data-i18n="mod_iaudit">Audit Internal</span></button>
+            <button type="button" class="nav-link" data-mod="white"><span data-i18n="mod_white">Sistem Konsultasi</span></button>
 
             <!-- PROCUREMENT -->
             <div class="nav-section" data-i18n="sec_proc">Pengadaan &amp; Aset</div>
-            <a class="nav-link" data-mod="proc"><span data-i18n="mod_proc">Pengadaan &amp; Aset</span></a>
-            <a class="nav-link" data-mod="fifo"><span data-i18n="mod_fifo">Pengadaan</span></a>
-            <a class="nav-link" data-mod="aset"><span data-i18n="mod_aset">Manajemen Aset</span></a>
-            <a class="nav-link" data-mod="vendorm"><span data-i18n="mod_vendorm">Manajemen Vendor</span></a>
+            <button type="button" class="nav-link" data-mod="proc"><span data-i18n="mod_proc">Pengadaan &amp; Aset</span></button>
+            <button type="button" class="nav-link" data-mod="fifo"><span data-i18n="mod_fifo">Pengadaan</span></button>
+            <button type="button" class="nav-link" data-mod="aset"><span data-i18n="mod_aset">Manajemen Aset</span></button>
+            <button type="button" class="nav-link" data-mod="vendorm"><span data-i18n="mod_vendorm">Manajemen Vendor</span></button>
 
             <!-- ANALYTICS -->
             <div class="nav-section" data-i18n="sec_analytics">Analis Data</div>
-            <a class="nav-link" data-mod="dtanalys"><span data-i18n="mod_dtanalys">Analis Data</span></a>
-            <a class="nav-link" data-mod="execdas"><span data-i18n="mod_execdas">Laporan Manajemen (HPM)</span></a>
-            <a class="nav-link" data-mod="hranalys"><span data-i18n="mod_hranalys">Analis HR</span></a>
-            <a class="nav-link" data-mod="itsdlc"><span data-i18n="mod_itsdlc">IT SDLC Proyek, Anggaran &amp; Kinerja</span></a>
+            <button type="button" class="nav-link" data-mod="dtanalys"><span data-i18n="mod_dtanalys">Analis Data</span></button>
+            <button type="button" class="nav-link" data-mod="execdas"><span data-i18n="mod_execdas">Laporan Manajemen (HPM)</span></button>
+            <button type="button" class="nav-link" data-mod="hranalys"><span data-i18n="mod_hranalys">Analis HR</span></button>
+            <button type="button" class="nav-link" data-mod="itsdlc"><span data-i18n="mod_itsdlc">IT SDLC Proyek, Anggaran &amp; Kinerja</span></button>
 
             <!-- IT -->
             <div class="nav-section" data-i18n="sec_it">Teknologi Informasi</div>
-            <a class="nav-link" data-mod="tech"><span data-i18n="mod_tech">IT</span></a>
-            <a class="nav-link" data-mod="projectm"><span data-i18n="mod_projectm">Manajemen Proyek</span></a>
-            <a class="nav-link" data-mod="ticket"><span data-i18n="mod_ticket">Helpdesk</span></a>
+            <button type="button" class="nav-link" data-mod="tech"><span data-i18n="mod_tech">IT</span></button>
+            <button type="button" class="nav-link" data-mod="projectm"><span data-i18n="mod_projectm">Manajemen Proyek</span></button>
+            <button type="button" class="nav-link" data-mod="ticket"><span data-i18n="mod_ticket">Helpdesk</span></button>
 
             <!-- SALES -->
             <div class="nav-section" data-i18n="sec_sales">Penjualan</div>
-            <a class="nav-link" data-mod="sales"><span data-i18n="mod_sales">Penjualan</span></a>
-            <a class="nav-link" data-mod="visitsales"><span data-i18n="mod_visitsales">Kunjungan Sales</span></a>
-            <a class="nav-link" data-mod="customer"><span data-i18n="mod_customer">Pelanggan</span></a>
-            <a class="nav-link" data-mod="nawar"><span data-i18n="mod_nawar">Penawaran</span></a>
-            <a class="nav-link" data-mod="order"><span data-i18n="mod_order">Pesanan Pelanggan</span></a>
-            <a class="nav-link" data-mod="way"><span data-i18n="mod_way">Surat Jalan Pelanggan</span></a>
-            <a class="nav-link" data-mod="cm"><span data-i18n="mod_cm">Nota Kredit Pelanggan</span></a>
-            <a class="nav-link" data-mod="acbil"><span data-i18n="mod_acbil">Tagihan Akun Pelanggan</span></a>
+            <button type="button" class="nav-link" data-mod="sales"><span data-i18n="mod_sales">Penjualan</span></button>
+            <button type="button" class="nav-link" data-mod="visitsales"><span data-i18n="mod_visitsales">Kunjungan Sales</span></button>
+            <button type="button" class="nav-link" data-mod="customer"><span data-i18n="mod_customer">Pelanggan</span></button>
+            <button type="button" class="nav-link" data-mod="nawar"><span data-i18n="mod_nawar">Penawaran</span></button>
+            <button type="button" class="nav-link" data-mod="order"><span data-i18n="mod_order">Pesanan Pelanggan</span></button>
+            <button type="button" class="nav-link" data-mod="way"><span data-i18n="mod_way">Surat Jalan Pelanggan</span></button>
+            <button type="button" class="nav-link" data-mod="cm"><span data-i18n="mod_cm">Nota Kredit Pelanggan</span></button>
+            <button type="button" class="nav-link" data-mod="acbil"><span data-i18n="mod_acbil">Tagihan Akun Pelanggan</span></button>
 
             <!-- MARKETING -->
             <div class="nav-section" data-i18n="sec_mkt">Marketing</div>
-            <a class="nav-link" data-mod="market"><span data-i18n="mod_market">Marketing</span></a>
-            <a class="nav-link" data-mod="cmsmkt"><span data-i18n="mod_cmsmkt">Alat CMS Marketing</span></a>
+            <button type="button" class="nav-link" data-mod="market"><span data-i18n="mod_market">Marketing</span></button>
+            <button type="button" class="nav-link" data-mod="cmsmkt"><span data-i18n="mod_cmsmkt">Alat CMS Marketing</span></button>
 
             <!-- EXTERNAL COMPANY -->
             <div class="nav-section" data-i18n="sec_ext">Perusahaan Eksternal</div>
-            <a class="nav-link" data-mod="inv"><span data-i18n="mod_inv">Perusahaan Eksternal</span></a>
-            <a class="nav-link" data-mod="stock"><span data-i18n="mod_stock">Stok</span></a>
-            <a class="nav-link" data-mod="penjualan"><span data-i18n="mod_penjualan">Kasir (POS)</span></a>
+            <button type="button" class="nav-link" data-mod="inv"><span data-i18n="mod_inv">Perusahaan Eksternal</span></button>
+            <button type="button" class="nav-link" data-mod="stock"><span data-i18n="mod_stock">Stok</span></button>
+            <button type="button" class="nav-link" data-mod="penjualan"><span data-i18n="mod_penjualan">Kasir (POS)</span></button>
 
             <!-- FINANCE -->
             <div class="nav-section" data-i18n="sec_fin">Keuangan</div>
-            <a class="nav-link" data-mod="fin"><span data-i18n="mod_fin">Keuangan</span></a>
-            <a class="nav-link" data-mod="cashreq"><span data-i18n="mod_cashreq">Permintaan Kas</span></a>
-            <a class="nav-link" data-mod="forcas"><span data-i18n="mod_forcas">Laporan Prakiraan Penjualan</span></a>
-            <a class="nav-link" data-mod="laplabrg"><span data-i18n="mod_laplabrg">Laporan Laba Rugi</span></a>
-            <a class="nav-link" data-mod="cmo"><span data-i18n="mod_cmo">Biaya &amp; Pemantauan Operasional</span></a>
+            <button type="button" class="nav-link" data-mod="fin"><span data-i18n="mod_fin">Keuangan</span></button>
+            <button type="button" class="nav-link" data-mod="cashreq"><span data-i18n="mod_cashreq">Permintaan Kas</span></button>
+            <button type="button" class="nav-link" data-mod="forcas"><span data-i18n="mod_forcas">Laporan Prakiraan Penjualan</span></button>
+            <button type="button" class="nav-link" data-mod="laplabrg"><span data-i18n="mod_laplabrg">Laporan Laba Rugi</span></button>
+            <button type="button" class="nav-link" data-mod="cmo"><span data-i18n="mod_cmo">Biaya &amp; Pemantauan Operasional</span></button>
         </nav>
     </aside>
 
@@ -521,20 +596,22 @@
     <main class="content-area">
         <div class="topbar">
             <div class="topbar-left">
-                <button type="button" class="menu-toggle" id="menuToggle">Menu</button>
-                <div class="page-title" id="pageTitle">Dashboard</div>
+                <button type="button" class="menu-toggle" id="menuToggle" aria-controls="sidebar" aria-expanded="false">Menu</button>
+                <div class="page-title" id="pageTitle" aria-live="polite">Dasbor</div>
             </div>
 
             <div class="topbar-right">
-                <button type="button" class="top-btn" id="toggleNotifBtn" aria-expanded="false" data-no-click-log="true">
-                    Notifikasi <span class="notif-badge" id="notifCount">0</span>
+                <button type="button" class="top-btn" id="toggleNotifBtn" aria-expanded="false" aria-controls="notifPanel">
+                    <span data-i18n="notifBtn">Notifikasi</span>
+                    <span class="notif-badge" id="notifCount">0</span>
                 </button>
 
-                <button type="button" class="top-btn" id="toggleProfileBtn" aria-expanded="false">
-                    Profil: <span id="topProfileLabel">Pengguna Tamu</span>
+                <button type="button" class="top-btn" id="toggleProfileBtn" aria-expanded="false" aria-controls="profilePanel">
+                    <span data-i18n="profilePrefix">Profil:</span>
+                    <span id="topProfileLabel">Pengguna Tamu</span>
                 </button>
 
-                <div class="lang-switcher">
+                <div class="lang-switcher" role="group" aria-label="Language Selector">
                     <button type="button" data-lang="en">EN</button>
                     <button type="button" data-lang="id" class="active">ID</button>
                     <button type="button" data-lang="de">DE</button>
@@ -543,47 +620,51 @@
             </div>
         </div>
 
-        <!-- PANEL NOTIFIKASI (TERSEMBUNYI SAMPAI DIKLIK) -->
-        <section class="drawer-panel" id="notifPanel" aria-label="Panel Notifikasi">
+        <!-- PANEL NOTIFIKASI -->
+        <section class="drawer-panel" id="notifPanel" aria-labelledby="notifPanelTitle">
             <div class="panel-header">
-                <div class="panel-title">Notifikasi Proses Berjalan (Tersimpan Lokal)</div>
-                <button type="button" class="clear-btn" id="clearStorageBtn" data-no-click-log="true">
+                <div class="panel-title" id="notifPanelTitle" data-i18n="notifPanelTitle">
+                    Notifikasi Proses Berjalan (Tersimpan Lokal)
+                </div>
+                <button type="button" class="clear-btn" id="clearStorageBtn" data-i18n="clearStorageBtn">
                     Clear Storage
                 </button>
             </div>
-            <ul class="notif-list" id="notifList"></ul>
-            <div class="status-feedback" id="notifFeedback"></div>
+            <ul class="notif-list" id="notifList" aria-live="polite"></ul>
+            <div class="status-feedback" id="notifFeedback" role="status" aria-live="polite"></div>
         </section>
 
-        <!-- PANEL PROFIL PENGGUNA (TERSEMBUNYI SAMPAI DIKLIK) -->
-        <section class="drawer-panel" id="profilePanel" aria-label="Panel Profil Pengguna">
+        <!-- PANEL PROFIL PENGGUNA -->
+        <section class="drawer-panel" id="profilePanel" aria-labelledby="profilePanelTitle">
             <div class="panel-header">
-                <div class="panel-title">Informasi Pengguna (Klik Edit &amp; Simpan)</div>
+                <div class="panel-title" id="profilePanelTitle" data-i18n="profilePanelTitle">
+                    Informasi Pengguna
+                </div>
             </div>
             <form class="profile-form" id="profileForm">
                 <div class="form-field">
-                    <label for="profileNameInput">Nama Pengguna</label>
-                    <input type="text" id="profileNameInput" placeholder="Contoh: Budi Santoso" required>
+                    <label for="profileNameInput" data-i18n="labelName">Nama Pengguna</label>
+                    <input type="text" id="profileNameInput" data-i18n-placeholder="phName" placeholder="Contoh: Budi Santoso" required>
                 </div>
 
                 <div class="form-field">
-                    <label for="profileRoleInput">Jabatan / Divisi</label>
-                    <input type="text" id="profileRoleInput" placeholder="Contoh: Keuangan / HR">
+                    <label for="profileRoleInput" data-i18n="labelRole">Jabatan / Divisi</label>
+                    <input type="text" id="profileRoleInput" data-i18n-placeholder="phRole" placeholder="Contoh: Keuangan / HR">
                 </div>
 
                 <div class="form-field">
-                    <label for="profileEmailInput">Email / Kontak</label>
-                    <input type="text" id="profileEmailInput" placeholder="Contoh: budi@perusahaan.com">
+                    <label for="profileEmailInput" data-i18n="labelEmail">Email / Kontak</label>
+                    <input type="text" id="profileEmailInput" data-i18n-placeholder="phEmail" placeholder="Contoh: budi@perusahaan.com">
                 </div>
 
-                <button type="submit" class="action-btn">Simpan Perubahan</button>
+                <button type="submit" class="action-btn" data-i18n="saveProfileBtn">Simpan Perubahan</button>
             </form>
-            <div class="profile-ip-note" id="profileIpInfo">IP Address saat ini: Mendeteksi...</div>
-            <div class="status-feedback" id="profileFeedback"></div>
+            <div class="profile-ip-note" id="profileIpInfo"></div>
+            <div class="status-feedback" id="profileFeedback" role="status" aria-live="polite"></div>
         </section>
 
         <!-- MODULE CONTENT -->
-        <div id="module-container"></div>
+        <div id="module-container" role="region" aria-live="polite"></div>
     </main>
 
 </div>
@@ -595,16 +676,72 @@ const STORAGE_KEYS = {
     profile: "erp_user_profile_v1"
 };
 
+const LOCALE_MAP = {
+    en: "en-US",
+    id: "id-ID",
+    de: "de-DE",
+    zh: "zh-CN"
+};
+
 const translations = {
     en: {
-        docTitle: "Enterprise Dashboard", appName: "ENTERPRISE APP", menuBtn: "Menu", searchPlaceholder: "Search menu...",
-        sec_rnd: "Research & Development", sec_hr: "Human Resources", sec_self: "Self Services", sec_audit: "Audit & Consultation",
-        sec_proc: "Procurement & Asset", sec_analytics: "Data Analyst", sec_it: "Information Technology", sec_sales: "Sales",
-        sec_mkt: "Marketing", sec_ext: "External Company", sec_fin: "Finance",
-        mod_dashboard: "Dashboard", desc_dashboard: "Welcome to Enterprise Dashboard. Select a menu on the left to get started.",
-        mod_resedev: "R&D", desc_resedev: "Research and Development Management.",
-        mod_esignature: "E-Signature", desc_esignature: "Electronic document signing management.",
-        mod_taxm: "Multi Tax", desc_taxm: "Tax management system.",
+        docTitle: "Enterprise Dashboard",
+        appName: "ENTERPRISE APP",
+        menuBtn: "Menu",
+        searchLabel: "Search menu",
+        searchPlaceholder: "Search menu...",
+        notifBtn: "Notifications",
+        profilePrefix: "Profile:",
+        guestUser: "Guest User",
+        defaultRole: "Operational Staff",
+        notifPanelTitle: "Active Process Notifications (Stored Locally)",
+        clearStorageBtn: "Clear Storage",
+        emptyNotif: "No notifications saved yet. Actions and processes will be recorded with the IP address.",
+        statusRunning: "In Progress",
+        statusDone: "Completed",
+        msgRunning: "Process in progress: {label}",
+        msgDone: "Process completed: {label}",
+        ipLabel: "IP Address",
+        byLabel: "By",
+        profilePanelTitle: "User Information",
+        labelName: "User Name",
+        phName: "Example: John Doe",
+        labelRole: "Role / Department",
+        phRole: "Example: Finance / HR",
+        labelEmail: "Email / Contact",
+        phEmail: "Example: john@company.com",
+        saveProfileBtn: "Save Changes",
+        ipDetecting: "Detecting...",
+        ipUnavailable: "Unavailable (Offline / Restricted)",
+        currentInfoPrefix: "Current info",
+        profileSavedFeedback: "Profile changes saved to local storage.",
+        profileUpdatedLog: "Updating local user profile",
+        confirmClearStorage: "Delete all data stored locally (notifications, profile, and language)?",
+        storageClearedFeedback: "Local storage cleared successfully.",
+        redirectFeedback: "Notification for opening \"{title}\" (IP: {ip}) saved before redirecting to {target}.",
+        logMenuClick: "Open module ({mod})",
+        logLangClick: "Switch language ({lang})",
+
+        sec_rnd: "Research & Development",
+        sec_hr: "Human Resources",
+        sec_self: "Self Services",
+        sec_audit: "Audit & Consultation",
+        sec_proc: "Procurement & Asset",
+        sec_analytics: "Data Analyst",
+        sec_it: "Information Technology",
+        sec_sales: "Sales",
+        sec_mkt: "Marketing",
+        sec_ext: "External Company",
+        sec_fin: "Finance",
+
+        mod_dashboard: "Dashboard",
+        desc_dashboard: "Welcome to Enterprise Dashboard. Select a menu on the left to get started.",
+        mod_resedev: "R&D",
+        desc_resedev: "Research and Development Management.",
+        mod_esignature: "E-Signature",
+        desc_esignature: "Electronic document signing management.",
+        mod_taxm: "Multi Tax",
+        desc_taxm: "Tax management system.",
         mod_hr: "HR System",
         desc_hr: "Integrated HR system covering attendance, workforce data, payroll, performance appraisal, recruitment, warning letters (SP), and training.",
         hr_points: [
@@ -616,59 +753,151 @@ const translations = {
             "SP (Warning Letter): Disciplinary notice and warning letter workflows.",
             "Training: Skill development programs and training records."
         ],
-        mod_database: "Employee Database", desc_database: "Employee master data management.",
-        mod_attendance: "Attendance", desc_attendance: "Employee attendance management.",
-        mod_recruitment: "Recruitment", desc_recruitment: "Recruitment and applicant management.",
-        mod_leave: "Permission & Leave", desc_leave: "Employee leave and permission management.",
-        mod_payroll: "Payroll", desc_payroll: "Payroll and salary management.",
-        mod_tckp: "Training Center", desc_tckp: "Employee training management.",
-        mod_kpi: "KPI", desc_kpi: "Key Performance Indicator.",
-        mod_sp: "Warning Letter (SP)", desc_sp: "Employee warning letter submission.",
-        mod_self: "Self Services", desc_self: "Employee self service portal.",
-        mod_ess: "ESS", desc_ess: "Employee Self Service.",
-        mod_empeng: "Employee Engagement", desc_empeng: "Employee engagement management.",
-        mod_kgame: "Entertainment", desc_kgame: "Entertainment and games.",
-        mod_iaudit: "Internal Audit", desc_iaudit: "Internal audit management.",
-        mod_white: "Consultation System", desc_white: "Consultation system.",
-        mod_proc: "Procurement & Asset", desc_proc: "Procurement and asset management.",
-        mod_fifo: "Procurement", desc_fifo: "Procurement management.",
-        mod_aset: "Asset Management", desc_aset: "Company asset management.",
-        mod_vendorm: "Vendor Management", desc_vendorm: "Vendor database and management.",
-        mod_dtanalys: "Data Analyst", desc_dtanalys: "Data analysis and reporting.",
-        mod_execdas: "Management Report (HPM)", desc_execdas: "Executive management reporting.",
-        mod_hranalys: "HR Analyst", desc_hranalys: "Human resources analytics.",
-        mod_itsdlc: "IT SDLC Project, Budget & Performance", desc_itsdlc: "IT project, budget and performance management.",
-        mod_tech: "IT", desc_tech: "Information Technology.",
-        mod_projectm: "Project Management", desc_projectm: "Project tracking and management.",
-        mod_ticket: "Helpdesk", desc_ticket: "Helpdesk and IT ticket management.",
-        mod_sales: "Sales", desc_sales: "Sales management.",
-        mod_visitsales: "Visit Sales", desc_visitsales: "Sales visit management.",
-        mod_customer: "Customer", desc_customer: "Customer database management.",
-        mod_nawar: "Bid", desc_nawar: "Bid and quotation management.",
-        mod_order: "Customer Order", desc_order: "Customer order management.",
-        mod_way: "Customer Waybill", desc_way: "Customer waybill management.",
-        mod_cm: "Customer Credit Memo", desc_cm: "Customer credit memo management.",
-        mod_acbil: "Customer Account Bill", desc_acbil: "Customer billing management.",
-        mod_market: "Marketing", desc_market: "Marketing management.",
-        mod_cmsmkt: "Marketing CMS Tools", desc_cmsmkt: "Marketing CMS tools.",
-        mod_inv: "External Company", desc_inv: "External company management.",
-        mod_stock: "Stock", desc_stock: "Inventory and stock management.",
-        mod_penjualan: "Point of Sale", desc_penjualan: "Sales transaction management.",
-        mod_fin: "Finance", desc_fin: "Financial management.",
-        mod_cashreq: "Cash Request", desc_cashreq: "Cash request management.",
-        mod_forcas: "Sales Forecasting Report", desc_forcas: "Sales forecasting reports.",
-        mod_laplabrg: "Profit & Loss Report", desc_laplabrg: "Profit and loss reporting.",
-        mod_cmo: "Operational Cost & Monitoring", desc_cmo: "Operational cost monitoring."
+        mod_database: "Employee Database",
+        desc_database: "Employee master data management.",
+        mod_attendance: "Attendance",
+        desc_attendance: "Employee attendance management.",
+        mod_recruitment: "Recruitment",
+        desc_recruitment: "Recruitment and applicant management.",
+        mod_leave: "Permission & Leave",
+        desc_leave: "Employee leave and permission management.",
+        mod_payroll: "Payroll",
+        desc_payroll: "Payroll and salary management.",
+        mod_tckp: "Training Center",
+        desc_tckp: "Employee training management.",
+        mod_kpi: "KPI",
+        desc_kpi: "Key Performance Indicator.",
+        mod_sp: "Warning Letter (SP)",
+        desc_sp: "Employee warning letter submission.",
+        mod_self: "Self Services",
+        desc_self: "Employee self service portal.",
+        mod_ess: "ESS",
+        desc_ess: "Employee Self Service.",
+        mod_empeng: "Employee Engagement",
+        desc_empeng: "Employee engagement management.",
+        mod_kgame: "Entertainment",
+        desc_kgame: "Entertainment and games.",
+        mod_iaudit: "Internal Audit",
+        desc_iaudit: "Internal audit management.",
+        mod_white: "Consultation System",
+        desc_white: "Consultation system.",
+        mod_proc: "Procurement & Asset",
+        desc_proc: "Procurement and asset management.",
+        mod_fifo: "Procurement",
+        desc_fifo: "Procurement management.",
+        mod_aset: "Asset Management",
+        desc_aset: "Company asset management.",
+        mod_vendorm: "Vendor Management",
+        desc_vendorm: "Vendor database and management.",
+        mod_dtanalys: "Data Analyst",
+        desc_dtanalys: "Data analysis and reporting.",
+        mod_execdas: "Management Report (HPM)",
+        desc_execdas: "Executive management reporting.",
+        mod_hranalys: "HR Analyst",
+        desc_hranalys: "Human resources analytics.",
+        mod_itsdlc: "IT SDLC Project, Budget & Performance",
+        desc_itsdlc: "IT project, budget and performance management.",
+        mod_tech: "IT",
+        desc_tech: "Information Technology.",
+        mod_projectm: "Project Management",
+        desc_projectm: "Project tracking and management.",
+        mod_ticket: "Helpdesk",
+        desc_ticket: "Helpdesk and IT ticket management.",
+        mod_sales: "Sales",
+        desc_sales: "Sales management.",
+        mod_visitsales: "Visit Sales",
+        desc_visitsales: "Sales visit management.",
+        mod_customer: "Customer",
+        desc_customer: "Customer database management.",
+        mod_nawar: "Bid",
+        desc_nawar: "Bid and quotation management.",
+        mod_order: "Customer Order",
+        desc_order: "Customer order management.",
+        mod_way: "Customer Waybill",
+        desc_way: "Customer waybill management.",
+        mod_cm: "Customer Credit Memo",
+        desc_cm: "Customer credit memo management.",
+        mod_acbil: "Customer Account Bill",
+        desc_acbil: "Customer billing management.",
+        mod_market: "Marketing",
+        desc_market: "Marketing management.",
+        mod_cmsmkt: "Marketing CMS Tools",
+        desc_cmsmkt: "Marketing CMS tools.",
+        mod_inv: "External Company",
+        desc_inv: "External company management.",
+        mod_stock: "Stock",
+        desc_stock: "Inventory and stock management.",
+        mod_penjualan: "Point of Sale",
+        desc_penjualan: "Sales transaction management.",
+        mod_fin: "Finance",
+        desc_fin: "Financial management.",
+        mod_cashreq: "Cash Request",
+        desc_cashreq: "Cash request management.",
+        mod_forcas: "Sales Forecasting Report",
+        desc_forcas: "Sales forecasting reports.",
+        mod_laplabrg: "Profit & Loss Report",
+        desc_laplabrg: "Profit and loss reporting.",
+        mod_cmo: "Operational Cost & Monitoring",
+        desc_cmo: "Operational cost monitoring."
     },
     id: {
-        docTitle: "Dasbor Perusahaan", appName: "APLIKASI ENTERPRISE", menuBtn: "Menu", searchPlaceholder: "Cari menu...",
-        sec_rnd: "Riset & Pengembangan", sec_hr: "Sumber Daya Manusia", sec_self: "Layanan Mandiri", sec_audit: "Audit & Konsultasi",
-        sec_proc: "Pengadaan & Aset", sec_analytics: "Analis Data", sec_it: "Teknologi Informasi", sec_sales: "Penjualan",
-        sec_mkt: "Marketing", sec_ext: "Perusahaan Eksternal", sec_fin: "Keuangan",
-        mod_dashboard: "Dasbor", desc_dashboard: "Selamat datang di Dasbor Perusahaan. Pilih salah satu menu di sisi kiri untuk memulai.",
-        mod_resedev: "R&D", desc_resedev: "Manajemen Riset dan Pengembangan.",
-        mod_esignature: "Tanda Tangan Elektronik", desc_esignature: "Manajemen penandatanganan dokumen elektronik.",
-        mod_taxm: "Multi Pajak", desc_taxm: "Sistem manajemen perpajakan.",
+        docTitle: "Dasbor Perusahaan",
+        appName: "APLIKASI ENTERPRISE",
+        menuBtn: "Menu",
+        searchLabel: "Cari menu",
+        searchPlaceholder: "Cari menu...",
+        notifBtn: "Notifikasi",
+        profilePrefix: "Profil:",
+        guestUser: "Pengguna Tamu",
+        defaultRole: "Staf Operasional",
+        notifPanelTitle: "Notifikasi Proses Berjalan (Tersimpan Lokal)",
+        clearStorageBtn: "Hapus Penyimpanan",
+        emptyNotif: "Belum ada notifikasi tersimpan. Aktivitas dan proses akan tercatat beserta alamat IP.",
+        statusRunning: "Sedang Berjalan",
+        statusDone: "Selesai",
+        msgRunning: "Proses sedang berjalan: {label}",
+        msgDone: "Proses selesai: {label}",
+        ipLabel: "Alamat IP",
+        byLabel: "Oleh",
+        profilePanelTitle: "Informasi Pengguna",
+        labelName: "Nama Pengguna",
+        phName: "Contoh: Budi Santoso",
+        labelRole: "Jabatan / Divisi",
+        phRole: "Contoh: Keuangan / HR",
+        labelEmail: "Email / Kontak",
+        phEmail: "Contoh: budi@perusahaan.com",
+        saveProfileBtn: "Simpan Perubahan",
+        ipDetecting: "Mendeteksi...",
+        ipUnavailable: "Tidak Terbaca (Luring / Terbatas)",
+        currentInfoPrefix: "Info saat ini",
+        profileSavedFeedback: "Perubahan profil berhasil disimpan ke penyimpanan lokal.",
+        profileUpdatedLog: "Memperbarui profil pengguna lokal",
+        confirmClearStorage: "Hapus semua data tersimpan di lokal (notifikasi, profil, dan bahasa)?",
+        storageClearedFeedback: "Penyimpanan lokal berhasil dibersihkan.",
+        redirectFeedback: "Notifikasi pembukaan \"{title}\" (IP: {ip}) disimpan sebelum menuju {target}.",
+        logMenuClick: "Buka modul ({mod})",
+        logLangClick: "Ganti bahasa ({lang})",
+
+        sec_rnd: "Riset & Pengembangan",
+        sec_hr: "Sumber Daya Manusia",
+        sec_self: "Layanan Mandiri",
+        sec_audit: "Audit & Konsultasi",
+        sec_proc: "Pengadaan & Aset",
+        sec_analytics: "Analis Data",
+        sec_it: "Teknologi Informasi",
+        sec_sales: "Penjualan",
+        sec_mkt: "Marketing",
+        sec_ext: "Perusahaan Eksternal",
+        sec_fin: "Keuangan",
+
+        mod_dashboard: "Dasbor",
+        desc_dashboard: "Selamat datang di Dasbor Perusahaan. Pilih salah satu menu di sisi kiri untuk memulai.",
+        mod_resedev: "R&D",
+        desc_resedev: "Manajemen Riset dan Pengembangan.",
+        mod_esignature: "Tanda Tangan Elektronik",
+        desc_esignature: "Manajemen penandatanganan dokumen elektronik.",
+        mod_taxm: "Multi Pajak",
+        desc_taxm: "Sistem manajemen perpajakan.",
         mod_hr: "Sistem HR",
         desc_hr: "Sistem HR terpadu yang mencakup absensi, data SDM, payroll, penilaian kinerja, rekrutmen, surat peringatan (SP), dan pelatihan.",
         hr_points: [
@@ -680,59 +909,151 @@ const translations = {
             "SP: Pengajuan dan pencatatan surat peringatan kedisiplinan.",
             "Training: Program pelatihan dan pengembangan kompetensi karyawan."
         ],
-        mod_database: "Database Karyawan", desc_database: "Manajemen data induk karyawan.",
-        mod_attendance: "Absensi", desc_attendance: "Manajemen kehadiran karyawan.",
-        mod_recruitment: "Rekrutmen", desc_recruitment: "Manajemen rekrutmen dan pelamar.",
-        mod_leave: "Izin & Cuti", desc_leave: "Manajemen izin dan cuti karyawan.",
-        mod_payroll: "Penggajian (Payroll)", desc_payroll: "Manajemen penggajian dan upah.",
-        mod_tckp: "Pusat Pelatihan", desc_tckp: "Manajemen pelatihan karyawan.",
-        mod_kpi: "KPI", desc_kpi: "Indikator Kinerja Utama.",
-        mod_sp: "Pengajuan SP", desc_sp: "Pengajuan surat peringatan karyawan.",
-        mod_self: "Layanan Mandiri", desc_self: "Portal layanan mandiri karyawan.",
-        mod_ess: "ESS", desc_ess: "Layanan Mandiri Karyawan.",
-        mod_empeng: "Keterlibatan Karyawan", desc_empeng: "Manajemen keterlibatan karyawan.",
-        mod_kgame: "Hiburan", desc_kgame: "Hiburan dan permainan.",
-        mod_iaudit: "Audit Internal", desc_iaudit: "Manajemen audit internal.",
-        mod_white: "Sistem Konsultasi", desc_white: "Sistem konsultasi.",
-        mod_proc: "Pengadaan & Aset", desc_proc: "Manajemen pengadaan dan aset.",
-        mod_fifo: "Pengadaan", desc_fifo: "Manajemen pengadaan barang.",
-        mod_aset: "Manajemen Aset", desc_aset: "Manajemen aset perusahaan.",
-        mod_vendorm: "Manajemen Vendor", desc_vendorm: "Database dan manajemen vendor.",
-        mod_dtanalys: "Analis Data", desc_dtanalys: "Analisis data dan pelaporan.",
-        mod_execdas: "Laporan Manajemen (HPM)", desc_execdas: "Pelaporan manajemen eksekutif.",
-        mod_hranalys: "Analis HR", desc_hranalys: "Analitik sumber daya manusia.",
-        mod_itsdlc: "IT SDLC Proyek, Anggaran & Kinerja", desc_itsdlc: "Manajemen proyek, anggaran, dan kinerja IT.",
-        mod_tech: "IT", desc_tech: "Teknologi Informasi.",
-        mod_projectm: "Manajemen Proyek", desc_projectm: "Pelacakan dan manajemen proyek.",
-        mod_ticket: "Helpdesk", desc_ticket: "Layanan bantuan dan manajemen tiket helpdesk.",
-        mod_sales: "Penjualan", desc_sales: "Manajemen penjualan.",
-        mod_visitsales: "Kunjungan Sales", desc_visitsales: "Manajemen kunjungan sales.",
-        mod_customer: "Pelanggan", desc_customer: "Manajemen database pelanggan.",
-        mod_nawar: "Penawaran", desc_nawar: "Manajemen penawaran dan tender.",
-        mod_order: "Pesanan Pelanggan", desc_order: "Manajemen pesanan pelanggan.",
-        mod_way: "Surat Jalan Pelanggan", desc_way: "Manajemen surat jalan pelanggan.",
-        mod_cm: "Nota Kredit Pelanggan", desc_cm: "Manajemen nota kredit pelanggan.",
-        mod_acbil: "Tagihan Akun Pelanggan", desc_acbil: "Manajemen penagihan pelanggan.",
-        mod_market: "Marketing", desc_market: "Manajemen pemasaran.",
-        mod_cmsmkt: "Alat CMS Marketing", desc_cmsmkt: "Perangkat CMS marketing.",
-        mod_inv: "Perusahaan Eksternal", desc_inv: "Manajemen perusahaan eksternal.",
-        mod_stock: "Stok", desc_stock: "Manajemen inventori dan stok.",
-        mod_penjualan: "Kasir (POS)", desc_penjualan: "Manajemen transaksi penjualan.",
-        mod_fin: "Keuangan", desc_fin: "Manajemen keuangan.",
-        mod_cashreq: "Permintaan Kas", desc_cashreq: "Manajemen permintaan kas.",
-        mod_forcas: "Laporan Prakiraan Penjualan", desc_forcas: "Laporan prakiraan penjualan.",
-        mod_laplabrg: "Laporan Laba Rugi", desc_laplabrg: "Laporan laba dan rugi.",
-        mod_cmo: "Biaya & Pemantauan Operasional", desc_cmo: "Pemantauan biaya operasional."
+        mod_database: "Database Karyawan",
+        desc_database: "Manajemen data induk karyawan.",
+        mod_attendance: "Absensi",
+        desc_attendance: "Manajemen kehadiran karyawan.",
+        mod_recruitment: "Rekrutmen",
+        desc_recruitment: "Manajemen rekrutmen dan pelamar.",
+        mod_leave: "Izin & Cuti",
+        desc_leave: "Manajemen izin dan cuti karyawan.",
+        mod_payroll: "Penggajian (Payroll)",
+        desc_payroll: "Manajemen penggajian dan upah.",
+        mod_tckp: "Pusat Pelatihan",
+        desc_tckp: "Manajemen pelatihan karyawan.",
+        mod_kpi: "KPI",
+        desc_kpi: "Indikator Kinerja Utama.",
+        mod_sp: "Pengajuan SP",
+        desc_sp: "Pengajuan surat peringatan karyawan.",
+        mod_self: "Layanan Mandiri",
+        desc_self: "Portal layanan mandiri karyawan.",
+        mod_ess: "ESS",
+        desc_ess: "Layanan Mandiri Karyawan.",
+        mod_empeng: "Keterlibatan Karyawan",
+        desc_empeng: "Manajemen keterlibatan karyawan.",
+        mod_kgame: "Hiburan",
+        desc_kgame: "Hiburan dan permainan.",
+        mod_iaudit: "Audit Internal",
+        desc_iaudit: "Manajemen audit internal.",
+        mod_white: "Sistem Konsultasi",
+        desc_white: "Sistem konsultasi.",
+        mod_proc: "Pengadaan & Aset",
+        desc_proc: "Manajemen pengadaan dan aset.",
+        mod_fifo: "Pengadaan",
+        desc_fifo: "Manajemen pengadaan barang.",
+        mod_aset: "Manajemen Aset",
+        desc_aset: "Manajemen aset perusahaan.",
+        mod_vendorm: "Manajemen Vendor",
+        desc_vendorm: "Database dan manajemen vendor.",
+        mod_dtanalys: "Analis Data",
+        desc_dtanalys: "Analisis data dan pelaporan.",
+        mod_execdas: "Laporan Manajemen (HPM)",
+        desc_execdas: "Pelaporan manajemen eksekutif.",
+        mod_hranalys: "Analis HR",
+        desc_hranalys: "Analitik sumber daya manusia.",
+        mod_itsdlc: "IT SDLC Proyek, Anggaran & Kinerja",
+        desc_itsdlc: "Manajemen proyek, anggaran, dan kinerja IT.",
+        mod_tech: "IT",
+        desc_tech: "Teknologi Informasi.",
+        mod_projectm: "Manajemen Proyek",
+        desc_projectm: "Pelacakan dan manajemen proyek.",
+        mod_ticket: "Helpdesk",
+        desc_ticket: "Layanan bantuan dan manajemen tiket helpdesk.",
+        mod_sales: "Penjualan",
+        desc_sales: "Manajemen penjualan.",
+        mod_visitsales: "Kunjungan Sales",
+        desc_visitsales: "Manajemen kunjungan sales.",
+        mod_customer: "Pelanggan",
+        desc_customer: "Manajemen database pelanggan.",
+        mod_nawar: "Penawaran",
+        desc_nawar: "Manajemen penawaran dan tender.",
+        mod_order: "Pesanan Pelanggan",
+        desc_order: "Manajemen pesanan pelanggan.",
+        mod_way: "Surat Jalan Pelanggan",
+        desc_way: "Manajemen surat jalan pelanggan.",
+        mod_cm: "Nota Kredit Pelanggan",
+        desc_cm: "Manajemen nota kredit pelanggan.",
+        mod_acbil: "Tagihan Akun Pelanggan",
+        desc_acbil: "Manajemen penagihan pelanggan.",
+        mod_market: "Marketing",
+        desc_market: "Manajemen pemasaran.",
+        mod_cmsmkt: "Alat CMS Marketing",
+        desc_cmsmkt: "Perangkat CMS marketing.",
+        mod_inv: "Perusahaan Eksternal",
+        desc_inv: "Manajemen perusahaan eksternal.",
+        mod_stock: "Stok",
+        desc_stock: "Manajemen inventori dan stok.",
+        mod_penjualan: "Kasir (POS)",
+        desc_penjualan: "Manajemen transaksi penjualan.",
+        mod_fin: "Keuangan",
+        desc_fin: "Manajemen keuangan.",
+        mod_cashreq: "Permintaan Kas",
+        desc_cashreq: "Manajemen permintaan kas.",
+        mod_forcas: "Laporan Prakiraan Penjualan",
+        desc_forcas: "Laporan prakiraan penjualan.",
+        mod_laplabrg: "Laporan Laba Rugi",
+        desc_laplabrg: "Laporan laba dan rugi.",
+        mod_cmo: "Biaya & Pemantauan Operasional",
+        desc_cmo: "Pemantauan biaya operasional."
     },
     de: {
-        docTitle: "Enterprise-Dashboard", appName: "ENTERPRISE APP", menuBtn: "Menü", searchPlaceholder: "Menü suchen...",
-        sec_rnd: "Forschung & Entwicklung", sec_hr: "Personalwesen (HR)", sec_self: "Self-Service", sec_audit: "Audit & Beratung",
-        sec_proc: "Beschaffung & Anlagen", sec_analytics: "Datenanalyse", sec_it: "Informationstechnologie", sec_sales: "Vertrieb",
-        sec_mkt: "Marketing", sec_ext: "Externe Unternehmen", sec_fin: "Finanzen",
-        mod_dashboard: "Dashboard", desc_dashboard: "Willkommen im Enterprise-Dashboard. Wählen Sie links ein Modul aus.",
-        mod_resedev: "F&E", desc_resedev: "Forschungs- und Entwicklungsmanagement.",
-        mod_esignature: "E-Signatur", desc_esignature: "Elektronische Dokumentensignatur.",
-        mod_taxm: "Multi-Steuern", desc_taxm: "Steuerverwaltungssystem.",
+        docTitle: "Enterprise-Dashboard",
+        appName: "ENTERPRISE APP",
+        menuBtn: "Menü",
+        searchLabel: "Menü suchen",
+        searchPlaceholder: "Menü suchen...",
+        notifBtn: "Benachrichtigungen",
+        profilePrefix: "Profil:",
+        guestUser: "Gastbenutzer",
+        defaultRole: "Operative Mitarbeiter",
+        notifPanelTitle: "Laufende Prozessbenachrichtigungen (Lokal gespeichert)",
+        clearStorageBtn: "Speicher leeren",
+        emptyNotif: "Noch keine Benachrichtigungen gespeichert. Aktionen und Prozesse werden mit IP-Adresse protokolliert.",
+        statusRunning: "In Bearbeitung",
+        statusDone: "Abgeschlossen",
+        msgRunning: "Prozess läuft: {label}",
+        msgDone: "Prozess abgeschlossen: {label}",
+        ipLabel: "IP-Adresse",
+        byLabel: "Von",
+        profilePanelTitle: "Benutzerinformationen",
+        labelName: "Benutzername",
+        phName: "Beispiel: Max Mustermann",
+        labelRole: "Position / Abteilung",
+        phRole: "Beispiel: Finanzen / HR",
+        labelEmail: "E-Mail / Kontakt",
+        phEmail: "Beispiel: max@unternehmen.de",
+        saveProfileBtn: "Änderungen speichern",
+        ipDetecting: "Wird erkannt...",
+        ipUnavailable: "Nicht verfügbar (Offline / Eingeschränkt)",
+        currentInfoPrefix: "Aktuelle Info",
+        profileSavedFeedback: "Profiländerungen wurden lokal gespeichert.",
+        profileUpdatedLog: "Lokales Benutzerprofil aktualisieren",
+        confirmClearStorage: "Alle lokal gespeicherten Daten (Benachrichtigungen, Profil und Sprache) löschen?",
+        storageClearedFeedback: "Lokaler Speicher wurde erfolgreich geleert.",
+        redirectFeedback: "Benachrichtigung für das Öffnen von \"{title}\" (IP: {ip}) gespeichert, Weiterleitung zu {target}.",
+        logMenuClick: "Modul öffnen ({mod})",
+        logLangClick: "Sprache wechseln ({lang})",
+
+        sec_rnd: "Forschung & Entwicklung",
+        sec_hr: "Personalwesen (HR)",
+        sec_self: "Self-Service",
+        sec_audit: "Audit & Beratung",
+        sec_proc: "Beschaffung & Anlagen",
+        sec_analytics: "Datenanalyse",
+        sec_it: "Informationstechnologie",
+        sec_sales: "Vertrieb",
+        sec_mkt: "Marketing",
+        sec_ext: "Externe Unternehmen",
+        sec_fin: "Finanzen",
+
+        mod_dashboard: "Dashboard",
+        desc_dashboard: "Willkommen im Enterprise-Dashboard. Wählen Sie links ein Modul aus.",
+        mod_resedev: "F&E",
+        desc_resedev: "Forschungs- und Entwicklungsmanagement.",
+        mod_esignature: "E-Signatur",
+        desc_esignature: "Elektronische Dokumentensignatur.",
+        mod_taxm: "Multi-Steuern",
+        desc_taxm: "Steuerverwaltungssystem.",
         mod_hr: "HR-System",
         desc_hr: "Integriertes HR-System für Anwesenheit, Personaldaten, Gehaltsabrechnung, Leistungsbewertung, Recruiting, Abmahnungen (SP) und Schulungen.",
         hr_points: [
@@ -744,59 +1065,151 @@ const translations = {
             "Abmahnung (SP): Verwaltung von Verwarnungen und Disziplinarmaßnahmen.",
             "Schulung (Training): Weiterbildungsprogramme und Trainingsnachweise."
         ],
-        mod_database: "Mitarbeiterdatenbank", desc_database: "Verwaltung der Mitarbeiterstammdaten.",
-        mod_attendance: "Anwesenheit", desc_attendance: "Mitarbeiteranwesenheitsverwaltung.",
-        mod_recruitment: "Recruiting", desc_recruitment: "Bewerber- und Einstellungsmanagement.",
-        mod_leave: "Urlaub & Abwesenheit", desc_leave: "Verwaltung von Urlaub und Genehmigungen.",
-        mod_payroll: "Gehaltsabrechnung", desc_payroll: "Lohn- und Gehaltsverwaltung.",
-        mod_tckp: "Trainingszentrum", desc_tckp: "Verwaltung von Mitarbeiterschulungen.",
-        mod_kpi: "KPI", desc_kpi: "Leistungskennzahlen.",
-        mod_sp: "Abmahnung (SP)", desc_sp: "Einreichung von Verwarnungen und Abmahnungen.",
-        mod_self: "Self-Service", desc_self: "Mitarbeiter-Self-Service-Portal.",
-        mod_ess: "ESS", desc_ess: "Employee Self Service.",
-        mod_empeng: "Mitarbeiterbindung", desc_empeng: "Management der Mitarbeiterbindung.",
-        mod_kgame: "Unterhaltung", desc_kgame: "Unterhaltung und Spiele.",
-        mod_iaudit: "Interne Revision", desc_iaudit: "Management interner Audits.",
-        mod_white: "Beratungssystem", desc_white: "System für Beratung und Hinweise.",
-        mod_proc: "Beschaffung & Anlagen", desc_proc: "Beschaffungs- und Anlagenmanagement.",
-        mod_fifo: "Beschaffung", desc_fifo: "Einkaufs- und Beschaffungsmanagement.",
-        mod_aset: "Anlagenmanagement", desc_aset: "Verwaltung von Firmenanlagen.",
-        mod_vendorm: "Lieferantenmanagement", desc_vendorm: "Lieferantendatenbank und -verwaltung.",
-        mod_dtanalys: "Datenanalyse", desc_dtanalys: "Datenanalyse und Berichtswesen.",
-        mod_execdas: "Managementbericht (HPM)", desc_execdas: "Berichtswesen für die Geschäftsführung.",
-        mod_hranalys: "HR-Analyse", desc_hranalys: "Personalanalytik.",
-        mod_itsdlc: "IT-SDLC Projekt, Budget & Leistung", desc_itsdlc: "IT-Projekt-, Budget- und Leistungsmanagement.",
-        mod_tech: "IT", desc_tech: "Informationstechnologie.",
-        mod_projectm: "Projektmanagement", desc_projectm: "Projektverfolgung und -steuerung.",
-        mod_ticket: "Helpdesk", desc_ticket: "Helpdesk- und Ticket-Verwaltung.",
-        mod_sales: "Vertrieb", desc_sales: "Vertriebsmanagement.",
-        mod_visitsales: "Vertriebsbesuche", desc_visitsales: "Verwaltung von Kundenbesuchen.",
-        mod_customer: "Kunden", desc_customer: "Kundendatenbankverwaltung.",
-        mod_nawar: "Angebote", desc_nawar: "Angebots- und Ausschreibungsmanagement.",
-        mod_order: "Kundenbestellung", desc_order: "Verwaltung von Kundenaufträgen.",
-        mod_way: "Lieferschein Kunde", desc_way: "Verwaltung von Lieferscheinen.",
-        mod_cm: "Gutschrift Kunde", desc_cm: "Verwaltung von Gutschriften.",
-        mod_acbil: "Kundenabrechnung", desc_acbil: "Kundenrechnungsstellung.",
-        mod_market: "Marketing", desc_market: "Marketingmanagement.",
-        mod_cmsmkt: "Marketing-CMS-Tools", desc_cmsmkt: "Werkzeuge für Marketing-CMS.",
-        mod_inv: "Externes Unternehmen", desc_inv: "Verwaltung externer Unternehmen.",
-        mod_stock: "Lagerbestand", desc_stock: "Bestands- und Lagerverwaltung.",
-        mod_penjualan: "Kassensystem (POS)", desc_penjualan: "Verkaufstransaktionsverwaltung.",
-        mod_fin: "Finanzen", desc_fin: "Finanzverwaltung.",
-        mod_cashreq: "Barmittelanforderung", desc_cashreq: "Verwaltung von Baranträgen.",
-        mod_forcas: "Umsatzprognosebericht", desc_forcas: "Berichte zur Vertriebsprognose.",
-        mod_laplabrg: "Gewinn- und Verlustrechnung", desc_laplabrg: "GuV-Berichterstattung.",
-        mod_cmo: "Betriebskosten & Überwachung", desc_cmo: "Überwachung der Betriebskosten."
+        mod_database: "Mitarbeiterdatenbank",
+        desc_database: "Verwaltung der Mitarbeiterstammdaten.",
+        mod_attendance: "Anwesenheit",
+        desc_attendance: "Mitarbeiteranwesenheitsverwaltung.",
+        mod_recruitment: "Recruiting",
+        desc_recruitment: "Bewerber- und Einstellungsmanagement.",
+        mod_leave: "Urlaub & Abwesenheit",
+        desc_leave: "Verwaltung von Urlaub und Genehmigungen.",
+        mod_payroll: "Gehaltsabrechnung",
+        desc_payroll: "Lohn- und Gehaltsverwaltung.",
+        mod_tckp: "Trainingszentrum",
+        desc_tckp: "Verwaltung von Mitarbeiterschulungen.",
+        mod_kpi: "KPI",
+        desc_kpi: "Leistungskennzahlen.",
+        mod_sp: "Abmahnung (SP)",
+        desc_sp: "Einreichung von Verwarnungen und Abmahnungen.",
+        mod_self: "Self-Service",
+        desc_self: "Mitarbeiter-Self-Service-Portal.",
+        mod_ess: "ESS",
+        desc_ess: "Employee Self Service.",
+        mod_empeng: "Mitarbeiterbindung",
+        desc_empeng: "Management der Mitarbeiterbindung.",
+        mod_kgame: "Unterhaltung",
+        desc_kgame: "Unterhaltung und Spiele.",
+        mod_iaudit: "Interne Revision",
+        desc_iaudit: "Management interner Audits.",
+        mod_white: "Beratungssystem",
+        desc_white: "System für Beratung und Hinweise.",
+        mod_proc: "Beschaffung & Anlagen",
+        desc_proc: "Beschaffungs- und Anlagenmanagement.",
+        mod_fifo: "Beschaffung",
+        desc_fifo: "Einkaufs- und Beschaffungsmanagement.",
+        mod_aset: "Anlagenmanagement",
+        desc_aset: "Verwaltung von Firmenanlagen.",
+        mod_vendorm: "Lieferantenmanagement",
+        desc_vendorm: "Lieferantendatenbank und -verwaltung.",
+        mod_dtanalys: "Datenanalyse",
+        desc_dtanalys: "Datenanalyse und Berichtswesen.",
+        mod_execdas: "Managementbericht (HPM)",
+        desc_execdas: "Berichtswesen für die Geschäftsführung.",
+        mod_hranalys: "HR-Analyse",
+        desc_hranalys: "Personalanalytik.",
+        mod_itsdlc: "IT-SDLC Projekt, Budget & Leistung",
+        desc_itsdlc: "IT-Projekt-, Budget- und Leistungsmanagement.",
+        mod_tech: "IT",
+        desc_tech: "Informationstechnologie.",
+        mod_projectm: "Projektmanagement",
+        desc_projectm: "Projektverfolgung und -steuerung.",
+        mod_ticket: "Helpdesk",
+        desc_ticket: "Helpdesk- und Ticket-Verwaltung.",
+        mod_sales: "Vertrieb",
+        desc_sales: "Vertriebsmanagement.",
+        mod_visitsales: "Vertriebsbesuche",
+        desc_visitsales: "Verwaltung von Kundenbesuchen.",
+        mod_customer: "Kunden",
+        desc_customer: "Kundendatenbankverwaltung.",
+        mod_nawar: "Angebote",
+        desc_nawar: "Angebots- und Ausschreibungsmanagement.",
+        mod_order: "Kundenbestellung",
+        desc_order: "Verwaltung von Kundenaufträgen.",
+        mod_way: "Lieferschein Kunde",
+        desc_way: "Verwaltung von Lieferscheinen.",
+        mod_cm: "Gutschrift Kunde",
+        desc_cm: "Verwaltung von Gutschriften.",
+        mod_acbil: "Kundenabrechnung",
+        desc_acbil: "Kundenrechnungsstellung.",
+        mod_market: "Marketing",
+        desc_market: "Marketingmanagement.",
+        mod_cmsmkt: "Marketing-CMS-Tools",
+        desc_cmsmkt: "Werkzeuge für Marketing-CMS.",
+        mod_inv: "Externes Unternehmen",
+        desc_inv: "Verwaltung externer Unternehmen.",
+        mod_stock: "Lagerbestand",
+        desc_stock: "Bestands- und Lagerverwaltung.",
+        mod_penjualan: "Kassensystem (POS)",
+        desc_penjualan: "Verkaufstransaktionsverwaltung.",
+        mod_fin: "Finanzen",
+        desc_fin: "Finanzverwaltung.",
+        mod_cashreq: "Barmittelanforderung",
+        desc_cashreq: "Verwaltung von Baranträgen.",
+        mod_forcas: "Umsatzprognosebericht",
+        desc_forcas: "Berichte zur Vertriebsprognose.",
+        mod_laplabrg: "Gewinn- und Verlustrechnung",
+        desc_laplabrg: "GuV-Berichterstattung.",
+        mod_cmo: "Betriebskosten & Überwachung",
+        desc_cmo: "Überwachung der Betriebskosten."
     },
     zh: {
-        docTitle: "企业仪表盘", appName: "企业应用系统", menuBtn: "菜单", searchPlaceholder: "搜索菜单...",
-        sec_rnd: "研发中心", sec_hr: "人力资源", sec_self: "自助服务", sec_audit: "审计与咨询",
-        sec_proc: "采购与资产", sec_analytics: "数据分析", sec_it: "信息技术", sec_sales: "销售管理",
-        sec_mkt: "市场营销", sec_ext: "外部企业", sec_fin: "财务管理",
-        mod_dashboard: "仪表盘", desc_dashboard: "欢迎使用企业仪表盘。请从左侧选择模块开始。",
-        mod_resedev: "研发 (R&D)", desc_resedev: "研发项目管理与流程。",
-        mod_esignature: "电子签名", desc_esignature: "电子文件签署管理。",
-        mod_taxm: "多税制管理", desc_taxm: "税务管理系统。",
+        docTitle: "企业仪表盘",
+        appName: "企业应用系统",
+        menuBtn: "菜单",
+        searchLabel: "搜索菜单",
+        searchPlaceholder: "搜索菜单...",
+        notifBtn: "通知",
+        profilePrefix: "个人资料：",
+        guestUser: "访客用户",
+        defaultRole: "运营人员",
+        notifPanelTitle: "进行中流程通知（本地存储）",
+        clearStorageBtn: "清除存储",
+        emptyNotif: "暂无已保存的通知。操作与流程将连同 IP 地址一并记录。",
+        statusRunning: "进行中",
+        statusDone: "已完成",
+        msgRunning: "流程进行中：{label}",
+        msgDone: "流程已完成：{label}",
+        ipLabel: "IP 地址",
+        byLabel: "操作人",
+        profilePanelTitle: "用户信息",
+        labelName: "用户姓名",
+        phName: "示例：张三",
+        labelRole: "职位 / 部门",
+        phRole: "示例：财务 / 人力资源",
+        labelEmail: "邮箱 / 联系方式",
+        phEmail: "示例：zhangsan@company.com",
+        saveProfileBtn: "保存更改",
+        ipDetecting: "正在检测...",
+        ipUnavailable: "无法读取（离线或受限）",
+        currentInfoPrefix: "当前信息",
+        profileSavedFeedback: "个人资料已保存到本地存储。",
+        profileUpdatedLog: "更新本地用户资料",
+        confirmClearStorage: "确定删除所有本地存储的数据（通知、个人资料和语言设置）吗？",
+        storageClearedFeedback: "本地存储已成功清除。",
+        redirectFeedback: "已保存打开“{title}”（IP：{ip}）的通知，正在跳转到 {target}。",
+        logMenuClick: "打开模块（{mod}）",
+        logLangClick: "切换语言（{lang}）",
+
+        sec_rnd: "研发中心",
+        sec_hr: "人力资源",
+        sec_self: "自助服务",
+        sec_audit: "审计与咨询",
+        sec_proc: "采购与资产",
+        sec_analytics: "数据分析",
+        sec_it: "信息技术",
+        sec_sales: "销售管理",
+        sec_mkt: "市场营销",
+        sec_ext: "外部企业",
+        sec_fin: "财务管理",
+
+        mod_dashboard: "仪表盘",
+        desc_dashboard: "欢迎使用企业仪表盘。请从左侧选择模块开始。",
+        mod_resedev: "研发 (R&D)",
+        desc_resedev: "研发项目管理与流程。",
+        mod_esignature: "电子签名",
+        desc_esignature: "电子文件签署管理。",
+        mod_taxm: "多税制管理",
+        desc_taxm: "税务管理系统。",
         mod_hr: "HR 系统",
         desc_hr: "集成式人力资源系统，涵盖考勤、人事档案、薪资、绩效评估、招聘、处分/警告信（SP）及培训。",
         hr_points: [
@@ -808,49 +1221,92 @@ const translations = {
             "警告处分（SP）：纪律处分与警告信申请记录。",
             "培训发展（Training）：员工技能培训计划与学习记录。"
         ],
-        mod_database: "员工数据库", desc_database: "员工主数据管理。",
-        mod_attendance: "考勤管理", desc_attendance: "员工出勤管理。",
-        mod_recruitment: "招聘管理", desc_recruitment: "招聘与求职者管理。",
-        mod_leave: "请假与审批", desc_leave: "员工请假与外出审批管理。",
-        mod_payroll: "薪资管理", desc_payroll: "薪酬与薪资发放管理。",
-        mod_tckp: "培训中心", desc_tckp: "员工培训管理。",
-        mod_kpi: "绩效指标 (KPI)", desc_kpi: "关键绩效指标管理。",
-        mod_sp: "警告处分申请 (SP)", desc_sp: "员工警告信提报管理。",
-        mod_self: "自助服务", desc_self: "员工自助服务门户。",
-        mod_ess: "员工自助 (ESS)", desc_ess: "员工自助服务。",
-        mod_empeng: "员工敬业度", desc_empeng: "员工敬业度管理。",
-        mod_kgame: "娱乐中心", desc_kgame: "休闲娱乐与小游戏。",
-        mod_iaudit: "内部审计", desc_iaudit: "内部审计管理。",
-        mod_white: "咨询系统", desc_white: "咨询与沟通系统。",
-        mod_proc: "采购与资产", desc_proc: "采购与资产管理。",
-        mod_fifo: "采购管理", desc_fifo: "采购业务管理。",
-        mod_aset: "资产管理", desc_aset: "公司固定资产管理。",
-        mod_vendorm: "供应商管理", desc_vendorm: "供应商档案与管理。",
-        mod_dtanalys: "数据分析", desc_dtanalys: "数据分析与报表。",
-        mod_execdas: "管理报告 (HPM)", desc_execdas: "高管经营管理报表。",
-        mod_hranalys: "HR 数据分析", desc_hranalys: "人力资源数据分析。",
-        mod_itsdlc: "IT SDLC 项目、预算与绩效", desc_itsdlc: "IT 项目、预算与绩效管理。",
-        mod_tech: "信息技术", desc_tech: "信息技术支持。",
-        mod_projectm: "项目管理", desc_projectm: "项目进度跟踪与管理。",
-        mod_ticket: "Helpdesk", desc_ticket: "帮助台与 Helpdesk 工单管理。",
-        mod_sales: "销售管理", desc_sales: "销售业务管理。",
-        mod_visitsales: "销售拜访", desc_visitsales: "销售客户拜访管理。",
-        mod_customer: "客户管理", desc_customer: "客户资料库管理。",
-        mod_nawar: "报价与投标", desc_nawar: "报价与投标管理。",
-        mod_order: "客户订单", desc_order: "客户订单处理。",
-        mod_way: "客户运单", desc_way: "客户发货运单管理。",
-        mod_cm: "客户贷项通知单", desc_cm: "客户贷项凭证管理。",
-        mod_acbil: "客户账单", desc_acbil: "客户账单与结算管理。",
-        mod_market: "市场营销", desc_market: "市场营销管理。",
-        mod_cmsmkt: "营销 CMS 工具", desc_cmsmkt: "市场内容管理工具。",
-        mod_inv: "外部企业", desc_inv: "外部企业管理。",
-        mod_stock: "库存管理", desc_stock: "库存与仓储管理。",
-        mod_penjualan: "销售终端 (POS)", desc_penjualan: "门店销售交易管理。",
-        mod_fin: "财务管理", desc_fin: "企业财务管理。",
-        mod_cashreq: "资金申请", desc_cashreq: "现金与资金申请管理。",
-        mod_forcas: "销售预测报表", desc_forcas: "销售业绩预测报告。",
-        mod_laplabrg: "损益表", desc_laplabrg: "利润与损益报表。",
-        mod_cmo: "运营成本与监控", desc_cmo: "运营成本监控管理。"
+        mod_database: "员工数据库",
+        desc_database: "员工主数据管理。",
+        mod_attendance: "考勤管理",
+        desc_attendance: "员工出勤管理。",
+        mod_recruitment: "招聘管理",
+        desc_recruitment: "招聘与求职者管理。",
+        mod_leave: "请假与审批",
+        desc_leave: "员工请假与外出审批管理。",
+        mod_payroll: "薪资管理",
+        desc_payroll: "薪酬与薪资发放管理。",
+        mod_tckp: "培训中心",
+        desc_tckp: "员工培训管理。",
+        mod_kpi: "绩效指标 (KPI)",
+        desc_kpi: "关键绩效指标管理。",
+        mod_sp: "警告处分申请 (SP)",
+        desc_sp: "员工警告信提报管理。",
+        mod_self: "自助服务",
+        desc_self: "员工自助服务门户。",
+        mod_ess: "员工自助 (ESS)",
+        desc_ess: "员工自助服务。",
+        mod_empeng: "员工敬业度",
+        desc_empeng: "员工敬业度管理。",
+        mod_kgame: "娱乐中心",
+        desc_kgame: "休闲娱乐与小游戏。",
+        mod_iaudit: "内部审计",
+        desc_iaudit: "内部审计管理。",
+        mod_white: "咨询系统",
+        desc_white: "咨询与沟通系统。",
+        mod_proc: "采购与资产",
+        desc_proc: "采购与资产管理。",
+        mod_fifo: "采购管理",
+        desc_fifo: "采购业务管理。",
+        mod_aset: "资产管理",
+        desc_aset: "公司固定资产管理。",
+        mod_vendorm: "供应商管理",
+        desc_vendorm: "供应商档案与管理。",
+        mod_dtanalys: "数据分析",
+        desc_dtanalys: "数据分析与报表。",
+        mod_execdas: "管理报告 (HPM)",
+        desc_execdas: "高管经营管理报表。",
+        mod_hranalys: "HR 数据分析",
+        desc_hranalys: "人力资源数据分析。",
+        mod_itsdlc: "IT SDLC 项目、预算与绩效",
+        desc_itsdlc: "IT 项目、预算与绩效管理。",
+        mod_tech: "信息技术",
+        desc_tech: "信息技术支持。",
+        mod_projectm: "项目管理",
+        desc_projectm: "项目进度跟踪与管理。",
+        mod_ticket: "Helpdesk",
+        desc_ticket: "帮助台与 Helpdesk 工单管理。",
+        mod_sales: "销售管理",
+        desc_sales: "销售业务管理。",
+        mod_visitsales: "销售拜访",
+        desc_visitsales: "销售客户拜访管理。",
+        mod_customer: "客户管理",
+        desc_customer: "客户资料库管理。",
+        mod_nawar: "报价与投标",
+        desc_nawar: "报价与投标管理。",
+        mod_order: "客户订单",
+        desc_order: "客户订单处理。",
+        mod_way: "客户运单",
+        desc_way: "客户发货运单管理。",
+        mod_cm: "客户贷项通知单",
+        desc_cm: "客户贷项凭证管理。",
+        mod_acbil: "客户账单",
+        desc_acbil: "客户账单与结算管理。",
+        mod_market: "市场营销",
+        desc_market: "市场营销管理。",
+        mod_cmsmkt: "营销 CMS 工具",
+        desc_cmsmkt: "市场内容管理工具。",
+        mod_inv: "外部企业",
+        desc_inv: "外部企业管理。",
+        mod_stock: "库存管理",
+        desc_stock: "库存与仓储管理。",
+        mod_penjualan: "销售终端 (POS)",
+        desc_penjualan: "门店销售交易管理。",
+        mod_fin: "财务管理",
+        desc_fin: "企业财务管理。",
+        mod_cashreq: "资金申请",
+        desc_cashreq: "现金与资金申请管理。",
+        mod_forcas: "销售预测报表",
+        desc_forcas: "销售业绩预测报告。",
+        mod_laplabrg: "损益表",
+        desc_laplabrg: "利润与损益报表。",
+        mod_cmo: "运营成本与监控",
+        desc_cmo: "运营成本监控管理。"
     }
 };
 
@@ -869,8 +1325,28 @@ const redirectMap = {
 };
 
 let currentLang = localStorage.getItem(STORAGE_KEYS.lang) || "id";
+if (!translations[currentLang]) currentLang = "id";
+
 let currentModule = "dashboard";
-let currentIpAddress = "Mendeteksi...";
+let currentIpAddress = null; // null = sedang dideteksi
+
+function getDict(lang = currentLang) {
+    return translations[lang] || translations.id;
+}
+
+function formatTemplate(str, vars = {}) {
+    return Object.entries(vars).reduce(
+        (acc, [key, val]) => acc.replaceAll(`{${key}}`, String(val)),
+        str
+    );
+}
+
+function getDisplayIp(lang = currentLang) {
+    const dict = getDict(lang);
+    if (currentIpAddress === null) return dict.ipDetecting;
+    if (!currentIpAddress) return dict.ipUnavailable;
+    return currentIpAddress;
+}
 
 function loadFromStorage(key, fallback) {
     try {
@@ -885,13 +1361,13 @@ function saveToStorage(key, value) {
     try {
         localStorage.setItem(key, JSON.stringify(value));
     } catch (err) {
-        console.error("Gagal menyimpan ke localStorage:", err);
+        console.error("localStorage error:", err);
     }
 }
 
 let userProfile = loadFromStorage(STORAGE_KEYS.profile, {
-    name: "Pengguna Tamu",
-    role: "Staf Operasional",
+    name: "",
+    role: "",
     email: ""
 });
 
@@ -905,64 +1381,84 @@ async function detectIpAddress() {
         const res = await fetch("https://api.ipify.org?format=json", { signal: controller.signal });
         if (!res.ok) throw new Error("Network response not ok");
         const data = await res.json();
-        currentIpAddress = data.ip || "Tidak Terbaca (Lokal)";
+        currentIpAddress = data.ip || "";
     } catch {
-        currentIpAddress = "Tidak Terbaca (Offline / Terbatas)";
+        currentIpAddress = "";
     } finally {
         clearTimeout(timeoutId);
         renderProfile();
+        renderNotifications();
     }
 }
 
 function renderProfile() {
-    const displayName = userProfile.name || "Pengguna Tamu";
+    const dict = getDict();
+    const displayName = userProfile.name || dict.guestUser;
+    const displayRole = userProfile.role || dict.defaultRole;
+    const displayIp = getDisplayIp();
+
     document.getElementById("topProfileLabel").textContent = displayName;
     document.getElementById("profileNameInput").value = userProfile.name || "";
     document.getElementById("profileRoleInput").value = userProfile.role || "";
     document.getElementById("profileEmailInput").value = userProfile.email || "";
 
-    const roleText = userProfile.role ? ` · ${userProfile.role}` : "";
     const emailText = userProfile.email ? ` · ${userProfile.email}` : "";
     document.getElementById("profileIpInfo").textContent =
-        `Info saat ini: ${displayName}${roleText}${emailText} · IP Address: ${currentIpAddress}`;
+        `${dict.currentInfoPrefix}: ${displayName} · ${displayRole}${emailText} · ${dict.ipLabel}: ${displayIp}`;
+}
+
+function formatTimestamp(isoOrDate) {
+    const locale = LOCALE_MAP[currentLang] || "id-ID";
+    const d = isoOrDate ? new Date(isoOrDate) : new Date();
+    if (Number.isNaN(d.getTime())) return String(isoOrDate || "");
+    return d.toLocaleString(locale);
 }
 
 function renderNotifications() {
+    const dict = getDict();
     const listEl = document.getElementById("notifList");
     const countEl = document.getElementById("notifCount");
     countEl.textContent = notifications.length;
 
     if (!notifications.length) {
-        listEl.innerHTML = `
-            <li class="notif-item">
-                Belum ada notifikasi tersimpan. Setiap klik pada elemen halaman akan tercatat beserta IP address.
-            </li>
-        `;
+        listEl.innerHTML = `<li class="notif-item">${dict.emptyNotif}</li>`;
         return;
     }
 
-    listEl.innerHTML = notifications.map(item => `
-        <li class="notif-item ${item.status === "Selesai" ? "done" : ""}">
-            <div>
-                <span class="notif-status">${item.status === "Selesai" ? "Selesai" : "Sedang Berjalan"}</span>
-                <strong>${item.message}</strong>
-            </div>
-            <div class="notif-ip">IP Address: ${item.ip} · Oleh: ${item.actor}</div>
-            <div class="notif-time">${item.time}</div>
-        </li>
-    `).join("");
+    listEl.innerHTML = notifications.map(item => {
+        const isDone = item.status === "done";
+        const badgeText = isDone ? dict.statusDone : dict.statusRunning;
+        const messageText = formatTemplate(
+            isDone ? dict.msgDone : dict.msgRunning,
+            { label: item.actionLabel }
+        );
+        const actorText = item.actor || dict.guestUser;
+        const ipText = item.ip || getDisplayIp();
+        const timeText = formatTimestamp(item.timestamp);
+
+        return `
+            <li class="notif-item ${isDone ? "done" : ""}">
+                <div>
+                    <span class="notif-status">${badgeText}</span>
+                    <strong>${messageText}</strong>
+                </div>
+                <div class="notif-ip">${dict.ipLabel}: ${ipText} · ${dict.byLabel}: ${actorText}</div>
+                <div class="notif-time">${timeText}</div>
+            </li>
+        `;
+    }).join("");
 }
 
-function recordInProgressNotification(actionLabel) {
-    const now = new Date();
+function recordProcessNotification(actionLabel) {
+    const dict = getDict();
     const id = "notif_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
     const entry = {
         id,
-        message: `Proses sedang berjalan: ${actionLabel}`,
-        status: "Berjalan",
-        ip: currentIpAddress,
-        actor: userProfile.name || "Pengguna Tamu",
-        time: now.toLocaleString("id-ID")
+        actionLabel,
+        status: "running",
+        ip: getDisplayIp(),
+        actor: userProfile.name || dict.guestUser,
+        timestamp: new Date().toISOString()
     };
 
     notifications.unshift(entry);
@@ -972,9 +1468,7 @@ function recordInProgressNotification(actionLabel) {
 
     setTimeout(() => {
         notifications = notifications.map(n =>
-            n.id === id
-                ? { ...n, status: "Selesai", message: `Proses selesai: ${actionLabel}` }
-                : n
+            n.id === id ? { ...n, status: "done" } : n
         );
         saveToStorage(STORAGE_KEYS.notifications, notifications);
         renderNotifications();
@@ -989,10 +1483,6 @@ function toggleDrawer(panelId, buttonId) {
     button.setAttribute("aria-expanded", String(isOpen));
 }
 
-function getDict(lang = currentLang) {
-    return translations[lang] || translations.id;
-}
-
 function renderStaticTranslations(lang) {
     const dict = getDict(lang);
     document.documentElement.lang = lang;
@@ -1004,6 +1494,13 @@ function renderStaticTranslations(lang) {
         const key = el.dataset.i18n;
         if (dict[key]) {
             el.textContent = dict[key];
+        }
+    });
+
+    document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+        const key = el.dataset.i18nPlaceholder;
+        if (dict[key]) {
+            el.placeholder = dict[key];
         }
     });
 }
@@ -1029,28 +1526,45 @@ function renderModuleContent(moduleName, lang = currentLang) {
 }
 
 function showModule(moduleName) {
-    if (!getDict()[`mod_${moduleName}`]) {
+    const dict = getDict();
+    if (!dict[`mod_${moduleName}`]) {
         console.error("Module not found:", moduleName);
         return;
     }
 
     currentModule = moduleName;
 
-    document.querySelectorAll(".nav-link").forEach(link => {
-        link.classList.toggle("active", link.dataset.mod === moduleName);
+    document.querySelectorAll(".nav-link").forEach(btn => {
+        const isActive = btn.dataset.mod === moduleName;
+        btn.classList.toggle("active", isActive);
+        if (isActive) {
+            btn.setAttribute("aria-current", "page");
+        } else {
+            btn.removeAttribute("aria-current");
+        }
     });
 
     renderModuleContent(moduleName, currentLang);
-    document.getElementById("sidebar").classList.remove("show");
 
-    const title = getDict()[`mod_${moduleName}`] || moduleName;
+    const sidebar = document.getElementById("sidebar");
+    const menuToggle = document.getElementById("menuToggle");
+    sidebar.classList.remove("show");
+    menuToggle.setAttribute("aria-expanded", "false");
+
+    const title = dict[`mod_${moduleName}`] || moduleName;
+    recordProcessNotification(formatTemplate(dict.logMenuClick, { mod: title }));
 
     if (redirectMap[moduleName]) {
-        document.getElementById("notifFeedback").textContent =
-            `Notifikasi pembukaan "${title}" (IP: ${currentIpAddress}) disimpan sebelum menuju ${redirectMap[moduleName]}.`;
+        const target = redirectMap[moduleName];
+        document.getElementById("notifFeedback").textContent = formatTemplate(
+            dict.redirectFeedback,
+            { title, ip: getDisplayIp(), target }
+        );
         setTimeout(() => {
-            window.location.href = redirectMap[moduleName];
+            window.location.href = target;
         }, 700);
+    } else {
+        document.getElementById("notifFeedback").textContent = "";
     }
 }
 
@@ -1060,30 +1574,20 @@ function changeLang(lang) {
     localStorage.setItem(STORAGE_KEYS.lang, lang);
 
     document.querySelectorAll(".lang-switcher button").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.lang === lang);
+        const isSelected = btn.dataset.lang === lang;
+        btn.classList.toggle("active", isSelected);
+        btn.setAttribute("aria-pressed", String(isSelected));
     });
 
     renderStaticTranslations(lang);
     renderModuleContent(currentModule, lang);
+    renderProfile();
+    renderNotifications();
+    document.getElementById("notifFeedback").textContent = "";
+    document.getElementById("profileFeedback").textContent = "";
 }
 
-// Catat setiap klik pada elemen interaktif di halaman
-document.addEventListener("click", function (e) {
-    const target = e.target.closest("button, a.nav-link, .drawer-panel, #module-container, .topbar-left");
-    if (!target) return;
-    if (target.closest("[data-no-click-log='true']")) return;
-
-    const label =
-        target.dataset.mod
-            ? `Klik menu modul (${getDict()[`mod_${target.dataset.mod}`] || target.dataset.mod})`
-            : target.dataset.lang
-                ? `Klik bahasa (${target.dataset.lang.toUpperCase()})`
-                : `Klik elemen: ${(target.innerText || target.id || "Area halaman").trim().slice(0, 60)}`;
-
-    recordInProgressNotification(label);
-});
-
-// Event Listeners spesifik
+// Event Listeners
 document.getElementById("toggleNotifBtn").addEventListener("click", function () {
     toggleDrawer("notifPanel", "toggleNotifBtn");
 });
@@ -1099,11 +1603,11 @@ document.querySelectorAll(".nav-link").forEach(link => {
 });
 
 document.getElementById("menuSearch").addEventListener("input", function () {
-    const keyword = this.value.toLowerCase();
+    const keyword = this.value.toLowerCase().trim();
 
-    document.querySelectorAll("#sidebar-nav .nav-link").forEach(link => {
-        const text = link.textContent.toLowerCase();
-        link.style.display = text.includes(keyword) ? "flex" : "none";
+    document.querySelectorAll("#sidebar-nav .nav-link").forEach(btn => {
+        const text = btn.textContent.toLowerCase();
+        btn.style.display = text.includes(keyword) ? "flex" : "none";
     });
 
     document.querySelectorAll(".nav-section").forEach(section => {
@@ -1122,48 +1626,49 @@ document.getElementById("menuSearch").addEventListener("input", function () {
 });
 
 document.getElementById("menuToggle").addEventListener("click", function () {
-    document.getElementById("sidebar").classList.toggle("show");
+    const sidebar = document.getElementById("sidebar");
+    const isOpen = sidebar.classList.toggle("show");
+    this.setAttribute("aria-expanded", String(isOpen));
 });
 
 document.querySelectorAll(".lang-switcher button").forEach(button => {
     button.addEventListener("click", function () {
-        changeLang(this.dataset.lang);
+        const lang = this.dataset.lang;
+        changeLang(lang);
+        recordProcessNotification(formatTemplate(getDict().logLangClick, { lang: lang.toUpperCase() }));
     });
 });
 
 document.getElementById("profileForm").addEventListener("submit", function (e) {
     e.preventDefault();
+    const dict = getDict();
     userProfile = {
-        name: document.getElementById("profileNameInput").value.trim() || "Pengguna Tamu",
+        name: document.getElementById("profileNameInput").value.trim(),
         role: document.getElementById("profileRoleInput").value.trim(),
         email: document.getElementById("profileEmailInput").value.trim()
     };
     saveToStorage(STORAGE_KEYS.profile, userProfile);
     renderProfile();
-    recordInProgressNotification("Memperbarui profil pengguna lokal");
-    document.getElementById("profileFeedback").textContent = "Perubahan profil berhasil disimpan ke penyimpanan lokal.";
+    recordProcessNotification(dict.profileUpdatedLog);
+    document.getElementById("profileFeedback").textContent = dict.profileSavedFeedback;
 });
 
 document.getElementById("clearStorageBtn").addEventListener("click", function () {
-    const confirmed = window.confirm("Hapus semua data tersimpan di lokal (notifikasi, profil, dan bahasa)?");
+    const dict = getDict();
+    const confirmed = window.confirm(dict.confirmClearStorage);
     if (!confirmed) return;
 
     Object.values(STORAGE_KEYS).forEach(key => localStorage.removeItem(key));
     notifications = [];
-    userProfile = { name: "Pengguna Tamu", role: "Staf Operasional", email: "" };
+    userProfile = { name: "", role: "", email: "" };
     currentLang = "id";
 
-    renderNotifications();
-    renderProfile();
     changeLang("id");
-    document.getElementById("notifFeedback").textContent = "Penyimpanan lokal berhasil dibersihkan.";
+    document.getElementById("notifFeedback").textContent = translations.id.storageClearedFeedback;
 });
 
 // Initial load
-renderNotifications();
-renderProfile();
 changeLang(currentLang);
-showModule(currentModule);
 detectIpAddress();
 </script>
 
