@@ -1048,7 +1048,7 @@
         ruleSp3BlockedNotice: (nama) =>
           `Notifikasi: Karyawan <strong>${nama}</strong> sudah tercatat <strong>SP 3</strong> dan tidak dapat diajukan SP kembali.`,
         berhentiEditNotice:
-          `Mode <strong>SURAT BERHENTI</strong>: Anda dapat menyesuaikan Jenis/Dasar Berhenti, Tanggal Efektif Berhenti, Uraian Berhenti, Serah Terima Pekerjaan, Pengembalian Aset, dan Penyelesaian Administrasi/Hak. Identitas karyawan (Nama, NIK, Jabatan, Departemen) dikunci agar tetap konsisten.`,
+          `Mode <strong>SURAT BERHENTI</strong>: Anda dapat mengisi dan menyesuaikan Jenis/Dasar Berhenti, Tanggal Efektif Berhenti, Uraian Berhenti, Serah Terima Pekerjaan, Pengembalian Aset, dan Penyelesaian Administrasi/Hak. Identitas karyawan (Nama, NIK, Jabatan, Departemen) dikunci agar tetap konsisten.`,
         berhentiAlreadyExistsErr: (nama, noBerhenti) =>
           `Notifikasi: Karyawan (${nama}) sudah memiliki surat BERHENTI (${noBerhenti}), tidak bisa dibuat berhenti dua kali.`,
         updatedMsg: (tingkat, noSurat, nama) => `Data ${tingkat} (${noSurat}) untuk ${nama} diperbarui di local storage.`,
@@ -1057,7 +1057,7 @@
         pdfOpenedMsg: (noSurat, nama) => `Membuka jendela cetak/PDF untuk ${noSurat} milik ${nama}.`,
         pdfBlockedErr: (noSurat) => `Jendela cetak/PDF untuk ${noSurat} diblokir oleh browser. Izinkan pop-up/cetak lalu coba lagi.`,
         berhentiBaruMsg: (noSuratBerhenti, noSuratSp3, nama) =>
-          `Notifikasi: Surat berhenti baru (${noSuratBerhenti}) untuk ${nama} berhasil dibuat dalam 1 baris baru dan langsung ditampilkan pada surat berhenti, sedangkan SP 3 (${noSuratSp3}) tetap ada di histori.`,
+          `Notifikasi: Draft surat berhenti baru (${noSuratBerhenti}) untuk ${nama} tersimpan dan siap diisi/diedit, sedangkan SP 3 (${noSuratSp3}) tetap ada di histori.`,
         duplicateDateErr: (nama, tgl) => `Gagal menyimpan: Karyawan (${nama}) sudah memiliki SP pada tanggal ${tgl}. 1 orang hanya bisa mendapat 1 kali SP di tanggal yang sama.`,
         ruleEscalationNotice: (currSp, nextSp) =>
           `Notifikasi Aturan: Jika tanggal terbit berbeda namun tingkat <strong>${currSp}</strong> sama dengan riwayat karyawan, tingkat akan otomatis diubah 1 tingkat lebih tinggi menjadi <strong>${nextSp}</strong>.`,
@@ -1209,7 +1209,7 @@
         ruleSp3BlockedNotice: (nama) =>
           `Notification: Employee <strong>${nama}</strong> already has an <strong>SP 3</strong> record and cannot be submitted for another SP.`,
         berhentiEditNotice:
-          `<strong>EXIT LETTER</strong> Mode: You can update Exit Type/Basis, Effective Exit Date, Exit Summary, Work Handover, Asset Return, and Administrative/Entitlement Settlement. Core employee identity (Name, NIK, Title, Department) remains locked for consistency.`,
+          `<strong>EXIT LETTER</strong> Mode: You can fill and update Exit Type/Basis, Effective Exit Date, Exit Summary, Work Handover, Asset Return, and Administrative/Entitlement Settlement. Core employee identity (Name, NIK, Title, Department) remains locked for consistency.`,
         berhentiAlreadyExistsErr: (nama, noBerhenti) =>
           `Notification: Employee (${nama}) already has a BERHENTI letter (${noBerhenti}) and cannot be set to berhenti again.`,
         updatedMsg: (tingkat, noSurat, nama) => `${tingkat} (${noSurat}) for ${nama} updated in local storage.`,
@@ -1218,7 +1218,7 @@
         pdfOpenedMsg: (noSurat, nama) => `Opening print/PDF dialog for ${noSurat} (${nama}).`,
         pdfBlockedErr: (noSurat) => `Print/PDF dialog for ${noSurat} was blocked by the browser. Please allow print/pop-ups and try again.`,
         berhentiBaruMsg: (noSuratBerhenti, noSuratSp3, nama) =>
-          `Notification: New exit letter (${noSuratBerhenti}) for ${nama} created in a new row and immediately displayed as an exit letter, while SP 3 (${noSuratSp3}) remains in history.`,
+          `Notification: New exit letter draft (${noSuratBerhenti}) for ${nama} saved and ready to fill/edit, while SP 3 (${noSuratSp3}) remains in history.`,
         duplicateDateErr: (nama, tgl) => `Cannot save: Employee (${nama}) already has an SP on ${tgl}. One person can only receive 1 SP on the same date.`,
         ruleEscalationNotice: (currSp, nextSp) =>
           `Rule Notification: If the issue date differs but the <strong>${currSp}</strong> level matches an existing record for the employee, it will automatically upgrade 1 level higher to <strong>${nextSp}</strong>.`,
@@ -1315,6 +1315,17 @@
       departemenInput
     ];
 
+    const editableBerhentiFields = [
+      jenisBerhentiSelect,
+      tanggalTerbitInput,
+      kronologiTextarea,
+      serahTerimaTextarea,
+      pengembalianAsetInput,
+      penyelesaianHakInput,
+      namaAtasanInput,
+      namaHrInput
+    ];
+
     let spHistory = [];
     let currentPage = 1;
 
@@ -1360,7 +1371,11 @@
     }
 
     function isBerhentiActive() {
-      return Boolean(editRecordIdInput.value.trim()) && editRecordStatusInput.value === STATUS_BERHENTI;
+      const idVal = editRecordIdInput.value.trim();
+      if (!idVal) return false;
+      if (editRecordStatusInput.value === STATUS_BERHENTI) return true;
+      const rec = spHistory.find(item => item.id === idVal);
+      return Boolean(rec && rec.tingkat === STATUS_BERHENTI);
     }
 
     function syncFormContextForBerhenti(isBerhentiMode) {
@@ -1541,14 +1556,9 @@
         field.disabled = editingBerhenti;
       });
 
-      jenisBerhentiSelect.disabled = false;
-      tanggalTerbitInput.disabled = false;
-      kronologiTextarea.disabled = false;
-      serahTerimaTextarea.disabled = false;
-      pengembalianAsetInput.disabled = false;
-      penyelesaianHakInput.disabled = false;
-      namaAtasanInput.disabled = false;
-      namaHrInput.disabled = false;
+      editableBerhentiFields.forEach(field => {
+        field.disabled = false;
+      });
     }
 
     function evaluateFormRules() {
@@ -1854,6 +1864,12 @@
       const found = spHistory.find(item => item.id === id);
       if (!found) return;
       populateFormFromRecord(found, true);
+      if (found.tingkat === STATUS_BERHENTI) {
+        editRecordIdInput.value = found.id;
+        editRecordStatusInput.value = STATUS_BERHENTI;
+        applyFormFieldLockState();
+        syncPreview();
+      }
       showBanner(t().loadedMsg(found.noSurat, found.nama), false);
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
@@ -1991,18 +2007,35 @@
       e.preventDefault();
       const existingId = editRecordIdInput.value.trim() || null;
       const existingRecord = existingId ? spHistory.find(item => item.id === existingId) : null;
-      const editingBerhenti = Boolean(existingId && existingRecord && existingRecord.tingkat === STATUS_BERHENTI);
+      const editingBerhenti = Boolean(
+        existingId &&
+        ((existingRecord && existingRecord.tingkat === STATUS_BERHENTI) || editRecordStatusInput.value === STATUS_BERHENTI)
+      );
 
       if (editingBerhenti) {
+        const baseBerhenti = existingRecord || {
+          id: existingId,
+          noSurat: noSuratInput.value.trim() || generateNextLetterNumber(tanggalTerbitInput.value, "HRD-EXIT"),
+          tingkat: STATUS_BERHENTI,
+          nama: namaKaryawanInput.value.trim(),
+          nik: nikKaryawanInput.value.trim(),
+          jabatan: jabatanInput.value.trim(),
+          departemen: departemenInput.value.trim(),
+          tanggalKejadian: tanggalKejadianInput.value || "",
+          alasan: alasanPelanggaranSelect.value || "",
+          perbaikan: perbaikanTextarea.value.trim() || ""
+        };
         const updatedBerhenti = buildRecordFromForm(
           existingId,
           STATUS_BERHENTI,
-          existingRecord.noSurat,
-          existingRecord
+          baseBerhenti.noSurat,
+          baseBerhenti
         );
         const idx = spHistory.findIndex(item => item.id === existingId);
         if (idx !== -1) {
           spHistory[idx] = updatedBerhenti;
+        } else {
+          spHistory.unshift(updatedBerhenti);
         }
         saveHistory();
         renderHistoryTable();
