@@ -122,7 +122,7 @@
         }
 
         /* =========================
-           TOPBAR & USER / NOTIF
+           TOPBAR & DROPDOWN PANELS
         ========================= */
         .content-area {
             flex: 1;
@@ -136,7 +136,7 @@
             justify-content: space-between;
             flex-wrap: wrap;
             gap: 16px;
-            margin-bottom: 22px;
+            margin-bottom: 18px;
             background: #ffffff;
             padding: 16px 20px;
             border-radius: 12px;
@@ -159,7 +159,7 @@
             display: flex;
             align-items: center;
             flex-wrap: wrap;
-            gap: 12px;
+            gap: 10px;
         }
 
         .lang-switcher {
@@ -184,7 +184,7 @@
             border-color: #2563eb;
         }
 
-        .notif-btn,
+        .top-btn,
         .clear-btn,
         .action-btn {
             padding: 9px 14px;
@@ -196,7 +196,8 @@
             color: #0f172a;
         }
 
-        .notif-btn:hover,
+        .top-btn.open,
+        .top-btn:hover,
         .action-btn:hover {
             background: #e2e8f0;
         }
@@ -221,46 +222,24 @@
             background: #fee2e2;
         }
 
-        .profile-box {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 8px 14px;
-            background: #f1f5f9;
-            border-radius: 10px;
-            border: 1px solid #e2e8f0;
-        }
-
-        .profile-name {
-            font-weight: bold;
-            font-size: 14px;
-            color: #0f172a;
-        }
-
-        .profile-meta {
-            font-size: 12px;
-            color: #475569;
-        }
-
         /* =========================
-           PANELS: NOTIFICATION & PROFILE
+           HIDDEN BY DEFAULT UNTIL CLICKED
         ========================= */
-        .panel-grid {
-            display: grid;
-            grid-template-columns: 1.4fr 1fr;
-            gap: 18px;
-            margin-bottom: 20px;
-        }
-
-        .info-card {
+        .drawer-panel {
+            display: none;
             background: #ffffff;
             border-radius: 12px;
             padding: 18px 20px;
+            margin-bottom: 18px;
             box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
             border: 1px solid #e2e8f0;
         }
 
-        .info-card-header {
+        .drawer-panel.show {
+            display: block;
+        }
+
+        .panel-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -269,15 +248,22 @@
             margin-bottom: 12px;
         }
 
-        .info-card-title {
+        .panel-title {
             font-size: 16px;
             font-weight: bold;
             color: #0f172a;
         }
 
+        .panel-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
         .notif-list {
             list-style: none;
-            max-height: 240px;
+            max-height: 250px;
             overflow-y: auto;
             display: flex;
             flex-direction: column;
@@ -329,23 +315,43 @@
         }
 
         .profile-form {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+            align-items: end;
         }
 
-        .profile-form label {
+        .form-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-field label {
             font-size: 13px;
             font-weight: bold;
             color: #334155;
         }
 
-        .profile-form input {
+        .form-field input {
             padding: 10px 12px;
             border: 1px solid #cbd5e1;
             border-radius: 8px;
             color: #0f172a;
             background: #ffffff;
+        }
+
+        .profile-ip-note {
+            margin-top: 10px;
+            font-size: 13px;
+            color: #475569;
+        }
+
+        .status-feedback {
+            margin-top: 10px;
+            font-size: 13px;
+            color: #1e40af;
+            min-height: 20px;
         }
 
         /* =========================
@@ -397,13 +403,6 @@
             gap: 10px;
         }
 
-        .status-feedback {
-            margin-top: 12px;
-            font-size: 13px;
-            color: #1e40af;
-            min-height: 20px;
-        }
-
         /* =========================
            MOBILE
         ========================= */
@@ -416,12 +415,6 @@
             border-radius: 8px;
             cursor: pointer;
             font-weight: bold;
-        }
-
-        @media (max-width: 900px) {
-            .panel-grid {
-                grid-template-columns: 1fr;
-            }
         }
 
         @media (max-width: 768px) {
@@ -552,17 +545,17 @@
     <main class="content-area">
         <div class="topbar">
             <div class="topbar-left">
-                <button class="menu-toggle" id="menuToggle">Menu</button>
+                <button type="button" class="menu-toggle" id="menuToggle">Menu</button>
                 <div class="page-title" id="pageTitle">Dashboard</div>
             </div>
 
             <div class="topbar-right">
-                <button type="button" class="notif-btn" id="toggleNotifPanel">
+                <button type="button" class="top-btn" id="toggleNotifBtn" aria-expanded="false">
                     Notifikasi <span class="notif-badge" id="notifCount">0</span>
                 </button>
 
-                <button type="button" class="clear-btn" id="clearStorageBtn">
-                    Clear Storage
+                <button type="button" class="top-btn" id="toggleProfileBtn" aria-expanded="false">
+                    Profil: <span id="topProfileLabel">Pengguna Tamu</span>
                 </button>
 
                 <div class="lang-switcher">
@@ -571,43 +564,51 @@
                     <button type="button" data-lang="de">DE</button>
                     <button type="button" data-lang="zh">ZH</button>
                 </div>
-
-                <div class="profile-box" id="headerProfile">
-                    <div>
-                        <div class="profile-name" id="displayProfileName">Pengguna Tamu</div>
-                        <div class="profile-meta" id="displayProfileMeta">Staf Operasional · IP: Memuat...</div>
-                    </div>
-                </div>
             </div>
         </div>
 
-        <!-- NOTIFICATION & USER PROFILE SECTION -->
-        <section class="panel-grid" aria-label="Notifikasi dan Profil Pengguna">
-            <div class="info-card">
-                <div class="info-card-header">
-                    <div class="info-card-title">Notifikasi Proses Berjalan (Tersimpan Lokal)</div>
+        <!-- PANEL NOTIFIKASI (TERSEMBUNYI SAMPAI DIKLIK) -->
+        <section class="drawer-panel" id="notifPanel" aria-label="Panel Notifikasi">
+            <div class="panel-header">
+                <div class="panel-title">Notifikasi Proses Berjalan (Tersimpan Lokal)</div>
+                <div class="panel-actions">
                     <button type="button" class="action-btn" id="simulateProcessBtn">
                         Uji Proses Berjalan
                     </button>
+                    <button type="button" class="clear-btn" id="clearStorageBtn">
+                        Clear Storage
+                    </button>
                 </div>
-                <ul class="notif-list" id="notifList"></ul>
             </div>
+            <ul class="notif-list" id="notifList"></ul>
+            <div class="status-feedback" id="notifFeedback"></div>
+        </section>
 
-            <div class="info-card">
-                <div class="info-card-header">
-                    <div class="info-card-title">Profil Pengguna (Lokal)</div>
-                </div>
-                <form class="profile-form" id="profileForm">
+        <!-- PANEL PROFIL PENGGUNA (TERSEMBUNYI SAMPAI DIKLIK) -->
+        <section class="drawer-panel" id="profilePanel" aria-label="Panel Profil Pengguna">
+            <div class="panel-header">
+                <div class="panel-title">Informasi Pengguna (Klik Edit &amp; Simpan)</div>
+            </div>
+            <form class="profile-form" id="profileForm">
+                <div class="form-field">
                     <label for="profileNameInput">Nama Pengguna</label>
                     <input type="text" id="profileNameInput" placeholder="Contoh: Budi Santoso" required>
+                </div>
 
+                <div class="form-field">
                     <label for="profileRoleInput">Jabatan / Divisi</label>
                     <input type="text" id="profileRoleInput" placeholder="Contoh: Keuangan / HR">
+                </div>
 
-                    <button type="submit" class="action-btn">Simpan Profil ke Lokal</button>
-                </form>
-                <div class="status-feedback" id="storageFeedback"></div>
-            </div>
+                <div class="form-field">
+                    <label for="profileEmailInput">Email / Kontak</label>
+                    <input type="text" id="profileEmailInput" placeholder="Contoh: budi@perusahaan.com">
+                </div>
+
+                <button type="submit" class="action-btn">Simpan Perubahan</button>
+            </form>
+            <div class="profile-ip-note" id="profileIpInfo">IP Address saat ini: Mendeteksi...</div>
+            <div class="status-feedback" id="profileFeedback"></div>
         </section>
 
         <!-- MODULE CONTENT -->
@@ -625,29 +626,14 @@ const STORAGE_KEYS = {
 
 const translations = {
     en: {
-        docTitle: "Enterprise Dashboard",
-        appName: "ENTERPRISE APP",
-        menuBtn: "Menu",
-        searchPlaceholder: "Search menu...",
-        sec_rnd: "Research & Development",
-        sec_hr: "Human Resources",
-        sec_self: "Self Services",
-        sec_audit: "Audit & Consultation",
-        sec_proc: "Procurement & Asset",
-        sec_analytics: "Data Analyst",
-        sec_it: "Information Technology",
-        sec_sales: "Sales",
-        sec_mkt: "Marketing",
-        sec_ext: "External Company",
-        sec_fin: "Finance",
-        mod_dashboard: "Dashboard",
-        desc_dashboard: "Welcome to Enterprise Dashboard. Choose a menu on the left or test a running process notification below.",
-        mod_resedev: "R&D",
-        desc_resedev: "Research and Development Management.",
-        mod_esignature: "E-Signature",
-        desc_esignature: "Electronic document signing management.",
-        mod_taxm: "Multi Tax",
-        desc_taxm: "Tax management system.",
+        docTitle: "Enterprise Dashboard", appName: "ENTERPRISE APP", menuBtn: "Menu", searchPlaceholder: "Search menu...",
+        sec_rnd: "Research & Development", sec_hr: "Human Resources", sec_self: "Self Services", sec_audit: "Audit & Consultation",
+        sec_proc: "Procurement & Asset", sec_analytics: "Data Analyst", sec_it: "Information Technology", sec_sales: "Sales",
+        sec_mkt: "Marketing", sec_ext: "External Company", sec_fin: "Finance",
+        mod_dashboard: "Dashboard", desc_dashboard: "Welcome to Enterprise Dashboard. Click Notifications or Profile at the top when needed, or pick a menu on the left.",
+        mod_resedev: "R&D", desc_resedev: "Research and Development Management.",
+        mod_esignature: "E-Signature", desc_esignature: "Electronic document signing management.",
+        mod_taxm: "Multi Tax", desc_taxm: "Tax management system.",
         mod_hr: "HR System",
         desc_hr: "Integrated HR system covering attendance, workforce data, payroll, performance appraisal, recruitment, warning letters (SP), and training.",
         hr_points: [
@@ -704,23 +690,11 @@ const translations = {
         mod_cmo: "Operational Cost & Monitoring", desc_cmo: "Operational cost monitoring."
     },
     id: {
-        docTitle: "Dasbor Perusahaan",
-        appName: "APLIKASI ENTERPRISE",
-        menuBtn: "Menu",
-        searchPlaceholder: "Cari menu...",
-        sec_rnd: "Riset & Pengembangan",
-        sec_hr: "Sumber Daya Manusia",
-        sec_self: "Layanan Mandiri",
-        sec_audit: "Audit & Konsultasi",
-        sec_proc: "Pengadaan & Aset",
-        sec_analytics: "Analis Data",
-        sec_it: "Teknologi Informasi",
-        sec_sales: "Penjualan",
-        sec_mkt: "Marketing",
-        sec_ext: "Perusahaan Eksternal",
-        sec_fin: "Keuangan",
-        mod_dashboard: "Dasbor",
-        desc_dashboard: "Selamat datang di Dasbor Perusahaan. Pilih salah satu menu di sisi kiri untuk memulai, atau uji proses berjalan agar notifikasi IP tercatat di penyimpanan lokal.",
+        docTitle: "Dasbor Perusahaan", appName: "APLIKASI ENTERPRISE", menuBtn: "Menu", searchPlaceholder: "Cari menu...",
+        sec_rnd: "Riset & Pengembangan", sec_hr: "Sumber Daya Manusia", sec_self: "Layanan Mandiri", sec_audit: "Audit & Konsultasi",
+        sec_proc: "Pengadaan & Aset", sec_analytics: "Analis Data", sec_it: "Teknologi Informasi", sec_sales: "Penjualan",
+        sec_mkt: "Marketing", sec_ext: "Perusahaan Eksternal", sec_fin: "Keuangan",
+        mod_dashboard: "Dasbor", desc_dashboard: "Selamat datang di Dasbor Perusahaan. Klik tombol Notifikasi atau Profil di atas bila ingin melihat atau mengubahnya, dan pilih menu di sisi kiri untuk memulai.",
         mod_resedev: "R&D", desc_resedev: "Manajemen Riset dan Pengembangan.",
         mod_esignature: "Tanda Tangan Elektronik", desc_esignature: "Manajemen penandatanganan dokumen elektronik.",
         mod_taxm: "Multi Pajak", desc_taxm: "Sistem manajemen perpajakan.",
@@ -784,11 +758,12 @@ const translations = {
         sec_rnd: "Forschung & Entwicklung", sec_hr: "Personalwesen (HR)", sec_self: "Self-Service", sec_audit: "Audit & Beratung",
         sec_proc: "Beschaffung & Anlagen", sec_analytics: "Datenanalyse", sec_it: "Informationstechnologie", sec_sales: "Vertrieb",
         sec_mkt: "Marketing", sec_ext: "Externe Unternehmen", sec_fin: "Finanzen",
-        mod_dashboard: "Dashboard", desc_dashboard: "Willkommen im Enterprise-Dashboard. Wählen Sie links ein Modul oder starten Sie einen Testprozess.",
+        mod_dashboard: "Dashboard", desc_dashboard: "Willkommen im Enterprise-Dashboard. Öffnen Sie Benachrichtigungen oder Profil oben bei Bedarf oder wählen Sie links ein Modul.",
         mod_resedev: "F&E", desc_resedev: "Forschungs- und Entwicklungsmanagement.",
         mod_esignature: "E-Signatur", desc_esignature: "Elektronische Dokumentensignatur.",
         mod_taxm: "Multi-Steuern", desc_taxm: "Steuerverwaltungssystem.",
-        mod_hr: "HR-System", desc_hr: "Integriertes HR-System für Anwesenheit, Personaldaten, Gehaltsabrechnung, Leistungsbewertung, Recruiting, Abmahnungen (SP) und Schulungen.",
+        mod_hr: "HR-System",
+        desc_hr: "Integriertes HR-System für Anwesenheit, Personaldaten, Gehaltsabrechnung, Leistungsbewertung, Recruiting, Abmahnungen (SP) und Schulungen.",
         hr_points: [
             "Anwesenheit: Zeiterfassung, Überstunden und Schichtpläne.",
             "Personaldaten (SDM): Mitarbeiterstammdaten, Verträge und Laufbahn.",
@@ -847,11 +822,12 @@ const translations = {
         sec_rnd: "研发中心", sec_hr: "人力资源", sec_self: "自助服务", sec_audit: "审计与咨询",
         sec_proc: "采购与资产", sec_analytics: "数据分析", sec_it: "信息技术", sec_sales: "销售管理",
         sec_mkt: "市场营销", sec_ext: "外部企业", sec_fin: "财务管理",
-        mod_dashboard: "仪表盘", desc_dashboard: "欢迎使用企业仪表盘。请从左侧选择模块或测试运行中的流程通知。",
+        mod_dashboard: "仪表盘", desc_dashboard: "欢迎使用企业仪表盘。需要时点击上方通知或个人资料，或从左侧选择模块开始。",
         mod_resedev: "研发 (R&D)", desc_resedev: "研发项目管理与流程。",
         mod_esignature: "电子签名", desc_esignature: "电子文件签署管理。",
         mod_taxm: "多税制管理", desc_taxm: "税务管理系统。",
-        mod_hr: "HR 系统", desc_hr: "集成式人力资源系统，涵盖考勤、人事档案、薪资、绩效评估、招聘、处分/警告信（SP）及培训。",
+        mod_hr: "HR 系统",
+        desc_hr: "集成式人力资源系统，涵盖考勤、人事档案、薪资、绩效评估、招聘、处分/警告信（SP）及培训。",
         hr_points: [
             "考勤管理：上下班打卡、加班与排班记录。",
             "人事档案（SDM）：员工主数据、劳动合同与任职履历。",
@@ -917,7 +893,8 @@ const redirectMap = {
     kpi: "kpi.html",
     leave: "leave.html",
     esignature: "ttd.html",
-    taxm: "tax.html"
+    taxm: "tax.html",
+    ticket: "helpdesk.html"
 };
 
 let currentLang = localStorage.getItem(STORAGE_KEYS.lang) || "id";
@@ -943,7 +920,8 @@ function saveToStorage(key, value) {
 
 let userProfile = loadFromStorage(STORAGE_KEYS.profile, {
     name: "Pengguna Tamu",
-    role: "Staf Operasional"
+    role: "Staf Operasional",
+    email: ""
 });
 
 let notifications = loadFromStorage(STORAGE_KEYS.notifications, []);
@@ -966,12 +944,16 @@ async function detectIpAddress() {
 }
 
 function renderProfile() {
-    document.getElementById("displayProfileName").textContent = userProfile.name || "Pengguna Tamu";
-    document.getElementById("displayProfileMeta").textContent =
-        `${userProfile.role || "Staf Operasional"} · IP: ${currentIpAddress}`;
-
+    const displayName = userProfile.name || "Pengguna Tamu";
+    document.getElementById("topProfileLabel").textContent = displayName;
     document.getElementById("profileNameInput").value = userProfile.name || "";
     document.getElementById("profileRoleInput").value = userProfile.role || "";
+    document.getElementById("profileEmailInput").value = userProfile.email || "";
+
+    const roleText = userProfile.role ? ` · ${userProfile.role}` : "";
+    const emailText = userProfile.email ? ` · ${userProfile.email}` : "";
+    document.getElementById("profileIpInfo").textContent =
+        `Info saat ini: ${displayName}${roleText}${emailText} · IP Address: ${currentIpAddress}`;
 }
 
 function renderNotifications() {
@@ -1028,6 +1010,14 @@ function recordInProgressNotification(actionLabel) {
     }, 1800);
 }
 
+function toggleDrawer(panelId, buttonId) {
+    const panel = document.getElementById(panelId);
+    const button = document.getElementById(buttonId);
+    const isOpen = panel.classList.toggle("show");
+    button.classList.toggle("open", isOpen);
+    button.setAttribute("aria-expanded", String(isOpen));
+}
+
 function getDict(lang = currentLang) {
     return translations[lang] || translations.id;
 }
@@ -1062,7 +1052,7 @@ function renderModuleContent(moduleName, lang = currentLang) {
 
     document.getElementById("module-container").innerHTML = `
         <div class="friendly-banner">
-            Panduan singkat: Gunakan kolom <strong>Cari menu</strong> di sisi kiri jika kesulitan menemukan fitur, lalu periksa panel notifikasi di atas untuk melihat status proses dan IP address.
+            Panduan singkat: Tampilan awal dibuat sederhana agar nyaman digunakan. Klik <strong>Notifikasi</strong> atau <strong>Profil</strong> di bagian atas saat dibutuhkan, atau gunakan kolom <strong>Cari menu</strong> di sisi kiri.
         </div>
         <h2 class="module-heading">${title}</h2>
         <p class="module-description">${desc}</p>
@@ -1078,6 +1068,8 @@ function renderModuleContent(moduleName, lang = currentLang) {
     if (runBtn) {
         runBtn.addEventListener("click", () => {
             recordInProgressNotification(`Sinkronisasi data modul ${title}`);
+            document.getElementById("notifFeedback").textContent =
+                `Proses "${title}" tercatat di Notifikasi (IP: ${currentIpAddress}).`;
         });
     }
 }
@@ -1101,8 +1093,8 @@ function showModule(moduleName) {
     recordInProgressNotification(`Membuka modul ${title}`);
 
     if (redirectMap[moduleName]) {
-        document.getElementById("storageFeedback").textContent =
-            `Notifikasi proses pembukaan "${title}" (IP: ${currentIpAddress}) telah disimpan ke lokal sebelum mengarah ke ${redirectMap[moduleName]}.`;
+        document.getElementById("notifFeedback").textContent =
+            `Notifikasi pembukaan "${title}" (IP: ${currentIpAddress}) disimpan sebelum menuju ${redirectMap[moduleName]}.`;
         setTimeout(() => {
             window.location.href = redirectMap[moduleName];
         }, 700);
@@ -1123,6 +1115,14 @@ function changeLang(lang) {
 }
 
 // Event Listeners
+document.getElementById("toggleNotifBtn").addEventListener("click", function () {
+    toggleDrawer("notifPanel", "toggleNotifBtn");
+});
+
+document.getElementById("toggleProfileBtn").addEventListener("click", function () {
+    toggleDrawer("profilePanel", "toggleProfileBtn");
+});
+
 document.querySelectorAll(".nav-link").forEach(link => {
     link.addEventListener("click", function () {
         showModule(this.dataset.mod);
@@ -1164,18 +1164,20 @@ document.querySelectorAll(".lang-switcher button").forEach(button => {
 
 document.getElementById("simulateProcessBtn").addEventListener("click", function () {
     recordInProgressNotification("Pemeriksaan & pembaruan status sistem");
+    document.getElementById("notifFeedback").textContent = "Proses uji ditambahkan ke daftar notifikasi.";
 });
 
 document.getElementById("profileForm").addEventListener("submit", function (e) {
     e.preventDefault();
     userProfile = {
         name: document.getElementById("profileNameInput").value.trim() || "Pengguna Tamu",
-        role: document.getElementById("profileRoleInput").value.trim() || "Staf Operasional"
+        role: document.getElementById("profileRoleInput").value.trim(),
+        email: document.getElementById("profileEmailInput").value.trim()
     };
     saveToStorage(STORAGE_KEYS.profile, userProfile);
     renderProfile();
     recordInProgressNotification("Memperbarui profil pengguna lokal");
-    document.getElementById("storageFeedback").textContent = "Profil berhasil disimpan ke penyimpanan lokal.";
+    document.getElementById("profileFeedback").textContent = "Perubahan profil berhasil disimpan ke penyimpanan lokal.";
 });
 
 document.getElementById("clearStorageBtn").addEventListener("click", function () {
@@ -1184,21 +1186,16 @@ document.getElementById("clearStorageBtn").addEventListener("click", function ()
 
     Object.values(STORAGE_KEYS).forEach(key => localStorage.removeItem(key));
     notifications = [];
-    userProfile = { name: "Pengguna Tamu", role: "Staf Operasional" };
+    userProfile = { name: "Pengguna Tamu", role: "Staf Operasional", email: "" };
     currentLang = "id";
 
     renderNotifications();
     renderProfile();
     changeLang("id");
-    document.getElementById("storageFeedback").textContent = "Penyimpanan lokal berhasil dibersihkan.";
+    document.getElementById("notifFeedback").textContent = "Penyimpanan lokal berhasil dibersihkan.";
 });
 
-document.getElementById("toggleNotifPanel").addEventListener("click", function () {
-    const panel = document.querySelector(".panel-grid");
-    panel.style.display = panel.style.display === "none" ? "grid" : "none";
-});
-
-// Initial load
+// Initial load (panel notifikasi & profil tetap tersembunyi sampai diklik)
 renderNotifications();
 renderProfile();
 changeLang(currentLang);
