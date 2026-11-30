@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title data-i18n="pageTitle">Sistem Surat Peringatan (SP) Karyawan</title>
-  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -108,56 +107,12 @@
       border: 1px solid #e5e7eb;
     }
 
-    .card-header-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-      padding-bottom: 8px;
-      border-bottom: 2px solid var(--accent-bg);
-    }
-
     .card h2 {
       font-size: 1.15rem;
       color: var(--primary);
       margin-bottom: 16px;
       padding-bottom: 8px;
       border-bottom: 2px solid var(--accent-bg);
-    }
-
-    .card-header-row h2 {
-      margin-bottom: 0;
-      padding-bottom: 0;
-      border-bottom: none;
-    }
-
-    .doc-mode-switch {
-      display: inline-flex;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      overflow: hidden;
-      background: #f8fafc;
-      margin-bottom: 14px;
-    }
-
-    .doc-mode-btn {
-      border-radius: 0;
-      padding: 8px 14px;
-      font-size: 0.84rem;
-      background: transparent;
-      color: #334155;
-    }
-
-    .doc-mode-btn.active {
-      background: var(--primary);
-      color: #fff;
-    }
-
-    .doc-mode-btn.berhenti-mode.active {
-      background: #7f1d1d;
-      color: #fff;
     }
 
     .form-grid {
@@ -227,35 +182,6 @@
     textarea {
       resize: vertical;
       min-height: 70px;
-    }
-
-    .sig-pad-wrap {
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: #f8fafc;
-      padding: 10px;
-    }
-
-    .sig-canvas {
-      display: block;
-      width: 100%;
-      height: 110px;
-      background: #fff;
-      border: 1px dashed #94a3b8;
-      border-radius: 6px;
-      cursor: crosshair;
-      touch-action: none;
-    }
-
-    .sig-toolbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-top: 8px;
-      flex-wrap: wrap;
-      font-size: 0.8rem;
-      color: var(--muted);
     }
 
     .rule-alert {
@@ -378,11 +304,6 @@
 
     .btn-pdf {
       background: var(--success);
-      color: #fff;
-    }
-
-    .btn-print {
-      background: #0f766e;
       color: #fff;
     }
 
@@ -519,35 +440,11 @@
       border: 1px dashed #cbd5e1;
       border-radius: 6px;
       padding: 10px 8px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      min-height: 125px;
     }
 
     .ttd-role {
       font-weight: 600;
-      margin-bottom: 6px;
-    }
-
-    .ttd-visual-area {
-      min-height: 54px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 4px 0;
-    }
-
-    .ttd-sig-img {
-      max-height: 48px;
-      max-width: 130px;
-      object-fit: contain;
-    }
-
-    .ttd-paraf-text {
-      font-family: "Brush Script MT", "Segoe Script", cursive;
-      font-size: 1.05rem;
-      color: #1e3a8a;
+      margin-bottom: 34px;
     }
 
     .ttd-name {
@@ -653,8 +550,7 @@
       }
       .page-header,
       .form-panel,
-      .history-section,
-      .preview-actions {
+      .history-section {
         display: none !important;
       }
       .container {
@@ -672,8 +568,7 @@
         padding: 0 !important;
         margin: 0 !important;
       }
-      .card > h2,
-      .card-header-row {
+      .card > h2 {
         display: none !important;
       }
       .surat-sheet {
@@ -712,10 +607,9 @@
       }
       .ttd-box {
         padding: 6px !important;
-        min-height: 92px !important;
       }
       .ttd-role {
-        margin-bottom: 2px !important;
+        margin-bottom: 22px !important;
       }
     }
   </style>
@@ -733,12 +627,6 @@
     <div class="top-grid">
       <section class="card form-panel">
         <h2 id="formHeading" data-i18n="formTitle">Form Pengajuan Surat Peringatan</h2>
-
-        <div class="doc-mode-switch" role="group" aria-label="Document Type">
-          <button type="button" class="doc-mode-btn active" id="modeSpBtn" onclick="switchDocMode('SP')" data-i18n="modeSp">Surat Peringatan (SP)</button>
-          <button type="button" class="doc-mode-btn berhenti-mode" id="modeBerhentiBtn" onclick="switchDocMode('BERHENTI')" data-i18n="modeBerhenti">Surat Berhenti Kerja</button>
-        </div>
-
         <form id="spForm">
           <input type="hidden" id="editRecordId" />
           <input type="hidden" id="editRecordStatus" />
@@ -858,18 +746,6 @@
               <label for="namaHr" data-i18n="lblHr">Pejabat HR (Approver)</label>
               <input type="text" id="namaHr" data-i18n-placeholder="phHr" placeholder="Nama &amp; jabatan pejabat HR" required />
             </div>
-
-            <div class="form-group full">
-              <label for="ttdKaryawanInput" data-i18n="lblTtdKaryawan">Tanda Tangan / Konfirmasi User (Karyawan)</label>
-              <input type="text" id="ttdKaryawanInput" data-i18n-placeholder="phTtdKaryawan" placeholder="Ketik nama / paraf / catatan persetujuan karyawan (opsional)" style="margin-bottom: 8px;" />
-              <div class="sig-pad-wrap">
-                <canvas id="sigCanvas" class="sig-canvas" width="480" height="110"></canvas>
-                <div class="sig-toolbar">
-                  <span data-i18n="sigHint">Gambarkan tanda tangan karyawan di atas atau ketik nama/paraf di kolom.</span>
-                  <button type="button" class="btn-secondary" style="padding: 5px 10px; font-size: 0.78rem;" id="clearSigBtn" data-i18n="btnClearSig">Hapus TTD</button>
-                </div>
-              </div>
-            </div>
           </div>
 
           <div class="approval-box">
@@ -888,14 +764,7 @@
       </section>
 
       <section class="card">
-        <div class="card-header-row">
-          <h2 id="previewHeading" data-i18n="previewTitle">Preview Draft Surat Peringatan</h2>
-          <div class="preview-actions" style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <button type="button" class="btn-print" id="printPreviewBtn" data-i18n="btnPrint">Print</button>
-            <button type="button" class="btn-pdf" id="downloadPdfBtn" data-i18n="btnDownloadPdf">Download PDF</button>
-          </div>
-        </div>
-
+        <h2 id="previewHeading" data-i18n="previewTitle">Preview Draft Surat Peringatan</h2>
         <div class="surat-sheet" id="suratPreview">
           <div class="surat-header" id="suratKopHeader">
             <div class="kop-kicker" id="kopKicker" style="display: none;">SURAT KETERANGAN &amp; PERNYATAAN BERHENTI KERJA</div>
@@ -998,19 +867,16 @@
             <div class="ttd-box">
               <div data-i18n="ttdPreparedBy">Diajukan Oleh,</div>
               <div class="ttd-role" data-i18n="ttdRoleAtasan">Atasan Langsung</div>
-              <div class="ttd-visual-area"></div>
               <div class="ttd-name" id="prevAtasan">-</div>
             </div>
             <div class="ttd-box">
               <div data-i18n="ttdApprovedBy">Disetujui Oleh,</div>
               <div class="ttd-role" id="prevRoleApprover">Approver</div>
-              <div class="ttd-visual-area"></div>
               <div class="ttd-name" id="prevHr">-</div>
             </div>
             <div class="ttd-box">
-              <div data-i18n="ttdReceivedBy">Diterima &amp; Ditandatangani Oleh,</div>
+              <div data-i18n="ttdReceivedBy">Diterima Oleh,</div>
               <div class="ttd-role" data-i18n="ttdRoleKaryawan">Karyawan</div>
-              <div class="ttd-visual-area" id="prevTtdVisualArea"></div>
               <div class="ttd-name" id="prevTtdKaryawan">-</div>
             </div>
           </div>
@@ -1075,8 +941,6 @@
         homeBtn: "Home",
         formTitle: "Form Pengajuan Surat Peringatan",
         formTitleBerhenti: "Form Pengajuan & Edit Surat Berhenti Karyawan",
-        modeSp: "Surat Peringatan (SP)",
-        modeBerhenti: "Surat Berhenti Kerja",
         lblNoSurat: "Nomor Surat (Otomatis)",
         lblNoSuratBerhenti: "Nomor Surat Berhenti",
         lblTingkatSp: "Tingkat SP",
@@ -1132,17 +996,11 @@
         phAtasan: "Nama & jabatan atasan langsung",
         lblHr: "Pejabat HR (Approver)",
         phHr: "Nama & jabatan pejabat HR",
-        lblTtdKaryawan: "Tanda Tangan / Konfirmasi User (Karyawan)",
-        phTtdKaryawan: "Ketik nama / paraf / catatan persetujuan karyawan (opsional)",
-        sigHint: "Gambarkan tanda tangan karyawan di atas atau ketik nama/paraf di kolom.",
-        btnClearSig: "Hapus TTD",
         approvalTitle: "Jenjang Persetujuan (Approval Workflow)",
         btnSimpan: "Simpan",
         btnBerhenti: "Berhenti",
         btnReset: "Reset Form",
         btnClear: "Clear Storage",
-        btnPrint: "Print",
-        btnDownloadPdf: "Download PDF",
         previewTitle: "Preview Draft Surat Peringatan",
         previewTitleBerhenti: "Preview Surat Berhenti Kerja Karyawan",
         kopKickerBerhenti: "ADMINISTRASI KEPEGAWAIAN • DOKUMEN OFFBOARDING RESMI",
@@ -1160,7 +1018,7 @@
         ttdPreparedBy: "Diajukan Oleh,",
         ttdRoleAtasan: "Atasan Langsung",
         ttdApprovedBy: "Disetujui Oleh,",
-        ttdReceivedBy: "Diterima & Ditandatangani Oleh,",
+        ttdReceivedBy: "Diterima Oleh,",
         ttdRoleKaryawan: "Karyawan",
         historyTitle: "Histori Karyawan yang Diberikan Surat Peringatan",
         phSearch: "Cari nama, NIK, nomor surat, departemen, SP, atau alasan...",
@@ -1190,13 +1048,12 @@
         ruleSp3BlockedNotice: (nama) =>
           `Notifikasi: Karyawan <strong>${nama}</strong> sudah tercatat <strong>SP 3</strong> dan tidak dapat diajukan SP kembali.`,
         berhentiEditNotice:
-          `Mode <strong>SURAT BERHENTI</strong>: Anda dapat mengisi atau memperbarui Jenis/Dasar Berhenti, Tanggal Efektif Berhenti, Uraian Berhenti, Serah Terima Pekerjaan, Pengembalian Aset, Penyelesaian Administrasi/Hak, serta Tanda Tangan Karyawan. Saat mengedit arsip berhenti yang sudah ada, identitas karyawan (Nama, NIK, Jabatan, Departemen) dikunci agar konsisten.`,
+          `Mode <strong>SURAT BERHENTI</strong>: Anda dapat menyesuaikan Jenis/Dasar Berhenti, Tanggal Efektif Berhenti, Uraian Berhenti, Serah Terima Pekerjaan, Pengembalian Aset, dan Penyelesaian Administrasi/Hak. Identitas karyawan (Nama, NIK, Jabatan, Departemen) dikunci agar tetap konsisten.`,
         berhentiAlreadyExistsErr: (nama, noBerhenti) =>
           `Notifikasi: Karyawan (${nama}) sudah memiliki surat BERHENTI (${noBerhenti}), tidak bisa dibuat berhenti dua kali.`,
         updatedMsg: (tingkat, noSurat, nama) => `Data ${tingkat} (${noSurat}) untuk ${nama} diperbarui di local storage.`,
         viewedMsg: (noSurat, nama) => `Menampilkan arsip ${noSurat} milik ${nama} pada preview.`,
         loadedMsg: (noSurat, nama) => `Data ${noSurat} milik ${nama} dimuat ke form untuk diedit.`,
-        pdfDownloadedMsg: (noSurat) => `File PDF ${noSurat} berhasil diunduh dan siap dibuka.`,
         berhentiBaruMsg: (noSuratBerhenti, noSuratSp3, nama) =>
           `Notifikasi: Surat berhenti baru (${noSuratBerhenti}) untuk ${nama} berhasil dibuat dalam 1 baris baru dan langsung ditampilkan pada surat berhenti, sedangkan SP 3 (${noSuratSp3}) tetap ada di histori.`,
         duplicateDateErr: (nama, tgl) => `Gagal menyimpan: Karyawan (${nama}) sudah memiliki SP pada tanggal ${tgl}. 1 orang hanya bisa mendapat 1 kali SP di tanggal yang sama.`,
@@ -1235,7 +1092,7 @@
         stepsBerhenti: [
           "<strong>Level 1 - Penetapan Berhenti Kerja:</strong> Menetapkan tanggal efektif berhenti serta jenis/dasar penghentian kerja.",
           "<strong>Level 2 - Kelengkapan Offboarding:</strong> Mengisi serah terima tugas, pengembalian aset perusahaan, dan penyelesaian hak/administrasi.",
-          "<strong>Level 3 - Persetujuan & TTD:</strong> Disetujui HRD & Manajemen, ditandatangani karyawan, serta siap dicetak atau diunduh ke PDF."
+          "<strong>Level 3 - Persetujuan & Arsip:</strong> Disetujui oleh HRD & Manajemen serta siap dilihat, diedit, atau dicetak ke PDF."
         ]
       },
       en: {
@@ -1243,8 +1100,6 @@
         homeBtn: "Home",
         formTitle: "Warning Letter Submission Form",
         formTitleBerhenti: "Employee Exit Letter Submission & Edit Form",
-        modeSp: "Warning Letter (SP)",
-        modeBerhenti: "Employment Exit Letter",
         lblNoSurat: "Letter Number (Auto)",
         lblNoSuratBerhenti: "Exit Letter Number",
         lblTingkatSp: "Warning Level (SP)",
@@ -1300,17 +1155,11 @@
         phAtasan: "Direct supervisor name & title",
         lblHr: "HR Officer (Approver)",
         phHr: "HR officer name & title",
-        lblTtdKaryawan: "User / Employee Signature & Acknowledgment",
-        phTtdKaryawan: "Type employee name / initials / acknowledgment note (optional)",
-        sigHint: "Draw employee signature above or type name/initials in the input box.",
-        btnClearSig: "Clear Signature",
         approvalTitle: "Approval Workflow",
         btnSimpan: "Save",
         btnBerhenti: "Berhenti",
         btnReset: "Reset Form",
         btnClear: "Clear Storage",
-        btnPrint: "Print",
-        btnDownloadPdf: "Download PDF",
         previewTitle: "Warning Letter Draft Preview",
         previewTitleBerhenti: "Employee Exit Letter Preview",
         kopKickerBerhenti: "HR ADMINISTRATION • OFFICIAL OFFBOARDING DOCUMENT",
@@ -1328,7 +1177,7 @@
         ttdPreparedBy: "Submitted By,",
         ttdRoleAtasan: "Direct Supervisor",
         ttdApprovedBy: "Approved By,",
-        ttdReceivedBy: "Received & Signed By,",
+        ttdReceivedBy: "Acknowledged By,",
         ttdRoleKaryawan: "Employee",
         historyTitle: "Employee Warning Letter History",
         phSearch: "Search name, NIK, letter number, department, SP, or reason...",
@@ -1358,13 +1207,12 @@
         ruleSp3BlockedNotice: (nama) =>
           `Notification: Employee <strong>${nama}</strong> already has an <strong>SP 3</strong> record and cannot be submitted for another SP.`,
         berhentiEditNotice:
-          `<strong>EXIT LETTER</strong> Mode: You can fill or update Exit Type/Basis, Effective Exit Date, Exit Summary, Work Handover, Asset Return, Administrative/Entitlement Settlement, and Employee Signature. When editing an existing exit record, core employee identity (Name, NIK, Title, Department) stays locked for consistency.`,
+          `<strong>EXIT LETTER</strong> Mode: You can update Exit Type/Basis, Effective Exit Date, Exit Summary, Work Handover, Asset Return, and Administrative/Entitlement Settlement. Core employee identity (Name, NIK, Title, Department) remains locked for consistency.`,
         berhentiAlreadyExistsErr: (nama, noBerhenti) =>
           `Notification: Employee (${nama}) already has a BERHENTI letter (${noBerhenti}) and cannot be set to berhenti again.`,
         updatedMsg: (tingkat, noSurat, nama) => `${tingkat} (${noSurat}) for ${nama} updated in local storage.`,
         viewedMsg: (noSurat, nama) => `Showing archive ${noSurat} for ${nama} in preview.`,
         loadedMsg: (noSurat, nama) => `Loaded ${noSurat} for ${nama} into the form for editing.`,
-        pdfDownloadedMsg: (noSurat) => `PDF file ${noSurat} has been downloaded and is ready to open.`,
         berhentiBaruMsg: (noSuratBerhenti, noSuratSp3, nama) =>
           `Notification: New exit letter (${noSuratBerhenti}) for ${nama} created in a new row and immediately displayed as an exit letter, while SP 3 (${noSuratSp3}) remains in history.`,
         duplicateDateErr: (nama, tgl) => `Cannot save: Employee (${nama}) already has an SP on ${tgl}. One person can only receive 1 SP on the same date.`,
@@ -1403,18 +1251,14 @@
         stepsBerhenti: [
           "<strong>Level 1 - Effective Exit Setup:</strong> Sets effective exit date and exit type/basis.",
           "<strong>Level 2 - Offboarding Completion:</strong> Records work handover, company asset return, and entitlement/admin settlement.",
-          "<strong>Level 3 - Approval & Signature:</strong> Approved by HRD & Management, signed by employee, and ready to print or export as PDF."
+          "<strong>Level 3 - Approval & Archive:</strong> Approved by HRD & Management with View, Edit, and PDF export."
         ]
       }
     };
 
     let currentLang = localStorage.getItem(LANG_KEY) || "id";
-    let formDocMode = "SP"; // "SP" or "BERHENTI"
-    let hasDrawnSignature = false;
 
     const form = document.getElementById("spForm");
-    const modeSpBtn = document.getElementById("modeSpBtn");
-    const modeBerhentiBtn = document.getElementById("modeBerhentiBtn");
     const formHeading = document.getElementById("formHeading");
     const previewHeading = document.getElementById("previewHeading");
     const suratKopHeader = document.getElementById("suratKopHeader");
@@ -1446,17 +1290,11 @@
     const penyelesaianHakInput = document.getElementById("penyelesaianHak");
     const namaAtasanInput = document.getElementById("namaAtasan");
     const namaHrInput = document.getElementById("namaHr");
-    const ttdKaryawanInput = document.getElementById("ttdKaryawanInput");
-    const sigCanvas = document.getElementById("sigCanvas");
-    const sigCtx = sigCanvas.getContext("2d");
-    const clearSigBtn = document.getElementById("clearSigBtn");
     const ruleAlert = document.getElementById("ruleAlert");
     const approvalStepsEl = document.getElementById("approvalSteps");
     const statusBanner = document.getElementById("statusBanner");
     const resetFormBtn = document.getElementById("resetFormBtn");
     const clearStorageBtn = document.getElementById("clearStorageBtn");
-    const printPreviewBtn = document.getElementById("printPreviewBtn");
-    const downloadPdfBtn = document.getElementById("downloadPdfBtn");
     const searchInput = document.getElementById("searchInput");
     const pageSizeSelect = document.getElementById("pageSizeSelect");
     const downloadExcelBtn = document.getElementById("downloadExcelBtn");
@@ -1511,4 +1349,833 @@
 
       document.querySelectorAll("[data-i18n-label]").forEach(el => {
         const key = el.getAttribute("data-i18n-label");
-        if (typeof t()[key
+        if (typeof t()[key] === "string") {
+          el.label = t()[key];
+        }
+      });
+    }
+
+    function isBerhentiActive() {
+      return Boolean(editRecordIdInput.value.trim()) && editRecordStatusInput.value === STATUS_BERHENTI;
+    }
+
+    function syncFormContextForBerhenti(isBerhentiMode) {
+      document.getElementById("lblNoSuratEl").textContent = isBerhentiMode ? t().lblNoSuratBerhenti : t().lblNoSurat;
+      document.getElementById("lblTglTerbitEl").textContent = isBerhentiMode ? t().lblTglBerhenti : t().lblTglTerbit;
+      document.getElementById("lblKronologiEl").textContent = isBerhentiMode ? t().lblKronologiBerhenti : t().lblKronologi;
+
+      kronologiTextarea.placeholder = isBerhentiMode ? t().phKronologiBerhenti : t().phKronologi;
+      formHeading.textContent = isBerhentiMode ? t().formTitleBerhenti : t().formTitle;
+      previewHeading.textContent = isBerhentiMode ? t().previewTitleBerhenti : t().previewTitle;
+
+      groupTingkatSp.style.display = isBerhentiMode ? "none" : "block";
+      groupJenisBerhenti.style.display = isBerhentiMode ? "block" : "none";
+      groupTglKejadian.style.display = isBerhentiMode ? "none" : "block";
+      groupAlasanSp.style.display = isBerhentiMode ? "none" : "block";
+      groupPerbaikanSp.style.display = isBerhentiMode ? "none" : "block";
+
+      groupSerahTerima.style.display = isBerhentiMode ? "block" : "none";
+      groupPengembalianAset.style.display = isBerhentiMode ? "block" : "none";
+      groupPenyelesaianHak.style.display = isBerhentiMode ? "block" : "none";
+
+      tingkatSelect.required = !isBerhentiMode;
+      tanggalKejadianInput.required = !isBerhentiMode;
+      alasanPelanggaranSelect.required = !isBerhentiMode;
+      perbaikanTextarea.required = !isBerhentiMode;
+    }
+
+    window.setLanguage = function(lang) {
+      currentLang = lang === "en" ? "en" : "id";
+      localStorage.setItem(LANG_KEY, currentLang);
+      applyTranslations();
+      syncPreview();
+      renderHistoryTable();
+    };
+
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        spHistory = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(spHistory)) spHistory = [];
+      } catch {
+        spHistory = [];
+      }
+    }
+
+    function saveHistory() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(spHistory));
+    }
+
+    function getMonthYearFromDate(dateStr) {
+      const now = new Date();
+      if (!dateStr) {
+        return {
+          monthRoman: romanMonths[now.getMonth()],
+          year: now.getFullYear()
+        };
+      }
+      const parts = dateStr.split("-");
+      const year = parseInt(parts[0], 10) || now.getFullYear();
+      const monthIdx = (parseInt(parts[1], 10) || (now.getMonth() + 1)) - 1;
+      return {
+        monthRoman: romanMonths[monthIdx] || romanMonths[now.getMonth()],
+        year
+      };
+    }
+
+    function generateNextLetterNumber(customDateStr, prefixCode) {
+      const targetDate = customDateStr || tanggalTerbitInput.value;
+      const { monthRoman, year } = getMonthYearFromDate(targetDate);
+      const nextSeq = spHistory.length + 1;
+      const paddedSeq = String(nextSeq).padStart(3, "0");
+      const code = prefixCode || "HRD-SP";
+      return `${paddedSeq}/${code}/${monthRoman}/${year}`;
+    }
+
+    function formatDateObj(d) {
+      const year = d.getFullYear();
+      const month = d.getMonth();
+      const day = d.getDate();
+      const months = currentLang === "en" ? engMonths : indoMonths;
+      return currentLang === "en"
+        ? `${months[month] || ""} ${day}, ${year}`
+        : `${day} ${months[month] || ""} ${year}`;
+    }
+
+    function formatTanggal(dateStr) {
+      if (!dateStr) return "-";
+      const parts = dateStr.split("-");
+      if (parts.length !== 3) return dateStr;
+      const d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+      if (isNaN(d.getTime())) return dateStr;
+      return formatDateObj(d);
+    }
+
+    function getSixMonthsEndDateFormatted(dateStr) {
+      if (!dateStr) return "-";
+      const parts = dateStr.split("-");
+      if (parts.length !== 3) return "-";
+      const year = parseInt(parts[0], 10);
+      const month = parseInt(parts[1], 10) - 1;
+      const day = parseInt(parts[2], 10);
+      const baseDate = new Date(year, month, day);
+      if (isNaN(baseDate.getTime())) return "-";
+
+      const targetMonth = month + 6;
+      const endDate = new Date(year, targetMonth, day);
+      if (endDate.getMonth() !== ((targetMonth % 12) + 12) % 12) {
+        endDate.setDate(0);
+      }
+      return formatDateObj(endDate);
+    }
+
+    function isSameEmployee(item, nik, nama) {
+      const cleanNik = (nik || "").trim().toLowerCase();
+      const cleanNama = (nama || "").trim().toLowerCase();
+      const itemNik = (item.nik || "").trim().toLowerCase();
+      const itemNama = (item.nama || "").trim().toLowerCase();
+
+      if (cleanNik && itemNik && cleanNik === itemNik) return true;
+      if (cleanNama && itemNama && cleanNama === itemNama) return true;
+      return false;
+    }
+
+    function findExistingBerhentiForSp3(sp3Record) {
+      if (!sp3Record) return null;
+      return spHistory.find(item => {
+        if (item.tingkat !== STATUS_BERHENTI) return false;
+        if (item.refSp3Id && item.refSp3Id === sp3Record.id) return true;
+        return isSameEmployee(item, sp3Record.nik, sp3Record.nama);
+      }) || null;
+    }
+
+    function hasSp3Record(nik, nama, excludeId) {
+      if (!nik.trim() && !nama.trim()) return false;
+      return spHistory.some(item => {
+        if (excludeId && item.id === excludeId) return false;
+        return isSameEmployee(item, nik, nama) && item.tingkat === "SP 3";
+      });
+    }
+
+    function hasSameDateSpRecord(nik, nama, tanggalTerbit, excludeId) {
+      if (!tanggalTerbit) return false;
+      if (!nik.trim() && !nama.trim()) return false;
+      return spHistory.some(item => {
+        if (excludeId && item.id === excludeId) return false;
+        return isSameEmployee(item, nik, nama) && item.tanggalTerbit === tanggalTerbit;
+      });
+    }
+
+    function hasSameLevelDifferentDate(nik, nama, tingkat, tanggalTerbit, excludeId) {
+      if (!SP_LEVELS.includes(tingkat) || !tanggalTerbit) return false;
+      return spHistory.some(item => {
+        if (excludeId && item.id === excludeId) return false;
+        return (
+          isSameEmployee(item, nik, nama) &&
+          item.tingkat === tingkat &&
+          item.tanggalTerbit !== tanggalTerbit
+        );
+      });
+    }
+
+    function getNextSpLevel(tingkat) {
+      const idx = SP_LEVELS.indexOf(tingkat);
+      if (idx === -1) return tingkat;
+      if (idx < SP_LEVELS.length - 1) return SP_LEVELS[idx + 1];
+      return "SP 3";
+    }
+
+    function showBanner(message, isError) {
+      statusBanner.style.display = "block";
+      statusBanner.classList.toggle("error", Boolean(isError));
+      statusBanner.textContent = message;
+    }
+
+    function applyFormFieldLockState() {
+      const editingBerhenti = isBerhentiActive();
+      identityLockedForBerhenti.forEach(field => {
+        field.disabled = editingBerhenti;
+      });
+
+      jenisBerhentiSelect.disabled = false;
+      tanggalTerbitInput.disabled = false;
+      kronologiTextarea.disabled = false;
+      serahTerimaTextarea.disabled = false;
+      pengembalianAsetInput.disabled = false;
+      penyelesaianHakInput.disabled = false;
+      namaAtasanInput.disabled = false;
+      namaHrInput.disabled = false;
+    }
+
+    function evaluateFormRules() {
+      const editingBerhenti = isBerhentiActive();
+      const tingkat = editingBerhenti ? STATUS_BERHENTI : tingkatSelect.value;
+      const nama = namaKaryawanInput.value.trim();
+      const nik = nikKaryawanInput.value.trim();
+      const tglTerbit = tanggalTerbitInput.value;
+      const excludeId = editRecordIdInput.value.trim();
+
+      const notices = [];
+      ruleAlert.classList.remove("info-berhenti");
+
+      if (editingBerhenti) {
+        notices.push(t().berhentiEditNotice);
+        ruleAlert.classList.add("info-berhenti");
+      } else {
+        const alreadyHasSp3 = (nama || nik) && hasSp3Record(nik, nama, excludeId);
+        if (alreadyHasSp3 && (!excludeId || SP_LEVELS.includes(tingkat))) {
+          notices.push(t().ruleSp3BlockedNotice(escapeHtml(nama || nik)));
+        } else {
+          if ((nama || nik) && tglTerbit && hasSameDateSpRecord(nik, nama, tglTerbit, excludeId)) {
+            notices.push(t().ruleSameDateNotice);
+          } else if (!excludeId && (nama || nik) && tglTerbit && SP_LEVELS.includes(tingkat)) {
+            if (hasSameLevelDifferentDate(nik, nama, tingkat, tglTerbit, excludeId)) {
+              const nextSp = getNextSpLevel(tingkat);
+              notices.push(t().ruleEscalationNotice(tingkat, nextSp));
+            }
+          }
+        }
+      }
+
+      if (notices.length > 0) {
+        ruleAlert.classList.add("show");
+        ruleAlert.innerHTML = notices.join("<br>");
+      } else {
+        ruleAlert.classList.remove("show");
+        ruleAlert.innerHTML = "";
+      }
+    }
+
+    function renderApprovalSteps(tingkat) {
+      let steps = t().stepsDefault;
+      if (tingkat === "SP 1") steps = t().stepsSp1;
+      else if (tingkat === "SP 2") steps = t().stepsSp2;
+      else if (tingkat === "SP 3") steps = t().stepsSp3;
+      else if (tingkat === STATUS_BERHENTI) steps = t().stepsBerhenti;
+
+      approvalStepsEl.innerHTML = steps.map(step => `<li>${step}</li>`).join("");
+
+      const roleApprover = document.getElementById("prevRoleApprover");
+      if (tingkat === "SP 1") roleApprover.textContent = t().approverSp1;
+      else if (tingkat === "SP 2") roleApprover.textContent = t().approverSp2;
+      else if (tingkat === "SP 3") roleApprover.textContent = t().approverSp3;
+      else if (tingkat === STATUS_BERHENTI) roleApprover.textContent = t().approverBerhenti;
+      else roleApprover.textContent = t().approverDefault;
+    }
+
+    function syncPreview() {
+      const editingBerhenti = isBerhentiActive();
+      const tingkat = editingBerhenti ? STATUS_BERHENTI : tingkatSelect.value;
+      const isBerhenti = tingkat === STATUS_BERHENTI;
+      syncFormContextForBerhenti(isBerhenti);
+
+      const noSurat = noSuratInput.value.trim() || "-";
+      const nama = namaKaryawanInput.value.trim() || "-";
+      const nik = nikKaryawanInput.value.trim() || "-";
+      const jabatan = jabatanInput.value.trim() || "-";
+      const dept = departemenInput.value.trim() || "-";
+      const tglKejadian = formatTanggal(tanggalKejadianInput.value);
+      const tglTerbitRaw = tanggalTerbitInput.value;
+      const tglTerbit = formatTanggal(tglTerbitRaw);
+      const tglBerakhir6Bln = getSixMonthsEndDateFormatted(tglTerbitRaw);
+      const alasan = alasanPelanggaranSelect.value || "-";
+      const kronologi = kronologiTextarea.value.trim() || "-";
+      const perbaikan = perbaikanTextarea.value.trim() || "-";
+      const jenisBerhenti = jenisBerhentiSelect.value || "-";
+      const serahTerima = serahTerimaTextarea.value.trim() || "-";
+      const pengembalianAset = pengembalianAsetInput.value.trim() || "-";
+      const penyelesaianHak = penyelesaianHakInput.value.trim() || "-";
+      const atasan = namaAtasanInput.value.trim() || "-";
+      const hr = namaHrInput.value.trim() || "-";
+
+      suratKopHeader.classList.toggle("kop-berhenti", isBerhenti);
+      kopKicker.style.display = isBerhenti ? "block" : "none";
+      kopKicker.textContent = t().kopKickerBerhenti;
+
+      document.getElementById("prevJudulSp").textContent = isBerhenti
+        ? (currentLang === "en" ? "EMPLOYEE EMPLOYMENT EXIT LETTER" : "SURAT KETERANGAN BERHENTI KERJA")
+        : tingkat
+          ? (currentLang === "en" ? `WARNING LETTER (${tingkat})` : `SURAT PERINGATAN (${tingkat})`)
+          : (currentLang === "en" ? "WARNING LETTER" : "SURAT PERINGATAN");
+
+      document.getElementById("prevNoSurat").textContent = noSurat;
+
+      const badge = document.getElementById("prevBadge");
+      if (isBerhenti) {
+        badge.textContent = STATUS_BERHENTI;
+        badge.className = "badge badge-keluar";
+      } else if (!tingkat) {
+        badge.textContent = "DRAFT";
+        badge.className = "badge badge-sp1";
+      } else {
+        badge.textContent = tingkat;
+        badge.className = "badge " + (
+          tingkat === "SP 1" ? "badge-sp1" :
+          tingkat === "SP 2" ? "badge-sp2" : "badge-sp3"
+        );
+      }
+
+      document.getElementById("spBody").style.display = isBerhenti ? "none" : "block";
+      document.getElementById("resignBody").style.display = isBerhenti ? "block" : "none";
+
+      document.getElementById("prevResignJenisLabel").textContent = t().prevResignJenisLabel;
+      document.getElementById("prevResignEfektifLabel").textContent = t().prevResignEfektifLabel;
+      document.getElementById("prevResignKronologiTitle").textContent = t().prevResignKronologiTitle;
+      document.getElementById("prevThSerahTerima").textContent = t().prevThSerahTerima;
+      document.getElementById("prevThAset").textContent = t().prevThAset;
+      document.getElementById("prevThHak").textContent = t().prevThHak;
+
+      if (currentLang === "en") {
+        document.getElementById("prevSpClauseText").innerHTML =
+          `This Warning Letter is valid for <strong>6 (six) months</strong> from the issue date (<strong>${escapeHtml(tglTerbit)}</strong>) until <strong>${escapeHtml(tglBerakhir6Bln)}</strong>. During the validity period, the employee must complete the following corrective actions:`;
+        document.getElementById("prevSpFooterNote").textContent =
+          "If another violation occurs during the validity period or no improvement is made, the company may impose further disciplinary action in accordance with company regulations.";
+        document.getElementById("prevResignStatement").innerHTML =
+          `This letter certifies that the employee with the details below has <strong>ceased employment</strong> with the company effective from <strong>${escapeHtml(tglTerbit)}</strong>:`;
+        document.getElementById("prevResignClosing").textContent =
+          "All work handovers, return of company assets, and administrative or entitlement settlements are carried out in accordance with company policies and applicable labor regulations.";
+      } else {
+        document.getElementById("prevSpClauseText").innerHTML =
+          `Surat Peringatan ini berlaku selama <strong>6 (enam) bulan</strong> sejak tanggal terbit (<strong>${escapeHtml(tglTerbit)}</strong>) sampai dengan tanggal <strong>${escapeHtml(tglBerakhir6Bln)}</strong>. Selama masa berlaku, karyawan wajib menjalankan tindakan perbaikan berikut:`;
+        document.getElementById("prevSpFooterNote").textContent =
+          "Apabila dalam masa berlaku terjadi pelanggaran kembali atau tidak ada perbaikan, perusahaan dapat menjatuhkan sanksi lanjutan sesuai peraturan perusahaan yang berlaku.";
+        document.getElementById("prevResignStatement").innerHTML =
+          `Dengan ini menerangkan bahwa karyawan dengan data berikut telah <strong>berhenti bekerja</strong> dari perusahaan terhitung sejak tanggal efektif <strong>${escapeHtml(tglTerbit)}</strong>:`;
+        document.getElementById("prevResignClosing").textContent =
+          "Seluruh kewajiban serah terima pekerjaan, pengembalian inventaris/aset perusahaan, serta penyelesaian administrasi kepegawaian dan hak karyawan dilaksanakan sesuai ketentuan perusahaan dan peraturan ketenagakerjaan yang berlaku.";
+      }
+
+      document.getElementById("prevNama").textContent = nama;
+      document.getElementById("prevNik").textContent = nik;
+      document.getElementById("prevJabatan").textContent = jabatan;
+      document.getElementById("prevDept").textContent = dept;
+      document.getElementById("prevTglKejadian").textContent = tglKejadian;
+      document.getElementById("prevAlasan").textContent = alasan;
+      document.getElementById("prevKronologi").textContent = kronologi;
+      document.getElementById("prevPerbaikan").textContent = perbaikan;
+
+      document.getElementById("prevResignTglTerbit").textContent = tglTerbit;
+      document.getElementById("prevResignNama").textContent = nama;
+      document.getElementById("prevResignNik").textContent = nik;
+      document.getElementById("prevResignJabatan").textContent = jabatan;
+      document.getElementById("prevResignDept").textContent = dept;
+      document.getElementById("prevResignJenis").textContent = jenisBerhenti;
+      document.getElementById("prevResignEfektif").textContent = tglTerbit;
+      document.getElementById("prevResignKronologi").textContent = kronologi;
+      document.getElementById("prevResignSerahTerima").textContent = serahTerima;
+      document.getElementById("prevResignAset").textContent = pengembalianAset;
+      document.getElementById("prevResignHak").textContent = penyelesaianHak;
+
+      document.getElementById("prevAtasan").textContent = atasan;
+      document.getElementById("prevHr").textContent = hr;
+      document.getElementById("prevTtdKaryawan").textContent = nama;
+
+      renderApprovalSteps(tingkat);
+      evaluateFormRules();
+    }
+
+    function getFilteredHistory() {
+      const q = searchInput.value.trim().toLowerCase();
+      if (!q) return spHistory;
+      return spHistory.filter(item =>
+        (item.noSurat || "").toLowerCase().includes(q) ||
+        (item.tingkat || "").toLowerCase().includes(q) ||
+        (item.nama || "").toLowerCase().includes(q) ||
+        (item.nik || "").toLowerCase().includes(q) ||
+        (item.jabatan || "").toLowerCase().includes(q) ||
+        (item.departemen || "").toLowerCase().includes(q) ||
+        (item.alasan || "").toLowerCase().includes(q) ||
+        (item.jenisBerhenti || "").toLowerCase().includes(q)
+      );
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderHistoryTable() {
+      const filtered = getFilteredHistory();
+      const pageSize = parseInt(pageSizeSelect.value, 10) || 5;
+      const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+
+      if (currentPage > totalPages) currentPage = totalPages;
+      if (currentPage < 1) currentPage = 1;
+
+      const startIdx = (currentPage - 1) * pageSize;
+      const pageItems = filtered.slice(startIdx, startIdx + pageSize);
+
+      if (pageItems.length === 0) {
+        historyTbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="empty-state">
+              ${spHistory.length === 0 ? t().emptyNoData : t().emptyNoMatch}
+            </td>
+          </tr>
+        `;
+      } else {
+        historyTbody.innerHTML = pageItems.map(item => {
+          const isBerhenti = item.tingkat === STATUS_BERHENTI;
+          const isSp3 = item.tingkat === "SP 3";
+          const alreadyHasBerhenti = isSp3 && Boolean(findExistingBerhentiForSp3(item));
+
+          const badgeClass =
+            isBerhenti ? "badge-keluar" :
+            item.tingkat === "SP 1" ? "badge-sp1" :
+            item.tingkat === "SP 2" ? "badge-sp2" : "badge-sp3";
+
+          const keteranganKolom = isBerhenti
+            ? (item.jenisBerhenti || item.alasan || "-")
+            : (item.alasan || "-");
+
+          const editBtnHtml = `<button type="button" class="btn-primary" style="padding:6px 10px; font-size:0.78rem;" onclick="editRecord('${escapeHtml(item.id)}')">${t().btnEdit}</button>`;
+
+          const berhentiBtnHtml = (isSp3 && !alreadyHasBerhenti)
+            ? `<button type="button" class="btn-berhenti" style="padding:6px 10px; font-size:0.78rem;" onclick="setRecordBerhenti('${escapeHtml(item.id)}')">${t().btnBerhenti}</button>`
+            : "";
+
+          return `
+            <tr>
+              <td><strong>${escapeHtml(item.noSurat)}</strong></td>
+              <td><span class="badge ${badgeClass}">${escapeHtml(item.tingkat)}</span></td>
+              <td>${escapeHtml(item.nama)}<br><small style="color:#6b7280;">NIK: ${escapeHtml(item.nik)}</small></td>
+              <td>${escapeHtml(item.jabatan)}<br><small style="color:#6b7280;">${escapeHtml(item.departemen)}</small></td>
+              <td>${escapeHtml(formatTanggal(item.tanggalTerbit))}</td>
+              <td>${escapeHtml(keteranganKolom)}</td>
+              <td>
+                <div class="action-group">
+                  <button type="button" class="btn-secondary" style="padding:6px 10px; font-size:0.78rem;" onclick="viewRecord('${escapeHtml(item.id)}')">${t().btnLihat}</button>
+                  ${editBtnHtml}
+                  <button type="button" class="btn-pdf" style="padding:6px 10px; font-size:0.78rem;" onclick="printRowPdf('${escapeHtml(item.id)}')">${t().btnRowPdf}</button>
+                  ${berhentiBtnHtml}
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      const showStart = filtered.length === 0 ? 0 : startIdx + 1;
+      const showEnd = startIdx + pageItems.length;
+      paginationSummary.textContent = t().summaryText(showStart, showEnd, filtered.length, spHistory.length);
+      pageIndicator.textContent = t().pageText(currentPage, totalPages);
+      prevPageBtn.disabled = currentPage <= 1;
+      nextPageBtn.disabled = currentPage >= totalPages;
+    }
+
+    function populateFormFromRecord(found, isEditMode) {
+      const isBerhenti = found.tingkat === STATUS_BERHENTI;
+      editRecordIdInput.value = isEditMode ? found.id : "";
+      editRecordStatusInput.value = isEditMode ? found.tingkat : "";
+      noSuratInput.value = found.noSurat;
+      tingkatSelect.value = isBerhenti ? "" : found.tingkat;
+      jenisBerhentiSelect.value = found.jenisBerhenti || (
+        currentLang === "en" ? "Follow-Up to SP 3 Evaluation" : "Tindak Lanjut Evaluasi SP 3"
+      );
+      namaKaryawanInput.value = found.nama;
+      nikKaryawanInput.value = found.nik;
+      jabatanInput.value = found.jabatan;
+      departemenInput.value = found.departemen;
+      tanggalKejadianInput.value = found.tanggalKejadian || "";
+      tanggalTerbitInput.value = found.tanggalTerbit || "";
+      alasanPelanggaranSelect.value = found.alasan || "";
+      kronologiTextarea.value = found.kronologi || "";
+      perbaikanTextarea.value = found.perbaikan || "";
+      serahTerimaTextarea.value = found.serahTerimaTugas || "";
+      pengembalianAsetInput.value = found.pengembalianAset || "";
+      penyelesaianHakInput.value = found.penyelesaianHak || "";
+      namaAtasanInput.value = found.atasan || "";
+      namaHrInput.value = found.hr || "";
+
+      applyFormFieldLockState();
+      syncPreview();
+    }
+
+    window.viewRecord = function(id) {
+      const found = spHistory.find(item => item.id === id);
+      if (!found) return;
+      populateFormFromRecord(found, false);
+      if (found.tingkat === STATUS_BERHENTI) {
+        editRecordStatusInput.value = STATUS_BERHENTI;
+        syncPreview();
+      }
+      showBanner(t().viewedMsg(found.noSurat, found.nama), false);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.editRecord = function(id) {
+      const found = spHistory.find(item => item.id === id);
+      if (!found) return;
+      populateFormFromRecord(found, true);
+      showBanner(t().loadedMsg(found.noSurat, found.nama), false);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.printRowPdf = function(id) {
+      const found = spHistory.find(item => item.id === id);
+      if (!found) return;
+      populateFormFromRecord(found, false);
+      if (found.tingkat === STATUS_BERHENTI) {
+        editRecordStatusInput.value = STATUS_BERHENTI;
+        syncPreview();
+      }
+      setTimeout(() => window.print(), 120);
+    };
+
+    window.setRecordBerhenti = function(id) {
+      const sp3Record = spHistory.find(item => item.id === id);
+      if (!sp3Record || sp3Record.tingkat !== "SP 3") return;
+
+      const existingBerhenti = findExistingBerhentiForSp3(sp3Record);
+      if (existingBerhenti) {
+        renderHistoryTable();
+        showBanner(t().berhentiAlreadyExistsErr(sp3Record.nama || sp3Record.nik, existingBerhenti.noSurat), true);
+        return;
+      }
+
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const tglEfektifBerhenti = tanggalTerbitInput.value || todayIso;
+      const newSuratBerhenti = {
+        id: "BERHENTI-" + Date.now(),
+        refSp3Id: sp3Record.id,
+        noSurat: generateNextLetterNumber(tglEfektifBerhenti, "HRD-EXIT"),
+        tingkat: STATUS_BERHENTI,
+        jenisBerhenti: currentLang === "en" ? "Follow-Up to SP 3 Evaluation" : "Tindak Lanjut Evaluasi SP 3",
+        nama: sp3Record.nama,
+        nik: sp3Record.nik,
+        jabatan: sp3Record.jabatan,
+        departemen: sp3Record.departemen,
+        tanggalKejadian: sp3Record.tanggalKejadian,
+        tanggalTerbit: tglEfektifBerhenti,
+        alasan: sp3Record.alasan,
+        kronologi: currentLang === "en"
+          ? `Employment cessation processed for ${sp3Record.nama} following SP 3 (${sp3Record.noSurat}).`
+          : `Pelaksanaan berhenti bekerja bagi ${sp3Record.nama} sebagai tindak lanjut penerbitan SP 3 (${sp3Record.noSurat}).`,
+        perbaikan: sp3Record.perbaikan || "",
+        serahTerimaTugas: currentLang === "en"
+          ? "Handover of ongoing tasks, work files, and operational access to direct supervisor."
+          : "Serah terima dokumen pekerjaan, progres tugas berjalan, dan akses kerja kepada atasan langsung.",
+        pengembalianAset: currentLang === "en"
+          ? "ID card, company device/equipment, and work uniform."
+          : "Kartu identitas karyawan (ID card), perangkat/inventaris kerja, dan atribut perusahaan.",
+        penyelesaianHak: currentLang === "en"
+          ? "Final salary calculation, employment certificate, BPJS, and tax administration."
+          : "Perhitungan gaji berjalan, penerbitan surat keterangan kerja, BPJS, dan administrasi pajak.",
+        atasan: sp3Record.atasan,
+        hr: sp3Record.hr
+      };
+
+      spHistory.unshift(newSuratBerhenti);
+      saveHistory();
+      currentPage = 1;
+      renderHistoryTable();
+      populateFormFromRecord(newSuratBerhenti, true);
+      showBanner(t().berhentiBaruMsg(newSuratBerhenti.noSurat, sp3Record.noSurat, newSuratBerhenti.nama), false);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    function buildRecordFromForm(existingId, finalTingkat, customNoSurat, baseRecord) {
+      if (baseRecord && finalTingkat === STATUS_BERHENTI) {
+        return {
+          ...baseRecord,
+          id: existingId,
+          noSurat: customNoSurat || baseRecord.noSurat,
+          tingkat: STATUS_BERHENTI,
+          jenisBerhenti: jenisBerhentiSelect.value,
+          tanggalTerbit: tanggalTerbitInput.value || baseRecord.tanggalTerbit,
+          kronologi: kronologiTextarea.value.trim(),
+          serahTerimaTugas: serahTerimaTextarea.value.trim(),
+          pengembalianAset: pengembalianAsetInput.value.trim(),
+          penyelesaianHak: penyelesaianHakInput.value.trim(),
+          atasan: namaAtasanInput.value.trim(),
+          hr: namaHrInput.value.trim()
+        };
+      }
+
+      return {
+        id: existingId || ("SP-" + Date.now()),
+        noSurat: customNoSurat || noSuratInput.value.trim(),
+        tingkat: finalTingkat,
+        jenisBerhenti: "",
+        nama: namaKaryawanInput.value.trim(),
+        nik: nikKaryawanInput.value.trim(),
+        jabatan: jabatanInput.value.trim(),
+        departemen: departemenInput.value.trim(),
+        tanggalKejadian: tanggalKejadianInput.value,
+        tanggalTerbit: tanggalTerbitInput.value,
+        alasan: alasanPelanggaranSelect.value,
+        kronologi: kronologiTextarea.value.trim(),
+        perbaikan: perbaikanTextarea.value.trim(),
+        serahTerimaTugas: "",
+        pengembalianAset: "",
+        penyelesaianHak: "",
+        atasan: namaAtasanInput.value.trim(),
+        hr: namaHrInput.value.trim()
+      };
+    }
+
+    function clearFormInputs(keepBanner) {
+      editRecordIdInput.value = "";
+      editRecordStatusInput.value = "";
+      applyFormFieldLockState();
+      form.reset();
+      noSuratInput.value = generateNextLetterNumber();
+      if (!keepBanner) {
+        statusBanner.style.display = "none";
+        statusBanner.classList.remove("error");
+      }
+      syncPreview();
+    }
+
+    form.addEventListener("input", syncPreview);
+    form.addEventListener("change", function(e) {
+      if (e.target === tanggalTerbitInput && !editRecordIdInput.value) {
+        noSuratInput.value = generateNextLetterNumber();
+      }
+      syncPreview();
+    });
+
+    form.addEventListener("submit", function(e) {
+      e.preventDefault();
+      const existingId = editRecordIdInput.value.trim() || null;
+      const existingRecord = existingId ? spHistory.find(item => item.id === existingId) : null;
+      const editingBerhenti = Boolean(existingId && existingRecord && existingRecord.tingkat === STATUS_BERHENTI);
+
+      if (editingBerhenti) {
+        const updatedBerhenti = buildRecordFromForm(
+          existingId,
+          STATUS_BERHENTI,
+          existingRecord.noSurat,
+          existingRecord
+        );
+        const idx = spHistory.findIndex(item => item.id === existingId);
+        if (idx !== -1) {
+          spHistory[idx] = updatedBerhenti;
+        }
+        saveHistory();
+        renderHistoryTable();
+        clearFormInputs(true);
+        showBanner(t().updatedMsg(updatedBerhenti.tingkat, updatedBerhenti.noSurat, updatedBerhenti.nama), false);
+        return;
+      }
+
+      const requestedTingkat = tingkatSelect.value;
+      const nama = namaKaryawanInput.value.trim();
+      const nik = nikKaryawanInput.value.trim();
+      const tglTerbit = tanggalTerbitInput.value;
+
+      if (hasSp3Record(nik, nama, existingId)) {
+        evaluateFormRules();
+        showBanner(t().sp3BlockedErr(nama || nik), true);
+        return;
+      }
+
+      if (hasSameDateSpRecord(nik, nama, tglTerbit, existingId)) {
+        evaluateFormRules();
+        showBanner(t().duplicateDateErr(nama || nik, formatTanggal(tglTerbit)), true);
+        return;
+      }
+
+      let finalTingkat = requestedTingkat;
+      let wasEscalated = false;
+
+      if (!existingId && SP_LEVELS.includes(requestedTingkat)) {
+        if (hasSameLevelDifferentDate(nik, nama, requestedTingkat, tglTerbit, existingId)) {
+          const nextLevel = getNextSpLevel(requestedTingkat);
+          if (nextLevel !== requestedTingkat) {
+            finalTingkat = nextLevel;
+            wasEscalated = true;
+          }
+        }
+      }
+
+      const assignedNoSurat = existingId ? noSuratInput.value.trim() : generateNextLetterNumber(tglTerbit);
+      const record = buildRecordFromForm(existingId, finalTingkat, assignedNoSurat, existingRecord);
+
+      if (existingId) {
+        const idx = spHistory.findIndex(item => item.id === existingId);
+        if (idx !== -1) {
+          spHistory[idx] = record;
+        } else {
+          spHistory.unshift(record);
+        }
+        saveHistory();
+        renderHistoryTable();
+        clearFormInputs(true);
+        showBanner(t().updatedMsg(record.tingkat, record.noSurat, record.nama), false);
+      } else {
+        spHistory.unshift(record);
+        saveHistory();
+        currentPage = 1;
+        renderHistoryTable();
+        clearFormInputs(true);
+
+        if (wasEscalated) {
+          showBanner(
+            t().escalatedMsg(requestedTingkat, finalTingkat, record.noSurat, record.nama, formatTanggal(tglTerbit)),
+            false
+          );
+        } else {
+          showBanner(t().savedMsg(record.tingkat, record.noSurat, record.nama), false);
+        }
+      }
+    });
+
+    resetFormBtn.addEventListener("click", function() {
+      clearFormInputs(false);
+    });
+
+    clearStorageBtn.addEventListener("click", function() {
+      if (!confirm(t().confirmClear)) return;
+      localStorage.removeItem(STORAGE_KEY);
+      spHistory = [];
+      currentPage = 1;
+      clearFormInputs(true);
+      renderHistoryTable();
+      showBanner(t().clearedMsg, false);
+    });
+
+    searchInput.addEventListener("input", function() {
+      currentPage = 1;
+      renderHistoryTable();
+    });
+
+    pageSizeSelect.addEventListener("change", function() {
+      currentPage = 1;
+      renderHistoryTable();
+    });
+
+    prevPageBtn.addEventListener("click", function() {
+      if (currentPage > 1) {
+        currentPage--;
+        renderHistoryTable();
+      }
+    });
+
+    nextPageBtn.addEventListener("click", function() {
+      const totalPages = Math.max(1, Math.ceil(getFilteredHistory().length / (parseInt(pageSizeSelect.value, 10) || 5)));
+      if (currentPage < totalPages) {
+        currentPage++;
+        renderHistoryTable();
+      }
+    });
+
+    downloadExcelBtn.addEventListener("click", function() {
+      const rows = getFilteredHistory();
+      if (rows.length === 0) {
+        alert(t().noExcelData);
+        return;
+      }
+
+      const headers = [
+        "Nomor Surat", "Tingkat / Status", "Jenis Berhenti", "Nama Karyawan", "NIK",
+        "Jabatan", "Departemen", "Tanggal Kejadian", "Tanggal Terbit / Efektif",
+        "Alasan Pelanggaran", "Kronologi / Uraian", "Rencana Perbaikan",
+        "Serah Terima Tugas", "Pengembalian Aset", "Penyelesaian Hak",
+        "Atasan Langsung", "Pejabat HR"
+      ];
+
+      const tableRowsHtml = rows.map(r => `
+        <tr>
+          <td>${escapeHtml(r.noSurat)}</td>
+          <td>${escapeHtml(r.tingkat)}</td>
+          <td>${escapeHtml(r.jenisBerhenti || "-")}</td>
+          <td>${escapeHtml(r.nama)}</td>
+          <td>${escapeHtml(r.nik)}</td>
+          <td>${escapeHtml(r.jabatan)}</td>
+          <td>${escapeHtml(r.departemen)}</td>
+          <td>${escapeHtml(r.tanggalKejadian || "-")}</td>
+          <td>${escapeHtml(r.tanggalTerbit || "-")}</td>
+          <td>${escapeHtml(r.alasan || "-")}</td>
+          <td>${escapeHtml(r.kronologi || "-")}</td>
+          <td>${escapeHtml(r.perbaikan || "-")}</td>
+          <td>${escapeHtml(r.serahTerimaTugas || "-")}</td>
+          <td>${escapeHtml(r.pengembalianAset || "-")}</td>
+          <td>${escapeHtml(r.penyelesaianHak || "-")}</td>
+          <td>${escapeHtml(r.atasan || "-")}</td>
+          <td>${escapeHtml(r.hr || "-")}</td>
+        </tr>
+      `).join("");
+
+      const excelContent = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:x="urn:schemas-microsoft-com:office:excel"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+          <meta charset="UTF-8" />
+        </head>
+        <body>
+          <table border="1">
+            <thead>
+              <tr>${headers.map(h => `<th>${escapeHtml(h)}</th>`).join("")}</tr>
+            </thead>
+            <tbody>${tableRowsHtml}</tbody>
+          </table>
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob([excelContent], { type: "application/vnd.ms-excel;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const today = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `histori-sp-karyawan-${today}.xls`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    loadHistory();
+    applyTranslations();
+    applyFormFieldLockState();
+    noSuratInput.value = generateNextLetterNumber();
+    syncPreview();
+    renderHistoryTable();
+  </script>
+</body>
+</html>
