@@ -3,794 +3,117 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KPI Tracker — Kantoran & Usaha</title>
+  <title data-i18n="pageTitle">KPI Tracker — Kantoran & Usaha</title>
   <style>
     :root {
-      --bg: #f4f6f9;
-      --card: #ffffff;
-      --text: #1e293b;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --office: #0f766e;
-      --office-bg: #f0fdfa;
-      --business: #b45309;
-      --business-bg: #fffbeb;
-      --danger: #dc2626;
-      --danger-bg: #fef2f2;
-      --success: #16a34a;
-      --success-bg: #f0fdf4;
-      --indigo: #4f46e5;
-      --indigo-bg: #eef2ff;
-      --radius: 12px;
-      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      padding: 12px;
-    }
-
-    @media (min-width: 640px) {
-      body {
-        padding: 20px;
-      }
-    }
-
-    .container {
-      max-width: 1080px;
-      margin: 0 auto;
-    }
-
-    header {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      margin-bottom: 18px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px 16px;
-      box-shadow: var(--shadow);
-    }
-
-    @media (min-width: 720px) {
-      header {
-        flex-direction: row;
-        justify-content: space-between;
-        align-items: center;
-      }
-    }
-
-    header h1 {
-      font-size: 1.3rem;
-      font-weight: 700;
-    }
-
-    header p {
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    .header-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .btn-link,
-    button {
-      font-family: inherit;
-      font-size: 0.85rem;
-      font-weight: 600;
-      border: none;
-      border-radius: 8px;
-      padding: 8px 13px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      min-height: 38px;
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-    }
-
-    .btn-primary:hover {
-      background: var(--primary-hover);
-    }
-
-    .btn-success {
-      background: var(--success);
-      color: #fff;
-    }
-
-    .btn-success:hover {
-      filter: brightness(0.95);
-    }
-
-    .btn-indigo {
-      background: var(--indigo-bg);
-      color: var(--indigo);
-      border: 1px solid #c7d2fe;
-    }
-
-    .btn-indigo:hover {
-      background: #e0e7ff;
-    }
-
-    .btn-outline {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .btn-outline:hover {
-      background: #f8fafc;
-    }
-
-    .btn-danger {
-      background: var(--danger-bg);
-      color: var(--danger);
-      border: 1px solid #fecaca;
-    }
-
-    .btn-danger:hover {
-      background: #fee2e2;
-    }
-
-    .btn-sm {
-      padding: 6px 10px;
-      font-size: 0.78rem;
-      min-height: 32px;
-    }
-
-    .info-banner {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-
-    @media (min-width: 680px) {
-      .info-banner {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 14px;
-      }
-    }
-
-    .info-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 15px;
-      box-shadow: var(--shadow);
-    }
-
-    .info-card.office {
-      border-top: 4px solid var(--office);
-    }
-
-    .info-card.business {
-      border-top: 4px solid var(--business);
-    }
-
-    .badge {
-      display: inline-block;
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 999px;
-      margin-bottom: 6px;
-    }
-
-    .badge-office {
-      background: var(--office-bg);
-      color: var(--office);
-    }
-
-    .badge-business {
-      background: var(--business-bg);
-      color: var(--business);
-    }
-
-    .info-card h2 {
-      font-size: 1.02rem;
-      margin-bottom: 5px;
-    }
-
-    .info-card p {
-      font-size: 0.84rem;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-
-    .info-card ul {
-      font-size: 0.82rem;
-      padding-left: 18px;
-      color: var(--text);
-    }
-
-    .tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    .tab-btn {
-      background: var(--card);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 12px;
-      border-radius: var(--radius);
-      font-size: 0.92rem;
-      min-height: 46px;
-    }
-
-    .tab-btn.active[data-cat="kantoran"] {
-      background: var(--office-bg);
-      color: var(--office);
-      border-color: var(--office);
-    }
-
-    .tab-btn.active[data-cat="usaha"] {
-      background: var(--business-bg);
-      color: var(--business);
-      border-color: var(--business);
-    }
-
-    .count-pill {
-      background: rgba(0, 0, 0, 0.08);
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-    }
-
-    .grid-main {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 16px;
-    }
-
-    @media (min-width: 880px) {
-      .grid-main {
-        grid-template-columns: 365px 1fr;
-        align-items: start;
-      }
-    }
-
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      box-shadow: var(--shadow);
-      margin-bottom: 16px;
-    }
-
-    .panel:last-child {
-      margin-bottom: 0;
-    }
-
-    .panel h3 {
-      font-size: 1rem;
-      margin-bottom: 12px;
-    }
-
-    .form-group {
-      margin-bottom: 11px;
-    }
-
-    label {
-      display: block;
-      font-size: 0.82rem;
-      font-weight: 600;
-      margin-bottom: 4px;
-      color: var(--text);
-    }
-
-    input,
-    select,
-    textarea {
-      width: 100%;
-      padding: 9px 11px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-family: inherit;
-      font-size: 0.88rem;
-      background: #fff;
-      color: var(--text);
-    }
-
-    input:focus,
-    select:focus,
-    textarea:focus {
-      outline: 2px solid rgba(37, 99, 235, 0.22);
-      border-color: var(--primary);
-    }
-
-    .form-error {
-      display: none;
-      margin-bottom: 10px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      background: var(--danger-bg);
-      border: 1px solid #fecaca;
-      color: var(--danger);
-      font-size: 0.8rem;
-      font-weight: 600;
-    }
-
-    .form-error.show {
-      display: block;
-    }
-
-    .row-2 {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-    }
-
-    @media (min-width: 480px) {
-      .row-2 {
-        grid-template-columns: 1fr 1fr;
-      }
-    }
-
-    .summary-bar {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .stat-box {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 8px;
-      text-align: center;
-    }
-
-    .stat-box .label {
-      font-size: 0.73rem;
-      color: var(--muted);
-    }
-
-    .stat-box .val {
-      font-size: 1.05rem;
-      font-weight: 700;
-      margin-top: 2px;
-    }
-
-    .toolbar {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    @media (min-width: 640px) {
-      .toolbar {
-        flex-direction: row;
-        justify-content: space-between;
-        align-items: center;
-      }
-    }
-
-    .filter-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr auto;
-      gap: 8px;
-      margin-bottom: 14px;
-      align-items: center;
-    }
-
-    @media (max-width: 560px) {
-      .filter-row {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .filter-row select {
-      padding: 7px 10px;
-      min-height: 36px;
-      font-size: 0.82rem;
-    }
-
-    .kpi-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .kpi-item {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      background: #fff;
-    }
-
-    .kpi-top {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 4px;
-    }
-
-    .kpi-title {
-      font-weight: 700;
-      font-size: 0.95rem;
-    }
-
-    .role-tag {
-      display: inline-block;
-      font-size: 0.74rem;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 6px;
-      background: #f1f5f9;
-      color: #334155;
-      margin-left: 6px;
-    }
-
-    .status-pill {
-      display: inline-block;
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      margin-left: 6px;
-    }
-
-    .status-pill.done {
-      background: var(--success-bg);
-      color: var(--success);
-    }
-
-    .status-pill.progress {
-      background: #eff6ff;
-      color: var(--primary);
-    }
-
-    .kpi-meta {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
-
-    .progress-wrap {
-      background: #e2e8f0;
-      height: 8px;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 6px;
-    }
-
-    .progress-bar {
-      height: 100%;
-      background: var(--primary);
-      transition: width 0.25s ease;
-    }
-
-    .progress-bar.good {
-      background: var(--success);
-    }
-
-    .kpi-footer {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.82rem;
-    }
-
-    .pagination {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-
-    .page-buttons {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-
-    .history-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 380px;
-      overflow-y: auto;
-    }
-
-    .history-item {
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 0.82rem;
-    }
-
-    .history-head {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-weight: 600;
-      margin-bottom: 4px;
-    }
-
-    .history-note {
-      color: var(--muted);
-      font-size: 0.79rem;
-      margin-top: 3px;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 28px 14px;
-      color: var(--muted);
-      border: 1px dashed var(--border);
-      border-radius: 10px;
-      font-size: 0.86rem;
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.5);
-      backdrop-filter: blur(2px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-      z-index: 60;
-      overflow-y: auto;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-card {
-      background: var(--card);
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      width: 100%;
-      max-width: 460px;
-      padding: 18px;
-      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.22);
-      animation: popIn 0.16s ease-out;
-      max-height: 92vh;
-      overflow-y: auto;
-    }
-
-    .modal-card.cert-modal {
-      max-width: 720px;
-    }
-
-    @keyframes popIn {
-      from { opacity: 0; transform: translateY(6px) scale(0.98); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-
-    .modal-header h3 {
-      font-size: 1rem;
-      margin: 0;
-    }
-
-    /* Sertifikat Preview + Tanda Tangan */
-    .certificate-box {
-      border: 3px double #1e293b;
-      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-      border-radius: 10px;
-      padding: 22px 20px;
-      text-align: center;
-      margin-bottom: 14px;
-    }
-
-    .cert-code {
-      display: inline-block;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.82rem;
-      font-weight: 700;
-      background: var(--indigo-bg);
-      color: var(--indigo);
-      padding: 4px 12px;
-      border-radius: 999px;
-      margin-bottom: 10px;
-    }
-
-    .cert-title {
-      font-size: 1.32rem;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      color: #0f172a;
-      margin-bottom: 4px;
-    }
-
-    .cert-subtitle {
-      font-size: 0.84rem;
-      color: var(--muted);
-      margin-bottom: 14px;
-    }
-
-    .cert-recipient {
-      font-size: 1.22rem;
-      font-weight: 700;
-      color: var(--primary);
-      border-bottom: 1px solid var(--border);
-      display: inline-block;
-      padding: 2px 18px 6px;
-      margin-bottom: 10px;
-    }
-
-    .cert-details {
-      font-size: 0.86rem;
-      color: var(--text);
-      max-width: 540px;
-      margin: 0 auto 14px;
-    }
-
-    .cert-meta-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      background: #f1f5f9;
-      border-radius: 8px;
-      padding: 10px;
-      font-size: 0.8rem;
-      margin-bottom: 16px;
-    }
-
-    .sign-inputs {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-      text-align: left;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
-      margin-bottom: 14px;
-    }
-
-    @media (min-width: 560px) {
-      .sign-inputs {
-        grid-template-columns: 1fr 1fr;
-      }
-    }
-
-    .signatures-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-      margin-top: 16px;
-      padding-top: 10px;
-    }
-
-    .sign-box {
-      text-align: center;
-      font-size: 0.82rem;
-    }
-
-    .sign-line {
-      margin-top: 44px;
-      border-top: 1px solid #334155;
-      padding-top: 6px;
-      font-weight: 700;
-      color: #0f172a;
-    }
-
-    .sign-role {
-      font-size: 0.74rem;
-      color: var(--muted);
-    }
-
-    /* Toast Notification */
-    .toast-container {
-      position: fixed;
-      top: 16px;
-      right: 16px;
-      z-index: 90;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-width: 360px;
-    }
-
-    .toast {
-      background: #0f172a;
-      color: #fff;
-      padding: 12px 14px;
-      border-radius: 10px;
-      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      font-size: 0.84rem;
-      border-left: 4px solid var(--primary);
-      animation: slideIn 0.2s ease-out;
-    }
-
+      --bg: #f4f6f9; --card: #ffffff; --text: #1e293b; --muted: #64748b; --border: #e2e8f0;
+      --primary: #2563eb; --primary-hover: #1d4ed8; --office: #0f766e; --office-bg: #f0fdfa;
+      --business: #b45309; --business-bg: #fffbeb; --danger: #dc2626; --danger-bg: #fef2f2;
+      --success: #16a34a; --success-bg: #f0fdf4; --indigo: #4f46e5; --indigo-bg: #eef2ff;
+      --radius: 12px; --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; padding: 12px; }
+    @media (min-width: 640px) { body { padding: 20px; } }
+    .container { max-width: 1080px; margin: 0 auto; }
+    header { display: flex; flex-direction: column; gap: 12px; margin-bottom: 18px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); }
+    @media (min-width: 720px) { header { flex-direction: row; justify-content: space-between; align-items: center; } }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn-link, button { font-family: inherit; font-size: 0.85rem; font-weight: 600; border: none; border-radius: 8px; padding: 8px 13px; cursor: pointer; transition: all 0.15s ease; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-indigo { background: var(--indigo-bg); color: var(--indigo); border: 1px solid #c7d2fe; }
+    .btn-outline { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid #fecaca; }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; min-height: 32px; }
+    .info-banner { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 18px; }
+    @media (min-width: 680px) { .info-banner { grid-template-columns: repeat(2, 1fr); gap: 14px; } }
+    .info-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px; box-shadow: var(--shadow); }
+    .info-card.office { border-top: 4px solid var(--office); }
+    .info-card.business { border-top: 4px solid var(--business); }
+    .badge { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; margin-bottom: 6px; }
+    .badge-office { background: var(--office-bg); color: var(--office); }
+    .badge-business { background: var(--business-bg); color: var(--business); }
+    .info-card h2 { font-size: 1.02rem; margin-bottom: 5px; }
+    .info-card p { font-size: 0.84rem; color: var(--muted); margin-bottom: 6px; }
+    .info-card ul { font-size: 0.82rem; padding-left: 18px; color: var(--text); }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    .tab-btn { background: var(--card); color: var(--muted); border: 1px solid var(--border); padding: 12px; border-radius: var(--radius); font-size: 0.92rem; min-height: 46px; }
+    .tab-btn.active[data-cat="kantoran"] { background: var(--office-bg); color: var(--office); border-color: var(--office); }
+    .tab-btn.active[data-cat="usaha"] { background: var(--business-bg); color: var(--business); border-color: var(--business); }
+    .count-pill { background: rgba(0, 0, 0, 0.08); padding: 2px 8px; border-radius: 999px; font-size: 0.76rem; }
+    .grid-main { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 880px) { .grid-main { grid-template-columns: 365px 1fr; align-items: start; } }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); margin-bottom: 16px; }
+    .panel:last-child { margin-bottom: 0; }
+    .panel h3 { font-size: 1rem; margin-bottom: 12px; }
+    .form-group { margin-bottom: 11px; }
+    label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; color: var(--text); }
+    input, select, textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; font-family: inherit; font-size: 0.88rem; background: #fff; color: var(--text); }
+    .form-error { display: none; margin-bottom: 10px; padding: 8px 10px; border-radius: 8px; background: var(--danger-bg); border: 1px solid #fecaca; color: var(--danger); font-size: 0.8rem; font-weight: 600; }
+    .form-error.show { display: block; }
+    .row-2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 480px) { .row-2 { grid-template-columns: 1fr 1fr; } }
+    .summary-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .stat-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px 8px; text-align: center; }
+    .stat-box .label { font-size: 0.73rem; color: var(--muted); }
+    .stat-box .val { font-size: 1.05rem; font-weight: 700; margin-top: 2px; }
+    .toolbar { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+    @media (min-width: 640px) { .toolbar { flex-direction: row; justify-content: space-between; align-items: center; } }
+    .per-page-wrap { display: flex; align-items: center; gap: 6px; }
+    .per-page-wrap select { width: auto; min-height: 36px; padding: 6px 10px; }
+    .filter-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; margin-bottom: 14px; align-items: center; }
+    @media (max-width: 560px) { .filter-row { grid-template-columns: 1fr; } }
+    .kpi-list, .history-list { display: flex; flex-direction: column; gap: 10px; }
+    .history-list { max-height: 380px; overflow-y: auto; }
+    .kpi-item { border: 1px solid var(--border); border-radius: 10px; padding: 12px; background: #fff; }
+    .kpi-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 4px; }
+    .kpi-title { font-weight: 700; font-size: 0.95rem; }
+    .role-tag { display: inline-block; font-size: 0.74rem; font-weight: 600; padding: 2px 8px; border-radius: 6px; background: #f1f5f9; color: #334155; margin-left: 6px; }
+    .status-pill { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-left: 6px; }
+    .status-pill.done { background: var(--success-bg); color: var(--success); }
+    .status-pill.progress { background: #eff6ff; color: var(--primary); }
+    .kpi-meta { font-size: 0.8rem; color: var(--muted); margin-bottom: 8px; }
+    .progress-wrap { background: #e2e8f0; height: 8px; border-radius: 999px; overflow: hidden; margin-bottom: 6px; }
+    .progress-bar { height: 100%; background: var(--primary); transition: width 0.25s ease; }
+    .progress-bar.good { background: var(--success); }
+    .kpi-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.82rem; }
+    .pagination { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 0.82rem; color: var(--muted); }
+    .page-buttons { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .history-item { border: 1px solid var(--border); background: #f8fafc; border-radius: 8px; padding: 10px 12px; font-size: 0.82rem; }
+    .history-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; font-weight: 600; margin-bottom: 4px; }
+    .history-note { color: var(--muted); font-size: 0.79rem; margin-top: 3px; }
+    .empty-state { text-align: center; padding: 28px 14px; color: var(--muted); border: 1px dashed var(--border); border-radius: 10px; font-size: 0.86rem; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 60; overflow-y: auto; }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { background: var(--card); border-radius: var(--radius); border: 1px solid var(--border); width: 100%; max-width: 460px; padding: 18px; max-height: 92vh; overflow-y: auto; }
+    .modal-card.cert-modal { max-width: 720px; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .certificate-box { border: 3px double #1e293b; background: #fff; border-radius: 10px; padding: 22px 20px; text-align: center; margin-bottom: 14px; }
+    .cert-code { display: inline-block; font-family: ui-monospace, monospace; font-size: 0.82rem; font-weight: 700; background: var(--indigo-bg); color: var(--indigo); padding: 4px 12px; border-radius: 999px; margin-bottom: 10px; }
+    .cert-title { font-size: 1.32rem; font-weight: 800; color: #0f172a; margin-bottom: 4px; }
+    .cert-subtitle { font-size: 0.84rem; color: var(--muted); margin-bottom: 14px; }
+    .cert-recipient { font-size: 1.22rem; font-weight: 700; color: var(--primary); border-bottom: 1px solid var(--border); display: inline-block; padding: 2px 18px 6px; margin-bottom: 10px; }
+    .cert-details { font-size: 0.86rem; color: var(--text); max-width: 540px; margin: 0 auto 14px; }
+    .cert-meta-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: #f1f5f9; border-radius: 8px; padding: 10px; font-size: 0.8rem; margin-bottom: 16px; }
+    .sign-inputs { display: grid; grid-template-columns: 1fr; gap: 10px; text-align: left; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-bottom: 14px; }
+    @media (min-width: 560px) { .sign-inputs { grid-template-columns: 1fr 1fr; } }
+    .signatures-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; padding-top: 10px; }
+    .sign-box { text-align: center; font-size: 0.82rem; }
+    .sign-line { margin-top: 44px; border-top: 1px solid #334155; padding-top: 6px; font-weight: 700; color: #0f172a; }
+    .sign-role { font-size: 0.74rem; color: var(--muted); }
+    .toast-container { position: fixed; top: 16px; right: 16px; z-index: 90; display: flex; flex-direction: column; gap: 8px; max-width: 360px; }
+    .toast { background: #0f172a; color: #fff; padding: 12px 14px; border-radius: 10px; font-size: 0.84rem; border-left: 4px solid var(--primary); }
     .toast.success { border-left-color: var(--success); }
     .toast.danger { border-left-color: var(--danger); }
     .toast.info { border-left-color: var(--indigo); }
-
-    @keyframes slideIn {
-      from { opacity: 0; transform: translateX(16px); }
-      to { opacity: 1; transform: translateX(0); }
-    }
-
     @media print {
-      body {
-        background: #fff !important;
-        padding: 0 !important;
-      }
-      body > :not(#certModal) {
-        display: none !important;
-      }
-      #certModal {
-        position: static !important;
-        display: block !important;
-        background: none !important;
-        padding: 0 !important;
-      }
-      .modal-card.cert-modal {
-        box-shadow: none !important;
-        border: none !important;
-        max-width: 100% !important;
-        padding: 0 !important;
-        max-height: none !important;
-      }
-      .modal-header,
-      .sign-inputs,
-      .cert-actions {
-        display: none !important;
-      }
-      .certificate-box {
-        border: 4px double #0f172a !important;
-        margin: 0 !important;
-        padding: 32px 24px !important;
-      }
+      body { background: #fff !important; padding: 0 !important; }
+      body > :not(#certModal) { display: none !important; }
+      #certModal { position: static !important; display: block !important; background: none !important; padding: 0 !important; }
+      .modal-card.cert-modal { box-shadow: none !important; border: none !important; max-width: 100% !important; padding: 0 !important; max-height: none !important; }
+      .modal-header, .sign-inputs, .cert-actions { display: none !important; }
+      .certificate-box { border: 4px double #0f172a !important; margin: 0 !important; padding: 32px 24px !important; }
     }
   </style>
 </head>
@@ -799,171 +122,137 @@
 
   <div class="container">
     <header>
-       <a href="index.html" class="btn-link" a href = "index.html">Home </a>
+      <a href="index.html" class="btn-link" data-i18n="navHome">Home</a>
       <div class="header-actions">
-        <button type="button" class="btn-success btn-sm" id="btnExportCsv">CSV </button>
-        <button type="button" class="btn-primary btn-sm" id="btnExportExcel">Excel </button>
-        <button type="button" class="btn-danger btn-sm" id="btnClearStorage">Clear Storage</button>
+        <select id="langSelect" aria-label="Language" style="width: auto; min-height: 32px; padding: 4px 8px; font-size: 0.78rem;" onchange="setLanguage(this.value)">
+          <option value="id">ID — Indonesia</option>
+          <option value="en">EN — English</option>
+          <option value="zh">ZH — 中文</option>
+        </select>
+        <button type="button" class="btn-success btn-sm" id="btnExportCsv">CSV</button>
+        <button type="button" class="btn-primary btn-sm" id="btnExportExcel">Excel</button>
+        <button type="button" class="btn-danger btn-sm" id="btnClearStorage" data-i18n="btnClearStorage">Clear Storage</button>
       </div>
     </header>
 
-    <section class="info-banner" aria-label="Informasi Kategori">
+    <section class="info-banner">
       <div class="info-card office">
-        <span class="badge badge-office">KATEGORI 1</span>
-        <h2>Kantoran</h2>
-        <p>Fokus pada produktivitas staf/tim, ketepatan waktu tugas, SLA, dan kepatuhan SOP.</p>
-        <ul>
-          <li>Contoh Jabatan: Staf Admin, Supervisor, HR, Finance, Project Lead.</li>
-        </ul>
+        <span class="badge badge-office" data-i18n="badgeCat1">KATEGORI 1</span>
+        <h2 data-i18n="catOffice">Kantoran</h2>
+        <p data-i18n="officeDesc">Fokus pada produktivitas staf/tim, ketepatan waktu tugas, SLA, dan kepatuhan SOP.</p>
+        <ul><li data-i18n="officeRolesHint">Contoh Jabatan: Staf Admin, Supervisor, HR, Finance, Project Lead.</li></ul>
       </div>
 
       <div class="info-card business">
-        <span class="badge badge-business">KATEGORI 2</span>
-        <h2>Usaha</h2>
-        <p>Fokus pada omzet, transaksi, margin/stok, layanan pelanggan, dan pertumbuhan usaha.</p>
-        <ul>
-          <li>Contoh Jabatan: Owner, Kasir, Barista/Operasional, Sales/Marketing, Kurir.</li>
-        </ul>
+        <span class="badge badge-business" data-i18n="badgeCat2">KATEGORI 2</span>
+        <h2 data-i18n="catBusiness">Usaha</h2>
+        <p data-i18n="businessDesc">Fokus pada omzet, transaksi, margin/stok, layanan pelanggan, dan pertumbuhan usaha.</p>
+        <ul><li data-i18n="businessRolesHint">Contoh Jabatan: Owner, Kasir, Barista/Operasional, Sales/Marketing, Kurir.</li></ul>
       </div>
     </section>
 
     <div class="tabs" role="tablist">
-      <button type="button" class="tab-btn active" data-cat="kantoran" role="tab" aria-selected="true">
-        Kantoran <span class="count-pill" id="countKantoran">0</span>
+      <button type="button" class="tab-btn active" data-cat="kantoran" role="tab">
+        <span data-i18n="catOffice">Kantoran</span> <span class="count-pill" id="countKantoran">0</span>
       </button>
-      <button type="button" class="tab-btn" data-cat="usaha" role="tab" aria-selected="false">
-        Usaha <span class="count-pill" id="countUsaha">0</span>
+      <button type="button" class="tab-btn" data-cat="usaha" role="tab">
+        <span data-i18n="catBusiness">Usaha</span> <span class="count-pill" id="countUsaha">0</span>
       </button>
     </div>
 
     <div class="grid-main">
-      <!-- Form Tambah KPI -->
       <form class="panel" id="kpiForm" novalidate>
-        <h3 id="formTitle">Tambah KPI — Kantoran</h3>
-
+        <h3 id="formTitle"></h3>
         <div class="form-error" id="formError" role="alert"></div>
 
         <div class="form-group">
-          <label for="kpiName">Nama Indikator KPI</label>
-          <input type="text" id="kpiName" placeholder="Contoh: Ketepatan Laporan Bulanan" required />
+          <label for="kpiName" data-i18n="lblKpiName">Nama Indikator KPI</label>
+          <input type="text" id="kpiName" data-i18n-placeholder="phKpiName" required />
         </div>
 
         <div class="row-2">
           <div class="form-group">
-            <label for="kpiOwner">Nama / PIC (Yang Dinilai)</label>
-            <input type="text" id="kpiOwner" placeholder="Contoh: Budi" required />
+            <label for="kpiOwner" data-i18n="lblOwner">Nama / PIC (Yang Dinilai)</label>
+            <input type="text" id="kpiOwner" data-i18n-placeholder="phOwner" required />
           </div>
           <div class="form-group">
-            <label for="kpiRole">Jabatan (<span id="roleCategoryLabel">Kantoran</span>)</label>
+            <label for="kpiRole"><span data-i18n="lblRole">Jabatan</span> (<span id="roleCategoryLabel"></span>)</label>
             <select id="kpiRole" required></select>
           </div>
         </div>
 
         <div class="row-2">
           <div class="form-group">
-            <label for="kpiTarget">Target</label>
+            <label for="kpiTarget" data-i18n="lblTarget">Target</label>
             <input type="number" id="kpiTarget" step="any" min="0.01" placeholder="100" required />
           </div>
           <div class="form-group">
-            <label for="kpiActual">Realisasi Awal</label>
+            <label for="kpiActual" data-i18n="lblInitialActual">Realisasi Awal</label>
             <input type="number" id="kpiActual" step="any" min="0" placeholder="0" required />
           </div>
         </div>
 
         <div class="row-2">
           <div class="form-group">
-            <label for="kpiUnit">Satuan</label>
-            <input type="text" id="kpiUnit" placeholder="%, Rp, unit, transaksi" required />
+            <label for="kpiUnit" data-i18n="lblUnit">Satuan</label>
+            <input type="text" id="kpiUnit" data-i18n-placeholder="phUnit" required />
           </div>
           <div class="form-group">
-            <label for="kpiPeriod">Periode</label>
-            <select id="kpiPeriod">
-              <option value="Harian">Harian</option>
-              <option value="Mingguan">Mingguan</option>
-              <option value="Bulanan" selected>Bulanan</option>
-              <option value="Triwulan">Triwulan</option>
-            </select>
+            <label for="kpiPeriod" data-i18n="lblPeriod">Periode</label>
+            <select id="kpiPeriod"></select>
           </div>
         </div>
 
         <div class="form-group">
-          <label for="kpiNote">Catatan Awal (Opsional)</label>
-          <input type="text" id="kpiNote" placeholder="Catatan penilaian awal..." />
+          <label for="kpiNote" data-i18n="lblInitialNote">Catatan Awal (Opsional)</label>
+          <input type="text" id="kpiNote" data-i18n-placeholder="phInitialNote" />
         </div>
 
-        <button type="submit" class="btn-primary" style="width: 100%;">Simpan KPI</button>
+        <button type="submit" class="btn-primary" style="width: 100%;" data-i18n="btnSaveKpi">Simpan KPI</button>
       </form>
 
-      <!-- Kolom Kanan -->
       <div>
         <div class="panel">
           <div class="summary-bar">
-            <div class="stat-box">
-              <div class="label">Total KPI</div>
-              <div class="val" id="statTotal">0</div>
-            </div>
-            <div class="stat-box">
-              <div class="label">Rata-rata Capaian</div>
-              <div class="val" id="statAvg">0%</div>
-            </div>
-            <div class="stat-box">
-              <div class="label">Tercapai (&ge;100%)</div>
-              <div class="val" id="statAchieved">0</div>
-            </div>
+            <div class="stat-box"><div class="label" data-i18n="statTotal">Total KPI</div><div class="val" id="statTotal">0</div></div>
+            <div class="stat-box"><div class="label" data-i18n="statAvg">Rata-rata Capaian</div><div class="val" id="statAvg">0%</div></div>
+            <div class="stat-box"><div class="label" data-i18n="statAchieved">Tercapai (&ge;100%)</div><div class="val" id="statAchieved">0</div></div>
           </div>
 
           <div class="toolbar">
-            <div class="search-wrap">
-              <input
-                type="search"
-                id="searchInput"
-                placeholder="Cari indikator KPI, nama PIC, jabatan, atau periode..."
-                aria-label="Cari KPI"
-              />
+            <div class="search-wrap" style="flex: 1;">
+              <input type="search" id="searchInput" data-i18n-placeholder="phSearch" />
             </div>
             <div class="per-page-wrap">
-              <label for="perPageSelect" style="margin: 0; font-weight: 500;">Tampil:</label>
+              <label for="perPageSelect" style="margin: 0; font-weight: 500;" data-i18n="lblShow">Tampil:</label>
               <select id="perPageSelect">
-                <option value="5" selected>5 / hal</option>
-                <option value="10">10 / hal</option>
-                <option value="20">20 / hal</option>
+                <option value="5" selected>5</option>
+                <option value="10">10</option>
+                <option value="20">20</option>
               </select>
             </div>
           </div>
 
-          <!-- Filter Periode & Status -->
           <div class="filter-row">
-            <select id="filterPeriod" aria-label="Filter Periode">
-              <option value="ALL">Semua Periode</option>
-              <option value="Harian">Harian</option>
-              <option value="Mingguan">Mingguan</option>
-              <option value="Bulanan">Bulanan</option>
-              <option value="Triwulan">Triwulan</option>
-            </select>
-
-            <select id="filterStatus" aria-label="Filter Status Capaian">
-              <option value="ALL">Semua Status</option>
-              <option value="ACHIEVED">Tercapai (&ge;100%)</option>
-              <option value="UNACHIEVED">Belum Tercapai (kurang dari 100%)</option>
-            </select>
-
-            <button type="button" class="btn-outline btn-sm" id="btnResetFilter">Reset Filter</button>
+            <select id="filterPeriod"></select>
+            <select id="filterStatus"></select>
+            <button type="button" class="btn-outline btn-sm" id="btnResetFilter" data-i18n="btnResetFilter">Reset Filter</button>
           </div>
 
           <div class="kpi-list" id="kpiList"></div>
 
           <div class="pagination" id="paginationBar">
-            <span id="paginationInfo">Menampilkan 0 data</span>
+            <span id="paginationInfo"></span>
             <div class="page-buttons">
-              <button type="button" class="btn-outline btn-sm" id="btnPrevPage">&laquo; Prev</button>
-              <span id="pageIndicator" style="padding: 0 6px; font-weight: 600;">Hal 1 / 1</span>
-              <button type="button" class="btn-outline btn-sm" id="btnNextPage">Next &raquo;</button>
+              <button type="button" class="btn-outline btn-sm" id="btnPrevPage" data-i18n="btnPrev">&laquo; Prev</button>
+              <span id="pageIndicator" style="padding: 0 6px; font-weight: 600;"></span>
+              <button type="button" class="btn-outline btn-sm" id="btnNextPage" data-i18n="btnNext">Next &raquo;</button>
             </div>
           </div>
         </div>
 
         <div class="panel">
-          <h3>Histori Penilaian (<span id="historyCatLabel">Kantoran</span>)</h3>
+          <h3><span data-i18n="historyTitle">Histori Penilaian</span> (<span id="historyCatLabel"></span>)</h3>
           <div class="history-list" id="historyList"></div>
         </div>
       </div>
@@ -971,198 +260,341 @@
   </div>
 
   <!-- Modal Update Realisasi -->
-  <div class="modal-backdrop" id="evalModal" role="dialog" aria-modal="true" aria-labelledby="evalModalTitle">
+  <div class="modal-backdrop" id="evalModal" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 id="evalModalTitle">Update Realisasi KPI</h3>
-        <button type="button" class="btn-outline btn-sm" id="btnCloseModal">Tutup</button>
+        <h3 data-i18n="evalModalTitle">Update Realisasi KPI</h3>
+        <button type="button" class="btn-outline btn-sm" id="btnCloseModal" data-i18n="btnClose">Tutup</button>
       </div>
       <form id="evalForm">
         <input type="hidden" id="evalItemId" />
         <p id="evalItemSummary" style="font-size: 0.84rem; color: var(--muted); margin-bottom: 12px;"></p>
-
         <div class="form-group">
-          <label for="evalActual">Realisasi Baru</label>
+          <label for="evalActual" data-i18n="lblNewActual">Realisasi Baru</label>
           <input type="number" id="evalActual" step="any" min="0" required />
         </div>
-
         <div class="form-group">
-          <label for="evalDate">Tanggal Penilaian</label>
+          <label for="evalDate" data-i18n="lblEvalDate">Tanggal Penilaian</label>
           <input type="date" id="evalDate" required />
         </div>
-
         <div class="form-group">
-          <label for="evalEvaluator">Nama Penilai</label>
-          <input type="text" id="evalEvaluator" placeholder="Contoh: HR / Supervisor / Owner" />
+          <label for="evalEvaluator" data-i18n="lblEvaluator">Nama Penilai</label>
+          <input type="text" id="evalEvaluator" required />
         </div>
-
         <div class="form-group">
-          <label for="evalNote">Catatan Evaluasi / Penilaian</label>
-          <textarea id="evalNote" rows="2" placeholder="Contoh: Pencapaian sesuai target periode ini"></textarea>
+          <label for="evalNote" data-i18n="lblEvalNote">Catatan Evaluasi / Penilaian</label>
+          <textarea id="evalNote" rows="2"></textarea>
         </div>
-
         <div style="display: flex; gap: 8px; justify-content: flex-end;">
-          <button type="button" class="btn-outline" id="btnCancelEval">Batal</button>
-          <button type="submit" class="btn-primary">Simpan Update</button>
+          <button type="button" class="btn-outline" id="btnCancelEval" data-i18n="btnCancel">Batal</button>
+          <button type="submit" class="btn-primary" data-i18n="btnSaveUpdate">Simpan Update</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Modal Konfirmasi Clear Storage -->
-  <div class="modal-backdrop" id="clearModal" role="dialog" aria-modal="true" aria-labelledby="clearModalTitle">
+  <!-- Modal Clear Storage -->
+  <div class="modal-backdrop" id="clearModal" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 id="clearModalTitle" style="color: var(--danger);">Konfirmasi Clear Storage</h3>
-        <button type="button" class="btn-outline btn-sm" id="btnCloseClearModal">Tutup</button>
+        <h3 style="color: var(--danger);" data-i18n="clearConfirmTitle">Konfirmasi Clear Storage</h3>
+        <button type="button" class="btn-outline btn-sm" id="btnCloseClearModal" data-i18n="btnClose">Tutup</button>
       </div>
-      <p style="font-size: 0.88rem; color: var(--text); margin-bottom: 8px;">
-        Tindakan ini akan menghapus <strong>seluruh data KPI</strong> dan <strong>histori penilaian</strong> (Kantoran & Usaha) dari penyimpanan lokal browser.
+      <p style="font-size: 0.88rem; margin-bottom: 8px;" data-i18n="clearConfirmBody">
+        Tindakan ini akan menghapus seluruh data KPI dan histori penilaian (Kantoran & Usaha) dari penyimpanan lokal browser.
       </p>
-      <p style="font-size: 0.8rem; color: var(--muted); margin-bottom: 16px;">
+      <p style="font-size: 0.8rem; color: var(--muted); margin-bottom: 16px;" data-i18n="clearConfirmHint">
         Unduh CSV atau Excel terlebih dahulu bila data masih dibutuhkan.
       </p>
       <div style="display: flex; gap: 8px; justify-content: flex-end;">
-        <button type="button" class="btn-outline" id="btnCancelClear">Batal</button>
-        <button type="button" class="btn-danger" id="btnConfirmClear">Ya, Hapus Semua Data</button>
+        <button type="button" class="btn-outline" id="btnCancelClear" data-i18n="btnCancel">Batal</button>
+        <button type="button" class="btn-danger" id="btnConfirmClear" data-i18n="btnConfirmClear">Ya, Hapus Semua Data</button>
       </div>
     </div>
   </div>
 
   <!-- Modal Sertifikat -->
-  <div class="modal-backdrop" id="certModal" role="dialog" aria-modal="true" aria-labelledby="certModalTitle">
+  <div class="modal-backdrop" id="certModal" role="dialog" aria-modal="true">
     <div class="modal-card cert-modal">
       <div class="modal-header">
-        <h3 id="certModalTitle">Sertifikat Penilaian KPI</h3>
-        <button type="button" class="btn-outline btn-sm" id="btnCloseCertModal">Tutup</button>
+        <h3 data-i18n="certModalTitle">Sertifikat Penilaian KPI</h3>
+        <button type="button" class="btn-outline btn-sm" id="btnCloseCertModal" data-i18n="btnClose">Tutup</button>
       </div>
-
-      <!-- Input Tanda Tangan Penilai & Yang Dinilai -->
       <div class="sign-inputs">
         <div>
-          <label for="signEvaluatorName">Nama Penilai</label>
-          <input type="text" id="signEvaluatorName" placeholder="Nama Penilai (HR / Manager / Owner)" />
+          <label for="signEvaluatorName" data-i18n="lblEvaluator">Nama Penilai</label>
+          <input type="text" id="signEvaluatorName" />
         </div>
         <div>
-          <label for="signEvaluatedName">Nama Yang Dinilai</label>
-          <input type="text" id="signEvaluatedName" placeholder="Nama Yang Dinilai" />
+          <label for="signEvaluatedName" data-i18n="lblEvaluatedPerson">Nama Yang Dinilai</label>
+          <input type="text" id="signEvaluatedName" />
         </div>
       </div>
 
       <div class="certificate-box" id="certificateContent">
         <div class="cert-code" id="certCode">KPI/HR/11/2026</div>
-        <div class="cert-title">SERTIFIKAT CAPAIAN KPI</div>
-        <div class="cert-subtitle" id="certCategorySubtitle">Kategori: Kantoran</div>
-
-        <div style="font-size: 0.82rem; color: var(--muted);">Diberikan kepada:</div>
+        <div class="cert-title" data-i18n="certTitle">SERTIFIKAT CAPAIAN KPI</div>
+        <div class="cert-subtitle" id="certCategorySubtitle"></div>
+        <div style="font-size: 0.82rem; color: var(--muted);" data-i18n="certGivenTo">Diberikan kepada:</div>
         <div class="cert-recipient" id="certOwner">-</div>
-
-        <div class="cert-details" id="certDescription">
-          Atas pencatatan dan evaluasi indikator kinerja pada periode penilaian yang tercatat dalam sistem.
-        </div>
-
+        <div class="cert-details" id="certDescription"></div>
         <div class="cert-meta-grid">
-          <div>
-            <div style="color: var(--muted); font-size: 0.72rem;">Jabatan</div>
-            <strong id="certRole">-</strong>
-          </div>
-          <div>
-            <div style="color: var(--muted); font-size: 0.72rem;">Indikator KPI</div>
-            <strong id="certKpiName">-</strong>
-          </div>
-          <div>
-            <div style="color: var(--muted); font-size: 0.72rem;">Capaian</div>
-            <strong id="certScore" style="color: var(--success);">0%</strong>
-          </div>
+          <div><div style="color: var(--muted); font-size: 0.72rem;" data-i18n="lblRole">Jabatan</div><strong id="certRole">-</strong></div>
+          <div><div style="color: var(--muted); font-size: 0.72rem;" data-i18n="lblKpiIndicator">Indikator KPI</div><strong id="certKpiName">-</strong></div>
+          <div><div style="color: var(--muted); font-size: 0.72rem;" data-i18n="lblScore">Capaian</div><strong id="certScore" style="color: var(--success);">0%</strong></div>
         </div>
-
         <div style="font-size: 0.78rem; color: var(--muted);">
-          Tanggal Penilaian: <strong id="certDate">-</strong> &bull; Perubahan: <strong id="certChange">-</strong>
+          <span data-i18n="lblEvalDate">Tanggal Penilaian</span>: <strong id="certDate">-</strong> &bull;
+          <span data-i18n="lblChange">Perubahan</span>: <strong id="certChange">-</strong>
         </div>
-
         <div class="signatures-grid">
           <div class="sign-box">
-            <div style="font-size: 0.74rem; color: var(--muted);">Penilai</div>
-            <div class="sign-line" id="certSignEvaluatorDisplay">Penilai</div>
-            <div class="sign-role">Tanda Tangan Penilai</div>
+            <div style="font-size: 0.74rem; color: var(--muted);" data-i18n="roleEvaluator">Penilai</div>
+            <div class="sign-line" id="certSignEvaluatorDisplay"></div>
+            <div class="sign-role" data-i18n="sigEvaluator">Tanda Tangan Penilai</div>
           </div>
           <div class="sign-box">
-            <div style="font-size: 0.74rem; color: var(--muted);">Yang Dinilai</div>
+            <div style="font-size: 0.74rem; color: var(--muted);" data-i18n="lblEvaluatedPerson">Yang Dinilai</div>
             <div class="sign-line" id="certSignEvaluatedDisplay">-</div>
-            <div class="sign-role" id="certSignEvaluatedRole">Tanda Tangan Yang Dinilai</div>
+            <div class="sign-role" id="certSignEvaluatedRole"></div>
           </div>
         </div>
       </div>
 
       <div class="cert-actions" style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end;">
-        <button type="button" class="btn-indigo" id="btnDownloadCertPng">Unduh Gambar (.PNG)</button>
-        <button type="button" class="btn-primary" id="btnDownloadCertPdf">Unduh / Cetak PDF</button>
+        <button type="button" class="btn-indigo" id="btnDownloadCertPng" data-i18n="btnDownloadPng">Unduh Gambar (.PNG)</button>
+        <button type="button" class="btn-primary" id="btnDownloadCertPdf" data-i18n="btnDownloadPdf">Unduh / Cetak PDF</button>
       </div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "kpi_tracker_kantoran_usaha_v3";
-
-    const ROLES_BY_CATEGORY = {
-      kantoran: [
-        "Staf / Admin",
-        "Supervisor / Team Lead",
-        "HR & General Affair",
-        "Finance & Accounting",
-        "Project / Operational Staff",
-        "Manager"
-      ],
-      usaha: [
-        "Owner / Pengelola",
-        "Kasir / Admin Toko",
-        "Operasional / Produksi / Barista",
-        "Sales / Marketing",
-        "Gudang & Stok",
-        "Kurir / Layanan Pelanggan"
-      ]
-    };
-
-    let state = {
-      activeCategory: "kantoran",
-      searchQuery: "",
-      filterPeriod: "ALL",
-      filterStatus: "ALL",
-      currentPage: {
-        kantoran: 1,
-        usaha: 1
+    const I18N_KPI = {
+      id: {
+        pageTitle: "KPI Tracker — Kantoran & Usaha", navHome: "Home", btnClearStorage: "Clear Storage",
+        badgeCat1: "KATEGORI 1", badgeCat2: "KATEGORI 2", catOffice: "Kantoran", catBusiness: "Usaha",
+        officeDesc: "Fokus pada produktivitas staf/tim, ketepatan waktu tugas, SLA, dan kepatuhan SOP.",
+        officeRolesHint: "Contoh Jabatan: Staf Admin, Supervisor, HR, Finance, Project Lead.",
+        businessDesc: "Fokus pada omzet, transaksi, margin/stok, layanan pelanggan, dan pertumbuhan usaha.",
+        businessRolesHint: "Contoh Jabatan: Owner, Kasir, Barista/Operasional, Sales/Marketing, Kurir.",
+        addFormTitle: "Tambah KPI — {cat}", lblKpiName: "Nama Indikator KPI", phKpiName: "Contoh: Ketepatan Laporan Bulanan",
+        lblOwner: "Nama / PIC (Yang Dinilai)", phOwner: "Contoh: Budi", lblRole: "Jabatan",
+        lblTarget: "Target", lblInitialActual: "Realisasi Awal", lblUnit: "Satuan", phUnit: "%, Rp, unit, transaksi",
+        lblPeriod: "Periode", lblInitialNote: "Catatan Awal (Opsional)", phInitialNote: "Catatan penilaian awal...",
+        btnSaveKpi: "Simpan KPI", statTotal: "Total KPI", statAvg: "Rata-rata Capaian", statAchieved: "Tercapai (≥100%)",
+        phSearch: "Cari indikator KPI, nama PIC, jabatan, atau periode...", lblShow: "Tampil:",
+        btnResetFilter: "Reset Filter", btnPrev: "« Prev", btnNext: "Next »", historyTitle: "Histori Penilaian",
+        evalModalTitle: "Update Realisasi KPI", btnClose: "Tutup", btnCancel: "Batal", btnSaveUpdate: "Simpan Update",
+        lblNewActual: "Realisasi Baru", lblEvalDate: "Tanggal Penilaian", lblEvaluator: "Nama Penilai",
+        lblEvalNote: "Catatan Evaluasi / Penilaian", clearConfirmTitle: "Konfirmasi Clear Storage",
+        clearConfirmBody: "Tindakan ini akan menghapus seluruh data KPI dan histori penilaian (Kantoran & Usaha) dari penyimpanan lokal browser.",
+        clearConfirmHint: "Unduh CSV atau Excel terlebih dahulu bila data masih dibutuhkan.", btnConfirmClear: "Ya, Hapus Semua Data",
+        certModalTitle: "Sertifikat Penilaian KPI", lblEvaluatedPerson: "Nama Yang Dinilai", certTitle: "SERTIFIKAT CAPAIAN KPI",
+        certGivenTo: "Diberikan kepada:", lblKpiIndicator: "Indikator KPI", lblScore: "Capaian", lblChange: "Perubahan",
+        roleEvaluator: "Penilai", sigEvaluator: "Tanda Tangan Penilai", btnDownloadPng: "Unduh Gambar (.PNG)", btnDownloadPdf: "Unduh / Cetak PDF",
+        periodDaily: "Harian", periodWeekly: "Mingguan", periodMonthly: "Bulanan", periodQuarterly: "Triwulan",
+        allPeriods: "Semua Periode", allStatuses: "Semua Status", statusAchievedOpt: "Tercapai (≥100%)", statusUnachievedOpt: "Belum Tercapai (<100%)",
+        statusAchieved: "Tercapai", statusProgress: "Berjalan", lblPic: "PIC", lblActual: "Realisasi", btnUpdate: "Update",
+        btnCert: "Sertifikat", lblNo: "No", lblDate: "Tanggal", lblNote: "Catatan", lblRecorded: "Dicatat",
+        emptyCat: "Belum ada data KPI untuk kategori <strong>{cat}</strong>.", emptyFilter: "Tidak ada data KPI yang sesuai dengan filter atau pencarian saat ini.",
+        emptyHistory: "Belum ada histori penilaian pada kategori ini.", showingRange: "Menampilkan {start}–{end} dari {total} data",
+        pageIndicator: "Hal {page} / {totalPages}", categoryPrefix: "Kategori", initialNoteDefault: "Penilaian awal KPI dibuat",
+        certDescNote: 'Catatan Evaluasi: "{note}".', certDescDefault: 'Telah menyelesaikan pencatatan dan evaluasi indikator "{kpi}" pada kategori {cat}.',
+        defaultEvaluatorOffice: "HR & Manager", defaultEvaluatorBusiness: "Owner / Pengelola", defaultUpdateNote: "Update penilaian KPI",
+        errName: "Nama indikator KPI wajib diisi.", errOwner: "Nama / PIC wajib diisi.", errTarget: "Target harus berupa angka lebih besar dari 0.",
+        errActual: "Realisasi awal tidak boleh kurang dari 0.", errUnit: "Satuan wajib diisi (contoh: %, Rp, unit).",
+        errDuplicate: 'Data duplikat: KPI "{name}" untuk PIC "{owner}" pada periode "{period}" sudah terdaftar.',
+        toastDupTitle: "Duplikasi Ditolak", toastSaved: "KPI baru tersimpan dan tercatat di histori.", toastSavedTitle: "Berhasil",
+        toastUpdated: "Realisasi diupdate & masuk ke histori sertifikat.", toastUpdatedTitle: "Update Berhasil",
+        toastPng: "Sertifikat berhasil diunduh dalam format .PNG.", toastPngTitle: "Unduh PNG",
+        toastPdf: "Membuka dialog cetak — pilih 'Save as PDF' untuk mengunduh file PDF.", toastPdfTitle: "Ekspor PDF",
+        toastCsv: "File CSV kategori {cat} berhasil diunduh.", toastCsvTitle: "Export CSV",
+        toastExcel: "File Excel kategori {cat} berhasil diunduh.", toastExcelTitle: "Export Excel",
+        toastCleared: "Seluruh data KPI dan histori penilaian telah dibersihkan dari storage.", toastClearedTitle: "Storage Dibersihkan",
+        csvHeaders: ["Kategori", "Nama KPI", "PIC", "Jabatan", "Periode", "Realisasi", "Target", "Satuan", "Capaian (%)"],
+        noDataExport: "Tidak ada data pada kategori {cat}",
+        roles: {
+          kantoran: ["Staf / Admin", "Supervisor / Team Lead", "HR & General Affair", "Finance & Accounting", "Project / Operational Staff", "Manager"],
+          usaha: ["Owner / Pengelola", "Kasir / Admin Toko", "Operasional / Produksi / Barista", "Sales / Marketing", "Gudang & Stok", "Kurir / Layanan Pelanggan"]
+        }
       },
-      perPage: 5,
-      items: {
-        kantoran: [],
-        usaha: []
+      en: {
+        pageTitle: "KPI Tracker — Office & Business", navHome: "Home", btnClearStorage: "Clear Storage",
+        badgeCat1: "CATEGORY 1", badgeCat2: "CATEGORY 2", catOffice: "Office", catBusiness: "Business",
+        officeDesc: "Focused on staff/team productivity, task timeliness, SLA, and SOP compliance.",
+        officeRolesHint: "Sample Roles: Admin Staff, Supervisor, HR, Finance, Project Lead.",
+        businessDesc: "Focused on revenue, transactions, margin/stock, customer service, and business growth.",
+        businessRolesHint: "Sample Roles: Owner, Cashier, Operations/Barista, Sales/Marketing, Courier.",
+        addFormTitle: "Add KPI — {cat}", lblKpiName: "KPI Indicator Name", phKpiName: "e.g., Monthly Report Timeliness",
+        lblOwner: "PIC / Assignee (Evaluated)", phOwner: "e.g., Alex", lblRole: "Role",
+        lblTarget: "Target", lblInitialActual: "Initial Actual", lblUnit: "Unit", phUnit: "%, USD, units, orders",
+        lblPeriod: "Period", lblInitialNote: "Initial Note (Optional)", phInitialNote: "Initial evaluation note...",
+        btnSaveKpi: "Save KPI", statTotal: "Total KPIs", statAvg: "Avg. Achievement", statAchieved: "Achieved (≥100%)",
+        phSearch: "Search KPI indicator, PIC name, role, or period...", lblShow: "Show:",
+        btnResetFilter: "Reset Filter", btnPrev: "« Prev", btnNext: "Next »", historyTitle: "Evaluation History",
+        evalModalTitle: "Update KPI Actual", btnClose: "Close", btnCancel: "Cancel", btnSaveUpdate: "Save Update",
+        lblNewActual: "New Actual", lblEvalDate: "Evaluation Date", lblEvaluator: "Evaluator Name",
+        lblEvalNote: "Evaluation / Review Note", clearConfirmTitle: "Confirm Clear Storage",
+        clearConfirmBody: "This will delete all KPI records and evaluation history (Office & Business) from browser local storage.",
+        clearConfirmHint: "Export CSV or Excel first if you still need the data.", btnConfirmClear: "Yes, Delete All Data",
+        certModalTitle: "KPI Achievement Certificate", lblEvaluatedPerson: "Evaluated Person", certTitle: "KPI ACHIEVEMENT CERTIFICATE",
+        certGivenTo: "Awarded to:", lblKpiIndicator: "KPI Indicator", lblScore: "Achievement", lblChange: "Change",
+        roleEvaluator: "Evaluator", sigEvaluator: "Evaluator Signature", btnDownloadPng: "Download Image (.PNG)", btnDownloadPdf: "Download / Print PDF",
+        periodDaily: "Daily", periodWeekly: "Weekly", periodMonthly: "Monthly", periodQuarterly: "Quarterly",
+        allPeriods: "All Periods", allStatuses: "All Statuses", statusAchievedOpt: "Achieved (≥100%)", statusUnachievedOpt: "Not Achieved (<100%)",
+        statusAchieved: "Achieved", statusProgress: "In Progress", lblPic: "PIC", lblActual: "Actual", btnUpdate: "Update",
+        btnCert: "Certificate", lblNo: "No", lblDate: "Date", lblNote: "Note", lblRecorded: "Recorded",
+        emptyCat: "No KPI data yet for <strong>{cat}</strong>.", emptyFilter: "No KPI records match the current filter or search.",
+        emptyHistory: "No evaluation history in this category yet.", showingRange: "Showing {start}–{end} of {total} records",
+        pageIndicator: "Page {page} / {totalPages}", categoryPrefix: "Category", initialNoteDefault: "Initial KPI created",
+        certDescNote: 'Evaluation Note: "{note}".', certDescDefault: 'Completed recording and evaluating indicator "{kpi}" under {cat}.',
+        defaultEvaluatorOffice: "HR & Manager", defaultEvaluatorBusiness: "Owner / Manager", defaultUpdateNote: "KPI evaluation update",
+        errName: "KPI indicator name is required.", errOwner: "PIC / Assignee name is required.", errTarget: "Target must be greater than 0.",
+        errActual: "Initial actual cannot be less than 0.", errUnit: "Unit is required (e.g., %, USD, units).",
+        errDuplicate: 'Duplicate entry: KPI "{name}" for PIC "{owner}" in period "{period}" already exists.',
+        toastDupTitle: "Duplicate Rejected", toastSaved: "New KPI saved and logged to history.", toastSavedTitle: "Saved",
+        toastUpdated: "Actual updated and logged to certificate history.", toastUpdatedTitle: "Updated",
+        toastPng: "Certificate downloaded as .PNG.", toastPngTitle: "PNG Download",
+        toastPdf: "Opening print dialog — choose 'Save as PDF' to export PDF.", toastPdfTitle: "Export PDF",
+        toastCsv: "{cat} CSV file downloaded.", toastCsvTitle: "Export CSV",
+        toastExcel: "{cat} Excel file downloaded.", toastExcelTitle: "Export Excel",
+        toastCleared: "All KPI data and evaluation history cleared from storage.", toastClearedTitle: "Storage Cleared",
+        csvHeaders: ["Category", "KPI Name", "PIC", "Role", "Period", "Actual", "Target", "Unit", "Achievement (%)"],
+        noDataExport: "No data in {cat} category",
+        roles: {
+          kantoran: ["Admin Staff", "Supervisor / Team Lead", "HR & General Affair", "Finance & Accounting", "Project / Operational Staff", "Manager"],
+          usaha: ["Owner / Manager", "Cashier / Store Admin", "Operations / Production / Barista", "Sales / Marketing", "Warehouse & Inventory", "Courier / Customer Care"]
+        }
       },
-      history: {
-        kantoran: [],
-        usaha: []
+      zh: {
+        pageTitle: "KPI 追踪器 — 办公与经营", navHome: "主页", btnClearStorage: "清空存储",
+        badgeCat1: "类别 1", badgeCat2: "类别 2", catOffice: "办公", catBusiness: "经营",
+        officeDesc: "聚焦员工/团队生产力、任务时效、SLA 与 SOP 合规性。",
+        officeRolesHint: "示例岗位：行政文员、主管、人力、财务、项目负责人。",
+        businessDesc: "聚焦营收、订单交易、利润/库存、客户服务与业务增长。",
+        businessRolesHint: "示例岗位：店主/负责人、收银/店务、运营/制作/咖啡师、销售/市场、配送/客服。",
+        addFormTitle: "新增 KPI — {cat}", lblKpiName: "KPI 指标名称", phKpiName: "例如：月报准时率",
+        lblOwner: "负责人 / 考核对象", phOwner: "例如：李明", lblRole: "岗位",
+        lblTarget: "目标值", lblInitialActual: "初始完成值", lblUnit: "单位", phUnit: "%、元、件、笔",
+        lblPeriod: "周期", lblInitialNote: "初始备注（可选）", phInitialNote: "初始评估备注...",
+        btnSaveKpi: "保存 KPI", statTotal: "KPI 总数", statAvg: "平均达成率", statAchieved: "已达成 (≥100%)",
+        phSearch: "搜索 KPI 指标、负责人、岗位或周期...", lblShow: "显示：",
+        btnResetFilter: "重置筛选", btnPrev: "« 上一页", btnNext: "下一页 »", historyTitle: "评估历史记录",
+        evalModalTitle: "更新 KPI 完成值", btnClose: "关闭", btnCancel: "取消", btnSaveUpdate: "保存更新",
+        lblNewActual: "最新完成值", lblEvalDate: "评估日期", lblEvaluator: "评估人姓名",
+        lblEvalNote: "评估 / 考核说明", clearConfirmTitle: "确认清空存储",
+        clearConfirmBody: "此操作将删除浏览器本地存储中的全部 KPI 数据与评估历史（办公与经营）。",
+        clearConfirmHint: "如需保留数据，请先导出 CSV 或 Excel。", btnConfirmClear: "确认删除全部数据",
+        certModalTitle: "KPI 达成证书", lblEvaluatedPerson: "被评估人", certTitle: "KPI 达成证书",
+        certGivenTo: "兹授予：", lblKpiIndicator: "KPI 指标", lblScore: "达成率", lblChange: "变化",
+        roleEvaluator: "评估人", sigEvaluator: "评估人签名", btnDownloadPng: "下载图片 (.PNG)", btnDownloadPdf: "下载 / 打印 PDF",
+        periodDaily: "每日", periodWeekly: "每周", periodMonthly: "每月", periodQuarterly: "每季",
+        allPeriods: "全部周期", allStatuses: "全部状态", statusAchievedOpt: "已达成 (≥100%)", statusUnachievedOpt: "未达成 (<100%)",
+        statusAchieved: "已达成", statusProgress: "进行中", lblPic: "负责人", lblActual: "完成值", btnUpdate: "更新",
+        btnCert: "证书", lblNo: "编号", lblDate: "日期", lblNote: "备注", lblRecorded: "记录时间",
+        emptyCat: "<strong>{cat}</strong> 类别下暂无 KPI 数据。", emptyFilter: "没有符合当前筛选或搜索条件的 KPI 记录。",
+        emptyHistory: "该类别下暂无评估历史记录。", showingRange: "显示第 {start}–{end} 条，共 {total} 条数据",
+        pageIndicator: "第 {page} / {totalPages} 页", categoryPrefix: "类别", initialNoteDefault: "已创建初始 KPI",
+        certDescNote: '评估备注：“{note}”。', certDescDefault: '已完成 {cat} 类别下“{kpi}”指标的记录与评估。',
+        defaultEvaluatorOffice: "人力与经理", defaultEvaluatorBusiness: "店主 / 负责人", defaultUpdateNote: "更新 KPI 评估",
+        errName: "请填写 KPI 指标名称。", errOwner: "请填写负责人 / 考核对象。", errTarget: "目标值必须大于 0。",
+        errActual: "初始完成值不能小于 0。", errUnit: "请填写单位（例如：%、元、件）。",
+        errDuplicate: '数据重复：周期“{period}”内负责人“{owner}”的 KPI“{name}”已存在。',
+        toastDupTitle: "拒绝重复数据", toastSaved: "新 KPI 已保存并计入历史。", toastSavedTitle: "保存成功",
+        toastUpdated: "完成值已更新并计入证书历史。", toastUpdatedTitle: "更新成功",
+        toastPng: "证书已导出为 .PNG 图片。", toastPngTitle: "下载 PNG",
+        toastPdf: "正在打开打印窗口 — 请选择“另存为 PDF”导出。", toastPdfTitle: "导出 PDF",
+        toastCsv: "{cat} CSV 文件已下载。", toastCsvTitle: "导出 CSV",
+        toastExcel: "{cat} Excel 文件已下载。", toastExcelTitle: "导出 Excel",
+        toastCleared: "已清除存储中的全部 KPI 数据与评估历史。", toastClearedTitle: "存储已清空",
+        csvHeaders: ["类别", "KPI 名称", "负责人", "岗位", "周期", "完成值", "目标值", "单位", "达成率 (%)"],
+        noDataExport: "{cat} 类别暂无数据",
+        roles: {
+          kantoran: ["行政文员", "主管 / 组长", "人力与行政", "财务与会计", "项目 / 运营专员", "经理"],
+          usaha: ["店主 / 负责人", "收银 / 店务", "运营 / 制作 / 咖啡师", "销售 / 市场", "仓库与库存", "配送 / 客服"]
+        }
       }
     };
 
+    const STORAGE_KEY = "kpi_tracker_kantoran_usaha_v3";
+    const LANG_KEY = "kpi_tracker_lang_v1";
+    let currentLang = localStorage.getItem(LANG_KEY) || "id";
+
+    let state = {
+      activeCategory: "kantoran", searchQuery: "", filterPeriod: "ALL", filterStatus: "ALL",
+      currentPage: { kantoran: 1, usaha: 1 }, perPage: 5,
+      items: { kantoran: [], usaha: [] }, history: { kantoran: [], usaha: [] }
+    };
     let activeCertData = null;
+
+    function t(key, vars = {}) {
+      const dict = I18N_KPI[currentLang] || I18N_KPI.id;
+      let val = dict[key] ?? I18N_KPI.id[key] ?? key;
+      if (typeof val === "string") {
+        Object.entries(vars).forEach(([k, v]) => { val = val.replaceAll(`{${k}}`, String(v)); });
+      }
+      return val;
+    }
+
+    function getCategoryLabel(cat = state.activeCategory) {
+      return cat === "kantoran" ? t("catOffice") : t("catBusiness");
+    }
+
+    function populatePeriodAndFilterSelects() {
+      const prevFormPeriod = document.getElementById("kpiPeriod").value || "Bulanan";
+      document.getElementById("kpiPeriod").innerHTML = `
+        <option value="Harian">${t("periodDaily")}</option>
+        <option value="Mingguan">${t("periodWeekly")}</option>
+        <option value="Bulanan">${t("periodMonthly")}</option>
+        <option value="Triwulan">${t("periodQuarterly")}</option>
+      `;
+      document.getElementById("kpiPeriod").value = prevFormPeriod;
+
+      const prevFilterPeriod = document.getElementById("filterPeriod").value || "ALL";
+      document.getElementById("filterPeriod").innerHTML = `
+        <option value="ALL">${t("allPeriods")}</option>
+        <option value="Harian">${t("periodDaily")}</option>
+        <option value="Mingguan">${t("periodWeekly")}</option>
+        <option value="Bulanan">${t("periodMonthly")}</option>
+        <option value="Triwulan">${t("periodQuarterly")}</option>
+      `;
+      document.getElementById("filterPeriod").value = prevFilterPeriod;
+
+      const prevFilterStatus = document.getElementById("filterStatus").value || "ALL";
+      document.getElementById("filterStatus").innerHTML = `
+        <option value="ALL">${t("allStatuses")}</option>
+        <option value="ACHIEVED">${t("statusAchievedOpt")}</option>
+        <option value="UNACHIEVED">${t("statusUnachievedOpt")}</option>
+      `;
+      document.getElementById("filterStatus").value = prevFilterStatus;
+    }
+
+    function formatPeriodLabel(period) {
+      const map = { Harian: t("periodDaily"), Mingguan: t("periodWeekly"), Bulanan: t("periodMonthly"), Triwulan: t("periodQuarterly") };
+      return map[period] || period;
+    }
+
+    function setLanguage(lang) {
+      if (!I18N_KPI[lang]) return;
+      currentLang = lang;
+      localStorage.setItem(LANG_KEY, lang);
+      document.documentElement.lang = lang === "zh" ? "zh-CN" : lang;
+      document.getElementById("langSelect").value = lang;
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => { el.placeholder = t(el.dataset.i18nPlaceholder); });
+      populatePeriodAndFilterSelects();
+      render();
+      if (activeCertData) openCertificateModal(activeCertData.id);
+    }
 
     function showToast(message, type = "info", title = "") {
       const container = document.getElementById("toastContainer");
       const toast = document.createElement("div");
       toast.className = `toast ${type}`;
-      toast.innerHTML = `
-        <div>
-          ${title ? `<div style="font-weight: 700; margin-bottom: 2px;">${escapeHTML(title)}</div>` : ""}
-          <div>${escapeHTML(message)}</div>
-        </div>
-      `;
+      toast.innerHTML = `<div>${title ? `<div style="font-weight:700;margin-bottom:2px;">${escapeHTML(title)}</div>` : ""}<div>${escapeHTML(message)}</div></div>`;
       container.appendChild(toast);
-
-      setTimeout(() => {
-        toast.style.opacity = "0";
-        toast.style.transform = "translateX(12px)";
-        toast.style.transition = "all 0.2s ease";
-        setTimeout(() => toast.remove(), 220);
-      }, 3200);
+      setTimeout(() => { toast.style.opacity = "0"; setTimeout(() => toast.remove(), 220); }, 3200);
     }
 
     function loadStorage() {
@@ -1170,10 +602,7 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return;
         const parsed = JSON.parse(raw);
-
-        if (parsed.activeCategory === "kantoran" || parsed.activeCategory === "usaha") {
-          state.activeCategory = parsed.activeCategory;
-        }
+        if (parsed.activeCategory === "kantoran" || parsed.activeCategory === "usaha") state.activeCategory = parsed.activeCategory;
         state.perPage = [5, 10, 20].includes(Number(parsed.perPage)) ? Number(parsed.perPage) : 5;
         state.items.kantoran = Array.isArray(parsed?.items?.kantoran) ? parsed.items.kantoran : [];
         state.items.usaha = Array.isArray(parsed?.items?.usaha) ? parsed.items.usaha : [];
@@ -1181,69 +610,41 @@
         state.history.usaha = Array.isArray(parsed?.history?.usaha) ? parsed.history.usaha : [];
         state.currentPage.kantoran = Number(parsed?.currentPage?.kantoran) || 1;
         state.currentPage.usaha = Number(parsed?.currentPage?.usaha) || 1;
-      } catch (err) {
-        console.error("Gagal memuat storage:", err);
-      }
+      } catch (err) { console.error(err); }
     }
 
-    function saveStorage() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
+    function saveStorage() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
     function formatNumber(num) {
-      return Number(num).toLocaleString("id-ID", { maximumFractionDigits: 2 });
+      const locale = currentLang === "zh" ? "zh-CN" : currentLang === "en" ? "en-US" : "id-ID";
+      return Number(num).toLocaleString(locale, { maximumFractionDigits: 2 });
     }
-
-    function escapeHTML(str) {
-      const div = document.createElement("div");
-      div.textContent = String(str ?? "");
-      return div.innerHTML;
-    }
-
+    function escapeHTML(str) { const d = document.createElement("div"); d.textContent = String(str ?? ""); return d.innerHTML; }
     function formatCertNumber(dateStr) {
       const d = dateStr ? new Date(dateStr) : new Date();
-      const validDate = isNaN(d.getTime()) ? new Date() : d;
-      const month = String(validDate.getMonth() + 1).padStart(2, "0");
-      const year = validDate.getFullYear();
-      return `KPI/HR/${month}/${year}`;
+      const valid = isNaN(d.getTime()) ? new Date() : d;
+      return `KPI/HR/${String(valid.getMonth() + 1).padStart(2, "0")}/${valid.getFullYear()}`;
     }
-
-    function showFormError(msg) {
-      const el = document.getElementById("formError");
-      el.textContent = msg;
-      el.classList.add("show");
-    }
-
-    function hideFormError() {
-      const el = document.getElementById("formError");
-      el.textContent = "";
-      el.classList.remove("show");
-    }
+    function showFormError(msg) { const el = document.getElementById("formError"); el.textContent = msg; el.classList.add("show"); }
+    function hideFormError() { const el = document.getElementById("formError"); el.textContent = ""; el.classList.remove("show"); }
 
     function renderRoleOptions(category) {
       const select = document.getElementById("kpiRole");
-      const roles = ROLES_BY_CATEGORY[category] || [];
-      select.innerHTML = roles
-        .map((role) => `<option value="${escapeHTML(role)}">${escapeHTML(role)}</option>`)
-        .join("");
-      document.getElementById("roleCategoryLabel").textContent =
-        category === "kantoran" ? "Kantoran" : "Usaha";
+      const prevVal = select.value;
+      const roles = (I18N_KPI[currentLang]?.roles?.[category]) || I18N_KPI.id.roles[category] || [];
+      select.innerHTML = roles.map((role) => `<option value="${escapeHTML(role)}">${escapeHTML(role)}</option>`).join("");
+      if (roles.includes(prevVal)) select.value = prevVal;
+      document.getElementById("roleCategoryLabel").textContent = getCategoryLabel(category);
     }
 
     function addHistoryLog(category, entry) {
       const evalDate = entry.evalDate || new Date().toISOString().slice(0, 10);
+      const locale = currentLang === "zh" ? "zh-CN" : currentLang === "en" ? "en-US" : "id-ID";
       state.history[category].unshift({
         id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
         certNumber: formatCertNumber(evalDate),
         category,
-        evaluatorName: entry.evaluatorName || (category === "kantoran" ? "HR / Manager" : "Owner / Pengelola"),
-        timestamp: new Date().toLocaleString("id-ID", {
-          day: "2-digit",
-          month: "short",
-          year: "numeric",
-          hour: "2-digit",
-          minute: "2-digit"
-        }),
+        evaluatorName: entry.evaluatorName || (category === "kantoran" ? t("defaultEvaluatorOffice") : t("defaultEvaluatorBusiness")),
+        timestamp: new Date().toLocaleString(locale, { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }),
         ...entry,
         evalDate
       });
@@ -1251,173 +652,107 @@
 
     function getFilteredItems(category) {
       const q = state.searchQuery.trim().toLowerCase();
-      const periodFilter = state.filterPeriod;
-      const statusFilter = state.filterStatus;
-      const list = state.items[category];
-
-      return list.filter((it) => {
+      return state.items[category].filter((it) => {
         const pct = it.target > 0 ? (it.actual / it.target) * 100 : 0;
-
-        if (periodFilter !== "ALL" && it.period !== periodFilter) {
-          return false;
-        }
-
-        if (statusFilter === "ACHIEVED" && pct < 100) {
-          return false;
-        }
-
-        if (statusFilter === "UNACHIEVED" && pct >= 100) {
-          return false;
-        }
-
+        if (state.filterPeriod !== "ALL" && it.period !== state.filterPeriod) return false;
+        if (state.filterStatus === "ACHIEVED" && pct < 100) return false;
+        if (state.filterStatus === "UNACHIEVED" && pct >= 100) return false;
         if (!q) return true;
-
-        return (
-          it.name.toLowerCase().includes(q) ||
-          it.owner.toLowerCase().includes(q) ||
-          (it.role || "").toLowerCase().includes(q) ||
-          it.period.toLowerCase().includes(q)
-        );
+        return it.name.toLowerCase().includes(q) || it.owner.toLowerCase().includes(q) ||
+          (it.role || "").toLowerCase().includes(q) || it.period.toLowerCase().includes(q);
       });
     }
 
     function render() {
       const cat = state.activeCategory;
+      const catLabel = getCategoryLabel(cat);
       const allCatItems = state.items[cat];
       const filtered = getFilteredItems(cat);
 
       document.getElementById("countKantoran").textContent = state.items.kantoran.length;
       document.getElementById("countUsaha").textContent = state.items.usaha.length;
-
-      document.querySelectorAll(".tab-btn").forEach((btn) => {
-        const active = btn.dataset.cat === cat;
-        btn.classList.toggle("active", active);
-        btn.setAttribute("aria-selected", active);
-      });
-
-      document.getElementById("formTitle").textContent =
-        cat === "kantoran" ? "Tambah KPI — Kantoran" : "Tambah KPI — Usaha";
+      document.querySelectorAll(".tab-btn").forEach((btn) => { btn.classList.toggle("active", btn.dataset.cat === cat); });
+      document.getElementById("formTitle").textContent = t("addFormTitle", { cat: catLabel });
       renderRoleOptions(cat);
 
-      // Ringkasan dari data terfilter (atau seluruh kategori jika tidak ada filter aktif)
-      const summarySource = filtered.length > 0 || state.searchQuery.trim() || state.filterPeriod !== "ALL" || state.filterStatus !== "ALL"
-        ? filtered
-        : allCatItems;
+      const summarySource = filtered.length > 0 || state.searchQuery.trim() || state.filterPeriod !== "ALL" || state.filterStatus !== "ALL" ? filtered : allCatItems;
       const total = summarySource.length;
       const pcts = summarySource.map((it) => (it.target > 0 ? (it.actual / it.target) * 100 : 0));
       const avg = total > 0 ? pcts.reduce((a, b) => a + b, 0) / total : 0;
-      const achieved = pcts.filter((p) => p >= 100).length;
-
       document.getElementById("statTotal").textContent = total;
       document.getElementById("statAvg").textContent = `${avg.toFixed(1)}%`;
-      document.getElementById("statAchieved").textContent = achieved;
+      document.getElementById("statAchieved").textContent = pcts.filter((p) => p >= 100).length;
 
       const perPage = state.perPage;
       const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
-      if (state.currentPage[cat] > totalPages) {
-        state.currentPage[cat] = totalPages;
-      }
+      if (state.currentPage[cat] > totalPages) state.currentPage[cat] = totalPages;
       const page = state.currentPage[cat];
       const startIdx = (page - 1) * perPage;
       const pageItems = filtered.slice(startIdx, startIdx + perPage);
 
       const listEl = document.getElementById("kpiList");
       if (pageItems.length === 0) {
-        listEl.innerHTML = `
-          <div class="empty-state">
-            ${
-              allCatItems.length === 0
-                ? `Belum ada data KPI untuk kategori <strong>${cat === "kantoran" ? "Kantoran" : "Usaha"}</strong>.`
-                : `Tidak ada data KPI yang sesuai dengan filter atau pencarian saat ini.`
-            }
-          </div>
-        `;
+        listEl.innerHTML = `<div class="empty-state">${allCatItems.length === 0 ? t("emptyCat", { cat: escapeHTML(catLabel) }) : t("emptyFilter")}</div>`;
       } else {
-        listEl.innerHTML = pageItems
-          .map((item) => {
-            const pct = item.target > 0 ? (item.actual / item.target) * 100 : 0;
-            const barWidth = Math.min(Math.max(pct, 0), 100);
-            const isGood = pct >= 100;
-
-            return `
-              <div class="kpi-item">
-                <div class="kpi-top">
-                  <div>
-                    <span class="kpi-title">${escapeHTML(item.name)}</span>
-                    <span class="role-tag">${escapeHTML(item.role || "-")}</span>
-                    <span class="status-pill ${isGood ? "done" : "progress"}">${isGood ? "Tercapai" : "Berjalan"}</span>
-                  </div>
-                  <div>
-                    <button type="button" class="btn-outline btn-sm" onclick="openEvalModal('${item.id}')">Update</button>
-                  </div>
+        listEl.innerHTML = pageItems.map((item) => {
+          const pct = item.target > 0 ? (item.actual / item.target) * 100 : 0;
+          const isGood = pct >= 100;
+          return `
+            <div class="kpi-item">
+              <div class="kpi-top">
+                <div>
+                  <span class="kpi-title">${escapeHTML(item.name)}</span>
+                  <span class="role-tag">${escapeHTML(item.role || "-")}</span>
+                  <span class="status-pill ${isGood ? "done" : "progress"}">${isGood ? t("statusAchieved") : t("statusProgress")}</span>
                 </div>
-                <div class="kpi-meta">
-                  PIC: <strong>${escapeHTML(item.owner)}</strong> &bull; Periode: ${escapeHTML(item.period)}
-                </div>
-                <div class="progress-wrap">
-                  <div class="progress-bar ${isGood ? "good" : ""}" style="width: ${barWidth}%"></div>
-                </div>
-                <div class="kpi-footer">
-                  <span>Realisasi: <strong>${formatNumber(item.actual)}</strong> / ${formatNumber(item.target)} ${escapeHTML(item.unit)}</span>
-                  <strong>${pct.toFixed(1)}%</strong>
-                </div>
+                <button type="button" class="btn-outline btn-sm" onclick="openEvalModal('${item.id}')">${t("btnUpdate")}</button>
               </div>
-            `;
-          })
-          .join("");
+              <div class="kpi-meta">${t("lblPic")}: <strong>${escapeHTML(item.owner)}</strong> &bull; ${t("lblPeriod")}: ${escapeHTML(formatPeriodLabel(item.period))}</div>
+              <div class="progress-wrap"><div class="progress-bar ${isGood ? "good" : ""}" style="width:${Math.min(Math.max(pct, 0), 100)}%"></div></div>
+              <div class="kpi-footer">
+                <span>${t("lblActual")}: <strong>${formatNumber(item.actual)}</strong> / ${formatNumber(item.target)} ${escapeHTML(item.unit)}</span>
+                <strong>${pct.toFixed(1)}%</strong>
+              </div>
+            </div>
+          `;
+        }).join("");
       }
 
-      const startDisp = filtered.length === 0 ? 0 : startIdx + 1;
-      const endDisp = Math.min(startIdx + perPage, filtered.length);
-      document.getElementById("paginationInfo").textContent =
-        `Menampilkan ${startDisp}–${endDisp} dari ${filtered.length} data`;
-      document.getElementById("pageIndicator").textContent = `Hal ${page} / ${totalPages}`;
+      document.getElementById("paginationInfo").textContent = filtered.length === 0
+        ? t("showingRange", { start: 0, end: 0, total: 0 })
+        : t("showingRange", { start: startIdx + 1, end: Math.min(startIdx + perPage, filtered.length), total: filtered.length });
+      document.getElementById("pageIndicator").textContent = t("pageIndicator", { page, totalPages });
       document.getElementById("btnPrevPage").disabled = page <= 1;
       document.getElementById("btnNextPage").disabled = page >= totalPages;
 
-      document.getElementById("historyCatLabel").textContent =
-        cat === "kantoran" ? "Kantoran" : "Usaha";
+      document.getElementById("historyCatLabel").textContent = catLabel;
       const histList = document.getElementById("historyList");
       const logs = state.history[cat];
-
-      if (logs.length === 0) {
-        histList.innerHTML = `<div class="empty-state">Belum ada histori penilaian pada kategori ini.</div>`;
-      } else {
-        histList.innerHTML = logs
-          .map((log) => {
-            const certNo = log.certNumber || formatCertNumber(log.evalDate);
-            return `
-              <div class="history-item">
-                <div class="history-head">
-                  <span>${escapeHTML(log.kpiName)} (${escapeHTML(log.owner)} • ${escapeHTML(log.role)})</span>
-                  <div style="display: flex; align-items: center; gap: 8px;">
-                    <span>${escapeHTML(log.scorePct)}%</span>
-                    <button type="button" class="btn-indigo btn-sm" onclick="openCertificateModal('${escapeHTML(log.id)}')">
-                      Sertifikat
-                    </button>
-                  </div>
-                </div>
-                <div>
-                  No: <strong>${escapeHTML(certNo)}</strong> &bull; Tanggal: <strong>${escapeHTML(log.evalDate)}</strong> &bull; Realisasi: <strong>${escapeHTML(log.changeText)}</strong>
-                </div>
-                <div class="history-note">Penilai: ${escapeHTML(log.evaluatorName || "-")}${log.note ? ` &bull; Catatan: ${escapeHTML(log.note)}` : ""}</div>
-                <div class="history-note">Dicatat: ${escapeHTML(log.timestamp)}</div>
+      histList.innerHTML = logs.length === 0
+        ? `<div class="empty-state">${t("emptyHistory")}</div>`
+        : logs.map((log) => `
+          <div class="history-item">
+            <div class="history-head">
+              <span>${escapeHTML(log.kpiName)} (${escapeHTML(log.owner)} • ${escapeHTML(log.role)})</span>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span>${escapeHTML(log.scorePct)}%</span>
+                <button type="button" class="btn-indigo btn-sm" onclick="openCertificateModal('${escapeHTML(log.id)}')">${t("btnCert")}</button>
               </div>
-            `;
-          })
-          .join("");
-      }
+            </div>
+            <div>${t("lblNo")}: <strong>${escapeHTML(log.certNumber || formatCertNumber(log.evalDate))}</strong> &bull; ${t("lblDate")}: <strong>${escapeHTML(log.evalDate)}</strong> &bull; ${t("lblActual")}: <strong>${escapeHTML(log.changeText)}</strong></div>
+            <div class="history-note">${t("roleEvaluator")}: ${escapeHTML(log.evaluatorName || "-")}${log.note ? ` &bull; ${t("lblNote")}: ${escapeHTML(log.note)}` : ""}</div>
+            <div class="history-note">${t("lblRecorded")}: ${escapeHTML(log.timestamp)}</div>
+          </div>
+        `).join("");
     }
 
-    // Sinkronisasi tampilan tanda tangan pada sertifikat
     function syncSignatureDisplay() {
-      const evName = document.getElementById("signEvaluatorName").value.trim() || "Penilai";
+      const evName = document.getElementById("signEvaluatorName").value.trim() || t("roleEvaluator");
       const edName = document.getElementById("signEvaluatedName").value.trim() || (activeCertData ? activeCertData.owner : "-");
       document.getElementById("certSignEvaluatorDisplay").textContent = evName;
       document.getElementById("certSignEvaluatedDisplay").textContent = edName;
       document.getElementById("certOwner").textContent = edName;
     }
-
     document.getElementById("signEvaluatorName").addEventListener("input", syncSignatureDisplay);
     document.getElementById("signEvaluatedName").addEventListener("input", syncSignatureDisplay);
 
@@ -1425,155 +760,89 @@
       const cat = state.activeCategory;
       const log = state.history[cat].find((h) => h.id === logId);
       if (!log) return;
-
       activeCertData = { ...log, category: cat };
-      const certNo = log.certNumber || formatCertNumber(log.evalDate);
-      const catLabel = cat === "kantoran" ? "Kantoran" : "Usaha";
+      const catLabel = getCategoryLabel(cat);
 
-      document.getElementById("certCode").textContent = certNo;
-      document.getElementById("certCategorySubtitle").textContent = `Kategori: ${catLabel}`;
+      document.getElementById("certCode").textContent = log.certNumber || formatCertNumber(log.evalDate);
+      document.getElementById("certCategorySubtitle").textContent = `${t("categoryPrefix")}: ${catLabel}`;
       document.getElementById("certRole").textContent = log.role || "-";
       document.getElementById("certKpiName").textContent = log.kpiName;
       document.getElementById("certScore").textContent = `${log.scorePct}%`;
       document.getElementById("certDate").textContent = log.evalDate;
       document.getElementById("certChange").textContent = log.changeText;
       document.getElementById("certDescription").textContent =
-        log.note && log.note !== "Penilaian awal KPI dibuat"
-          ? `Catatan Evaluasi: "${log.note}".`
-          : `Telah menyelesaikan pencatatan dan evaluasi indikator "${log.kpiName}" pada kategori ${catLabel}.`;
+        log.note && log.note !== I18N_KPI.id.initialNoteDefault && log.note !== I18N_KPI.en.initialNoteDefault && log.note !== I18N_KPI.zh.initialNoteDefault
+          ? t("certDescNote", { note: log.note })
+          : t("certDescDefault", { kpi: log.kpiName, cat: catLabel });
 
-      document.getElementById("signEvaluatorName").value =
-        log.evaluatorName || (cat === "kantoran" ? "HR & Manager" : "Owner / Pengelola");
+      document.getElementById("signEvaluatorName").value = log.evaluatorName || (cat === "kantoran" ? t("defaultEvaluatorOffice") : t("defaultEvaluatorBusiness"));
       document.getElementById("signEvaluatedName").value = log.owner || "";
-      document.getElementById("certSignEvaluatedRole").textContent = log.role || "Yang Dinilai";
+      document.getElementById("certSignEvaluatedRole").textContent = log.role || t("lblEvaluatedPerson");
       syncSignatureDisplay();
-
       document.getElementById("certModal").classList.add("open");
     }
 
-    function closeCertificateModal() {
-      document.getElementById("certModal").classList.remove("open");
-      activeCertData = null;
-    }
-
+    function closeCertificateModal() { document.getElementById("certModal").classList.remove("open"); activeCertData = null; }
     document.getElementById("btnCloseCertModal").addEventListener("click", closeCertificateModal);
 
-    // Unduh Gambar (.PNG) langsung via Canvas
     document.getElementById("btnDownloadCertPng").addEventListener("click", () => {
       if (!activeCertData) return;
-
       const certNo = activeCertData.certNumber || formatCertNumber(activeCertData.evalDate);
-      const catLabel = activeCertData.category === "kantoran" ? "Kantoran" : "Usaha";
-      const evaluator = document.getElementById("signEvaluatorName").value.trim() || "Penilai";
+      const catLabel = getCategoryLabel(activeCertData.category);
+      const evaluator = document.getElementById("signEvaluatorName").value.trim() || t("roleEvaluator");
       const evaluated = document.getElementById("signEvaluatedName").value.trim() || activeCertData.owner;
 
       const canvas = document.createElement("canvas");
-      canvas.width = 1200;
-      canvas.height = 820;
+      canvas.width = 1200; canvas.height = 820;
       const ctx = canvas.getContext("2d");
-
-      // Latar & bingkai
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      ctx.strokeStyle = "#0f172a";
-      ctx.lineWidth = 6;
-      ctx.strokeRect(32, 32, canvas.width - 64, canvas.height - 64);
-
-      ctx.strokeStyle = "#cbd5e1";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(46, 46, canvas.width - 92, canvas.height - 92);
-
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 6; ctx.strokeRect(32, 32, canvas.width - 64, canvas.height - 64);
       ctx.textAlign = "center";
+      ctx.fillStyle = "#4f46e5"; ctx.font = "bold 22px monospace"; ctx.fillText(certNo, canvas.width / 2, 115);
+      ctx.fillStyle = "#0f172a"; ctx.font = "bold 42px sans-serif"; ctx.fillText(t("certTitle"), canvas.width / 2, 175);
+      ctx.fillStyle = "#64748b"; ctx.font = "22px sans-serif"; ctx.fillText(`${t("categoryPrefix")}: ${catLabel}`, canvas.width / 2, 215);
+      ctx.font = "20px sans-serif"; ctx.fillText(t("certGivenTo"), canvas.width / 2, 275);
+      ctx.fillStyle = "#2563eb"; ctx.font = "bold 38px sans-serif"; ctx.fillText(evaluated, canvas.width / 2, 325);
+      ctx.fillStyle = "#334155"; ctx.font = "22px sans-serif";
+      ctx.fillText(`${t("lblKpiIndicator")}: ${activeCertData.kpiName} (${activeCertData.role || "-"})`, canvas.width / 2, 385);
+      ctx.fillText(`${t("lblScore")}: ${activeCertData.scorePct}%  •  ${activeCertData.changeText}`, canvas.width / 2, 425);
+      ctx.fillText(`${t("lblEvalDate")}: ${activeCertData.evalDate}`, canvas.width / 2, 465);
 
-      // Nomor sertifikat
-      ctx.fillStyle = "#4f46e5";
-      ctx.font = "bold 22px monospace";
-      ctx.fillText(certNo, canvas.width / 2, 115);
+      const leftX = 330, rightX = 870, lineY = 665;
+      ctx.fillStyle = "#64748b"; ctx.font = "19px sans-serif";
+      ctx.fillText(t("roleEvaluator"), leftX, 545); ctx.fillText(t("lblEvaluatedPerson"), rightX, 545);
+      ctx.strokeStyle = "#334155"; ctx.lineWidth = 2; ctx.beginPath();
+      ctx.moveTo(leftX - 150, lineY); ctx.lineTo(leftX + 150, lineY);
+      ctx.moveTo(rightX - 150, lineY); ctx.lineTo(rightX + 150, lineY); ctx.stroke();
+      ctx.fillStyle = "#0f172a"; ctx.font = "bold 22px sans-serif";
+      ctx.fillText(evaluator, leftX, lineY + 34); ctx.fillText(evaluated, rightX, lineY + 34);
 
-      // Judul
-      ctx.fillStyle = "#0f172a";
-      ctx.font = "bold 42px sans-serif";
-      ctx.fillText("SERTIFIKAT CAPAIAN KPI", canvas.width / 2, 175);
-
-      ctx.fillStyle = "#64748b";
-      ctx.font = "22px sans-serif";
-      ctx.fillText(`Kategori: ${catLabel}`, canvas.width / 2, 215);
-
-      ctx.fillStyle = "#64748b";
-      ctx.font = "20px sans-serif";
-      ctx.fillText("Diberikan kepada:", canvas.width / 2, 275);
-
-      ctx.fillStyle = "#2563eb";
-      ctx.font = "bold 38px sans-serif";
-      ctx.fillText(evaluated, canvas.width / 2, 325);
-
-      ctx.fillStyle = "#334155";
-      ctx.font = "22px sans-serif";
-      ctx.fillText(`Indikator: ${activeCertData.kpiName} (${activeCertData.role || "-"})`, canvas.width / 2, 385);
-      ctx.fillText(`Capaian: ${activeCertData.scorePct}%  •  ${activeCertData.changeText}`, canvas.width / 2, 425);
-      ctx.fillText(`Tanggal Penilaian: ${activeCertData.evalDate}`, canvas.width / 2, 465);
-
-      // Area tanda tangan
-      const leftX = 330;
-      const rightX = 870;
-      const lineY = 665;
-
-      ctx.fillStyle = "#64748b";
-      ctx.font = "19px sans-serif";
-      ctx.fillText("Penilai", leftX, 545);
-      ctx.fillText("Yang Dinilai", rightX, 545);
-
-      ctx.strokeStyle = "#334155";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(leftX - 150, lineY);
-      ctx.lineTo(leftX + 150, lineY);
-      ctx.moveTo(rightX - 150, lineY);
-      ctx.lineTo(rightX + 150, lineY);
-      ctx.stroke();
-
-      ctx.fillStyle = "#0f172a";
-      ctx.font = "bold 22px sans-serif";
-      ctx.fillText(evaluator, leftX, lineY + 34);
-      ctx.fillText(evaluated, rightX, lineY + 34);
-
-      const safeNo = certNo.replace(/\//g, "-");
       const link = document.createElement("a");
-      link.download = `sertifikat-${safeNo}.png`;
+      link.download = `certificate-${certNo.replace(/\//g, "-")}.png`;
       link.href = canvas.toDataURL("image/png");
       link.click();
-
-      showToast("Sertifikat berhasil diunduh dalam format .PNG.", "success", "Unduh PNG");
+      showToast(t("toastPng"), "success", t("toastPngTitle"));
     });
 
-    // Unduh / Cetak PDF langsung
     document.getElementById("btnDownloadCertPdf").addEventListener("click", () => {
       syncSignatureDisplay();
-      showToast("Membuka dialog cetak — pilih 'Save as PDF' untuk mengunduh file PDF.", "info", "Ekspor PDF");
+      showToast(t("toastPdf"), "info", t("toastPdfTitle"));
       setTimeout(() => window.print(), 150);
     });
 
-    // Modal Update Realisasi
     function openEvalModal(id) {
       const cat = state.activeCategory;
       const item = state.items[cat].find((x) => x.id === id);
       if (!item) return;
-
       document.getElementById("evalItemId").value = item.id;
-      document.getElementById("evalItemSummary").textContent =
-        `${item.name} — ${item.owner} (${item.role || "-"}) | Target: ${formatNumber(item.target)} ${item.unit}`;
+      document.getElementById("evalItemSummary").textContent = `${item.name} — ${item.owner} (${item.role || "-"}) | ${t("lblTarget")}: ${formatNumber(item.target)} ${item.unit}`;
       document.getElementById("evalActual").value = item.actual;
       document.getElementById("evalDate").value = new Date().toISOString().slice(0, 10);
-      document.getElementById("evalEvaluator").value = cat === "kantoran" ? "HR & Manager" : "Owner / Pengelola";
+      document.getElementById("evalEvaluator").value = cat === "kantoran" ? t("defaultEvaluatorOffice") : t("defaultEvaluatorBusiness");
       document.getElementById("evalNote").value = "";
       document.getElementById("evalModal").classList.add("open");
     }
-
-    function closeEvalModal() {
-      document.getElementById("evalModal").classList.remove("open");
-    }
-
+    function closeEvalModal() { document.getElementById("evalModal").classList.remove("open"); }
     document.getElementById("btnCloseModal").addEventListener("click", closeEvalModal);
     document.getElementById("btnCancelEval").addEventListener("click", closeEvalModal);
 
@@ -1585,46 +854,29 @@
       const evalDate = document.getElementById("evalDate").value;
       const evaluatorName = document.getElementById("evalEvaluator").value.trim();
       const note = document.getElementById("evalNote").value.trim();
-
       const item = state.items[cat].find((x) => x.id === id);
       if (!item || isNaN(newActual) || newActual < 0) return;
 
       const oldActual = item.actual;
       item.actual = newActual;
       const pct = item.target > 0 ? ((newActual / item.target) * 100).toFixed(1) : "0.0";
-
       addHistoryLog(cat, {
-        kpiName: item.name,
-        owner: item.owner,
-        role: item.role || "-",
+        kpiName: item.name, owner: item.owner, role: item.role || "-",
         evalDate: evalDate || new Date().toISOString().slice(0, 10),
-        evaluatorName: evaluatorName || (cat === "kantoran" ? "HR & Manager" : "Owner / Pengelola"),
+        evaluatorName: evaluatorName || (cat === "kantoran" ? t("defaultEvaluatorOffice") : t("defaultEvaluatorBusiness")),
         changeText: `${formatNumber(oldActual)} → ${formatNumber(newActual)} ${item.unit}`,
-        scorePct: pct,
-        note: note || "Update penilaian KPI"
+        scorePct: pct, note: note || t("defaultUpdateNote")
       });
-
-      saveStorage();
-      closeEvalModal();
-      render();
-      showToast("Realisasi diupdate & masuk ke histori sertifikat.", "success", "Update Berhasil");
+      saveStorage(); closeEvalModal(); render();
+      showToast(t("toastUpdated"), "success", t("toastUpdatedTitle"));
     });
 
-    // Ganti tab kategori
     document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.activeCategory = btn.dataset.cat;
-        hideFormError();
-        saveStorage();
-        render();
-      });
+      btn.addEventListener("click", () => { state.activeCategory = btn.dataset.cat; hideFormError(); saveStorage(); render(); });
     });
 
-    // Validasi & Pencegahan Duplikasi saat Tambah KPI
     document.getElementById("kpiForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      hideFormError();
-
+      e.preventDefault(); hideFormError();
       const cat = state.activeCategory;
       const name = document.getElementById("kpiName").value.trim();
       const owner = document.getElementById("kpiOwner").value.trim();
@@ -1635,254 +887,79 @@
       const period = document.getElementById("kpiPeriod").value;
       const note = document.getElementById("kpiNote").value.trim();
 
-      if (!name) {
-        showFormError("Nama indikator KPI wajib diisi.");
-        return;
-      }
-      if (!owner) {
-        showFormError("Nama / PIC wajib diisi.");
-        return;
-      }
-      if (isNaN(target) || target <= 0) {
-        showFormError("Target harus berupa angka lebih besar dari 0.");
-        return;
-      }
-      if (isNaN(actual) || actual < 0) {
-        showFormError("Realisasi awal tidak boleh kurang dari 0.");
-        return;
-      }
-      if (!unit) {
-        showFormError("Satuan wajib diisi (contoh: %, Rp, unit).");
-        return;
-      }
+      if (!name) return showFormError(t("errName"));
+      if (!owner) return showFormError(t("errOwner"));
+      if (isNaN(target) || target <= 0) return showFormError(t("errTarget"));
+      if (isNaN(actual) || actual < 0) return showFormError(t("errActual"));
+      if (!unit) return showFormError(t("errUnit"));
 
-      // Cek duplikasi: Nama KPI + PIC + Periode pada kategori yang sama
-      const isDuplicate = state.items[cat].some(
-        (existing) =>
-          existing.name.trim().toLowerCase() === name.toLowerCase() &&
-          existing.owner.trim().toLowerCase() === owner.toLowerCase() &&
-          existing.period === period
-      );
-
+      const isDuplicate = state.items[cat].some((x) => x.name.trim().toLowerCase() === name.toLowerCase() && x.owner.trim().toLowerCase() === owner.toLowerCase() && x.period === period);
       if (isDuplicate) {
-        const msg = `Data duplikat: KPI "${name}" untuk PIC "${owner}" pada periode "${period}" sudah terdaftar.`;
-        showFormError(msg);
-        showToast(msg, "danger", "Duplikasi Ditolak");
-        return;
+        const msg = t("errDuplicate", { name, owner, period: formatPeriodLabel(period) });
+        showFormError(msg); showToast(msg, "danger", t("toastDupTitle")); return;
       }
 
-      const newItem = {
-        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-        name,
-        owner,
-        role,
-        target,
-        actual,
-        unit,
-        period
-      };
-
-      state.items[cat].unshift(newItem);
+      state.items[cat].unshift({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, name, owner, role, target, actual, unit, period });
       state.currentPage[cat] = 1;
-
-      const pct = ((actual / target) * 100).toFixed(1);
       addHistoryLog(cat, {
-        kpiName: name,
-        owner,
-        role,
-        evalDate: new Date().toISOString().slice(0, 10),
-        changeText: `Awal: ${formatNumber(actual)} / ${formatNumber(target)} ${unit}`,
-        scorePct: pct,
-        note: note || "Penilaian awal KPI dibuat"
+        kpiName: name, owner, role, evalDate: new Date().toISOString().slice(0, 10),
+        changeText: `${formatNumber(actual)} / ${formatNumber(target)} ${unit}`,
+        scorePct: ((actual / target) * 100).toFixed(1), note: note || t("initialNoteDefault")
       });
-
-      saveStorage();
-      render();
-      e.target.reset();
-      renderRoleOptions(cat);
-      document.getElementById("kpiPeriod").value = "Bulanan";
-      showToast("KPI baru tersimpan dan tercatat di histori.", "success", "Berhasil");
+      saveStorage(); render(); e.target.reset(); renderRoleOptions(cat); document.getElementById("kpiPeriod").value = "Bulanan";
+      showToast(t("toastSaved"), "success", t("toastSavedTitle"));
     });
 
-    // Pencarian, Filter & Pagination
-    document.getElementById("searchInput").addEventListener("input", (e) => {
-      state.searchQuery = e.target.value;
-      state.currentPage.kantoran = 1;
-      state.currentPage.usaha = 1;
-      render();
-    });
-
-    document.getElementById("filterPeriod").addEventListener("change", (e) => {
-      state.filterPeriod = e.target.value;
-      state.currentPage[state.activeCategory] = 1;
-      render();
-    });
-
-    document.getElementById("filterStatus").addEventListener("change", (e) => {
-      state.filterStatus = e.target.value;
-      state.currentPage[state.activeCategory] = 1;
-      render();
-    });
-
+    document.getElementById("searchInput").addEventListener("input", (e) => { state.searchQuery = e.target.value; state.currentPage.kantoran = 1; state.currentPage.usaha = 1; render(); });
+    document.getElementById("filterPeriod").addEventListener("change", (e) => { state.filterPeriod = e.target.value; state.currentPage[state.activeCategory] = 1; render(); });
+    document.getElementById("filterStatus").addEventListener("change", (e) => { state.filterStatus = e.target.value; state.currentPage[state.activeCategory] = 1; render(); });
     document.getElementById("btnResetFilter").addEventListener("click", () => {
-      state.searchQuery = "";
-      state.filterPeriod = "ALL";
-      state.filterStatus = "ALL";
-      document.getElementById("searchInput").value = "";
-      document.getElementById("filterPeriod").value = "ALL";
-      document.getElementById("filterStatus").value = "ALL";
+      state.searchQuery = ""; state.filterPeriod = "ALL"; state.filterStatus = "ALL";
+      document.getElementById("searchInput").value = ""; document.getElementById("filterPeriod").value = "ALL"; document.getElementById("filterStatus").value = "ALL";
       render();
     });
+    document.getElementById("perPageSelect").addEventListener("change", (e) => { state.perPage = Number(e.target.value) || 5; state.currentPage.kantoran = 1; state.currentPage.usaha = 1; saveStorage(); render(); });
+    document.getElementById("btnPrevPage").addEventListener("click", () => { const c = state.activeCategory; if (state.currentPage[c] > 1) { state.currentPage[c]--; render(); } });
+    document.getElementById("btnNextPage").addEventListener("click", () => { const c = state.activeCategory; const tp = Math.max(1, Math.ceil(getFilteredItems(c).length / state.perPage)); if (state.currentPage[c] < tp) { state.currentPage[c]++; render(); } });
 
-    document.getElementById("perPageSelect").addEventListener("change", (e) => {
-      state.perPage = Number(e.target.value) || 5;
-      state.currentPage.kantoran = 1;
-      state.currentPage.usaha = 1;
-      saveStorage();
-      render();
-    });
-
-    document.getElementById("btnPrevPage").addEventListener("click", () => {
-      const cat = state.activeCategory;
-      if (state.currentPage[cat] > 1) {
-        state.currentPage[cat]--;
-        render();
-      }
-    });
-
-    document.getElementById("btnNextPage").addEventListener("click", () => {
-      const cat = state.activeCategory;
-      const totalPages = Math.max(1, Math.ceil(getFilteredItems(cat).length / state.perPage));
-      if (state.currentPage[cat] < totalPages) {
-        state.currentPage[cat]++;
-        render();
-      }
-    });
-
-    // Export CSV & Excel sesuai tab aktif
     function buildActiveTabRows() {
-      const cat = state.activeCategory;
-      const catLabel = cat === "kantoran" ? "Kantoran" : "Usaha";
-      const headers = [
-        "Kategori",
-        "Nama KPI",
-        "PIC",
-        "Jabatan",
-        "Periode",
-        "Realisasi",
-        "Target",
-        "Satuan",
-        "Capaian (%)"
-      ];
-
-      const bodyRows = state.items[cat].map((it) => {
-        const pct = it.target > 0 ? ((it.actual / it.target) * 100).toFixed(1) : "0.0";
-        return [
-          catLabel,
-          it.name,
-          it.owner,
-          it.role || "-",
-          it.period,
-          it.actual,
-          it.target,
-          it.unit,
-          pct
-        ];
-      });
-
+      const cat = state.activeCategory, catLabel = getCategoryLabel(cat);
+      const headers = t("csvHeaders");
+      const bodyRows = state.items[cat].map((it) => [catLabel, it.name, it.owner, it.role || "-", formatPeriodLabel(it.period), it.actual, it.target, it.unit, it.target > 0 ? ((it.actual / it.target) * 100).toFixed(1) : "0.0"]);
       return { cat, catLabel, headers, bodyRows };
     }
-
-    function csvEscape(val) {
-      const s = String(val ?? "").replace(/"/g, '""');
-      return `"${s}"`;
-    }
-
-    function triggerDownload(blob, filename) {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
+    function csvEscape(v) { return `"${String(v ?? "").replace(/"/g, '""')}"`; }
+    function triggerDownload(blob, filename) { const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = filename; a.click(); URL.revokeObjectURL(url); }
 
     document.getElementById("btnExportCsv").addEventListener("click", () => {
       const { cat, catLabel, headers, bodyRows } = buildActiveTabRows();
-      const csvContent = "\uFEFF" + [headers, ...bodyRows].map((r) => r.map(csvEscape).join(";")).join("\n");
-      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-      triggerDownload(blob, `rekap-kpi-${cat}-${new Date().toISOString().slice(0, 10)}.csv`);
-      showToast(`File CSV kategori ${catLabel} berhasil diunduh.`, "success", "Export CSV");
+      triggerDownload(new Blob(["\uFEFF" + [headers, ...bodyRows].map((r) => r.map(csvEscape).join(";")).join("\n")], { type: "text/csv;charset=utf-8;" }), `kpi-${cat}-${new Date().toISOString().slice(0, 10)}.csv`);
+      showToast(t("toastCsv", { cat: catLabel }), "success", t("toastCsvTitle"));
     });
 
     document.getElementById("btnExportExcel").addEventListener("click", () => {
       const { cat, catLabel, headers, bodyRows } = buildActiveTabRows();
-      const tableHtml = `
-        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">
-        <head><meta charset="UTF-8" /></head>
-        <body>
-          <table border="1">
-            <thead>
-              <tr>${headers.map((h) => `<th>${escapeHTML(h)}</th>`).join("")}</tr>
-            </thead>
-            <tbody>
-              ${
-                bodyRows.length
-                  ? bodyRows
-                      .map((row) => `<tr>${row.map((cell) => `<td>${escapeHTML(cell)}</td>`).join("")}</tr>`)
-                      .join("")
-                  : `<tr><td colspan="${headers.length}">Tidak ada data pada kategori ${escapeHTML(catLabel)}</td></tr>`
-              }
-            </tbody>
-          </table>
-        </body>
-        </html>
-      `;
-      const blob = new Blob(["\uFEFF" + tableHtml], {
-        type: "application/vnd.ms-excel;charset=utf-8;"
-      });
-      triggerDownload(blob, `rekap-kpi-${cat}-${new Date().toISOString().slice(0, 10)}.xls`);
-      showToast(`File Excel kategori ${catLabel} berhasil diunduh.`, "success", "Export Excel");
+      const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8" /></head><body><table border="1"><thead><tr>${headers.map((h) => `<th>${escapeHTML(h)}</th>`).join("")}</tr></thead><tbody>${bodyRows.length ? bodyRows.map((row) => `<tr>${row.map((c) => `<td>${escapeHTML(c)}</td>`).join("")}</tr>`).join("") : `<tr><td colspan="${headers.length}">${escapeHTML(t("noDataExport", { cat: catLabel }))}</td></tr>`}</tbody></table></body></html>`;
+      triggerDownload(new Blob(["\uFEFF" + html], { type: "application/vnd.ms-excel;charset=utf-8;" }), `kpi-${cat}-${new Date().toISOString().slice(0, 10)}.xls`);
+      showToast(t("toastExcel", { cat: catLabel }), "success", t("toastExcelTitle"));
     });
 
-    // Clear Storage Modal & Toast
     const clearModal = document.getElementById("clearModal");
-    document.getElementById("btnClearStorage").addEventListener("click", () => {
-      clearModal.classList.add("open");
-    });
-    document.getElementById("btnCloseClearModal").addEventListener("click", () => {
-      clearModal.classList.remove("open");
-    });
-    document.getElementById("btnCancelClear").addEventListener("click", () => {
-      clearModal.classList.remove("open");
-    });
-
+    document.getElementById("btnClearStorage").addEventListener("click", () => clearModal.classList.add("open"));
+    document.getElementById("btnCloseClearModal").addEventListener("click", () => clearModal.classList.remove("open"));
+    document.getElementById("btnCancelClear").addEventListener("click", () => clearModal.classList.remove("open"));
     document.getElementById("btnConfirmClear").addEventListener("click", () => {
       localStorage.removeItem(STORAGE_KEY);
-      state.items = { kantoran: [], usaha: [] };
-      state.history = { kantoran: [], usaha: [] };
-      state.currentPage = { kantoran: 1, usaha: 1 };
-      clearModal.classList.remove("open");
-      render();
-      showToast(
-        "Seluruh data KPI dan histori penilaian telah dibersihkan dari storage.",
-        "danger",
-        "Storage Dibersihkan"
-      );
+      state.items = { kantoran: [], usaha: [] }; state.history = { kantoran: [], usaha: [] }; state.currentPage = { kantoran: 1, usaha: 1 };
+      clearModal.classList.remove("open"); render();
+      showToast(t("toastCleared"), "danger", t("toastClearedTitle"));
     });
 
-    document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
-      backdrop.addEventListener("click", (e) => {
-        if (e.target === backdrop) {
-          backdrop.classList.remove("open");
-        }
-      });
-    });
+    document.querySelectorAll(".modal-backdrop").forEach((b) => b.addEventListener("click", (e) => { if (e.target === b) b.classList.remove("open"); }));
 
-    // Init
-    document.getElementById("perPageSelect").value = String(state.perPage);
     loadStorage();
-    render();
+    document.getElementById("perPageSelect").value = String(state.perPage);
+    setLanguage(currentLang);
   </script>
 </body>
 </html>
