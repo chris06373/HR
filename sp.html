@@ -535,6 +535,10 @@
       padding: 0 6px;
     }
 
+    #printOnlyContainer {
+      display: none;
+    }
+
     @page {
       size: A4 portrait;
       margin: 10mm;
@@ -549,18 +553,19 @@
         padding: 0 !important;
       }
       .page-header,
+      .top-grid,
       .form-panel,
       .history-section {
         display: none !important;
+      }
+      #printOnlyContainer {
+        display: block !important;
+        width: 100%;
       }
       .container {
         max-width: 100% !important;
         margin: 0 !important;
         padding: 0 !important;
-      }
-      .top-grid {
-        display: block !important;
-        margin: 0 !important;
       }
       .card {
         box-shadow: none !important;
@@ -883,6 +888,8 @@
         </div>
       </section>
     </div>
+
+    <div id="printOnlyContainer" aria-hidden="true"></div>
 
     <section class="card history-section">
       <h2 data-i18n="historyTitle">Histori Karyawan yang Diberikan Surat Peringatan</h2>
@@ -1850,6 +1857,125 @@
       syncPreview();
     }
 
+    function buildSuratHtmlFromRecord(found) {
+      const isBerhenti = found.tingkat === STATUS_BERHENTI;
+      const tglTerbitRaw = found.tanggalTerbit || new Date().toISOString().slice(0, 10);
+      const tglTerbit = formatTanggal(tglTerbitRaw);
+      const tglBerakhir6Bln = getSixMonthsEndDateFormatted(tglTerbitRaw);
+      const nama = escapeHtml(found.nama || "-");
+      const nik = escapeHtml(found.nik || "-");
+      const jabatan = escapeHtml(found.jabatan || "-");
+      const dept = escapeHtml(found.departemen || "-");
+      const noSurat = escapeHtml(found.noSurat || "-");
+      const atasan = escapeHtml(found.atasan || t().defaultAtasan);
+      const hr = escapeHtml(found.hr || t().defaultHr);
+
+      const approverRole = isBerhenti
+        ? t().approverBerhenti
+        : found.tingkat === "SP 1"
+          ? t().approverSp1
+          : found.tingkat === "SP 2"
+            ? t().approverSp2
+            : found.tingkat === "SP 3"
+              ? t().approverSp3
+              : t().approverDefault;
+
+      const badgeClass = isBerhenti
+        ? "badge-keluar"
+        : found.tingkat === "SP 1"
+          ? "badge-sp1"
+          : found.tingkat === "SP 2"
+            ? "badge-sp2"
+            : "badge-sp3";
+
+      const bodyHtml = isBerhenti
+        ? `
+          <p>${
+            currentLang === "en"
+              ? `This letter certifies that the employee with the details below has <strong>ceased employment</strong> with the company effective from <strong>${escapeHtml(tglTerbit)}</strong>:`
+              : `Dengan ini menerangkan bahwa karyawan dengan data berikut telah <strong>berhenti bekerja</strong> dari perusahaan terhitung sejak tanggal efektif <strong>${escapeHtml(tglTerbit)}</strong>:`
+          }</p>
+          <table class="info-table">
+            <tr><td class="label-col">${escapeHtml(t().lblNama)}</td><td>: ${nama}</td></tr>
+            <tr><td class="label-col">${escapeHtml(t().lblNik)}</td><td>: ${nik}</td></tr>
+            <tr><td class="label-col">${escapeHtml(t().lblJabatanDept)}</td><td>: ${jabatan} / ${dept}</td></tr>
+            <tr><td class="label-col">${escapeHtml(t().prevResignJenisLabel)}</td><td>: ${escapeHtml(found.jenisBerhenti || "-")}</td></tr>
+            <tr><td class="label-col">${escapeHtml(t().prevResignEfektifLabel)}</td><td>: ${escapeHtml(tglTerbit)}</td></tr>
+          </table>
+          <p><strong>${escapeHtml(t().prevResignKronologiTitle)}</strong></p>
+          <p style="margin-bottom: 8px;">${escapeHtml(found.kronologi || "-")}</p>
+          <table class="checklist-table">
+            <tr><th>${escapeHtml(t().prevThSerahTerima)}</th><td>${escapeHtml(found.serahTerimaTugas || t().defaultSerahTerima)}</td></tr>
+            <tr><th>${escapeHtml(t().prevThAset)}</th><td>${escapeHtml(found.pengembalianAset || t().defaultAset)}</td></tr>
+            <tr><th>${escapeHtml(t().prevThHak)}</th><td>${escapeHtml(found.penyelesaianHak || t().defaultHak)}</td></tr>
+          </table>
+          <p style="font-size: 0.84rem; color: #374151;">${
+            currentLang === "en"
+              ? "All work handovers, return of company assets, and administrative or entitlement settlements are carried out in accordance with company policies and applicable labor regulations."
+              : "Seluruh kewajiban serah terima pekerjaan, pengembalian inventaris/aset perusahaan, serta penyelesaian administrasi kepegawaian dan hak karyawan dilaksanakan sesuai ketentuan perusahaan dan peraturan ketenagakerjaan yang berlaku."
+          }</p>
+        `
+        : `
+          <p>${escapeHtml(t().prevSpIntro)}</p>
+          <table class="info-table">
+            <tr><td class="label-col">${escapeHtml(t().lblNama)}</td><td>: ${nama}</td></tr>
+            <tr><td class="label-col">${escapeHtml(t().lblNik)}</td><td>: ${nik}</td></tr>
+            <tr><td class="label-col">${escapeHtml(t().lblJabatanDept)}</td><td>: ${jabatan} / ${dept}</td></tr>
+            <tr><td class="label-col">${escapeHtml(t().lblTglKejadian)}</td><td>: ${escapeHtml(formatTanggal(found.tanggalKejadian))}</td></tr>
+            <tr><td class="label-col">${escapeHtml(t().lblAlasan)}</td><td>: ${escapeHtml(found.alasan || "-")}</td></tr>
+          </table>
+          <p><strong>${escapeHtml(t().prevKronologiTitle)}</strong></p>
+          <p style="margin-bottom: 10px;">${escapeHtml(found.kronologi || "-")}</p>
+          <p><strong>${escapeHtml(t().prevPerbaikanTitle)}</strong></p>
+          <p style="margin-bottom: 8px;">${
+            currentLang === "en"
+              ? `This Warning Letter is valid for <strong>6 (six) months</strong> from the issue date (<strong>${escapeHtml(tglTerbit)}</strong>) until <strong>${escapeHtml(tglBerakhir6Bln)}</strong>. During the validity period, the employee must complete the following corrective actions:`
+              : `Surat Peringatan ini berlaku selama <strong>6 (enam) bulan</strong> sejak tanggal terbit (<strong>${escapeHtml(tglTerbit)}</strong>) sampai dengan tanggal <strong>${escapeHtml(tglBerakhir6Bln)}</strong>. Selama masa berlaku, karyawan wajib menjalankan tindakan perbaikan berikut:`
+          }</p>
+          <p style="margin-bottom: 10px; font-style: italic;">${escapeHtml(found.perbaikan || "-")}</p>
+          <p style="font-size: 0.84rem; color: #374151;">${
+            currentLang === "en"
+              ? "If another violation occurs during the validity period or no improvement is made, the company may impose further disciplinary action in accordance with company regulations."
+              : "Apabila dalam masa berlaku terjadi pelanggaran kembali atau tidak ada perbaikan, perusahaan dapat menjatuhkan sanksi lanjutan sesuai peraturan perusahaan yang berlaku."
+          }</p>
+        `;
+
+      return `
+        <div class="surat-sheet">
+          <div class="surat-header ${isBerhenti ? "kop-berhenti" : ""}">
+            ${isBerhenti ? `<div class="kop-kicker">${escapeHtml(t().kopKickerBerhenti)}</div>` : ""}
+            <h3>${
+              isBerhenti
+                ? (currentLang === "en" ? "EMPLOYEE EMPLOYMENT EXIT LETTER" : "SURAT KETERANGAN BERHENTI KERJA")
+                : (currentLang === "en" ? `WARNING LETTER (${escapeHtml(found.tingkat)})` : `SURAT PERINGATAN (${escapeHtml(found.tingkat)})`)
+            }</h3>
+            <div class="surat-meta">
+              ${escapeHtml(t().prevNoLabel)}: ${noSurat} &nbsp;|&nbsp;
+              ${escapeHtml(t().prevStatusLabel)}: <span class="badge ${badgeClass}">${escapeHtml(found.tingkat)}</span>
+            </div>
+          </div>
+          ${bodyHtml}
+          <div class="ttd-grid">
+            <div class="ttd-box">
+              <div>${escapeHtml(t().ttdPreparedBy)}</div>
+              <div class="ttd-role">${escapeHtml(t().ttdRoleAtasan)}</div>
+              <div class="ttd-name">${atasan}</div>
+            </div>
+            <div class="ttd-box">
+              <div>${escapeHtml(t().ttdApprovedBy)}</div>
+              <div class="ttd-role">${escapeHtml(approverRole)}</div>
+              <div class="ttd-name">${hr}</div>
+            </div>
+            <div class="ttd-box">
+              <div>${escapeHtml(t().ttdReceivedBy)}</div>
+              <div class="ttd-role">${escapeHtml(t().ttdRoleKaryawan)}</div>
+              <div class="ttd-name">${nama}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     window.editRecord = function(id) {
       const found = spHistory.find(item => item.id === id);
       if (!found) return;
@@ -1861,12 +1987,21 @@
     window.printRowPdf = function(id) {
       const found = spHistory.find(item => item.id === id);
       if (!found) return;
-      populateFormFromRecord(found, false);
+
+      const printContainer = document.getElementById("printOnlyContainer");
+      printContainer.innerHTML = buildSuratHtmlFromRecord(found);
       showBanner(t().pdfOpenedMsg(found.noSurat, found.nama), false);
+
+      const cleanupPrint = () => {
+        printContainer.innerHTML = "";
+        window.removeEventListener("afterprint", cleanupPrint);
+      };
+      window.addEventListener("afterprint", cleanupPrint);
+
       requestAnimationFrame(() => {
         setTimeout(() => {
           window.print();
-        }, 120);
+        }, 80);
       });
     };
 
@@ -2178,3 +2313,4 @@
   </script>
 </body>
 </html>
+```[cite: 1]
