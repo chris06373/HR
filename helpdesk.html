@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,101 +8,258 @@
     :root {
       --bg: #f1f5f9;
       --surface: #ffffff;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
+      --surface-subtle: #f8fafc;
+      --surface-elevated: #e2e8f0;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --primary-border: #93c5fd;
       --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
+      --text-secondary: #334155;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --input-bg: #ffffff;
+      --header-from: #1e293b;
+      --header-to: #0f172a;
+      --header-text: #f8fafc;
+      --header-muted: #cbd5e1;
+      --pill-bg: rgba(255, 255, 255, 0.14);
+      --pill-border: rgba(255, 255, 255, 0.24);
       --open-bg: #fef3c7;
-      --open-text: #b45309;
+      --open-text: #92400e;
       --close-bg: #dcfce7;
-      --close-text: #15803d;
+      --close-text: #166534;
       --urgent-bg: #fee2e2;
-      --urgent-text: #b91c1c;
-      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06);
+      --urgent-text: #991b1b;
+      --stat-open: #fde68a;
+      --stat-closed: #86efac;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+      --card-hover-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+      --modal-backdrop: rgba(2, 6, 23, 0.8);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-subtle: #1e293b;
+      --surface-elevated: #273549;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --primary-border: rgba(96, 165, 250, 0.45);
+      --text: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --muted: #94a3b8;
+      --border: #334155;
+      --input-bg: #0f172a;
+      --header-from: #0f172a;
+      --header-to: #172554;
+      --header-text: #f8fafc;
+      --header-muted: #cbd5e1;
+      --pill-bg: rgba(255, 255, 255, 0.09);
+      --pill-border: rgba(148, 163, 184, 0.28);
+      --open-bg: rgba(245, 158, 11, 0.2);
+      --open-text: #fcd34d;
+      --close-bg: rgba(34, 197, 94, 0.2);
+      --close-text: #86efac;
+      --urgent-bg: rgba(239, 68, 68, 0.22);
+      --urgent-text: #fca5a5;
+      --stat-open: #fbbf24;
+      --stat-closed: #4ade80;
+      --shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.55);
+      --card-hover-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      --modal-backdrop: rgba(2, 6, 23, 0.88);
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-family: 'Segoe UI', system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
     }
 
     body {
       background: var(--bg);
       color: var(--text);
       padding: 20px;
-      line-height: 1.5;
+      line-height: 1.55;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
     .container {
-      max-width: 1180px;
+      max-width: 1200px;
       margin: 0 auto;
     }
 
     header {
-      background: linear-gradient(135deg, #1e293b, #0f172a);
-      color: white;
-      padding: 22px 28px;
+      background: linear-gradient(135deg, var(--header-from), var(--header-to));
+      color: var(--header-text);
+      padding: 20px 26px;
       border-radius: 18px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 16px;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
       box-shadow: var(--shadow);
+      border: 1px solid var(--pill-border);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      flex: 1 1 360px;
+      min-width: 0;
+    }
+
+    .home-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: 12px;
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      color: var(--header-text);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .home-link:hover {
+      background: rgba(255, 255, 255, 0.22);
+      transform: translateY(-1px);
+    }
+
+    .home-link:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 2.5px solid var(--primary-hover);
+      outline-offset: 2px;
+    }
+
+    .header-title-wrap {
+      min-width: 0;
     }
 
     header h1 {
-      font-size: 1.4rem;
+      font-size: 1.32rem;
       display: flex;
       align-items: center;
       gap: 10px;
+      line-height: 1.3;
     }
 
     header p {
       font-size: 0.85rem;
-      color: #94a3b8;
-      margin-top: 2px;
+      color: var(--header-muted);
+      margin-top: 4px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .utility-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .lang-group {
+      display: inline-flex;
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      border-radius: 11px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--header-muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .lang-btn:hover {
+      color: var(--header-text);
+    }
+
+    .lang-btn.active {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--pill-border);
+      background: var(--pill-bg);
+      color: var(--header-text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .theme-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
     }
 
     .stats-bar {
       display: flex;
-      gap: 12px;
+      gap: 10px;
     }
 
     .stat-pill {
-      background: rgba(255, 255, 255, 0.1);
-      padding: 8px 16px;
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      padding: 8px 14px;
       border-radius: 12px;
       text-align: center;
-      min-width: 90px;
+      min-width: 86px;
     }
 
     .stat-pill span {
       display: block;
-      font-size: 0.72rem;
-      color: #cbd5e1;
+      font-size: 0.7rem;
+      color: var(--header-muted);
       text-transform: uppercase;
       letter-spacing: 0.5px;
+      font-weight: 600;
     }
 
     .stat-pill strong {
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       font-weight: 800;
     }
 
     .main-grid {
       display: grid;
-      grid-template-columns: 410px 1fr;
-      gap: 24px;
+      grid-template-columns: minmax(340px, 410px) minmax(0, 1fr);
+      gap: 22px;
       align-items: start;
-    }
-
-    @media (max-width: 920px) {
-      .main-grid { grid-template-columns: 1fr; }
     }
 
     .card {
@@ -111,6 +268,7 @@
       padding: 22px;
       border: 1px solid var(--border);
       box-shadow: var(--shadow);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
     }
 
     .card-title {
@@ -120,6 +278,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      color: var(--text);
     }
 
     .form-group {
@@ -142,12 +301,14 @@
       border: 1.5px solid var(--border);
       border-radius: 10px;
       font-size: 0.92rem;
-      outline: none;
-      transition: border-color 0.2s;
-      background: #fff;
+      color: var(--text);
+      background: var(--input-bg);
+      transition: border-color 0.2s, background-color 0.2s, color 0.2s;
     }
 
-    input:focus, select:focus, textarea:focus {
+    input:focus,
+    select:focus,
+    textarea:focus {
       border-color: var(--primary);
     }
 
@@ -157,8 +318,8 @@
     }
 
     .routing-box {
-      background: #f8fafc;
-      border: 1.5px dashed #cbd5e1;
+      background: var(--surface-subtle);
+      border: 1.5px dashed var(--border);
       border-radius: 12px;
       padding: 12px 14px;
       margin-bottom: 15px;
@@ -166,15 +327,23 @@
     }
 
     .routing-box.detected {
-      background: #eff6ff;
-      border-color: #93c5fd;
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
     }
 
     .routing-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
       margin-bottom: 6px;
+    }
+
+    .routing-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
     }
 
     .team-badge {
@@ -185,57 +354,71 @@
       font-weight: 700;
       padding: 4px 10px;
       border-radius: 999px;
-      background: #e2e8f0;
-      color: #334155;
+      background: var(--surface-elevated);
+      color: var(--text-secondary);
     }
 
     .routing-desc {
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       color: var(--muted);
-      line-height: 1.45;
+      line-height: 1.5;
     }
 
     .keyword-tags {
       display: flex;
       flex-wrap: wrap;
-      gap: 5px;
+      gap: 6px;
       margin-top: 8px;
     }
 
     .kw-chip {
-      font-size: 0.72rem;
-      background: white;
-      border: 1px solid #cbd5e1;
-      padding: 2px 8px;
-      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 7px;
       cursor: pointer;
-      color: var(--muted);
+      color: var(--text-secondary);
       transition: all 0.15s;
     }
 
     .kw-chip:hover {
       border-color: var(--primary);
       color: var(--primary);
+      background: var(--primary-soft);
     }
 
     .upload-area {
-      border: 2px dashed #cbd5e1;
+      border: 2px dashed var(--border);
       border-radius: 12px;
       padding: 16px;
       text-align: center;
       cursor: pointer;
       transition: all 0.2s;
-      background: #f8fafc;
-      position: relative;
+      background: var(--surface-subtle);
+      display: block;
     }
 
     .upload-area:hover {
       border-color: var(--primary);
-      background: #eff6ff;
+      background: var(--primary-soft);
     }
 
     .upload-area input {
       display: none;
+    }
+
+    .upload-title {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .upload-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 2px;
     }
 
     .preview-img {
@@ -250,9 +433,9 @@
 
     .btn-submit {
       width: 100%;
-      padding: 12px;
+      padding: 12px 16px;
       background: var(--primary);
-      color: white;
+      color: #ffffff;
       border: none;
       border-radius: 11px;
       font-size: 0.95rem;
@@ -281,10 +464,10 @@
     }
 
     .tab-btn {
-      padding: 6px 13px;
+      padding: 7px 14px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      background: white;
+      background: var(--surface-subtle);
       font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
@@ -292,10 +475,22 @@
       transition: all 0.15s;
     }
 
+    .tab-btn:hover {
+      color: var(--text);
+      border-color: var(--primary);
+    }
+
     .tab-btn.active {
-      background: var(--text);
-      color: white;
-      border-color: var(--text);
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .team-filter-select {
+      width: auto;
+      min-width: 175px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
     }
 
     .ticket-list {
@@ -308,17 +503,17 @@
       border: 1.5px solid var(--border);
       border-radius: 14px;
       padding: 16px;
-      background: #fff;
-      transition: transform 0.15s, box-shadow 0.15s;
+      background: var(--surface);
+      transition: transform 0.15s, box-shadow 0.15s, background-color 0.2s;
     }
 
     .ticket-card:hover {
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+      box-shadow: var(--card-hover-shadow);
     }
 
     .ticket-card.closed {
-      opacity: 0.78;
-      background: #f8fafc;
+      opacity: 0.88;
+      background: var(--surface-subtle);
     }
 
     .ticket-top {
@@ -366,7 +561,7 @@
       font-weight: 700;
       padding: 4px 10px;
       border-radius: 8px;
-      background: #f1f5f9;
+      background: var(--surface-elevated);
       color: var(--text);
       display: inline-flex;
       align-items: center;
@@ -381,31 +576,36 @@
 
     @keyframes pulse {
       0%, 100% { opacity: 1; }
-      50% { opacity: 0.65; }
+      50% { opacity: 0.68; }
     }
 
     .ticket-body {
       display: grid;
-      grid-template-columns: 1fr auto;
+      grid-template-columns: minmax(0, 1fr) auto;
       gap: 14px;
       align-items: start;
     }
 
-    @media (max-width: 560px) {
-      .ticket-body { grid-template-columns: 1fr; }
+    .ticket-reporter {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
     }
 
     .ticket-desc {
       font-size: 0.92rem;
+      color: var(--text);
       margin-bottom: 8px;
+      word-break: break-word;
     }
 
     .auto-note {
-      background: #f8fafc;
-      border-left: 3px solid var(--primary);
-      padding: 8px 11px;
+      background: var(--surface-subtle);
+      border-left: 3.5px solid var(--primary);
+      padding: 9px 12px;
       font-size: 0.8rem;
-      color: #334155;
+      color: var(--text-secondary);
       border-radius: 0 8px 8px 0;
       margin-bottom: 10px;
     }
@@ -431,44 +631,78 @@
       color: var(--muted);
     }
 
+    .ticket-footer-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .inline-sla-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin: 0;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .inline-sla-select {
+      padding: 3px 8px;
+      font-size: 0.75rem;
+      width: auto;
+      border-radius: 7px;
+    }
+
     .ticket-actions {
       display: flex;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .btn-sm {
-      padding: 5px 11px;
+      padding: 6px 12px;
       border-radius: 8px;
       font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
       border: 1px solid var(--border);
-      background: white;
+      background: var(--surface-subtle);
+      color: var(--text);
       transition: all 0.15s;
     }
 
+    .btn-sm:hover {
+      background: var(--surface-elevated);
+    }
+
     .btn-close-ticket {
-      background: #16a34a;
-      color: white;
-      border-color: #16a34a;
+      background: #15803d;
+      color: #ffffff;
+      border-color: #15803d;
     }
 
     .btn-close-ticket:hover {
-      background: #15803d;
+      background: #166534;
     }
 
     .btn-reopen-ticket {
-      background: #f59e0b;
-      color: white;
-      border-color: #f59e0b;
+      background: #d97706;
+      color: #ffffff;
+      border-color: #d97706;
+    }
+
+    .btn-reopen-ticket:hover {
+      background: #b45309;
     }
 
     .history-box {
-      margin-top: 8px;
-      background: #f8fafc;
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 0.76rem;
+      margin-top: 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.77rem;
       display: none;
     }
 
@@ -477,20 +711,27 @@
     }
 
     .history-item {
-      padding: 4px 0;
-      border-bottom: 1px dashed #e2e8f0;
-      color: #475569;
+      padding: 5px 0;
+      border-bottom: 1px dashed var(--border);
+      color: var(--text-secondary);
     }
 
     .history-item:last-child {
       border-bottom: none;
     }
 
+    .empty-state {
+      text-align: center;
+      padding: 36px 18px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
     .modal {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.75);
+      background: var(--modal-backdrop);
       z-index: 100;
       justify-content: center;
       align-items: center;
@@ -502,32 +743,164 @@
     }
 
     .modal img {
-      max-width: 90%;
+      max-width: 92vw;
       max-height: 85vh;
       border-radius: 14px;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+      border: 1px solid var(--border);
+    }
+
+    /* Tablet layout (<= 960px) */
+    @media (max-width: 960px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+
+      header {
+        padding: 18px 20px;
+      }
+
+      .header-right {
+        width: 100%;
+        justify-content: space-between;
+      }
+    }
+
+    /* Mobile layout (<= 600px) */
+    @media (max-width: 600px) {
+      body {
+        padding: 12px;
+      }
+
+      header {
+        padding: 16px;
+        border-radius: 14px;
+        gap: 14px;
+      }
+
+      .header-left {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+        flex: 1 1 100%;
+      }
+
+      header h1 {
+        font-size: 1.12rem;
+      }
+
+      header p {
+        font-size: 0.8rem;
+      }
+
+      .header-right {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      .utility-controls {
+        justify-content: space-between;
+      }
+
+      .lang-group {
+        flex: 1;
+        justify-content: space-between;
+      }
+
+      .lang-btn {
+        flex: 1;
+        text-align: center;
+        padding: 7px 6px;
+      }
+
+      .stats-bar {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+
+      .stat-pill {
+        min-width: 0;
+        padding: 8px 6px;
+      }
+
+      .stat-pill strong {
+        font-size: 1.05rem;
+      }
+
+      .card {
+        padding: 16px;
+        border-radius: 14px;
+      }
+
+      .ticket-body {
+        grid-template-columns: 1fr;
+      }
+
+      .ticket-photo {
+        width: 100%;
+        height: 180px;
+      }
+
+      .toolbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .team-filter-select {
+        width: 100%;
+      }
+
+      .ticket-actions {
+        width: 100%;
+      }
+
+      .ticket-actions .btn-sm {
+        flex: 1;
+        text-align: center;
+      }
     }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <div>
-        <h1>🏢 Laporan Lingkungan & Kondisi Kantor</h1>
-        <p>Sistem Otomatisasi Routing Tim IT (Infrastruktur, Development, Asset, Helpdesk)</p>
+      <div class="header-left">
+        <a href="index.html" class="home-link" id="homeLink">🏠 Home</a>
+        <div class="header-title-wrap">
+          <h1 id="appTitle">🏢 Laporan Lingkungan &amp; Kondisi Kantor</h1>
+          <p id="appSubtitle">Sistem Otomatisasi Routing Tim IT (Infrastruktur, Development, Asset, Helpdesk)</p>
+        </div>
       </div>
-      <div class="stats-bar">
-        <div class="stat-pill">
-          <span>Open</span>
-          <strong id="countOpen" style="color: #fbbf24;">0</strong>
+
+      <div class="header-right">
+        <div class="utility-controls">
+          <div class="lang-group" role="group" aria-label="Language switcher">
+            <button type="button" class="lang-btn active" data-lang="id">ID</button>
+            <button type="button" class="lang-btn" data-lang="en">EN</button>
+            <button type="button" class="lang-btn" data-lang="zh">中文</button>
+          </div>
+
+          <button type="button" class="theme-btn" id="themeToggle" aria-label="Toggle day and night theme">
+            <span id="themeIcon">🌙</span>
+            <span id="themeLabel">Malam</span>
+          </button>
         </div>
-        <div class="stat-pill">
-          <span>Closed</span>
-          <strong id="countClosed" style="color: #4ade80;">0</strong>
-        </div>
-        <div class="stat-pill">
-          <span>Total Histori</span>
-          <strong id="countTotal">0</strong>
+
+        <div class="stats-bar">
+          <div class="stat-pill">
+            <span id="labelOpen">Open</span>
+            <strong id="countOpen" style="color: var(--stat-open);">0</strong>
+          </div>
+          <div class="stat-pill">
+            <span id="labelClosed">Closed</span>
+            <strong id="countClosed" style="color: var(--stat-closed);">0</strong>
+          </div>
+          <div class="stat-pill">
+            <span id="labelTotal">Total Histori</span>
+            <strong id="countTotal">0</strong>
+          </div>
         </div>
       </div>
     </header>
@@ -535,77 +908,67 @@
     <div class="main-grid">
       <div class="card">
         <div class="card-title">
-          <span>📝 Buat Laporan Baru</span>
+          <span id="formCardTitle">📝 Buat Laporan Baru</span>
         </div>
 
         <form id="reportForm">
           <div class="form-group">
-            <label>Nama Pelapor & Lokasi Ruangan</label>
-            <input type="text" id="reporterInput" placeholder="Contoh: Rina - Lantai 3 Ruang Meeting" required />
+            <label for="reporterInput" id="reporterLabel">Nama Pelapor &amp; Lokasi Ruangan</label>
+            <input
+              type="text"
+              id="reporterInput"
+              placeholder="Contoh: Rina - Lantai 3 Ruang Meeting"
+              required
+            />
           </div>
 
           <div class="form-group">
-            <label>Deskripsi Kondisi / Masalah Kantor</label>
-            <textarea id="descInput" placeholder="Jelaskan kendala (misal: WiFi putus, aplikasi ERP error, kursi/laptop rusak, atau printer macet)..." required></textarea>
-            <div class="keyword-tags">
-              <span class="kw-chip" onclick="insertKeyword('WiFi lambat & jaringan LAN putus')">+ Jaringan/WiFi</span>
-              <span class="kw-chip" onclick="insertKeyword('Aplikasi internal bug & tidak bisa login')">+ Aplikasi/Bug</span>
-              <span class="kw-chip" onclick="insertKeyword('Monitor berkedip & baterai laptop drop')">+ Barang/Asset</span>
-              <span class="kw-chip" onclick="insertKeyword('Printer macet & butuh instalasi email')">+ Helpdesk</span>
-            </div>
+            <label for="descInput" id="descLabel">Deskripsi Kondisi / Masalah Kantor</label>
+            <textarea
+              id="descInput"
+              placeholder="Jelaskan kendala (misal: WiFi putus, aplikasi ERP error, kursi/laptop rusak, atau printer macet)..."
+              required
+            ></textarea>
+            <div class="keyword-tags" id="keywordChips"></div>
           </div>
 
           <div class="routing-box" id="routingBox">
             <div class="routing-header">
-              <span style="font-size: 0.76rem; font-weight: 700; color: #475569;">🎯 OTOMASI TUJUAN TIM IT:</span>
-              <span class="team-badge" id="detectedTeamBadge">🎧 IT Helpdesk (Default)</span>
+              <span class="routing-label" id="routingHeaderLabel">🎯 OTOMASI TUJUAN TIM IT:</span>
+              <span class="team-badge" id="detectedTeamBadge">🎧 IT Helpdesk</span>
             </div>
-            <div class="routing-desc" id="detectedTeamExplain">
-              Menunggu ketikan kata kunci... Sistem otomatis mengarahkan laporan ke tim spesialis beserta panduan penanganan awal.
-            </div>
+            <div class="routing-desc" id="detectedTeamExplain"></div>
           </div>
 
           <div class="form-group">
-            <label>Setting Waktu Menunggu (Target SLA)</label>
-            <select id="slaSelect">
-              <option value="15">15 Menit (Urgent / Kritis)</option>
-              <option value="30" selected>30 Menit (Prioritas Tinggi)</option>
-              <option value="60">1 Jam (Normal)</option>
-              <option value="180">3 Jam (Pemeliharaan / Asset)</option>
-              <option value="1440">24 Jam (Permintaan Pengadaan)</option>
-            </select>
+            <label for="slaSelect" id="slaLabel">Setting Waktu Menunggu (Target SLA)</label>
+            <select id="slaSelect"></select>
           </div>
 
           <div class="form-group">
-            <label>Upload Foto Kondisi Lapangan</label>
+            <label id="photoLabel">Upload Foto Kondisi Lapangan</label>
             <label class="upload-area" for="photoInput">
               <div style="font-size: 1.5rem;">📸</div>
-              <div style="font-size: 0.84rem; font-weight: 600; color: #334155;">Klik untuk pilih / unggah foto kondisi</div>
-              <div style="font-size: 0.74rem; color: var(--muted);">Format JPG, PNG, WEBP</div>
+              <div class="upload-title" id="uploadTitle">Klik untuk pilih / unggah foto kondisi</div>
+              <div class="upload-sub" id="uploadSub">Format JPG, PNG, WEBP</div>
               <input type="file" id="photoInput" accept="image/*" />
               <img id="photoPreview" class="preview-img" alt="Preview Foto" />
             </label>
           </div>
 
-          <button type="submit" class="btn-submit">Kirim Laporan & Jalankan Timer 🚀</button>
+          <button type="submit" class="btn-submit" id="submitBtn">Kirim Laporan &amp; Jalankan Timer 🚀</button>
         </form>
       </div>
 
       <div class="card">
         <div class="toolbar">
           <div class="filter-tabs" id="statusTabs">
-            <button class="tab-btn active" data-filter="ALL">Semua</button>
-            <button class="tab-btn" data-filter="OPEN">🟡 Open</button>
-            <button class="tab-btn" data-filter="CLOSED">🟢 Closed</button>
+            <button type="button" class="tab-btn active" data-filter="ALL" id="filterAll">Semua</button>
+            <button type="button" class="tab-btn" data-filter="OPEN" id="filterOpen">🟡 Open</button>
+            <button type="button" class="tab-btn" data-filter="CLOSED" id="filterClosed">🟢 Closed</button>
           </div>
 
-          <select id="teamFilter" style="width: auto; padding: 6px 12px; font-size: 0.82rem;">
-            <option value="ALL">Semua Divisi IT</option>
-            <option value="Infrastruktur (Jaringan)">🌐 Infrastruktur (Jaringan)</option>
-            <option value="Development">💻 Development</option>
-            <option value="Asset">📦 Asset</option>
-            <option value="Helpdesk">🎧 Helpdesk</option>
-          </select>
+          <select id="teamFilter" class="team-filter-select" aria-label="Filter by IT team"></select>
         </div>
 
         <div class="ticket-list" id="ticketList"></div>
@@ -618,45 +981,429 @@
   </div>
 
   <script>
+    const TRANSLATIONS = {
+      id: {
+        pageTitle: 'Sys Helpdesk',
+        home: 'Home',
+        appTitle: '🏢 Laporan Lingkungan & Kondisi Kantor',
+        appSubtitle: 'Sistem Otomatisasi Routing Tim IT (Infrastruktur, Development, Asset, Helpdesk)',
+        open: 'Open',
+        closed: 'Closed',
+        total: 'Total Histori',
+        themeDark: 'Malam',
+        themeLight: 'Siang',
+        formTitle: '📝 Buat Laporan Baru',
+        reporterLabel: 'Nama Pelapor & Lokasi Ruangan',
+        reporterPlaceholder: 'Contoh: Rina - Lantai 3 Ruang Meeting',
+        descLabel: 'Deskripsi Kondisi / Masalah Kantor',
+        descPlaceholder: 'Jelaskan kendala (misal: WiFi putus, aplikasi ERP error, kursi/laptop rusak, atau printer macet)...',
+        chips: [
+          { label: '+ Jaringan/WiFi', text: 'WiFi lambat & jaringan LAN putus' },
+          { label: '+ Aplikasi/Bug', text: 'Aplikasi internal bug & tidak bisa login' },
+          { label: '+ Barang/Asset', text: 'Monitor berkedip & baterai laptop drop' },
+          { label: '+ Helpdesk', text: 'Printer macet & butuh instalasi email' }
+        ],
+        routingHeader: '🎯 OTOMASI TUJUAN TIM IT:',
+        routingIdle: 'Menunggu ketikan kata kunci... Sistem otomatis mengarahkan laporan ke tim spesialis beserta panduan penanganan awal.',
+        matchedPrefix: 'Kata kunci terdeteksi',
+        generalCategory: 'Kategori Umum',
+        generalDesc: 'Dialihkan ke lini pertama.',
+        slaLabel: 'Setting Waktu Menunggu (Target SLA)',
+        slaOptions: [
+          { value: '15', label: '15 Menit (Urgent / Kritis)' },
+          { value: '30', label: '30 Menit (Prioritas Tinggi)' },
+          { value: '60', label: '1 Jam (Normal)' },
+          { value: '180', label: '3 Jam (Pemeliharaan / Asset)' },
+          { value: '1440', label: '24 Jam (Permintaan Pengadaan)' }
+        ],
+        photoLabel: 'Upload Foto Kondisi Lapangan',
+        uploadTitle: 'Klik untuk pilih / unggah foto kondisi',
+        uploadSub: 'Format JPG, PNG, WEBP',
+        submitBtn: 'Kirim Laporan & Jalankan Timer 🚀',
+        filterAll: 'Semua',
+        filterOpen: '🟡 Open',
+        filterClosed: '🟢 Closed',
+        allTeams: 'Semua Divisi IT',
+        emptyTickets: 'Belum ada laporan pada filter ini.',
+        autoNotePrefix: '🤖 Penjelasan Otomasi',
+        createdAt: '🕒 Dibuat',
+        changeSla: '| Ubah Waktu Tunggu:',
+        minsShort: 'Mnt',
+        hourLabel: 'Jam',
+        historyBtn: '📜 Histori',
+        closeBtn: '✔️ Close Laporan',
+        reopenBtn: '🔄 Re-Open',
+        completedText: '✅ Selesai ditangani',
+        overdueText: (mins) => `⚠️ Lewat batas ${mins} mnt`,
+        remainingText: (mins, secs) => `⏳ Sisa ${mins}m ${secs < 10 ? '0' : ''}${secs}s`,
+        historyTitle: 'Riwayat Aktivitas & Penanganan:',
+        histCreated: (reporter, team, sla) => `Laporan dibuat oleh ${reporter}. Otomatis dikirim ke Tim ${team} (Target tunggu: ${sla}).`,
+        histClosed: (team) => `Status diubah menjadi CLOSED oleh Tim ${team}. Penanganan selesai.`,
+        histReopened: (sla) => `Status dibuka kembali (RE-OPEN). Timer waktu menunggu (${sla}) dimulai ulang.`,
+        histSlaUpdated: (sla) => `Setting waktu menunggu diubah menjadi ${sla}.`,
+        locale: 'id-ID'
+      },
+      en: {
+        pageTitle: 'Sys Helpdesk',
+        home: 'Home',
+        appTitle: '🏢 Office Environment & Condition Reports',
+        appSubtitle: 'Automated IT Team Routing System (Infrastructure, Development, Asset, Helpdesk)',
+        open: 'Open',
+        closed: 'Closed',
+        total: 'Total History',
+        themeDark: 'Night',
+        themeLight: 'Day',
+        formTitle: '📝 Create New Report',
+        reporterLabel: 'Reporter Name & Room Location',
+        reporterPlaceholder: 'Example: Rina - 3rd Floor Meeting Room',
+        descLabel: 'Office Condition / Issue Description',
+        descPlaceholder: 'Describe the issue (e.g., WiFi down, ERP app error, broken chair/laptop, or jammed printer)...',
+        chips: [
+          { label: '+ Network/WiFi', text: 'Slow WiFi & disconnected LAN network' },
+          { label: '+ App/Bug', text: 'Internal app bug & unable to login' },
+          { label: '+ Item/Asset', text: 'Flickering monitor & draining laptop battery' },
+          { label: '+ Helpdesk', text: 'Jammed printer & email setup needed' }
+        ],
+        routingHeader: '🎯 IT TEAM AUTO-ROUTING:',
+        routingIdle: 'Waiting for keywords... The system automatically routes tickets to the specialist team with initial handling guidance.',
+        matchedPrefix: 'Detected keywords',
+        generalCategory: 'General Category',
+        generalDesc: 'Routed to first-line support.',
+        slaLabel: 'Wait Time Setting (SLA Target)',
+        slaOptions: [
+          { value: '15', label: '15 Minutes (Urgent / Critical)' },
+          { value: '30', label: '30 Minutes (High Priority)' },
+          { value: '60', label: '1 Hour (Normal)' },
+          { value: '180', label: '3 Hours (Maintenance / Asset)' },
+          { value: '1440', label: '24 Hours (Procurement Request)' }
+        ],
+        photoLabel: 'Upload Field Condition Photo',
+        uploadTitle: 'Click to select / upload condition photo',
+        uploadSub: 'JPG, PNG, WEBP formats',
+        submitBtn: 'Submit Report & Start Timer 🚀',
+        filterAll: 'All',
+        filterOpen: '🟡 Open',
+        filterClosed: '🟢 Closed',
+        allTeams: 'All IT Divisions',
+        emptyTickets: 'No reports match the selected filter.',
+        autoNotePrefix: '🤖 Automation Note',
+        createdAt: '🕒 Created',
+        changeSla: '| Change Wait Time:',
+        minsShort: 'Min',
+        hourLabel: 'Hour',
+        historyBtn: '📜 History',
+        closeBtn: '✔️ Close Ticket',
+        reopenBtn: '🔄 Re-Open',
+        completedText: '✅ Resolved',
+        overdueText: (mins) => `⚠️ Overdue by ${mins}m`,
+        remainingText: (mins, secs) => `⏳ ${mins}m ${secs < 10 ? '0' : ''}${secs}s left`,
+        historyTitle: 'Activity & Handling Log:',
+        histCreated: (reporter, team, sla) => `Report submitted by ${reporter}. Auto-routed to ${team} (SLA target: ${sla}).`,
+        histClosed: (team) => `Status changed to CLOSED by ${team}. Resolution completed.`,
+        histReopened: (sla) => `Status reopened (RE-OPEN). Wait timer (${sla}) restarted.`,
+        histSlaUpdated: (sla) => `Wait time setting updated to ${sla}.`,
+        locale: 'en-US'
+      },
+      zh: {
+        pageTitle: 'Sys 帮助台',
+        home: '主页',
+        appTitle: '🏢 办公环境与设备状况报修',
+        appSubtitle: 'IT 团队自动分派系统（网络基础设施、软件开发、资产管理、服务台）',
+        open: '处理中',
+        closed: '已关闭',
+        total: '历史总数',
+        themeDark: '夜间',
+        themeLight: '日间',
+        formTitle: '📝 新建报修工单',
+        reporterLabel: '报告人姓名与房间位置',
+        reporterPlaceholder: '例如：林娜 - 三楼会议室',
+        descLabel: '办公环境 / 设备问题描述',
+        descPlaceholder: '请描述问题（例如：WiFi 断线、ERP 系统报错、桌椅/笔记本损坏或打印机卡纸）...',
+        chips: [
+          { label: '+ 网络/WiFi', text: 'WiFi 缓慢且有线网络断开' },
+          { label: '+ 应用/缺陷', text: '内部系统出现 Bug 且无法登录' },
+          { label: '+ 设备/资产', text: '显示器闪烁且笔记本电池耗尽' },
+          { label: '+ 帮助台', text: '打印机卡纸并需要配置邮箱' }
+        ],
+        routingHeader: '🎯 IT 团队自动分派：',
+        routingIdle: '等待输入关键词……系统将自动把工单分派至对应专业团队并提供初步处理说明。',
+        matchedPrefix: '已识别关键词',
+        generalCategory: '常规类别',
+        generalDesc: '已分派至一线支持团队。',
+        slaLabel: '等待时间设置（SLA 目标）',
+        slaOptions: [
+          { value: '15', label: '15 分钟（紧急 / 严重）' },
+          { value: '30', label: '30 分钟（高优先级）' },
+          { value: '60', label: '1 小时（常规）' },
+          { value: '180', label: '3 小时（维护 / 资产）' },
+          { value: '1440', label: '24 小时（采购申请）' }
+        ],
+        photoLabel: '上传现场状况照片',
+        uploadTitle: '点击选择 / 上传现场照片',
+        uploadSub: '支持 JPG、PNG、WEBP 格式',
+        submitBtn: '提交工单并启动计时 🚀',
+        filterAll: '全部',
+        filterOpen: '🟡 处理中',
+        filterClosed: '🟢 已关闭',
+        allTeams: '所有 IT 部门',
+        emptyTickets: '当前筛选条件下暂无工单。',
+        autoNotePrefix: '🤖 自动分派说明',
+        createdAt: '🕒 创建时间',
+        changeSla: '| 修改等待时间：',
+        minsShort: '分钟',
+        hourLabel: '小时',
+        historyBtn: '📜 记录',
+        closeBtn: '✔️ 关闭工单',
+        reopenBtn: '🔄 重新开启',
+        completedText: '✅ 已处理完成',
+        overdueText: (mins) => `⚠️ 已超时 ${mins} 分钟`,
+        remainingText: (mins, secs) => `⏳ 剩余 ${mins}分 ${secs < 10 ? '0' : ''}${secs}秒`,
+        historyTitle: '操作与处理记录：',
+        histCreated: (reporter, team, sla) => `${reporter} 提交了工单，已自动分派至 ${team}（等待目标：${sla}）。`,
+        histClosed: (team) => `${team} 已将状态设为“已关闭”，处理完成。`,
+        histReopened: (sla) => `工单已重新开启，等待计时器（${sla}）已重新开始。`,
+        histSlaUpdated: (sla) => `等待时间已更新为 ${sla}。`,
+        locale: 'zh-CN'
+      }
+    };
+
     const IT_RULES = [
       {
-        team: 'Infrastruktur (Jaringan)',
-        badge: '🌐 Infrastruktur (Jaringan)',
-        color: '#0284c7',
-        bg: '#e0f2fe',
-        keywords: ['wifi', 'jaringan', 'internet', 'lan', 'kabel', 'router', 'switch', 'server', 'vpn', 'putus', 'lambat', 'koneksi', 'ip', 'cctv', 'listrik', 'ups'],
-        explanation: 'Diteruskan otomatis ke Tim Network & Infra: Pengecekan Access Point, port switch lantai terkait, stabilitas gateway ISP, dan perangkat server.'
+        id: 'infra',
+        badge: {
+          id: '🌐 Infrastruktur (Jaringan)',
+          en: '🌐 Infrastructure (Network)',
+          zh: '🌐 网络基础设施'
+        },
+        filterLabel: {
+          id: '🌐 Infrastruktur (Jaringan)',
+          en: '🌐 Infrastructure (Network)',
+          zh: '🌐 网络基础设施'
+        },
+        colorLight: '#0369a1',
+        bgLight: '#e0f2fe',
+        colorDark: '#7dd3fc',
+        bgDark: 'rgba(14, 165, 233, 0.2)',
+        keywords: [
+          'wifi', 'jaringan', 'internet', 'lan', 'kabel', 'router', 'switch', 'server', 'vpn',
+          'putus', 'lambat', 'koneksi', 'ip', 'cctv', 'listrik', 'ups',
+          'network', 'cable', 'slow', 'disconnect', 'connection', 'power',
+          '网络', '网线', '断网', '路由器', '交换机', '服务器', '连接', '断线', '电力'
+        ],
+        explanation: {
+          id: 'Diteruskan otomatis ke Tim Network & Infra: Pengecekan Access Point, port switch lantai terkait, stabilitas gateway ISP, dan perangkat server.',
+          en: 'Auto-routed to Network & Infra Team: Checking Access Points, floor switch ports, ISP gateway stability, and server hardware.',
+          zh: '已自动分派至网络与基础设施团队：检查无线接入点（AP）、对应楼层交换机端口、运营商网关稳定性及服务器设备。'
+        }
       },
       {
-        team: 'Development',
-        badge: '💻 Development',
-        color: '#7c3aed',
-        bg: '#ede9fe',
-        keywords: ['aplikasi', 'web', 'website', 'sistem', 'erp', 'bug', 'error', 'database', 'api', 'coding', 'software', 'fitur', 'crash', 'login', 'portal', 'dashboard'],
-        explanation: 'Diteruskan otomatis ke Tim Software Development: Inspeksi log error aplikasi, pengecekan query database, dan perbaikan bug pada sistem internal.'
+        id: 'dev',
+        badge: {
+          id: '💻 Development',
+          en: '💻 Development',
+          zh: '💻 软件开发'
+        },
+        filterLabel: {
+          id: '💻 Development',
+          en: '💻 Development',
+          zh: '💻 软件开发'
+        },
+        colorLight: '#6d28d9',
+        bgLight: '#ede9fe',
+        colorDark: '#c4b5fd',
+        bgDark: 'rgba(139, 92, 246, 0.2)',
+        keywords: [
+          'aplikasi', 'web', 'website', 'sistem', 'erp', 'bug', 'error', 'database', 'api',
+          'coding', 'software', 'fitur', 'crash', 'login', 'portal', 'dashboard',
+          'app', 'system', 'feature', 'unable to login',
+          '应用', '网页', '网站', '系统', '缺陷', '报错', '数据库', '接口', '软件', '功能', '崩溃', '登录', '门户', '后台'
+        ],
+        explanation: {
+          id: 'Diteruskan otomatis ke Tim Software Development: Inspeksi log error aplikasi, pengecekan query database, dan perbaikan bug pada sistem internal.',
+          en: 'Auto-routed to Software Development Team: Inspecting application error logs, checking database queries, and fixing internal system bugs.',
+          zh: '已自动分派至软件开发团队：排查应用错误日志、检查数据库查询并修复内部系统缺陷。'
+        }
       },
       {
-        team: 'Asset',
-        badge: '📦 Asset',
-        color: '#d97706',
-        bg: '#fef3c7',
-        keywords: ['laptop', 'pc', 'komputer', 'monitor', 'keyboard', 'mouse', 'kursi', 'meja', 'ac', 'lampu', 'barang', 'inventaris', 'rusak', 'ganti', 'pengadaan', 'baterai', 'charger'],
-        explanation: 'Diteruskan otomatis ke Tim Manajemen Asset & Fasilitas: Verifikasi nomor seri inventaris, pengecekan kelayakan perangkat fisik, dan penjadwalan unit pengganti.'
+        id: 'asset',
+        badge: {
+          id: '📦 Asset',
+          en: '📦 Asset',
+          zh: '📦 资产管理'
+        },
+        filterLabel: {
+          id: '📦 Asset',
+          en: '📦 Asset',
+          zh: '📦 资产管理'
+        },
+        colorLight: '#b45309',
+        bgLight: '#fef3c7',
+        colorDark: '#fcd34d',
+        bgDark: 'rgba(245, 158, 11, 0.2)',
+        keywords: [
+          'laptop', 'pc', 'komputer', 'monitor', 'keyboard', 'mouse', 'kursi', 'meja', 'ac',
+          'lampu', 'barang', 'inventaris', 'rusak', 'ganti', 'pengadaan', 'baterai', 'charger',
+          'computer', 'chair', 'desk', 'light', 'item', 'inventory', 'broken', 'replace', 'procurement', 'battery', 'flickering',
+          '笔记本', '电脑', '显示器', '键盘', '鼠标', '椅子', '桌子', '空调', '灯', '物品', '资产', '损坏', '更换', '采购', '电池', '充电器'
+        ],
+        explanation: {
+          id: 'Diteruskan otomatis ke Tim Manajemen Asset & Fasilitas: Verifikasi nomor seri inventaris, pengecekan kelayakan perangkat fisik, dan penjadwalan unit pengganti.',
+          en: 'Auto-routed to Asset & Facilities Team: Verifying inventory serial numbers, inspecting physical hardware condition, and scheduling replacement units.',
+          zh: '已自动分派至资产与设施管理团队：核对资产编号、检查实体设备状况并安排替换设备。'
+        }
       },
       {
-        team: 'Helpdesk',
-        badge: '🎧 Helpdesk',
-        color: '#059669',
-        bg: '#dcfce7',
-        keywords: ['printer', 'tinta', 'email', 'password', 'reset', 'akun', 'install', 'zoom', 'meeting', 'proyektor', 'bantuan', 'user', 'akses'],
-        explanation: 'Diteruskan otomatis ke Tim IT Helpdesk L1: Pendampingan teknis langsung di meja kerja, reset kredensial akun, dan konfigurasi perangkat operasional harian.'
+        id: 'helpdesk',
+        badge: {
+          id: '🎧 Helpdesk',
+          en: '🎧 Helpdesk',
+          zh: '🎧 服务台'
+        },
+        filterLabel: {
+          id: '🎧 Helpdesk',
+          en: '🎧 Helpdesk',
+          zh: '🎧 服务台'
+        },
+        colorLight: '#047857',
+        bgLight: '#dcfce7',
+        colorDark: '#6ee7b7',
+        bgDark: 'rgba(16, 185, 129, 0.2)',
+        keywords: [
+          'printer', 'tinta', 'email', 'password', 'reset', 'akun', 'install', 'zoom',
+          'meeting', 'proyektor', 'bantuan', 'user', 'akses', 'jammed',
+          'ink', 'account', 'projector', 'help', 'access',
+          '打印机', '墨盒', '邮箱', '密码', '重置', '账号', '安装', '会议', '投影仪', '帮助', '权限', '卡纸'
+        ],
+        explanation: {
+          id: 'Diteruskan otomatis ke Tim IT Helpdesk L1: Pendampingan teknis langsung di meja kerja, reset kredensial akun, dan konfigurasi perangkat operasional harian.',
+          en: 'Auto-routed to IT Helpdesk L1: On-desk technical assistance, account credential resets, and daily operational device setup.',
+          zh: '已自动分派至一线服务台：提供工位技术支持、重置账号凭证并配置日常办公设备。'
+        }
       }
     ];
+
+    let currentLang = localStorage.getItem('sys_helpdesk_lang') || 'id';
+    let currentTheme =
+      localStorage.getItem('sys_helpdesk_theme') ||
+      (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 
     let tickets = JSON.parse(localStorage.getItem('env_it_tickets_v1')) || [];
     let currentStatusFilter = 'ALL';
     let currentTeamFilter = 'ALL';
     let uploadedPhotoBase64 = null;
+
+    function t() {
+      return TRANSLATIONS[currentLang] || TRANSLATIONS.id;
+    }
+
+    function getRuleBadgeText(rule) {
+      return rule.badge[currentLang] || rule.badge.id;
+    }
+
+    function getRuleExplanation(rule) {
+      return rule.explanation[currentLang] || rule.explanation.id;
+    }
+
+    function getRuleStyle(rule) {
+      const isDark = currentTheme === 'dark';
+      return {
+        color: isDark ? rule.colorDark : rule.colorLight,
+        bg: isDark ? rule.bgDark : rule.bgLight
+      };
+    }
+
+    function applyTheme(theme) {
+      currentTheme = theme;
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('sys_helpdesk_theme', theme);
+
+      const tr = t();
+      const iconEl = document.getElementById('themeIcon');
+      const labelEl = document.getElementById('themeLabel');
+      if (theme === 'dark') {
+        iconEl.textContent = '☀️';
+        labelEl.textContent = tr.themeLight;
+      } else {
+        iconEl.textContent = '🌙';
+        labelEl.textContent = tr.themeDark;
+      }
+
+      updateRoutingPreview();
+      renderTickets();
+    }
+
+    function applyLanguage(lang) {
+      currentLang = TRANSLATIONS[lang] ? lang : 'id';
+      localStorage.setItem('sys_helpdesk_lang', currentLang);
+      document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : currentLang;
+
+      const tr = t();
+      document.title = tr.pageTitle;
+      document.getElementById('homeLink').textContent = `🏠 ${tr.home}`;
+      document.getElementById('appTitle').textContent = tr.appTitle;
+      document.getElementById('appSubtitle').textContent = tr.appSubtitle;
+      document.getElementById('labelOpen').textContent = tr.open;
+      document.getElementById('labelClosed').textContent = tr.closed;
+      document.getElementById('labelTotal').textContent = tr.total;
+
+      document.getElementById('themeLabel').textContent = currentTheme === 'dark' ? tr.themeLight : tr.themeDark;
+
+      document.getElementById('formCardTitle').textContent = tr.formTitle;
+      document.getElementById('reporterLabel').textContent = tr.reporterLabel;
+      document.getElementById('reporterInput').placeholder = tr.reporterPlaceholder;
+      document.getElementById('descLabel').textContent = tr.descLabel;
+      document.getElementById('descInput').placeholder = tr.descPlaceholder;
+
+      const chipsContainer = document.getElementById('keywordChips');
+      chipsContainer.innerHTML = tr.chips
+        .map(chip => `<button type="button" class="kw-chip" data-sample="${escapeHtml(chip.text)}">${escapeHtml(chip.label)}</button>`)
+        .join('');
+
+      chipsContainer.querySelectorAll('.kw-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          insertKeyword(btn.dataset.sample);
+        });
+      });
+
+      document.getElementById('routingHeaderLabel').textContent = tr.routingHeader;
+      document.getElementById('slaLabel').textContent = tr.slaLabel;
+
+      const slaSelect = document.getElementById('slaSelect');
+      const prevSla = slaSelect.value || '30';
+      slaSelect.innerHTML = tr.slaOptions
+        .map(opt => `<option value="${opt.value}" ${opt.value === prevSla ? 'selected' : ''}>${opt.label}</option>`)
+        .join('');
+
+      document.getElementById('photoLabel').textContent = tr.photoLabel;
+      document.getElementById('uploadTitle').textContent = tr.uploadTitle;
+      document.getElementById('uploadSub').textContent = tr.uploadSub;
+      document.getElementById('submitBtn').textContent = tr.submitBtn;
+
+      document.getElementById('filterAll').textContent = tr.filterAll;
+      document.getElementById('filterOpen').textContent = tr.filterOpen;
+      document.getElementById('filterClosed').textContent = tr.filterClosed;
+
+      const teamFilter = document.getElementById('teamFilter');
+      const prevTeam = currentTeamFilter;
+      teamFilter.innerHTML =
+        `<option value="ALL">${tr.allTeams}</option>` +
+        IT_RULES.map(r => `<option value="${r.id}" ${r.id === prevTeam ? 'selected' : ''}>${r.filterLabel[currentLang] || r.filterLabel.id}</option>`).join('');
+
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.lang === currentLang);
+      });
+
+      updateRoutingPreview();
+      renderTickets();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
 
     function analyzeKeywords(text) {
       const lower = text.toLowerCase();
@@ -672,38 +1419,42 @@
       });
 
       if (!bestMatch) {
-        const fallback = IT_RULES[3];
-        return { ...fallback, found: [] };
+        return { ...IT_RULES[3], found: [] };
       }
       return bestMatch;
     }
 
     const descInput = document.getElementById('descInput');
-    descInput.addEventListener('input', () => {
+
+    function updateRoutingPreview() {
       const result = analyzeKeywords(descInput.value);
       const box = document.getElementById('routingBox');
       const badge = document.getElementById('detectedTeamBadge');
       const explain = document.getElementById('detectedTeamExplain');
+      const tr = t();
+      const style = getRuleStyle(result);
 
-      badge.textContent = result.badge;
-      badge.style.background = result.bg;
-      badge.style.color = result.color;
+      badge.textContent = getRuleBadgeText(result);
+      badge.style.background = style.bg;
+      badge.style.color = style.color;
 
       if (descInput.value.trim().length > 0) {
         box.classList.add('detected');
         const kwText = result.found.length
-          ? `<strong>Kata kunci terdeteksi:</strong> [${result.found.join(', ')}]<br>`
-          : `<strong>Kategori Umum:</strong> Dialihkan ke lini pertama.<br>`;
-        explain.innerHTML = `${kwText}${result.explanation}`;
+          ? `<strong>${escapeHtml(tr.matchedPrefix)}:</strong> [${escapeHtml(result.found.join(', '))}]<br>`
+          : `<strong>${escapeHtml(tr.generalCategory)}:</strong> ${escapeHtml(tr.generalDesc)}<br>`;
+        explain.innerHTML = `${kwText}${escapeHtml(getRuleExplanation(result))}`;
       } else {
         box.classList.remove('detected');
-        explain.textContent = 'Menunggu ketikan kata kunci... Sistem otomatis mengarahkan laporan ke tim spesialis beserta panduan penanganan awal.';
+        explain.textContent = tr.routingIdle;
       }
-    });
+    }
+
+    descInput.addEventListener('input', updateRoutingPreview);
 
     function insertKeyword(sample) {
-      descInput.value = descInput.value ? descInput.value + ' - ' + sample : sample;
-      descInput.dispatchEvent(new Event('input'));
+      descInput.value = descInput.value ? `${descInput.value} - ${sample}` : sample;
+      updateRoutingPreview();
       descInput.focus();
     }
 
@@ -726,22 +1477,23 @@
       const description = descInput.value.trim();
       const slaMinutes = parseInt(document.getElementById('slaSelect').value, 10);
       const routing = analyzeKeywords(description);
+      const tr = t();
 
       const newTicket = {
         id: 'TKT-' + Math.floor(1000 + Math.random() * 9000),
         reporter,
         description,
-        team: routing.team,
-        autoExplanation: routing.explanation,
-        matchedKeywords: routing.found,
+        teamId: routing.id,
         slaMinutes,
         createdAt: Date.now(),
         status: 'OPEN',
         photo: uploadedPhotoBase64,
         history: [
           {
-            time: formatClock(new Date()),
-            action: `Laporan dibuat oleh ${reporter}. Otomatis dikirim ke Tim ${routing.team} (Target tunggu: ${formatSlaLabel(slaMinutes)}).`
+            timestamp: Date.now(),
+            type: 'created',
+            meta: { reporter, teamId: routing.id, slaMinutes },
+            action: tr.histCreated(reporter, getRuleBadgeText(routing), formatSlaLabel(slaMinutes))
           }
         ]
       };
@@ -752,41 +1504,71 @@
       this.reset();
       uploadedPhotoBase64 = null;
       document.getElementById('photoPreview').style.display = 'none';
-      descInput.dispatchEvent(new Event('input'));
+      document.getElementById('slaSelect').value = '30';
+      updateRoutingPreview();
     });
 
     function toggleTicketStatus(id) {
-      const t = tickets.find(item => item.id === id);
-      if (!t) return;
+      const ticket = tickets.find(item => item.id === id);
+      if (!ticket) return;
+      const tr = t();
+      const rule = IT_RULES.find(r => r.id === ticket.teamId) || IT_RULES[3];
 
-      if (t.status === 'OPEN') {
-        t.status = 'CLOSED';
-        t.closedAt = Date.now();
-        t.history.push({
-          time: formatClock(new Date()),
-          action: `Status diubah menjadi CLOSED oleh Tim ${t.team}. Penanganan selesai.`
+      if (ticket.status === 'OPEN') {
+        ticket.status = 'CLOSED';
+        ticket.closedAt = Date.now();
+        ticket.history.push({
+          timestamp: Date.now(),
+          type: 'closed',
+          meta: { teamId: rule.id },
+          action: tr.histClosed(getRuleBadgeText(rule))
         });
       } else {
-        t.status = 'OPEN';
-        t.createdAt = Date.now();
-        delete t.closedAt;
-        t.history.push({
-          time: formatClock(new Date()),
-          action: `Status dibuka kembali (RE-OPEN). Timer waktu menunggu (${formatSlaLabel(t.slaMinutes)}) dimulai ulang.`
+        ticket.status = 'OPEN';
+        ticket.createdAt = Date.now();
+        delete ticket.closedAt;
+        ticket.history.push({
+          timestamp: Date.now(),
+          type: 'reopened',
+          meta: { slaMinutes: ticket.slaMinutes },
+          action: tr.histReopened(formatSlaLabel(ticket.slaMinutes))
         });
       }
       saveAndRender();
     }
 
     function updateSlaTime(id, newMinutes) {
-      const t = tickets.find(item => item.id === id);
-      if (!t) return;
-      t.slaMinutes = parseInt(newMinutes, 10);
-      t.history.push({
-        time: formatClock(new Date()),
-        action: `Setting waktu menunggu diubah menjadi ${formatSlaLabel(t.slaMinutes)}.`
+      const ticket = tickets.find(item => item.id === id);
+      if (!ticket) return;
+      const tr = t();
+      ticket.slaMinutes = parseInt(newMinutes, 10);
+      ticket.history.push({
+        timestamp: Date.now(),
+        type: 'sla_updated',
+        meta: { slaMinutes: ticket.slaMinutes },
+        action: tr.histSlaUpdated(formatSlaLabel(ticket.slaMinutes))
       });
       saveAndRender();
+    }
+
+    function getLocalizedHistoryText(h) {
+      const tr = t();
+      if (!h.type || !h.meta) return h.action;
+      if (h.type === 'created') {
+        const rule = IT_RULES.find(r => r.id === h.meta.teamId) || IT_RULES[3];
+        return tr.histCreated(h.meta.reporter, getRuleBadgeText(rule), formatSlaLabel(h.meta.slaMinutes));
+      }
+      if (h.type === 'closed') {
+        const rule = IT_RULES.find(r => r.id === h.meta.teamId) || IT_RULES[3];
+        return tr.histClosed(getRuleBadgeText(rule));
+      }
+      if (h.type === 'reopened') {
+        return tr.histReopened(formatSlaLabel(h.meta.slaMinutes));
+      }
+      if (h.type === 'sla_updated') {
+        return tr.histSlaUpdated(formatSlaLabel(h.meta.slaMinutes));
+      }
+      return h.action;
     }
 
     function toggleHistory(id) {
@@ -800,119 +1582,150 @@
     }
 
     function formatClock(date) {
-      return date.toLocaleString('id-ID', {
-        day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'
+      return date.toLocaleString(t().locale, {
+        day: '2-digit',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit'
       });
     }
 
     function formatSlaLabel(mins) {
-      if (mins < 60) return `${mins} Menit`;
-      return `${mins / 60} Jam`;
+      const tr = t();
+      if (mins < 60) return `${mins} ${tr.minsShort}`;
+      return `${mins / 60} ${tr.hourLabel}`;
     }
 
     function getRemainingText(ticket) {
+      const tr = t();
       if (ticket.status === 'CLOSED') {
-        return { text: '✅ Selesai ditangani', overdue: false };
+        return { text: tr.completedText, overdue: false };
       }
       const deadline = ticket.createdAt + ticket.slaMinutes * 60000;
       const diffMs = deadline - Date.now();
 
       if (diffMs <= 0) {
         const overMins = Math.floor(Math.abs(diffMs) / 60000);
-        return { text: `⚠️ Lewat batas ${overMins} mnt`, overdue: true };
+        return { text: tr.overdueText(overMins), overdue: true };
       }
       const mins = Math.floor(diffMs / 60000);
       const secs = Math.floor((diffMs % 60000) / 1000);
-      return { text: `⏳ Sisa ${mins}m ${secs < 10 ? '0' : ''}${secs}s`, overdue: false };
+      return { text: tr.remainingText(mins, secs), overdue: false };
     }
 
     function renderTickets() {
       const listEl = document.getElementById('ticketList');
-      const openCount = tickets.filter(t => t.status === 'OPEN').length;
-      const closedCount = tickets.filter(t => t.status === 'CLOSED').length;
+      const tr = t();
+      const openCount = tickets.filter(item => item.status === 'OPEN').length;
+      const closedCount = tickets.filter(item => item.status === 'CLOSED').length;
 
       document.getElementById('countOpen').textContent = openCount;
       document.getElementById('countClosed').textContent = closedCount;
       document.getElementById('countTotal').textContent = tickets.length;
 
-      const filtered = tickets.filter(t => {
-        const matchStatus = currentStatusFilter === 'ALL' || t.status === currentStatusFilter;
-        const matchTeam = currentTeamFilter === 'ALL' || t.team === currentTeamFilter;
+      const filtered = tickets.filter(item => {
+        const normalizedTeamId = item.teamId || IT_RULES.find(r => r.badge.id.includes(item.team))?.id || 'helpdesk';
+        const matchStatus = currentStatusFilter === 'ALL' || item.status === currentStatusFilter;
+        const matchTeam = currentTeamFilter === 'ALL' || normalizedTeamId === currentTeamFilter;
         return matchStatus && matchTeam;
       });
 
       if (filtered.length === 0) {
-        listEl.innerHTML = `<div style="text-align:center; padding: 36px; color: var(--muted);">Belum ada laporan pada filter ini.</div>`;
+        listEl.innerHTML = `<div class="empty-state">${escapeHtml(tr.emptyTickets)}</div>`;
         return;
       }
 
-      listEl.innerHTML = filtered.map(t => {
-        const rule = IT_RULES.find(r => r.team === t.team) || IT_RULES[3];
-        const slaInfo = getRemainingText(t);
+      listEl.innerHTML = filtered
+        .map(item => {
+          const teamId = item.teamId || IT_RULES.find(r => r.badge.id.includes(item.team))?.id || 'helpdesk';
+          const rule = IT_RULES.find(r => r.id === teamId) || IT_RULES[3];
+          const style = getRuleStyle(rule);
+          const slaInfo = getRemainingText(item);
+          const badgeText = getRuleBadgeText(rule);
 
-        return `
-          <div class="ticket-card ${t.status === 'CLOSED' ? 'closed' : ''}">
-            <div class="ticket-top">
-              <div class="ticket-meta">
-                <span class="ticket-id">${t.id}</span>
-                <span class="status-badge ${t.status === 'OPEN' ? 'status-open' : 'status-closed'}">${t.status}</span>
-                <span class="team-badge" style="background:${rule.bg}; color:${rule.color};">${rule.badge}</span>
-              </div>
-              <div class="sla-timer ${slaInfo.overdue ? 'overdue' : ''}" id="timer-${t.id}">
-                ${slaInfo.text}
-              </div>
-            </div>
-
-            <div class="ticket-body">
-              <div>
-                <div style="font-size:0.82rem; font-weight:700; color:#475569; margin-bottom:4px;">📍 ${t.reporter}</div>
-                <div class="ticket-desc">${t.description}</div>
-                <div class="auto-note">
-                  <strong>🤖 Penjelasan Otomasi (${t.team}):</strong><br>
-                  ${t.autoExplanation}
+          return `
+            <div class="ticket-card ${item.status === 'CLOSED' ? 'closed' : ''}">
+              <div class="ticket-top">
+                <div class="ticket-meta">
+                  <span class="ticket-id">${escapeHtml(item.id)}</span>
+                  <span class="status-badge ${item.status === 'OPEN' ? 'status-open' : 'status-closed'}">${escapeHtml(item.status)}</span>
+                  <span class="team-badge" style="background:${style.bg}; color:${style.color};">${escapeHtml(badgeText)}</span>
+                </div>
+                <div class="sla-timer ${slaInfo.overdue ? 'overdue' : ''}" id="timer-${escapeHtml(item.id)}">
+                  ${escapeHtml(slaInfo.text)}
                 </div>
               </div>
-              ${t.photo ? `<img src="${t.photo}" class="ticket-photo" onclick="openImageModal('${t.photo}')" title="Klik untuk perbesar foto" />` : ''}
-            </div>
 
-            <div class="ticket-footer">
-              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                <span>🕒 Dibuat: ${formatClock(new Date(t.createdAt))}</span>
-                ${t.status === 'OPEN' ? `
-                  <label style="display:inline-flex; align-items:center; gap:4px; margin:0; font-size:0.76rem; color:var(--muted);">
-                    | Ubah Waktu Tunggu:
-                    <select onchange="updateSlaTime('${t.id}', this.value)" style="padding:2px 6px; font-size:0.75rem; width:auto;">
-                      <option value="15" ${t.slaMinutes === 15 ? 'selected' : ''}>15 Mnt</option>
-                      <option value="30" ${t.slaMinutes === 30 ? 'selected' : ''}>30 Mnt</option>
-                      <option value="60" ${t.slaMinutes === 60 ? 'selected' : ''}>1 Jam</option>
-                      <option value="180" ${t.slaMinutes === 180 ? 'selected' : ''}>3 Jam</option>
-                      <option value="1440" ${t.slaMinutes === 1440 ? 'selected' : ''}>24 Jam</option>
-                    </select>
-                  </label>
-                ` : ''}
+              <div class="ticket-body">
+                <div>
+                  <div class="ticket-reporter">📍 ${escapeHtml(item.reporter)}</div>
+                  <div class="ticket-desc">${escapeHtml(item.description)}</div>
+                  <div class="auto-note">
+                    <strong>${escapeHtml(tr.autoNotePrefix)} (${escapeHtml(badgeText)}):</strong><br>
+                    ${escapeHtml(getRuleExplanation(rule))}
+                  </div>
+                </div>
+                ${item.photo ? `<img src="${item.photo}" class="ticket-photo" onclick="openImageModal('${item.photo}')" alt="Bukti Foto" />` : ''}
               </div>
 
-              <div class="ticket-actions">
-                <button class="btn-sm" onclick="toggleHistory('${t.id}')">📜 Histori (${t.history.length})</button>
-                <button class="btn-sm ${t.status === 'OPEN' ? 'btn-close-ticket' : 'btn-reopen-ticket'}" onclick="toggleTicketStatus('${t.id}')">
-                  ${t.status === 'OPEN' ? '✔️ Close Laporan' : '🔄 Re-Open'}
-                </button>
+              <div class="ticket-footer">
+                <div class="ticket-footer-meta">
+                  <span>${escapeHtml(tr.createdAt)}: ${escapeHtml(formatClock(new Date(item.createdAt)))}</span>
+                  ${
+                    item.status === 'OPEN'
+                      ? `
+                    <label class="inline-sla-label">
+                      ${escapeHtml(tr.changeSla)}
+                      <select class="inline-sla-select" onchange="updateSlaTime('${item.id}', this.value)">
+                        <option value="15" ${item.slaMinutes === 15 ? 'selected' : ''}>15 ${escapeHtml(tr.minsShort)}</option>
+                        <option value="30" ${item.slaMinutes === 30 ? 'selected' : ''}>30 ${escapeHtml(tr.minsShort)}</option>
+                        <option value="60" ${item.slaMinutes === 60 ? 'selected' : ''}>1 ${escapeHtml(tr.hourLabel)}</option>
+                        <option value="180" ${item.slaMinutes === 180 ? 'selected' : ''}>3 ${escapeHtml(tr.hourLabel)}</option>
+                        <option value="1440" ${item.slaMinutes === 1440 ? 'selected' : ''}>24 ${escapeHtml(tr.hourLabel)}</option>
+                      </select>
+                    </label>
+                  `
+                      : ''
+                  }
+                </div>
+
+                <div class="ticket-actions">
+                  <button type="button" class="btn-sm" onclick="toggleHistory('${item.id}')">${escapeHtml(tr.historyBtn)} (${item.history.length})</button>
+                  <button type="button" class="btn-sm ${item.status === 'OPEN' ? 'btn-close-ticket' : 'btn-reopen-ticket'}" onclick="toggleTicketStatus('${item.id}')">
+                    ${item.status === 'OPEN' ? escapeHtml(tr.closeBtn) : escapeHtml(tr.reopenBtn)}
+                  </button>
+                </div>
+              </div>
+
+              <div class="history-box" id="hist-${escapeHtml(item.id)}">
+                <strong>${escapeHtml(tr.historyTitle)}</strong>
+                ${item.history
+                  .map(h => {
+                    const clockLabel = h.timestamp ? formatClock(new Date(h.timestamp)) : h.time || '';
+                    return `<div class="history-item">• <strong>[${escapeHtml(clockLabel)}]</strong> ${escapeHtml(getLocalizedHistoryText(h))}</div>`;
+                  })
+                  .join('')}
               </div>
             </div>
-
-            <div class="history-box" id="hist-${t.id}">
-              <strong>Riwayat Aktivitas & Penanganan:</strong>
-              ${t.history.map(h => `<div class="history-item">• <strong>[${h.time}]</strong> ${h.action}</div>`).join('')}
-            </div>
-          </div>
-        `;
-      }).join('');
+          `;
+        })
+        .join('');
     }
 
     function saveAndRender() {
       localStorage.setItem('env_it_tickets_v1', JSON.stringify(tickets));
       renderTickets();
     }
+
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        applyLanguage(btn.dataset.lang);
+      });
+    });
+
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
+    });
 
     document.querySelectorAll('#statusTabs .tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -923,17 +1736,17 @@
       });
     });
 
-    document.getElementById('teamFilter').addEventListener('change', (e) => {
+    document.getElementById('teamFilter').addEventListener('change', e => {
       currentTeamFilter = e.target.value;
       renderTickets();
     });
 
     setInterval(() => {
-      tickets.forEach(t => {
-        if (t.status === 'OPEN') {
-          const timerEl = document.getElementById('timer-' + t.id);
+      tickets.forEach(item => {
+        if (item.status === 'OPEN') {
+          const timerEl = document.getElementById('timer-' + item.id);
           if (timerEl) {
-            const info = getRemainingText(t);
+            const info = getRemainingText(item);
             timerEl.textContent = info.text;
             timerEl.classList.toggle('overdue', info.overdue);
           }
@@ -941,7 +1754,8 @@
       });
     }, 1000);
 
-    renderTickets();
+    applyLanguage(currentLang);
+    applyTheme(currentTheme);
   </script>
 </body>
 </html>
