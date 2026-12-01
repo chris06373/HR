@@ -108,9 +108,9 @@
 
     .header-left {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       gap: 16px;
-      flex: 1 1 360px;
+      flex: 1 1 340px;
       min-width: 0;
     }
 
@@ -155,12 +155,6 @@
       align-items: center;
       gap: 10px;
       line-height: 1.3;
-    }
-
-    header p {
-      font-size: 0.85rem;
-      color: var(--header-muted);
-      margin-top: 4px;
     }
 
     .header-right {
@@ -383,7 +377,8 @@
       transition: all 0.15s;
     }
 
-    .kw-chip:hover {
+    .kw-chip:hover,
+    .kw-chip.selected {
       border-color: var(--primary);
       color: var(--primary);
       background: var(--primary-soft);
@@ -789,10 +784,6 @@
         font-size: 1.12rem;
       }
 
-      header p {
-        font-size: 0.8rem;
-      }
-
       .header-right {
         flex-direction: column;
         align-items: stretch;
@@ -870,7 +861,6 @@
         <a href="index.html" class="home-link" id="homeLink">🏠 Home</a>
         <div class="header-title-wrap">
           <h1 id="appTitle">🏢 Laporan Lingkungan &amp; Kondisi Kantor</h1>
-          <p id="appSubtitle">Sistem Otomatisasi Routing Tim IT (Infrastruktur, Development, Asset, Helpdesk)</p>
         </div>
       </div>
 
@@ -934,8 +924,8 @@
 
           <div class="routing-box" id="routingBox">
             <div class="routing-header">
-              <span class="routing-label" id="routingHeaderLabel">🎯 OTOMASI TUJUAN TIM IT:</span>
-              <span class="team-badge" id="detectedTeamBadge">🎧 IT Helpdesk</span>
+              <span class="routing-label" id="routingHeaderLabel">🎯 TUJUAN TIM:</span>
+              <span class="team-badge" id="detectedTeamBadge">🎧 Helpdesk</span>
             </div>
             <div class="routing-desc" id="detectedTeamExplain"></div>
           </div>
@@ -968,7 +958,7 @@
             <button type="button" class="tab-btn" data-filter="CLOSED" id="filterClosed">🟢 Closed</button>
           </div>
 
-          <select id="teamFilter" class="team-filter-select" aria-label="Filter by IT team"></select>
+          <select id="teamFilter" class="team-filter-select" aria-label="Filter by division"></select>
         </div>
 
         <div class="ticket-list" id="ticketList"></div>
@@ -986,7 +976,6 @@
         pageTitle: 'Sys Helpdesk',
         home: 'Home',
         appTitle: '🏢 Laporan Lingkungan & Kondisi Kantor',
-        appSubtitle: 'Sistem Otomatisasi Routing Tim IT (Infrastruktur, Development, Asset, Helpdesk)',
         open: 'Open',
         closed: 'Closed',
         total: 'Total Histori',
@@ -996,15 +985,15 @@
         reporterLabel: 'Nama Pelapor & Lokasi Ruangan',
         reporterPlaceholder: 'Contoh: Rina - Lantai 3 Ruang Meeting',
         descLabel: 'Deskripsi Kondisi / Masalah Kantor',
-        descPlaceholder: 'Jelaskan kendala (misal: WiFi putus, aplikasi ERP error, kursi/laptop rusak, atau printer macet)...',
+        descPlaceholder: 'Pilih salah satu kriteria di bawah atau tulis kondisi/masalah kantor...',
         chips: [
-          { label: '+ Jaringan/WiFi', text: 'WiFi lambat & jaringan LAN putus' },
-          { label: '+ Aplikasi/Bug', text: 'Aplikasi internal bug & tidak bisa login' },
-          { label: '+ Barang/Asset', text: 'Monitor berkedip & baterai laptop drop' },
-          { label: '+ Helpdesk', text: 'Printer macet & butuh instalasi email' }
+          { label: 'Jaringan/WiFi', text: 'WiFi lambat & jaringan LAN putus' },
+          { label: 'Aplikasi/Bug', text: 'Aplikasi internal bug & tidak bisa login' },
+          { label: 'Barang/Asset', text: 'Monitor berkedip & baterai laptop drop' },
+          { label: 'Helpdesk', text: 'Printer macet & butuh instalasi email' }
         ],
-        routingHeader: '🎯 OTOMASI TUJUAN TIM IT:',
-        routingIdle: 'Menunggu ketikan kata kunci... Sistem otomatis mengarahkan laporan ke tim spesialis beserta panduan penanganan awal.',
+        routingHeader: '🎯 TUJUAN TIM:',
+        routingIdle: 'Pilih salah satu kriteria di atas atau ketik kondisi/masalah kantor untuk menampilkan panduan penanganan.',
         matchedPrefix: 'Kata kunci terdeteksi',
         generalCategory: 'Kategori Umum',
         generalDesc: 'Dialihkan ke lini pertama.',
@@ -1023,9 +1012,9 @@
         filterAll: 'Semua',
         filterOpen: '🟡 Open',
         filterClosed: '🟢 Closed',
-        allTeams: 'Semua Divisi IT',
+        allTeams: 'Semua Divisi',
         emptyTickets: 'Belum ada laporan pada filter ini.',
-        autoNotePrefix: '🤖 Penjelasan Otomasi',
+        autoNotePrefix: '🤖 Panduan Penanganan',
         createdAt: '🕒 Dibuat',
         changeSla: '| Ubah Waktu Tunggu:',
         minsShort: 'Mnt',
@@ -1037,8 +1026,8 @@
         overdueText: (mins) => `⚠️ Lewat batas ${mins} mnt`,
         remainingText: (mins, secs) => `⏳ Sisa ${mins}m ${secs < 10 ? '0' : ''}${secs}s`,
         historyTitle: 'Riwayat Aktivitas & Penanganan:',
-        histCreated: (reporter, team, sla) => `Laporan dibuat oleh ${reporter}. Otomatis dikirim ke Tim ${team} (Target tunggu: ${sla}).`,
-        histClosed: (team) => `Status diubah menjadi CLOSED oleh Tim ${team}. Penanganan selesai.`,
+        histCreated: (reporter, team, sla) => `Laporan dibuat oleh ${reporter}. Diarahkan ke ${team} (Target tunggu: ${sla}).`,
+        histClosed: (team) => `Status diubah menjadi CLOSED oleh ${team}. Penanganan selesai.`,
         histReopened: (sla) => `Status dibuka kembali (RE-OPEN). Timer waktu menunggu (${sla}) dimulai ulang.`,
         histSlaUpdated: (sla) => `Setting waktu menunggu diubah menjadi ${sla}.`,
         locale: 'id-ID'
@@ -1047,7 +1036,6 @@
         pageTitle: 'Sys Helpdesk',
         home: 'Home',
         appTitle: '🏢 Office Environment & Condition Reports',
-        appSubtitle: 'Automated IT Team Routing System (Infrastructure, Development, Asset, Helpdesk)',
         open: 'Open',
         closed: 'Closed',
         total: 'Total History',
@@ -1057,18 +1045,18 @@
         reporterLabel: 'Reporter Name & Room Location',
         reporterPlaceholder: 'Example: Rina - 3rd Floor Meeting Room',
         descLabel: 'Office Condition / Issue Description',
-        descPlaceholder: 'Describe the issue (e.g., WiFi down, ERP app error, broken chair/laptop, or jammed printer)...',
+        descPlaceholder: 'Select one criterion below or enter the office condition/issue...',
         chips: [
-          { label: '+ Network/WiFi', text: 'Slow WiFi & disconnected LAN network' },
-          { label: '+ App/Bug', text: 'Internal app bug & unable to login' },
-          { label: '+ Item/Asset', text: 'Flickering monitor & draining laptop battery' },
-          { label: '+ Helpdesk', text: 'Jammed printer & email setup needed' }
+          { label: 'Network/WiFi', text: 'Slow WiFi & disconnected LAN network' },
+          { label: 'App/Bug', text: 'Internal app bug & unable to login' },
+          { label: 'Item/Asset', text: 'Flickering monitor & draining laptop battery' },
+          { label: 'Helpdesk', text: 'Jammed printer & email setup needed' }
         ],
-        routingHeader: '🎯 IT TEAM AUTO-ROUTING:',
-        routingIdle: 'Waiting for keywords... The system automatically routes tickets to the specialist team with initial handling guidance.',
+        routingHeader: '🎯 ASSIGNED TEAM:',
+        routingIdle: 'Select one criterion above or enter the office condition/issue to view handling guidance.',
         matchedPrefix: 'Detected keywords',
         generalCategory: 'General Category',
-        generalDesc: 'Routed to first-line support.',
+        generalDesc: 'Assigned to first-line support.',
         slaLabel: 'Wait Time Setting (SLA Target)',
         slaOptions: [
           { value: '15', label: '15 Minutes (Urgent / Critical)' },
@@ -1084,9 +1072,9 @@
         filterAll: 'All',
         filterOpen: '🟡 Open',
         filterClosed: '🟢 Closed',
-        allTeams: 'All IT Divisions',
+        allTeams: 'All Divisions',
         emptyTickets: 'No reports match the selected filter.',
-        autoNotePrefix: '🤖 Automation Note',
+        autoNotePrefix: '🤖 Handling Guide',
         createdAt: '🕒 Created',
         changeSla: '| Change Wait Time:',
         minsShort: 'Min',
@@ -1098,7 +1086,7 @@
         overdueText: (mins) => `⚠️ Overdue by ${mins}m`,
         remainingText: (mins, secs) => `⏳ ${mins}m ${secs < 10 ? '0' : ''}${secs}s left`,
         historyTitle: 'Activity & Handling Log:',
-        histCreated: (reporter, team, sla) => `Report submitted by ${reporter}. Auto-routed to ${team} (SLA target: ${sla}).`,
+        histCreated: (reporter, team, sla) => `Report submitted by ${reporter}. Assigned to ${team} (SLA target: ${sla}).`,
         histClosed: (team) => `Status changed to CLOSED by ${team}. Resolution completed.`,
         histReopened: (sla) => `Status reopened (RE-OPEN). Wait timer (${sla}) restarted.`,
         histSlaUpdated: (sla) => `Wait time setting updated to ${sla}.`,
@@ -1108,7 +1096,6 @@
         pageTitle: 'Sys 帮助台',
         home: '主页',
         appTitle: '🏢 办公环境与设备状况报修',
-        appSubtitle: 'IT 团队自动分派系统（网络基础设施、软件开发、资产管理、服务台）',
         open: '处理中',
         closed: '已关闭',
         total: '历史总数',
@@ -1118,15 +1105,15 @@
         reporterLabel: '报告人姓名与房间位置',
         reporterPlaceholder: '例如：林娜 - 三楼会议室',
         descLabel: '办公环境 / 设备问题描述',
-        descPlaceholder: '请描述问题（例如：WiFi 断线、ERP 系统报错、桌椅/笔记本损坏或打印机卡纸）...',
+        descPlaceholder: '请选择下方某一项条件或输入办公环境/问题描述……',
         chips: [
-          { label: '+ 网络/WiFi', text: 'WiFi 缓慢且有线网络断开' },
-          { label: '+ 应用/缺陷', text: '内部系统出现 Bug 且无法登录' },
-          { label: '+ 设备/资产', text: '显示器闪烁且笔记本电池耗尽' },
-          { label: '+ 帮助台', text: '打印机卡纸并需要配置邮箱' }
+          { label: '网络/WiFi', text: 'WiFi 缓慢且有线网络断开' },
+          { label: '应用/缺陷', text: '内部系统出现 Bug 且无法登录' },
+          { label: '设备/资产', text: '显示器闪烁且笔记本电池耗尽' },
+          { label: '帮助台', text: '打印机卡纸并需要配置邮箱' }
         ],
-        routingHeader: '🎯 IT 团队自动分派：',
-        routingIdle: '等待输入关键词……系统将自动把工单分派至对应专业团队并提供初步处理说明。',
+        routingHeader: '🎯 对应团队：',
+        routingIdle: '请选择上方某一项条件或输入问题描述以查看处理说明。',
         matchedPrefix: '已识别关键词',
         generalCategory: '常规类别',
         generalDesc: '已分派至一线支持团队。',
@@ -1145,9 +1132,9 @@
         filterAll: '全部',
         filterOpen: '🟡 处理中',
         filterClosed: '🟢 已关闭',
-        allTeams: '所有 IT 部门',
+        allTeams: '所有部门',
         emptyTickets: '当前筛选条件下暂无工单。',
-        autoNotePrefix: '🤖 自动分派说明',
+        autoNotePrefix: '🤖 处理说明',
         createdAt: '🕒 创建时间',
         changeSla: '| 修改等待时间：',
         minsShort: '分钟',
@@ -1159,7 +1146,7 @@
         overdueText: (mins) => `⚠️ 已超时 ${mins} 分钟`,
         remainingText: (mins, secs) => `⏳ 剩余 ${mins}分 ${secs < 10 ? '0' : ''}${secs}秒`,
         historyTitle: '操作与处理记录：',
-        histCreated: (reporter, team, sla) => `${reporter} 提交了工单，已自动分派至 ${team}（等待目标：${sla}）。`,
+        histCreated: (reporter, team, sla) => `${reporter} 提交了工单，已分派至 ${team}（等待目标：${sla}）。`,
         histClosed: (team) => `${team} 已将状态设为“已关闭”，处理完成。`,
         histReopened: (sla) => `工单已重新开启，等待计时器（${sla}）已重新开始。`,
         histSlaUpdated: (sla) => `等待时间已更新为 ${sla}。`,
@@ -1191,9 +1178,9 @@
           '网络', '网线', '断网', '路由器', '交换机', '服务器', '连接', '断线', '电力'
         ],
         explanation: {
-          id: 'Diteruskan otomatis ke Tim Network & Infra: Pengecekan Access Point, port switch lantai terkait, stabilitas gateway ISP, dan perangkat server.',
-          en: 'Auto-routed to Network & Infra Team: Checking Access Points, floor switch ports, ISP gateway stability, and server hardware.',
-          zh: '已自动分派至网络与基础设施团队：检查无线接入点（AP）、对应楼层交换机端口、运营商网关稳定性及服务器设备。'
+          id: 'Pengecekan Access Point, port switch lantai terkait, stabilitas gateway ISP, dan perangkat server.',
+          en: 'Checking Access Points, floor switch ports, ISP gateway stability, and server hardware.',
+          zh: '检查无线接入点（AP）、对应楼层交换机端口、运营商网关稳定性及服务器设备。'
         }
       },
       {
@@ -1219,9 +1206,9 @@
           '应用', '网页', '网站', '系统', '缺陷', '报错', '数据库', '接口', '软件', '功能', '崩溃', '登录', '门户', '后台'
         ],
         explanation: {
-          id: 'Diteruskan otomatis ke Tim Software Development: Inspeksi log error aplikasi, pengecekan query database, dan perbaikan bug pada sistem internal.',
-          en: 'Auto-routed to Software Development Team: Inspecting application error logs, checking database queries, and fixing internal system bugs.',
-          zh: '已自动分派至软件开发团队：排查应用错误日志、检查数据库查询并修复内部系统缺陷。'
+          id: 'Inspeksi log error aplikasi, pengecekan query database, dan perbaikan bug pada sistem internal.',
+          en: 'Inspecting application error logs, checking database queries, and fixing internal system bugs.',
+          zh: '排查应用错误日志、检查数据库查询并修复内部系统缺陷。'
         }
       },
       {
@@ -1247,9 +1234,9 @@
           '笔记本', '电脑', '显示器', '键盘', '鼠标', '椅子', '桌子', '空调', '灯', '物品', '资产', '损坏', '更换', '采购', '电池', '充电器'
         ],
         explanation: {
-          id: 'Diteruskan otomatis ke Tim Manajemen Asset & Fasilitas: Verifikasi nomor seri inventaris, pengecekan kelayakan perangkat fisik, dan penjadwalan unit pengganti.',
-          en: 'Auto-routed to Asset & Facilities Team: Verifying inventory serial numbers, inspecting physical hardware condition, and scheduling replacement units.',
-          zh: '已自动分派至资产与设施管理团队：核对资产编号、检查实体设备状况并安排替换设备。'
+          id: 'Verifikasi nomor seri inventaris, pengecekan kelayakan perangkat fisik, dan penjadwalan unit pengganti.',
+          en: 'Verifying inventory serial numbers, inspecting physical hardware condition, and scheduling replacement units.',
+          zh: '核对资产编号、检查实体设备状况并安排替换设备。'
         }
       },
       {
@@ -1275,9 +1262,9 @@
           '打印机', '墨盒', '邮箱', '密码', '重置', '账号', '安装', '会议', '投影仪', '帮助', '权限', '卡纸'
         ],
         explanation: {
-          id: 'Diteruskan otomatis ke Tim IT Helpdesk L1: Pendampingan teknis langsung di meja kerja, reset kredensial akun, dan konfigurasi perangkat operasional harian.',
-          en: 'Auto-routed to IT Helpdesk L1: On-desk technical assistance, account credential resets, and daily operational device setup.',
-          zh: '已自动分派至一线服务台：提供工位技术支持、重置账号凭证并配置日常办公设备。'
+          id: 'Pendampingan teknis langsung di meja kerja, reset kredensial akun, dan konfigurasi perangkat operasional harian.',
+          en: 'On-desk technical assistance, account credential resets, and daily operational device setup.',
+          zh: '提供工位技术支持、重置账号凭证并配置日常办公设备。'
         }
       }
     ];
@@ -1341,7 +1328,6 @@
       document.title = tr.pageTitle;
       document.getElementById('homeLink').textContent = `🏠 ${tr.home}`;
       document.getElementById('appTitle').textContent = tr.appTitle;
-      document.getElementById('appSubtitle').textContent = tr.appSubtitle;
       document.getElementById('labelOpen').textContent = tr.open;
       document.getElementById('labelClosed').textContent = tr.closed;
       document.getElementById('labelTotal').textContent = tr.total;
@@ -1361,7 +1347,7 @@
 
       chipsContainer.querySelectorAll('.kw-chip').forEach(btn => {
         btn.addEventListener('click', () => {
-          insertKeyword(btn.dataset.sample);
+          replaceWithKeyword(btn.dataset.sample, btn);
         });
       });
 
@@ -1426,7 +1412,15 @@
 
     const descInput = document.getElementById('descInput');
 
+    function syncSelectedChip() {
+      const currentVal = descInput.value.trim();
+      document.querySelectorAll('#keywordChips .kw-chip').forEach(btn => {
+        btn.classList.toggle('selected', currentVal === btn.dataset.sample);
+      });
+    }
+
     function updateRoutingPreview() {
+      syncSelectedChip();
       const result = analyzeKeywords(descInput.value);
       const box = document.getElementById('routingBox');
       const badge = document.getElementById('detectedTeamBadge');
@@ -1452,8 +1446,8 @@
 
     descInput.addEventListener('input', updateRoutingPreview);
 
-    function insertKeyword(sample) {
-      descInput.value = descInput.value ? `${descInput.value} - ${sample}` : sample;
+    function replaceWithKeyword(sample) {
+      descInput.value = sample;
       updateRoutingPreview();
       descInput.focus();
     }
