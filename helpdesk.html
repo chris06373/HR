@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sys Helpdesk</title>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -14,6 +15,10 @@
       --primary-hover: #1e40af;
       --primary-soft: #eff6ff;
       --primary-border: #93c5fd;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --success: #15803d;
+      --success-hover: #166534;
       --text: #0f172a;
       --text-secondary: #334155;
       --muted: #475569;
@@ -31,6 +36,8 @@
       --close-text: #166534;
       --urgent-bg: #fee2e2;
       --urgent-text: #991b1b;
+      --note-bg: #f0fdf4;
+      --note-border: #22c55e;
       --stat-open: #fde68a;
       --stat-closed: #86efac;
       --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
@@ -47,6 +54,10 @@
       --primary-hover: #60a5fa;
       --primary-soft: rgba(59, 130, 246, 0.16);
       --primary-border: rgba(96, 165, 250, 0.45);
+      --danger: #ef4444;
+      --danger-hover: #f87171;
+      --success: #16a34a;
+      --success-hover: #22c55e;
       --text: #f1f5f9;
       --text-secondary: #cbd5e1;
       --muted: #94a3b8;
@@ -64,6 +75,8 @@
       --close-text: #86efac;
       --urgent-bg: rgba(239, 68, 68, 0.22);
       --urgent-text: #fca5a5;
+      --note-bg: rgba(34, 197, 94, 0.12);
+      --note-border: #4ade80;
       --stat-open: #fbbf24;
       --stat-closed: #4ade80;
       --shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.55);
@@ -87,7 +100,7 @@
     }
 
     .container {
-      max-width: 1200px;
+      max-width: 1220px;
       margin: 0 auto;
     }
 
@@ -110,7 +123,7 @@
       display: flex;
       align-items: center;
       gap: 16px;
-      flex: 1 1 340px;
+      flex: 1 1 320px;
       min-width: 0;
     }
 
@@ -251,7 +264,7 @@
 
     .main-grid {
       display: grid;
-      grid-template-columns: minmax(340px, 410px) minmax(0, 1fr);
+      grid-template-columns: minmax(330px, 395px) minmax(0, 1fr);
       gap: 22px;
       align-items: start;
     }
@@ -288,6 +301,7 @@
     }
 
     input[type="text"],
+    input[type="search"],
     select,
     textarea {
       width: 100%;
@@ -443,13 +457,125 @@
       background: var(--primary-hover);
     }
 
-    .toolbar {
+    /* Toolbar: Search + Filters + Excel + Clear Storage */
+    .toolbar-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .toolbar-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 16px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 240px;
+      min-width: 200px;
+    }
+
+    .search-input {
+      padding-left: 36px;
+      padding-right: 34px;
+      height: 38px;
+      font-size: 0.86rem;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.9rem;
+      pointer-events: none;
+      color: var(--muted);
+    }
+
+    .search-clear-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+      display: none;
+    }
+
+    .search-clear-btn.visible {
+      display: inline-flex;
+    }
+
+    .search-clear-btn:hover {
+      background: var(--surface-elevated);
+      color: var(--text);
+    }
+
+    .action-toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-excel {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid #16a34a;
+      background: var(--success);
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-excel:hover {
+      background: var(--success-hover);
+    }
+
+    .btn-clear-storage {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(220, 38, 38, 0.35);
+      background: var(--urgent-bg);
+      color: var(--urgent-text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-clear-storage:hover {
+      background: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger);
+    }
+
+    .toolbar-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
     }
 
     .filter-tabs {
@@ -488,6 +614,29 @@
       font-size: 0.82rem;
     }
 
+    .result-meta-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.79rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .fuzzy-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.73rem;
+    }
+
     .ticket-list {
       display: flex;
       flex-direction: column;
@@ -507,7 +656,7 @@
     }
 
     .ticket-card.closed {
-      opacity: 0.88;
+      opacity: 0.92;
       background: var(--surface-subtle);
     }
 
@@ -605,6 +754,17 @@
       margin-bottom: 10px;
     }
 
+    .resolution-note {
+      background: var(--note-bg);
+      border-left: 3.5px solid var(--note-border);
+      padding: 9px 12px;
+      font-size: 0.8rem;
+      color: var(--text);
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 10px;
+      word-break: break-word;
+    }
+
     .ticket-photo {
       width: 96px;
       height: 96px;
@@ -671,6 +831,17 @@
       background: var(--surface-elevated);
     }
 
+    .btn-comment-ticket {
+      border-color: var(--primary-border);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .btn-comment-ticket:hover {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
     .btn-close-ticket {
       background: #15803d;
       color: #ffffff;
@@ -709,10 +880,88 @@
       padding: 5px 0;
       border-bottom: 1px dashed var(--border);
       color: var(--text-secondary);
+      word-break: break-word;
     }
 
     .history-item:last-child {
       border-bottom: none;
+    }
+
+    /* Modern Pagination */
+    .pagination-bar {
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .pagination-bar.visible {
+      display: flex;
+    }
+
+    .pagination-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .page-size-select {
+      width: auto;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    .pagination-controls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .page-btn {
+      min-width: 34px;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .page-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .page-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .page-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .page-ellipsis {
+      padding: 0 5px;
+      color: var(--muted);
+      font-weight: 700;
+      user-select: none;
     }
 
     .empty-state {
@@ -722,6 +971,7 @@
       font-size: 0.9rem;
     }
 
+    /* Modals */
     .modal {
       display: none;
       position: fixed;
@@ -743,6 +993,87 @@
       border-radius: 14px;
       box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
       border: 1px solid var(--border);
+    }
+
+    .dialog-card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .dialog-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .dialog-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .dialog-textarea {
+      min-height: 96px;
+      margin-bottom: 14px;
+    }
+
+    .dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-secondary {
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-elevated);
+    }
+
+    .btn-primary-action {
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary-action:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-danger-action {
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: none;
+      background: var(--danger);
+      color: #ffffff;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-danger-action:hover {
+      background: var(--danger-hover);
     }
 
     /* Tablet layout (<= 960px) */
@@ -834,9 +1165,14 @@
         height: 180px;
       }
 
-      .toolbar {
+      .toolbar-bottom,
+      .pagination-bar {
         flex-direction: column;
         align-items: stretch;
+      }
+
+      .pagination-controls {
+        justify-content: center;
       }
 
       .team-filter-select {
@@ -951,26 +1287,118 @@
       </div>
 
       <div class="card">
-        <div class="toolbar">
-          <div class="filter-tabs" id="statusTabs">
-            <button type="button" class="tab-btn active" data-filter="ALL" id="filterAll">Semua</button>
-            <button type="button" class="tab-btn" data-filter="OPEN" id="filterOpen">🟡 Open</button>
-            <button type="button" class="tab-btn" data-filter="CLOSED" id="filterClosed">🟢 Closed</button>
+        <div class="toolbar-stack">
+          <div class="toolbar-top">
+            <div class="search-box">
+              <span class="search-icon" aria-hidden="true">🔍</span>
+              <input
+                type="search"
+                id="searchInput"
+                class="search-input"
+                placeholder="Cari tiket, pelapor, masalah, atau catatan IT (fuzzy)..."
+                aria-label="Fuzzy search tickets"
+              />
+              <button type="button" class="search-clear-btn" id="searchClearBtn" aria-label="Clear search">✕</button>
+            </div>
+
+            <div class="action-toolbar-group">
+              <button type="button" class="btn-excel" id="exportExcelBtn">📊 Excel</button>
+              <button type="button" class="btn-clear-storage" id="clearStorageBtn">🗑️ Clear Storage</button>
+            </div>
           </div>
 
-          <select id="teamFilter" class="team-filter-select" aria-label="Filter by division"></select>
+          <div class="toolbar-bottom">
+            <div class="filter-tabs" id="statusTabs">
+              <button type="button" class="tab-btn active" data-filter="ALL" id="filterAll">Semua</button>
+              <button type="button" class="tab-btn" data-filter="OPEN" id="filterOpen">🟡 Open</button>
+              <button type="button" class="tab-btn" data-filter="CLOSED" id="filterClosed">🟢 Closed</button>
+            </div>
+
+            <select id="teamFilter" class="team-filter-select" aria-label="Filter by division"></select>
+          </div>
+        </div>
+
+        <div class="result-meta-bar" id="resultMetaBar">
+          <span id="resultSummaryText">0 tiket ditampilkan</span>
+          <span class="fuzzy-badge" id="fuzzyIndicator" style="display: none;">✨ Fuzzy Logic Active</span>
         </div>
 
         <div class="ticket-list" id="ticketList"></div>
+
+        <div class="pagination-bar" id="paginationBar">
+          <div class="pagination-left">
+            <span id="pageRangeText">Menampilkan 0–0 dari 0</span>
+            <label class="inline-sla-label">
+              <span id="pageSizeLabel">Per halaman:</span>
+              <select id="pageSizeSelect" class="page-size-select">
+                <option value="5">5</option>
+                <option value="10" selected>10</option>
+                <option value="20">20</option>
+              </select>
+            </label>
+          </div>
+          <div class="pagination-controls" id="paginationControls"></div>
+        </div>
       </div>
     </div>
   </div>
 
+  <!-- Image Preview Modal -->
   <div class="modal" id="imgModal" onclick="this.classList.remove('active')">
     <img id="modalImgSrc" src="" alt="Bukti Foto" />
   </div>
 
+  <!-- IT Resolution / Comment Modal -->
+  <div class="modal" id="noteModal" role="dialog" aria-modal="true" aria-labelledby="noteModalTitle">
+    <div class="dialog-card" onclick="event.stopPropagation()">
+      <div class="dialog-title" id="noteModalTitle">💬 Catatan Penyelesaian / Komentar Tim IT</div>
+      <div class="dialog-sub" id="noteModalSub">Tuliskan tindakan perbaikan, penyebab masalah, atau komentar penanganan.</div>
+      <div class="form-group" style="margin-bottom: 10px;">
+        <label for="itAuthorInput" id="itAuthorLabel">Nama / Petugas IT (Opsional)</label>
+        <input type="text" id="itAuthorInput" placeholder="Contoh: Andi - Tim Infrastruktur" />
+      </div>
+      <div class="form-group" style="margin-bottom: 14px;">
+        <label for="itNoteTextarea" id="itNoteLabel">Catatan Penyelesaian / Komentar</label>
+        <textarea
+          id="itNoteTextarea"
+          class="dialog-textarea"
+          placeholder="Contoh: Port switch di lantai 3 di-reset dan kabel patch diganti, koneksi normal kembali."
+        ></textarea>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn-secondary" id="noteCancelBtn">Batal</button>
+        <button type="button" class="btn-primary-action" id="noteConfirmBtn">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clear Storage Confirmation Modal -->
+  <div class="modal" id="clearStorageModal" role="dialog" aria-modal="true" aria-labelledby="clearModalTitle">
+    <div class="dialog-card" onclick="event.stopPropagation()">
+      <div class="dialog-title" id="clearModalTitle">⚠️ Konfirmasi Clear Storage</div>
+      <div class="dialog-sub" id="clearModalDesc">
+        Seluruh data tiket, histori penanganan, dan foto yang tersimpan di browser (localStorage) akan dihapus permanen.
+      </div>
+      <div class="form-group" style="margin-bottom: 16px;">
+        <label style="display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer;">
+          <input type="checkbox" id="resetPrefsCheckbox" />
+          <span id="resetPrefsLabel">Reset juga preferensi bahasa &amp; tema (light/dark)</span>
+        </label>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn-secondary" id="clearCancelBtn">Batal</button>
+        <button type="button" class="btn-danger-action" id="clearConfirmBtn">Ya, Hapus Data</button>
+      </div>
+    </div>
+  </div>
+
   <script>
+    const STORAGE_KEYS = {
+      tickets: 'env_it_tickets_v1',
+      lang: 'sys_helpdesk_lang',
+      theme: 'sys_helpdesk_theme'
+    };
+
     const TRANSLATIONS = {
       id: {
         pageTitle: 'Sys Helpdesk',
@@ -1009,27 +1437,63 @@
         uploadTitle: 'Klik untuk pilih / unggah foto kondisi',
         uploadSub: 'Format JPG, PNG, WEBP',
         submitBtn: 'Kirim Laporan & Jalankan Timer 🚀',
+        searchPlaceholder: 'Cari tiket, pelapor, masalah, atau catatan IT (fuzzy)...',
+        exportExcel: '📊 Excel',
+        clearStorage: '🗑️ Clear Storage',
         filterAll: 'Semua',
         filterOpen: '🟡 Open',
         filterClosed: '🟢 Closed',
         allTeams: 'Semua Divisi',
-        emptyTickets: 'Belum ada laporan pada filter ini.',
+        fuzzyActive: '✨ Fuzzy Logic Aktif',
+        summaryCount: (shown, totalFiltered, allTotal) =>
+          `Menampilkan ${shown} dari ${totalFiltered} tiket sesuai filter (Total tersimpan: ${allTotal})`,
+        emptyTickets: 'Belum ada laporan pada filter atau pencarian ini.',
         autoNotePrefix: '🤖 Panduan Penanganan',
+        resolutionPrefix: '🛠️ Catatan Penyelesaian / Komentar Tim IT',
+        noResolutionYet: 'Belum ada catatan penyelesaian.',
         createdAt: '🕒 Dibuat',
         changeSla: '| Ubah Waktu Tunggu:',
         minsShort: 'Mnt',
         hourLabel: 'Jam',
+        commentBtn: '💬 Komentar IT',
         historyBtn: '📜 Histori',
         closeBtn: '✔️ Close Laporan',
         reopenBtn: '🔄 Re-Open',
         completedText: '✅ Selesai ditangani',
         overdueText: (mins) => `⚠️ Lewat batas ${mins} mnt`,
         remainingText: (mins, secs) => `⏳ Sisa ${mins}m ${secs < 10 ? '0' : ''}${secs}s`,
-        historyTitle: 'Riwayat Aktivitas & Penanganan:',
+        historyTitle: 'Riwayat Aktivitas & Komentar Tim IT:',
         histCreated: (reporter, team, sla) => `Laporan dibuat oleh ${reporter}. Diarahkan ke ${team} (Target tunggu: ${sla}).`,
-        histClosed: (team) => `Status diubah menjadi CLOSED oleh ${team}. Penanganan selesai.`,
-        histReopened: (sla) => `Status dibuka kembali (RE-OPEN). Timer waktu menunggu (${sla}) dimulai ulang.`,
+        histClosed: (team, note) =>
+          `Status diubah menjadi CLOSED oleh ${team}. Penanganan selesai.${note ? ` Catatan: "${note}"` : ''}`,
+        histReopened: (sla, note) =>
+          `Status dibuka kembali (RE-OPEN). Timer waktu menunggu (${sla}) dimulai ulang.${note ? ` Catatan: "${note}"` : ''}`,
         histSlaUpdated: (sla) => `Setting waktu menunggu diubah menjadi ${sla}.`,
+        histComment: (author, note) => `Komentar Tim IT${author ? ` (${author})` : ''}: "${note}"`,
+        noteModalCloseTitle: '✔️ Tutup Laporan & Catatan Penyelesaian IT',
+        noteModalCloseSub: 'Catat hasil perbaikan atau solusi sebelum menutup tiket ini.',
+        noteModalReopenTitle: '🔄 Buka Kembali Laporan (Re-Open)',
+        noteModalReopenSub: 'Sertakan alasan atau kendala lanjutan saat membuka kembali tiket.',
+        noteModalCommentTitle: '💬 Tambah Catatan / Komentar Tim IT',
+        noteModalCommentSub: 'Tambahkan update progres, diagnosa, atau catatan penyelesaian pada tiket ini.',
+        itAuthorLabel: 'Nama / Petugas IT (Opsional)',
+        itAuthorPlaceholder: 'Contoh: Andi - Tim Infrastruktur',
+        itNoteLabel: 'Catatan Penyelesaian / Komentar',
+        itNotePlaceholder: 'Tuliskan tindakan perbaikan atau komentar Tim IT...',
+        cancelBtn: 'Batal',
+        saveBtn: 'Simpan',
+        closeConfirmBtn: 'Close Laporan',
+        reopenConfirmBtn: 'Re-Open Tiket',
+        clearModalTitle: '⚠️ Konfirmasi Clear Storage',
+        clearModalDesc: 'Seluruh data tiket, komentar IT, histori, dan foto yang tersimpan di localStorage akan dihapus permanen.',
+        resetPrefsLabel: 'Reset juga preferensi bahasa & tema (light/dark)',
+        confirmDeleteBtn: 'Ya, Hapus Data',
+        storageClearedToast: 'Penyimpanan lokal tiket berhasil dibersihkan.',
+        noExportData: 'Tidak ada data tiket untuk diekspor.',
+        pageRange: (start, end, total) => `Menampilkan ${start}–${end} dari ${total}`,
+        pageSizeLabel: 'Per halaman:',
+        prevPage: '‹ Prev',
+        nextPage: 'Next ›',
         locale: 'id-ID'
       },
       en: {
@@ -1069,27 +1533,63 @@
         uploadTitle: 'Click to select / upload condition photo',
         uploadSub: 'JPG, PNG, WEBP formats',
         submitBtn: 'Submit Report & Start Timer 🚀',
+        searchPlaceholder: 'Search ticket, reporter, issue, or IT note (fuzzy)...',
+        exportExcel: '📊 Excel',
+        clearStorage: '🗑️ Clear Storage',
         filterAll: 'All',
         filterOpen: '🟡 Open',
         filterClosed: '🟢 Closed',
         allTeams: 'All Divisions',
-        emptyTickets: 'No reports match the selected filter.',
+        fuzzyActive: '✨ Fuzzy Logic Active',
+        summaryCount: (shown, totalFiltered, allTotal) =>
+          `Showing ${shown} of ${totalFiltered} filtered tickets (Total stored: ${allTotal})`,
+        emptyTickets: 'No reports match the current filter or search.',
         autoNotePrefix: '🤖 Handling Guide',
+        resolutionPrefix: '🛠️ IT Resolution / Comment',
+        noResolutionYet: 'No resolution note recorded yet.',
         createdAt: '🕒 Created',
         changeSla: '| Change Wait Time:',
         minsShort: 'Min',
         hourLabel: 'Hour',
+        commentBtn: '💬 IT Note',
         historyBtn: '📜 History',
         closeBtn: '✔️ Close Ticket',
         reopenBtn: '🔄 Re-Open',
         completedText: '✅ Resolved',
         overdueText: (mins) => `⚠️ Overdue by ${mins}m`,
         remainingText: (mins, secs) => `⏳ ${mins}m ${secs < 10 ? '0' : ''}${secs}s left`,
-        historyTitle: 'Activity & Handling Log:',
+        historyTitle: 'Activity & IT Comment Log:',
         histCreated: (reporter, team, sla) => `Report submitted by ${reporter}. Assigned to ${team} (SLA target: ${sla}).`,
-        histClosed: (team) => `Status changed to CLOSED by ${team}. Resolution completed.`,
-        histReopened: (sla) => `Status reopened (RE-OPEN). Wait timer (${sla}) restarted.`,
+        histClosed: (team, note) =>
+          `Status changed to CLOSED by ${team}. Resolution completed.${note ? ` Note: "${note}"` : ''}`,
+        histReopened: (sla, note) =>
+          `Status reopened (RE-OPEN). Wait timer (${sla}) restarted.${note ? ` Note: "${note}"` : ''}`,
         histSlaUpdated: (sla) => `Wait time setting updated to ${sla}.`,
+        histComment: (author, note) => `IT Comment${author ? ` (${author})` : ''}: "${note}"`,
+        noteModalCloseTitle: '✔️ Close Ticket & IT Resolution Note',
+        noteModalCloseSub: 'Record the fix, root cause, or resolution summary before closing this ticket.',
+        noteModalReopenTitle: '🔄 Re-Open Ticket',
+        noteModalReopenSub: 'Provide the reason or follow-up issue for reopening this ticket.',
+        noteModalCommentTitle: '💬 Add IT Resolution / Comment',
+        noteModalCommentSub: 'Add progress updates, diagnostics, or resolution notes to this ticket.',
+        itAuthorLabel: 'IT Staff Name (Optional)',
+        itAuthorPlaceholder: 'Example: Andi - Infrastructure Team',
+        itNoteLabel: 'Resolution Note / Comment',
+        itNotePlaceholder: 'Enter resolution details or IT comment...',
+        cancelBtn: 'Cancel',
+        saveBtn: 'Save',
+        closeConfirmBtn: 'Close Ticket',
+        reopenConfirmBtn: 'Re-Open Ticket',
+        clearModalTitle: '⚠️ Confirm Clear Storage',
+        clearModalDesc: 'All tickets, IT notes, history logs, and uploaded photos stored in localStorage will be permanently deleted.',
+        resetPrefsLabel: 'Also reset language & theme (light/dark) preferences',
+        confirmDeleteBtn: 'Yes, Clear Data',
+        storageClearedToast: 'Local ticket storage has been cleared.',
+        noExportData: 'No ticket data available to export.',
+        pageRange: (start, end, total) => `Showing ${start}–${end} of ${total}`,
+        pageSizeLabel: 'Per page:',
+        prevPage: '‹ Prev',
+        nextPage: 'Next ›',
         locale: 'en-US'
       },
       zh: {
@@ -1129,27 +1629,63 @@
         uploadTitle: '点击选择 / 上传现场照片',
         uploadSub: '支持 JPG、PNG、WEBP 格式',
         submitBtn: '提交工单并启动计时 🚀',
+        searchPlaceholder: '搜索工单号、报告人、问题或 IT 备注（模糊匹配）……',
+        exportExcel: '📊 导出 Excel',
+        clearStorage: '🗑️ 清除存储',
         filterAll: '全部',
         filterOpen: '🟡 处理中',
         filterClosed: '🟢 已关闭',
         allTeams: '所有部门',
-        emptyTickets: '当前筛选条件下暂无工单。',
+        fuzzyActive: '✨ 模糊搜索已启用',
+        summaryCount: (shown, totalFiltered, allTotal) =>
+          `当前显示 ${shown} / ${totalFiltered} 条筛选工单（本地总计：${allTotal}）`,
+        emptyTickets: '当前筛选或搜索条件下暂无工单。',
         autoNotePrefix: '🤖 处理说明',
+        resolutionPrefix: '🛠️ IT 处理结果 / 备注',
+        noResolutionYet: '暂无处理备注。',
         createdAt: '🕒 创建时间',
         changeSla: '| 修改等待时间：',
         minsShort: '分钟',
         hourLabel: '小时',
+        commentBtn: '💬 IT 备注',
         historyBtn: '📜 记录',
         closeBtn: '✔️ 关闭工单',
         reopenBtn: '🔄 重新开启',
         completedText: '✅ 已处理完成',
         overdueText: (mins) => `⚠️ 已超时 ${mins} 分钟`,
         remainingText: (mins, secs) => `⏳ 剩余 ${mins}分 ${secs < 10 ? '0' : ''}${secs}秒`,
-        historyTitle: '操作与处理记录：',
+        historyTitle: '操作与 IT 备注记录：',
         histCreated: (reporter, team, sla) => `${reporter} 提交了工单，已分派至 ${team}（等待目标：${sla}）。`,
-        histClosed: (team) => `${team} 已将状态设为“已关闭”，处理完成。`,
-        histReopened: (sla) => `工单已重新开启，等待计时器（${sla}）已重新开始。`,
+        histClosed: (team, note) =>
+          `${team} 已将状态设为“已关闭”，处理完成。${note ? `备注：“${note}”` : ''}`,
+        histReopened: (sla, note) =>
+          `工单已重新开启，等待计时器（${sla}）已重新开始。${note ? `备注：“${note}”` : ''}`,
         histSlaUpdated: (sla) => `等待时间已更新为 ${sla}。`,
+        histComment: (author, note) => `IT 备注${author ? `（${author}）` : ''}：“${note}”`,
+        noteModalCloseTitle: '✔️ 关闭工单与填写 IT 处理说明',
+        noteModalCloseSub: '关闭工单前请填写原因分析、修复措施或处理总结。',
+        noteModalReopenTitle: '🔄 重新开启工单',
+        noteModalReopenSub: '请填写重新开启工单的原因或后续跟进说明。',
+        noteModalCommentTitle: '💬 添加 IT 处理说明 / 备注',
+        noteModalCommentSub: '为该工单补充排查进展、诊断结果或处理说明。',
+        itAuthorLabel: 'IT 人员姓名（选填）',
+        itAuthorPlaceholder: '例如：林伟 - 网络基础设施组',
+        itNoteLabel: '处理说明 / 备注',
+        itNotePlaceholder: '输入处理过程或 IT 备注……',
+        cancelBtn: '取消',
+        saveBtn: '保存',
+        closeConfirmBtn: '关闭工单',
+        reopenConfirmBtn: '重新开启',
+        clearModalTitle: '⚠️ 确认清除本地存储',
+        clearModalDesc: '保存在浏览器 localStorage 中的所有工单、IT 备注、历史记录和照片将被永久删除。',
+        resetPrefsLabel: '同时重置语言与主题（日间/夜间）偏好',
+        confirmDeleteBtn: '确认删除',
+        storageClearedToast: '本地工单存储已清除。',
+        noExportData: '暂无可导出的工单数据。',
+        pageRange: (start, end, total) => `显示 ${start}–${end} / 共 ${total} 条`,
+        pageSizeLabel: '每页：',
+        prevPage: '‹ 上一页',
+        nextPage: '下一页 ›',
         locale: 'zh-CN'
       }
     };
@@ -1269,15 +1805,25 @@
       }
     ];
 
-    let currentLang = localStorage.getItem('sys_helpdesk_lang') || 'id';
+    let currentLang = localStorage.getItem(STORAGE_KEYS.lang) || 'id';
     let currentTheme =
-      localStorage.getItem('sys_helpdesk_theme') ||
+      localStorage.getItem(STORAGE_KEYS.theme) ||
       (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 
-    let tickets = JSON.parse(localStorage.getItem('env_it_tickets_v1')) || [];
+    let tickets = JSON.parse(localStorage.getItem(STORAGE_KEYS.tickets)) || [];
     let currentStatusFilter = 'ALL';
     let currentTeamFilter = 'ALL';
+    let currentSearchQuery = '';
+    let currentPage = 1;
+    let pageSize = 10;
     let uploadedPhotoBase64 = null;
+
+    // Note Modal State: mode = 'close' | 'reopen' | 'comment'
+    let noteModalState = {
+      open: false,
+      ticketId: null,
+      mode: 'comment'
+    };
 
     function t() {
       return TRANSLATIONS[currentLang] || TRANSLATIONS.id;
@@ -1299,10 +1845,111 @@
       };
     }
 
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // ==================== FUZZY LOGIC SEARCH ====================
+    function levenshteinDistance(a, b) {
+      const m = a.length;
+      const n = b.length;
+      if (m === 0) return n;
+      if (n === 0) return m;
+
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(
+            dp[i - 1][j] + 1,
+            dp[i][j - 1] + 1,
+            dp[i - 1][j - 1] + cost
+          );
+        }
+      }
+      return dp[m][n];
+    }
+
+    function isSubsequence(query, target) {
+      let qi = 0;
+      for (let ti = 0; ti < target.length && qi < query.length; ti++) {
+        if (target[ti] === query[qi]) qi++;
+      }
+      return qi === query.length;
+    }
+
+    function scoreTokenAgainstText(token, normalizedText, words) {
+      if (!token) return 1;
+      if (normalizedText.includes(token)) return 100;
+
+      let bestWordScore = 0;
+      for (const w of words) {
+        if (w.startsWith(token)) {
+          bestWordScore = Math.max(bestWordScore, 80);
+          continue;
+        }
+        const maxLen = Math.max(token.length, w.length);
+        const dist = levenshteinDistance(token, w);
+        const similarity = maxLen > 0 ? 1 - dist / maxLen : 0;
+        const allowedTypos = token.length <= 3 ? 1 : token.length <= 6 ? 2 : 3;
+
+        if (dist <= allowedTypos && similarity >= 0.55) {
+          bestWordScore = Math.max(bestWordScore, Math.round(similarity * 75));
+        } else if (token.length >= 3 && isSubsequence(token, w)) {
+          bestWordScore = Math.max(bestWordScore, 45);
+        }
+      }
+      return bestWordScore;
+    }
+
+    function computeFuzzyScore(ticket, rawQuery) {
+      const q = rawQuery.trim().toLowerCase();
+      if (!q) return { matched: true, score: 0 };
+
+      const rule = IT_RULES.find(r => r.id === ticket.teamId) || IT_RULES[3];
+      const historyNotes = (ticket.history || [])
+        .map(h => (h.meta && h.meta.note ? h.meta.note : h.action || ''))
+        .join(' ');
+
+      const corpus = [
+        ticket.id || '',
+        ticket.reporter || '',
+        ticket.description || '',
+        ticket.resolutionNote || '',
+        getRuleBadgeText(rule),
+        historyNotes
+      ]
+        .join(' ')
+        .toLowerCase();
+
+      const words = corpus.split(/[^a-z0-9\u4e00-\u9fa5_-]+/).filter(Boolean);
+      const tokens = q.split(/\s+/).filter(Boolean);
+
+      let totalScore = 0;
+      for (const token of tokens) {
+        const s = scoreTokenAgainstText(token, corpus, words);
+        if (s === 0) {
+          return { matched: false, score: 0 };
+        }
+        totalScore += s;
+      }
+
+      if (corpus.includes(q)) totalScore += 35;
+      return { matched: true, score: totalScore };
+    }
+
+    // ==================== THEME & LANGUAGE ====================
     function applyTheme(theme) {
       currentTheme = theme;
       document.documentElement.setAttribute('data-theme', theme);
-      localStorage.setItem('sys_helpdesk_theme', theme);
+      localStorage.setItem(STORAGE_KEYS.theme, theme);
 
       const tr = t();
       const iconEl = document.getElementById('themeIcon');
@@ -1321,7 +1968,7 @@
 
     function applyLanguage(lang) {
       currentLang = TRANSLATIONS[lang] ? lang : 'id';
-      localStorage.setItem('sys_helpdesk_lang', currentLang);
+      localStorage.setItem(STORAGE_KEYS.lang, currentLang);
       document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : currentLang;
 
       const tr = t();
@@ -1347,7 +1994,7 @@
 
       chipsContainer.querySelectorAll('.kw-chip').forEach(btn => {
         btn.addEventListener('click', () => {
-          replaceWithKeyword(btn.dataset.sample, btn);
+          replaceWithKeyword(btn.dataset.sample);
         });
       });
 
@@ -1365,6 +2012,11 @@
       document.getElementById('uploadSub').textContent = tr.uploadSub;
       document.getElementById('submitBtn').textContent = tr.submitBtn;
 
+      document.getElementById('searchInput').placeholder = tr.searchPlaceholder;
+      document.getElementById('exportExcelBtn').textContent = tr.exportExcel;
+      document.getElementById('clearStorageBtn').textContent = tr.clearStorage;
+      document.getElementById('fuzzyIndicator').textContent = tr.fuzzyActive;
+
       document.getElementById('filterAll').textContent = tr.filterAll;
       document.getElementById('filterOpen').textContent = tr.filterOpen;
       document.getElementById('filterClosed').textContent = tr.filterClosed;
@@ -1375,22 +2027,32 @@
         `<option value="ALL">${tr.allTeams}</option>` +
         IT_RULES.map(r => `<option value="${r.id}" ${r.id === prevTeam ? 'selected' : ''}>${r.filterLabel[currentLang] || r.filterLabel.id}</option>`).join('');
 
+      document.getElementById('pageSizeLabel').textContent = tr.pageSizeLabel;
+      document.getElementById('itAuthorLabel').textContent = tr.itAuthorLabel;
+      document.getElementById('itAuthorInput').placeholder = tr.itAuthorPlaceholder;
+      document.getElementById('itNoteLabel').textContent = tr.itNoteLabel;
+      document.getElementById('itNoteTextarea').placeholder = tr.itNotePlaceholder;
+      document.getElementById('noteCancelBtn').textContent = tr.cancelBtn;
+
+      document.getElementById('clearModalTitle').textContent = tr.clearModalTitle;
+      document.getElementById('clearModalDesc').textContent = tr.clearModalDesc;
+      document.getElementById('resetPrefsLabel').textContent = tr.resetPrefsLabel;
+      document.getElementById('clearCancelBtn').textContent = tr.cancelBtn;
+      document.getElementById('clearConfirmBtn').textContent = tr.confirmDeleteBtn;
+
       document.querySelectorAll('.lang-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.lang === currentLang);
       });
+
+      if (noteModalState.open) {
+        syncNoteModalTexts();
+      }
 
       updateRoutingPreview();
       renderTickets();
     }
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
+    // ==================== ROUTING & FORM ====================
     function analyzeKeywords(text) {
       const lower = text.toLowerCase();
       let bestMatch = null;
@@ -1482,6 +2144,7 @@
         createdAt: Date.now(),
         status: 'OPEN',
         photo: uploadedPhotoBase64,
+        resolutionNote: '',
         history: [
           {
             timestamp: Date.now(),
@@ -1493,6 +2156,7 @@
       };
 
       tickets.unshift(newTicket);
+      currentPage = 1;
       saveAndRender();
 
       this.reset();
@@ -1502,33 +2166,112 @@
       updateRoutingPreview();
     });
 
-    function toggleTicketStatus(id) {
-      const ticket = tickets.find(item => item.id === id);
+    // ==================== IT RESOLUTION / COMMENT MODAL ====================
+    function syncNoteModalTexts() {
+      const tr = t();
+      const titleEl = document.getElementById('noteModalTitle');
+      const subEl = document.getElementById('noteModalSub');
+      const confirmEl = document.getElementById('noteConfirmBtn');
+
+      if (noteModalState.mode === 'close') {
+        titleEl.textContent = tr.noteModalCloseTitle;
+        subEl.textContent = tr.noteModalCloseSub;
+        confirmEl.textContent = tr.closeConfirmBtn;
+      } else if (noteModalState.mode === 'reopen') {
+        titleEl.textContent = tr.noteModalReopenTitle;
+        subEl.textContent = tr.noteModalReopenSub;
+        confirmEl.textContent = tr.reopenConfirmBtn;
+      } else {
+        titleEl.textContent = tr.noteModalCommentTitle;
+        subEl.textContent = tr.noteModalCommentSub;
+        confirmEl.textContent = tr.saveBtn;
+      }
+    }
+
+    function openNoteModal(ticketId, mode) {
+      const ticket = tickets.find(item => item.id === ticketId);
       if (!ticket) return;
+
+      noteModalState = { open: true, ticketId, mode };
+      syncNoteModalTexts();
+
+      const noteTextarea = document.getElementById('itNoteTextarea');
+      const authorInput = document.getElementById('itAuthorInput');
+      noteTextarea.value = mode === 'close' ? ticket.resolutionNote || '' : '';
+      authorInput.value = '';
+
+      document.getElementById('noteModal').classList.add('active');
+      setTimeout(() => noteTextarea.focus(), 30);
+    }
+
+    function closeNoteModal() {
+      noteModalState.open = false;
+      document.getElementById('noteModal').classList.remove('active');
+    }
+
+    document.getElementById('noteCancelBtn').addEventListener('click', closeNoteModal);
+    document.getElementById('noteModal').addEventListener('click', closeNoteModal);
+
+    document.getElementById('noteConfirmBtn').addEventListener('click', function () {
+      const { ticketId, mode } = noteModalState;
+      const ticket = tickets.find(item => item.id === ticketId);
+      if (!ticket) {
+        closeNoteModal();
+        return;
+      }
+
       const tr = t();
       const rule = IT_RULES.find(r => r.id === ticket.teamId) || IT_RULES[3];
+      const author = document.getElementById('itAuthorInput').value.trim();
+      const noteText = document.getElementById('itNoteTextarea').value.trim();
+      const formattedNote = author && noteText ? `${noteText} — ${author}` : noteText;
 
-      if (ticket.status === 'OPEN') {
+      if (mode === 'close') {
         ticket.status = 'CLOSED';
         ticket.closedAt = Date.now();
+        if (formattedNote) {
+          ticket.resolutionNote = formattedNote;
+        }
         ticket.history.push({
           timestamp: Date.now(),
           type: 'closed',
-          meta: { teamId: rule.id },
-          action: tr.histClosed(getRuleBadgeText(rule))
+          meta: { teamId: rule.id, note: formattedNote },
+          action: tr.histClosed(getRuleBadgeText(rule), formattedNote)
         });
-      } else {
+      } else if (mode === 'reopen') {
         ticket.status = 'OPEN';
         ticket.createdAt = Date.now();
         delete ticket.closedAt;
         ticket.history.push({
           timestamp: Date.now(),
           type: 'reopened',
-          meta: { slaMinutes: ticket.slaMinutes },
-          action: tr.histReopened(formatSlaLabel(ticket.slaMinutes))
+          meta: { slaMinutes: ticket.slaMinutes, note: formattedNote },
+          action: tr.histReopened(formatSlaLabel(ticket.slaMinutes), formattedNote)
         });
+      } else if (mode === 'comment') {
+        if (formattedNote) {
+          ticket.resolutionNote = formattedNote;
+          ticket.history.push({
+            timestamp: Date.now(),
+            type: 'comment',
+            meta: { author, note: noteText },
+            action: tr.histComment(author, noteText)
+          });
+        }
       }
+
+      closeNoteModal();
       saveAndRender();
+    });
+
+    function handleStatusAction(id) {
+      const ticket = tickets.find(item => item.id === id);
+      if (!ticket) return;
+      if (ticket.status === 'OPEN') {
+        openNoteModal(id, 'close');
+      } else {
+        openNoteModal(id, 'reopen');
+      }
     }
 
     function updateSlaTime(id, newMinutes) {
@@ -1554,13 +2297,16 @@
       }
       if (h.type === 'closed') {
         const rule = IT_RULES.find(r => r.id === h.meta.teamId) || IT_RULES[3];
-        return tr.histClosed(getRuleBadgeText(rule));
+        return tr.histClosed(getRuleBadgeText(rule), h.meta.note || '');
       }
       if (h.type === 'reopened') {
-        return tr.histReopened(formatSlaLabel(h.meta.slaMinutes));
+        return tr.histReopened(formatSlaLabel(h.meta.slaMinutes), h.meta.note || '');
       }
       if (h.type === 'sla_updated') {
         return tr.histSlaUpdated(formatSlaLabel(h.meta.slaMinutes));
+      }
+      if (h.type === 'comment') {
+        return tr.histComment(h.meta.author || '', h.meta.note || '');
       }
       return h.action;
     }
@@ -1607,6 +2353,97 @@
       return { text: tr.remainingText(mins, secs), overdue: false };
     }
 
+    // ==================== FILTERING & PAGINATION ====================
+    function getFilteredTickets() {
+      const hasSearch = currentSearchQuery.trim().length > 0;
+      const scored = [];
+
+      for (const item of tickets) {
+        const normalizedTeamId =
+          item.teamId || IT_RULES.find(r => r.badge.id.includes(item.team))?.id || 'helpdesk';
+        const matchStatus = currentStatusFilter === 'ALL' || item.status === currentStatusFilter;
+        const matchTeam = currentTeamFilter === 'ALL' || normalizedTeamId === currentTeamFilter;
+
+        if (!matchStatus || !matchTeam) continue;
+
+        if (hasSearch) {
+          const fuzzy = computeFuzzyScore(item, currentSearchQuery);
+          if (!fuzzy.matched) continue;
+          scored.push({ item, score: fuzzy.score });
+        } else {
+          scored.push({ item, score: 0 });
+        }
+      }
+
+      if (hasSearch) {
+        scored.sort((a, b) => b.score - a.score || b.item.createdAt - a.item.createdAt);
+      }
+
+      return scored.map(entry => entry.item);
+    }
+
+    function renderPagination(totalItems) {
+      const bar = document.getElementById('paginationBar');
+      const controls = document.getElementById('paginationControls');
+      const rangeText = document.getElementById('pageRangeText');
+      const tr = t();
+
+      if (totalItems === 0) {
+        bar.classList.remove('visible');
+        return;
+      }
+
+      bar.classList.add('visible');
+      const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const startIdx = (currentPage - 1) * pageSize;
+      const endIdx = Math.min(startIdx + pageSize, totalItems);
+      rangeText.textContent = tr.pageRange(startIdx + 1, endIdx, totalItems);
+
+      const pageNums = [];
+      const delta = 1;
+      for (let i = 1; i <= totalPages; i++) {
+        if (i === 1 || i === totalPages || (i >= currentPage - delta && i <= currentPage + delta)) {
+          pageNums.push(i);
+        } else if (pageNums[pageNums.length - 1] !== '...') {
+          pageNums.push('...');
+        }
+      }
+
+      let html = `
+        <button type="button" class="page-btn" ${currentPage === 1 ? 'disabled' : ''} onclick="goToPage(${currentPage - 1})">
+          ${escapeHtml(tr.prevPage)}
+        </button>
+      `;
+
+      pageNums.forEach(p => {
+        if (p === '...') {
+          html += `<span class="page-ellipsis">…</span>`;
+        } else {
+          html += `
+            <button type="button" class="page-btn ${p === currentPage ? 'active' : ''}" onclick="goToPage(${p})">
+              ${p}
+            </button>
+          `;
+        }
+      });
+
+      html += `
+        <button type="button" class="page-btn" ${currentPage === totalPages ? 'disabled' : ''} onclick="goToPage(${currentPage + 1})">
+          ${escapeHtml(tr.nextPage)}
+        </button>
+      `;
+
+      controls.innerHTML = html;
+    }
+
+    function goToPage(page) {
+      currentPage = Math.max(1, page);
+      renderTickets();
+      document.getElementById('resultMetaBar').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
     function renderTickets() {
       const listEl = document.getElementById('ticketList');
       const tr = t();
@@ -1617,19 +2454,30 @@
       document.getElementById('countClosed').textContent = closedCount;
       document.getElementById('countTotal').textContent = tickets.length;
 
-      const filtered = tickets.filter(item => {
-        const normalizedTeamId = item.teamId || IT_RULES.find(r => r.badge.id.includes(item.team))?.id || 'helpdesk';
-        const matchStatus = currentStatusFilter === 'ALL' || item.status === currentStatusFilter;
-        const matchTeam = currentTeamFilter === 'ALL' || normalizedTeamId === currentTeamFilter;
-        return matchStatus && matchTeam;
-      });
+      const filtered = getFilteredTickets();
+      const hasSearch = currentSearchQuery.trim().length > 0;
+      document.getElementById('fuzzyIndicator').style.display = hasSearch ? 'inline-flex' : 'none';
+      document.getElementById('searchClearBtn').classList.toggle('visible', hasSearch);
 
-      if (filtered.length === 0) {
+      const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const startIdx = (currentPage - 1) * pageSize;
+      const pagedTickets = filtered.slice(startIdx, startIdx + pageSize);
+
+      document.getElementById('resultSummaryText').textContent = tr.summaryCount(
+        pagedTickets.length,
+        filtered.length,
+        tickets.length
+      );
+
+      if (pagedTickets.length === 0) {
         listEl.innerHTML = `<div class="empty-state">${escapeHtml(tr.emptyTickets)}</div>`;
+        renderPagination(0);
         return;
       }
 
-      listEl.innerHTML = filtered
+      listEl.innerHTML = pagedTickets
         .map(item => {
           const teamId = item.teamId || IT_RULES.find(r => r.badge.id.includes(item.team))?.id || 'helpdesk';
           const rule = IT_RULES.find(r => r.id === teamId) || IT_RULES[3];
@@ -1658,6 +2506,16 @@
                     <strong>${escapeHtml(tr.autoNotePrefix)} (${escapeHtml(badgeText)}):</strong><br>
                     ${escapeHtml(getRuleExplanation(rule))}
                   </div>
+                  ${
+                    item.resolutionNote
+                      ? `
+                    <div class="resolution-note">
+                      <strong>${escapeHtml(tr.resolutionPrefix)}:</strong><br>
+                      ${escapeHtml(item.resolutionNote)}
+                    </div>
+                  `
+                      : ''
+                  }
                 </div>
                 ${item.photo ? `<img src="${item.photo}" class="ticket-photo" onclick="openImageModal('${item.photo}')" alt="Bukti Foto" />` : ''}
               </div>
@@ -1684,8 +2542,13 @@
                 </div>
 
                 <div class="ticket-actions">
-                  <button type="button" class="btn-sm" onclick="toggleHistory('${item.id}')">${escapeHtml(tr.historyBtn)} (${item.history.length})</button>
-                  <button type="button" class="btn-sm ${item.status === 'OPEN' ? 'btn-close-ticket' : 'btn-reopen-ticket'}" onclick="toggleTicketStatus('${item.id}')">
+                  <button type="button" class="btn-sm btn-comment-ticket" onclick="openNoteModal('${item.id}', 'comment')">
+                    ${escapeHtml(tr.commentBtn)}
+                  </button>
+                  <button type="button" class="btn-sm" onclick="toggleHistory('${item.id}')">
+                    ${escapeHtml(tr.historyBtn)} (${item.history.length})
+                  </button>
+                  <button type="button" class="btn-sm ${item.status === 'OPEN' ? 'btn-close-ticket' : 'btn-reopen-ticket'}" onclick="handleStatusAction('${item.id}')">
                     ${item.status === 'OPEN' ? escapeHtml(tr.closeBtn) : escapeHtml(tr.reopenBtn)}
                   </button>
                 </div>
@@ -1704,12 +2567,155 @@
           `;
         })
         .join('');
+
+      renderPagination(filtered.length);
     }
 
     function saveAndRender() {
-      localStorage.setItem('env_it_tickets_v1', JSON.stringify(tickets));
+      localStorage.setItem(STORAGE_KEYS.tickets, JSON.stringify(tickets));
       renderTickets();
     }
+
+    // ==================== EXPORT EXCEL (.XLSX + CSV FALLBACK) ====================
+    function exportTicketsToExcel() {
+      const tr = t();
+      const rowsSource = getFilteredTickets();
+      const dataToExport = rowsSource.length > 0 ? rowsSource : tickets;
+
+      if (dataToExport.length === 0) {
+        alert(tr.noExportData);
+        return;
+      }
+
+      const ticketRows = dataToExport.map(item => {
+        const teamId = item.teamId || IT_RULES.find(r => r.badge.id.includes(item.team))?.id || 'helpdesk';
+        const rule = IT_RULES.find(r => r.id === teamId) || IT_RULES[3];
+        const slaInfo = getRemainingText(item);
+        const historySummary = (item.history || [])
+          .map(h => {
+            const clk = h.timestamp ? formatClock(new Date(h.timestamp)) : '';
+            return `[${clk}] ${getLocalizedHistoryText(h)}`;
+          })
+          .join(' | ');
+
+        return {
+          'Ticket ID': item.id,
+          'Reporter & Location': item.reporter,
+          'Description': item.description,
+          'Division': getRuleBadgeText(rule),
+          'Status': item.status,
+          'SLA Target': formatSlaLabel(item.slaMinutes),
+          'SLA Status': slaInfo.text,
+          'Created At': new Date(item.createdAt).toLocaleString(tr.locale),
+          'Closed At': item.closedAt ? new Date(item.closedAt).toLocaleString(tr.locale) : '-',
+          'IT Resolution / Comment': item.resolutionNote || '-',
+          'Has Photo': item.photo ? 'Yes' : 'No',
+          'History Log': historySummary
+        };
+      });
+
+      const dateStamp = new Date().toISOString().slice(0, 10);
+
+      if (typeof XLSX !== 'undefined') {
+        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.json_to_sheet(ticketRows);
+        ws['!cols'] = [
+          { wch: 12 },
+          { wch: 28 },
+          { wch: 42 },
+          { wch: 26 },
+          { wch: 10 },
+          { wch: 14 },
+          { wch: 22 },
+          { wch: 20 },
+          { wch: 20 },
+          { wch: 38 },
+          { wch: 10 },
+          { wch: 55 }
+        ];
+        XLSX.utils.book_append_sheet(wb, ws, 'Helpdesk Tickets');
+        XLSX.writeFile(wb, `sys-helpdesk-report-${dateStamp}.xlsx`);
+      } else {
+        // Fallback CSV with UTF-8 BOM
+        const headers = Object.keys(ticketRows[0]);
+        const escapeCsv = val => `"${String(val ?? '').replace(/"/g, '""')}"`;
+        const csvContent =
+          '\uFEFF' +
+          [
+            headers.map(escapeCsv).join(','),
+            ...ticketRows.map(r => headers.map(h => escapeCsv(r[h])).join(','))
+          ].join('\n');
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `sys-helpdesk-report-${dateStamp}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    // ==================== CLEAR STORAGE ====================
+    document.getElementById('clearStorageBtn').addEventListener('click', function () {
+      document.getElementById('resetPrefsCheckbox').checked = false;
+      document.getElementById('clearStorageModal').classList.add('active');
+    });
+
+    document.getElementById('clearCancelBtn').addEventListener('click', function () {
+      document.getElementById('clearStorageModal').classList.remove('active');
+    });
+
+    document.getElementById('clearStorageModal').addEventListener('click', function () {
+      this.classList.remove('active');
+    });
+
+    document.getElementById('clearConfirmBtn').addEventListener('click', function () {
+      const resetPrefs = document.getElementById('resetPrefsCheckbox').checked;
+      localStorage.removeItem(STORAGE_KEYS.tickets);
+      tickets = [];
+      currentPage = 1;
+
+      if (resetPrefs) {
+        localStorage.removeItem(STORAGE_KEYS.lang);
+        localStorage.removeItem(STORAGE_KEYS.theme);
+        currentLang = 'id';
+        currentTheme =
+          window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        applyLanguage(currentLang);
+        applyTheme(currentTheme);
+      } else {
+        renderTickets();
+      }
+
+      document.getElementById('clearStorageModal').classList.remove('active');
+      alert(t().storageClearedToast);
+    });
+
+    // ==================== EVENT LISTENERS ====================
+    document.getElementById('exportExcelBtn').addEventListener('click', exportTicketsToExcel);
+
+    document.getElementById('searchInput').addEventListener('input', function (e) {
+      currentSearchQuery = e.target.value;
+      currentPage = 1;
+      renderTickets();
+    });
+
+    document.getElementById('searchClearBtn').addEventListener('click', function () {
+      currentSearchQuery = '';
+      document.getElementById('searchInput').value = '';
+      currentPage = 1;
+      renderTickets();
+      document.getElementById('searchInput').focus();
+    });
+
+    document.getElementById('pageSizeSelect').addEventListener('change', function (e) {
+      pageSize = parseInt(e.target.value, 10) || 10;
+      currentPage = 1;
+      renderTickets();
+    });
 
     document.querySelectorAll('.lang-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1726,12 +2732,14 @@
         document.querySelectorAll('#statusTabs .tab-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         currentStatusFilter = btn.dataset.filter;
+        currentPage = 1;
         renderTickets();
       });
     });
 
     document.getElementById('teamFilter').addEventListener('change', e => {
       currentTeamFilter = e.target.value;
+      currentPage = 1;
       renderTickets();
     });
 
