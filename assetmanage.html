@@ -704,7 +704,7 @@
                 </button>
             </div>
 
-            <!-- Label Area Gaya QRIS (QR Code + ID Asset, Nama Asset, Lokasi Asset) -->
+            <!-- Label Area Gaya QRIS (QR Code + ID Asset, Nama Asset, Penanggung Jawab, Lokasi Asset) -->
             <div class="qris-frame text-center">
                 <div class="qris-header text-xs font-bold">
                     <span class="flex items-center gap-1.5">
@@ -729,6 +729,10 @@
                         <div class="flex justify-between items-start gap-2 border-t border-gray-200/70 pt-1.5">
                             <span class="text-gray-500 font-medium shrink-0" x-text="t('barcodeItemName') + ':'"></span>
                             <span class="font-semibold text-gray-900 text-right" x-text="barcodeModal.asset?.name || '-'"></span>
+                        </div>
+                        <div class="flex justify-between items-start gap-2 border-t border-gray-200/70 pt-1.5">
+                            <span class="text-gray-500 font-medium shrink-0" x-text="t('colHolder') + ':'"></span>
+                            <span class="font-semibold text-gray-900 text-right" x-text="barcodeModal.asset?.holder || '-'"></span>
                         </div>
                         <div class="flex justify-between items-start gap-2 border-t border-gray-200/70 pt-1.5">
                             <span class="text-gray-500 font-medium shrink-0" x-text="t('barcodeItemLocation') + ':'"></span>
@@ -1599,18 +1603,22 @@
                     document.body.classList.remove('printing-barcode');
                 },
 
+                buildScanPayload(asset) {
+                    const idAsset = SecurityGuard.sanitizeText(asset?.code || '', 50);
+                    const namaAsset = SecurityGuard.sanitizeText(asset?.name || '', 120);
+                    const penanggungJawab = SecurityGuard.sanitizeText(asset?.holder || '', 100);
+                    const lokasiAsset = SecurityGuard.sanitizeText(asset?.location || '', 120);
+
+                    return `Id asset = ${idAsset}, Nama Asset =${namaAsset}, Penanggung jawab asset =${penanggungJawab}, lokasi asset =${lokasiAsset}`;
+                },
+
                 renderQRCode(asset) {
                     const container = document.getElementById('asset-qrcode-box');
                     if (!container || typeof QRCode === 'undefined') return;
                     container.innerHTML = '';
                     this._qrInstance = null;
 
-                    const payload = JSON.stringify({
-                        id: asset.code || '',
-                        name: asset.name || '',
-                        location: asset.location || '',
-                        module: this.activeModule
-                    });
+                    const payload = this.buildScanPayload(asset);
 
                     try {
                         this._qrInstance = new QRCode(container, {
