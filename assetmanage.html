@@ -15,52 +15,280 @@
     <!-- QRCode.js untuk Generate QR Code -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <!-- Google Font Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Inter', sans-serif; }
         [x-cloak] { display: none !important; }
-        .qris-frame {
-            border: 2px solid #111827;
-            border-radius: 16px;
-            overflow: hidden;
+
+        /* Desain Standar Label Aset (Preview & Print) */
+        .asset-label-sheet {
+            border: 2px solid #000000;
+            border-radius: 6px;
             background: #ffffff;
+            color: #000000;
+            overflow: hidden;
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto;
         }
-        .qris-header {
-            background: #111827;
+        .asset-label-header {
+            background: #000000;
             color: #ffffff;
-            padding: 8px 14px;
+            padding: 5px 10px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            letter-spacing: 0.08em;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+        .asset-label-badge {
+            background: #ffffff;
+            color: #000000;
+            padding: 1px 6px;
+            border-radius: 3px;
+            font-size: 10px;
+            font-weight: 800;
+        }
+        .asset-label-body {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            background: #ffffff;
+        }
+        .asset-label-qr-wrap {
+            flex-shrink: 0;
+            padding: 4px;
+            border: 1.5px solid #000000;
+            border-radius: 4px;
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
         #asset-qrcode-box img,
         #asset-qrcode-box canvas {
-            margin: 0 auto;
             display: block;
+            margin: 0;
         }
+        .asset-label-info {
+            flex: 1;
+            min-width: 0;
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .asset-label-code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 15px;
+            font-weight: 800;
+            color: #000000;
+            line-height: 1.15;
+            border-bottom: 1.5px solid #000000;
+            padding-bottom: 3px;
+            word-break: break-all;
+        }
+        .asset-label-row {
+            font-size: 11px;
+            line-height: 1.25;
+            color: #000000;
+            word-break: break-word;
+        }
+        .asset-label-key {
+            font-weight: 600;
+            color: #374151;
+            font-size: 10px;
+            display: block;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+        }
+        .asset-label-val {
+            font-weight: 700;
+            color: #000000;
+            font-size: 11.5px;
+        }
+        .asset-label-footer {
+            border-top: 1px solid #000000;
+            padding: 3px 10px;
+            font-size: 9.5px;
+            font-weight: 700;
+            text-align: center;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: #000000;
+            background: #f9fafb;
+        }
+
+        /* Pengaturan Khusus Print Label */
         @media print {
+            @page {
+                margin: 2mm;
+            }
+            html, body {
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
             body.printing-barcode > :not(#barcode-print-portal) {
                 display: none !important;
             }
             #barcode-print-portal {
                 display: block !important;
                 position: static !important;
-                background: #fff !important;
+                inset: auto !important;
+                background: #ffffff !important;
                 padding: 0 !important;
+                margin: 0 !important;
+                width: 100% !important;
             }
-            .qris-frame {
-                border: 2px solid #000 !important;
+            #barcode-print-portal .modal-card {
                 box-shadow: none !important;
-            }
-            .qris-header {
-                background: #000 !important;
-                color: #fff !important;
-                -webkit-print-color-adjust: exact;
-                print-color-adjust: exact;
+                border: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                max-width: none !important;
+                width: 100% !important;
+                border-radius: 0 !important;
             }
             .no-print {
                 display: none !important;
+            }
+
+            /* Variasi Ukuran Kertas Stiker Label */
+            .asset-label-sheet {
+                border: 1.5pt solid #000000 !important;
+                border-radius: 3pt !important;
+                margin: 0 !important;
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+            .asset-label-sheet.size-60x40 {
+                width: 58mm !important;
+                max-width: 58mm !important;
+            }
+            .asset-label-sheet.size-60x40 .asset-label-header {
+                padding: 2.5pt 6pt !important;
+                font-size: 7pt !important;
+            }
+            .asset-label-sheet.size-60x40 .asset-label-badge {
+                font-size: 6.5pt !important;
+                padding: 0.5pt 4pt !important;
+            }
+            .asset-label-sheet.size-60x40 .asset-label-body {
+                padding: 4pt 6pt !important;
+                gap: 6pt !important;
+            }
+            .asset-label-sheet.size-60x40 .asset-label-qr-wrap {
+                padding: 2pt !important;
+                border-width: 1pt !important;
+            }
+            .asset-label-sheet.size-60x40 #asset-qrcode-box img,
+            .asset-label-sheet.size-60x40 #asset-qrcode-box canvas {
+                width: 21mm !important;
+                height: 21mm !important;
+            }
+            .asset-label-sheet.size-60x40 .asset-label-info {
+                gap: 2pt !important;
+            }
+            .asset-label-sheet.size-60x40 .asset-label-code {
+                font-size: 9pt !important;
+                padding-bottom: 1.5pt !important;
+                border-bottom-width: 1pt !important;
+            }
+            .asset-label-sheet.size-60x40 .asset-label-key {
+                font-size: 5.5pt !important;
+                color: #000000 !important;
+            }
+            .asset-label-sheet.size-60x40 .asset-label-val {
+                font-size: 7pt !important;
+                line-height: 1.15 !important;
+            }
+            .asset-label-sheet.size-60x40 .asset-label-footer {
+                padding: 1.5pt 4pt !important;
+                font-size: 5.5pt !important;
+                background: #ffffff !important;
+            }
+
+            .asset-label-sheet.size-50x30 {
+                width: 48mm !important;
+                max-width: 48mm !important;
+            }
+            .asset-label-sheet.size-50x30 .asset-label-header {
+                padding: 2pt 4pt !important;
+                font-size: 6pt !important;
+            }
+            .asset-label-sheet.size-50x30 .asset-label-badge {
+                font-size: 5.5pt !important;
+                padding: 0.5pt 3pt !important;
+            }
+            .asset-label-sheet.size-50x30 .asset-label-body {
+                padding: 3pt 4pt !important;
+                gap: 4.5pt !important;
+            }
+            .asset-label-sheet.size-50x30 .asset-label-qr-wrap {
+                padding: 1.5pt !important;
+                border-width: 1pt !important;
+            }
+            .asset-label-sheet.size-50x30 #asset-qrcode-box img,
+            .asset-label-sheet.size-50x30 #asset-qrcode-box canvas {
+                width: 16.5mm !important;
+                height: 16.5mm !important;
+            }
+            .asset-label-sheet.size-50x30 .asset-label-info {
+                gap: 1.5pt !important;
+            }
+            .asset-label-sheet.size-50x30 .asset-label-code {
+                font-size: 7.5pt !important;
+                padding-bottom: 1pt !important;
+                border-bottom-width: 0.8pt !important;
+            }
+            .asset-label-sheet.size-50x30 .asset-label-key {
+                font-size: 5pt !important;
+                color: #000000 !important;
+            }
+            .asset-label-sheet.size-50x30 .asset-label-val {
+                font-size: 6pt !important;
+                line-height: 1.1 !important;
+            }
+            .asset-label-sheet.size-50x30 .asset-label-footer {
+                display: none !important;
+            }
+
+            .asset-label-sheet.size-70x50 {
+                width: 68mm !important;
+                max-width: 68mm !important;
+            }
+            .asset-label-sheet.size-70x50 .asset-label-header {
+                padding: 3.5pt 8pt !important;
+                font-size: 8.5pt !important;
+            }
+            .asset-label-sheet.size-70x50 .asset-label-body {
+                padding: 6pt 8pt !important;
+                gap: 8pt !important;
+            }
+            .asset-label-sheet.size-70x50 #asset-qrcode-box img,
+            .asset-label-sheet.size-70x50 #asset-qrcode-box canvas {
+                width: 26mm !important;
+                height: 26mm !important;
+            }
+            .asset-label-sheet.size-70x50 .asset-label-code {
+                font-size: 11pt !important;
+            }
+            .asset-label-sheet.size-70x50 .asset-label-key {
+                font-size: 6.5pt !important;
+                color: #000000 !important;
+            }
+            .asset-label-sheet.size-70x50 .asset-label-val {
+                font-size: 8.5pt !important;
+            }
+            .asset-label-sheet.size-70x50 .asset-label-footer {
+                font-size: 6.5pt !important;
+                background: #ffffff !important;
             }
         }
     </style>
@@ -691,12 +919,12 @@
         </div>
     </div>
 
-    <!-- MODAL LABEL QR CODE ASSET -->
+    <!-- MODAL LABEL QR CODE ASSET (STANDAR CETAK LABEL) -->
     <div id="barcode-print-portal" x-show="barcodeModal.open" class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-50 flex items-center justify-center p-3 sm:p-4" x-cloak>
-        <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-xl border border-gray-200 space-y-4" @click.away="closeBarcodeModal()">
+        <div class="modal-card bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-xl border border-gray-200 space-y-4" @click.away="closeBarcodeModal()">
             <div class="flex items-center justify-between pb-3 border-b border-gray-100 no-print">
                 <h3 class="text-base sm:text-lg font-bold text-gray-900 flex items-center gap-2">
-                    <i class="fa-solid fa-qrcode text-indigo-600"></i>
+                    <i class="fa-solid fa-tag text-indigo-600"></i>
                     <span x-text="t('barcodeModalTitle')"></span>
                 </h3>
                 <button type="button" @click="closeBarcodeModal()" class="text-gray-400 hover:text-gray-600 p-1 rounded-lg">
@@ -704,41 +932,53 @@
                 </button>
             </div>
 
-            <!-- Label Area Gaya QRIS (QR Code + ID Asset, Nama Asset, Penanggung Jawab, Lokasi Asset) -->
-            <div class="qris-frame text-center">
-                <div class="qris-header text-xs font-bold">
-                    <span class="flex items-center gap-1.5">
-                        <i class="fa-solid fa-qrcode"></i>
-                        <span>ASSET QR CODE</span>
-                    </span>
-                    <span class="px-2 py-0.5 rounded bg-white text-gray-900 text-[10px] font-extrabold" x-text="activeModule"></span>
-                </div>
+            <!-- Pilihan Ukuran Label Standar -->
+            <div class="flex items-center justify-between gap-2 bg-gray-50 p-2.5 rounded-xl border border-gray-200 no-print">
+                <label class="text-xs font-semibold text-gray-700 flex items-center gap-1.5">
+                    <i class="fa-solid fa-ruler-combined text-gray-500"></i>
+                    <span x-text="t('labelSize')"></span>
+                </label>
+                <select x-model="labelSize" class="px-2.5 py-1.5 text-xs font-semibold bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <option value="size-60x40">60 × 40 mm (Standar)</option>
+                    <option value="size-50x30">50 × 30 mm (Kecil)</option>
+                    <option value="size-70x50">70 × 50 mm (Besar)</option>
+                </select>
+            </div>
 
-                <div class="p-4 space-y-3">
-                    <div class="inline-flex items-center justify-center p-2.5 bg-white border border-gray-200 rounded-xl">
-                        <div id="asset-qrcode-box"></div>
+            <!-- Area Stiker Label Aset (Landscape: QR di Kiri, Data Jelas di Kanan) -->
+            <div class="py-1">
+                <div class="asset-label-sheet" :class="labelSize">
+                    <div class="asset-label-header">
+                        <span>ASSET INVENTORY</span>
+                        <span class="asset-label-badge" x-text="activeModule"></span>
                     </div>
 
-                    <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-500" x-text="t('qrScanHint')"></p>
+                    <div class="asset-label-body">
+                        <div class="asset-label-qr-wrap">
+                            <div id="asset-qrcode-box"></div>
+                        </div>
 
-                    <div class="text-left bg-gray-50 rounded-xl p-3 space-y-2 border border-gray-200 text-xs sm:text-sm">
-                        <div class="flex justify-between items-start gap-2">
-                            <span class="text-gray-500 font-medium shrink-0" x-text="t('fieldCode') + ':'"></span>
-                            <span class="font-mono font-bold text-gray-900 text-right break-all" x-text="barcodeModal.asset?.code || '-'"></span>
-                        </div>
-                        <div class="flex justify-between items-start gap-2 border-t border-gray-200/70 pt-1.5">
-                            <span class="text-gray-500 font-medium shrink-0" x-text="t('barcodeItemName') + ':'"></span>
-                            <span class="font-semibold text-gray-900 text-right" x-text="barcodeModal.asset?.name || '-'"></span>
-                        </div>
-                        <div class="flex justify-between items-start gap-2 border-t border-gray-200/70 pt-1.5">
-                            <span class="text-gray-500 font-medium shrink-0" x-text="t('colHolder') + ':'"></span>
-                            <span class="font-semibold text-gray-900 text-right" x-text="barcodeModal.asset?.holder || '-'"></span>
-                        </div>
-                        <div class="flex justify-between items-start gap-2 border-t border-gray-200/70 pt-1.5">
-                            <span class="text-gray-500 font-medium shrink-0" x-text="t('barcodeItemLocation') + ':'"></span>
-                            <span class="font-semibold text-gray-900 text-right" x-text="barcodeModal.asset?.location || '-'"></span>
+                        <div class="asset-label-info">
+                            <div class="asset-label-code" x-text="barcodeModal.asset?.code || '-'"></div>
+
+                            <div class="asset-label-row">
+                                <span class="asset-label-key" x-text="t('barcodeItemName')"></span>
+                                <span class="asset-label-val" x-text="barcodeModal.asset?.name || '-'"></span>
+                            </div>
+
+                            <div class="asset-label-row">
+                                <span class="asset-label-key" x-text="t('colHolder')"></span>
+                                <span class="asset-label-val" x-text="barcodeModal.asset?.holder || '-'"></span>
+                            </div>
+
+                            <div class="asset-label-row">
+                                <span class="asset-label-key" x-text="t('barcodeItemLocation')"></span>
+                                <span class="asset-label-val" x-text="barcodeModal.asset?.location || '-'"></span>
+                            </div>
                         </div>
                     </div>
+
+                    <div class="asset-label-footer" x-text="t('qrScanHint')"></div>
                 </div>
             </div>
 
@@ -923,7 +1163,7 @@
                 colHolder: 'Penanggung Jawab',
                 colStatus: 'Status',
                 colActions: 'Aksi',
-                viewBarcode: 'Lihat QR Code',
+                viewBarcode: 'Lihat Label QR Code',
                 edit: 'Edit',
                 delete: 'Hapus',
                 emptyAssets: 'Belum ada data asset. Klik "Tambah Asset" untuk memulai.',
@@ -978,11 +1218,12 @@
                 cancel: 'Batal',
                 close: 'Tutup',
                 saveChanges: 'Simpan Perubahan',
-                barcodeModalTitle: 'Label QR Code Asset',
+                barcodeModalTitle: 'Label Stiker Asset',
+                labelSize: 'Ukuran Label:',
                 qrScanHint: 'Scan QR Code untuk Info Asset',
                 barcodeItemName: 'Nama Asset',
                 barcodeItemLocation: 'Lokasi Asset',
-                printLabel: 'Print QR Code',
+                printLabel: 'Print Label',
                 confirmClearStorage: 'Hapus seluruh data tersimpan di storage (Asset & Histori IT & GA)?',
                 storageCleared: 'Storage berhasil dibersihkan. Data kosong.',
                 assetUpdated: 'Asset berhasil diperbarui!',
@@ -1039,7 +1280,7 @@
                 colHolder: 'Custodian',
                 colStatus: 'Status',
                 colActions: 'Actions',
-                viewBarcode: 'View QR Code',
+                viewBarcode: 'View QR Label',
                 edit: 'Edit',
                 delete: 'Delete',
                 emptyAssets: 'No asset records yet. Click "Add Asset" to get started.',
@@ -1094,11 +1335,12 @@
                 cancel: 'Cancel',
                 close: 'Close',
                 saveChanges: 'Save Changes',
-                barcodeModalTitle: 'Asset QR Code Label',
+                barcodeModalTitle: 'Asset Sticker Label',
+                labelSize: 'Label Size:',
                 qrScanHint: 'Scan QR Code for Asset Info',
                 barcodeItemName: 'Asset Name',
                 barcodeItemLocation: 'Asset Location',
-                printLabel: 'Print QR Code',
+                printLabel: 'Print Label',
                 confirmClearStorage: 'Delete all data stored in storage (IT & GA Assets and History)?',
                 storageCleared: 'Storage cleared. Data is now empty.',
                 assetUpdated: 'Asset updated successfully!',
@@ -1155,7 +1397,7 @@
                 colHolder: '负责人',
                 colStatus: '状态',
                 colActions: '操作',
-                viewBarcode: '查看二维码',
+                viewBarcode: '查看二维码标签',
                 edit: '编辑',
                 delete: '删除',
                 emptyAssets: '暂无资产数据，请点击“添加资产”开始录入。',
@@ -1211,10 +1453,11 @@
                 close: '关闭',
                 saveChanges: '保存更改',
                 barcodeModalTitle: '资产二维码标签',
+                labelSize: '标签尺寸：',
                 qrScanHint: '扫描二维码查看资产信息',
                 barcodeItemName: '资产名称',
                 barcodeItemLocation: '资产位置',
-                printLabel: '打印二维码',
+                printLabel: '打印标签',
                 confirmClearStorage: '确定删除本地存储中的所有数据（IT 与 GA 资产及历史记录）吗？',
                 storageCleared: '本地存储已清除，当前无数据。',
                 assetUpdated: '资产信息已更新！',
@@ -1283,6 +1526,7 @@
                 filterStatus: '',
                 currentPage: 1,
                 itemsPerPage: 6,
+                labelSize: 'size-60x40',
 
                 moduleCategories: Object.freeze({
                     IT: ['Laptop', 'PC Desktop', 'Monitor', 'Printer', 'Networking', 'Server', 'Lainnya'],
@@ -1623,9 +1867,9 @@
                     try {
                         this._qrInstance = new QRCode(container, {
                             text: payload,
-                            width: 156,
-                            height: 156,
-                            colorDark: '#111827',
+                            width: 112,
+                            height: 112,
+                            colorDark: '#000000',
                             colorLight: '#ffffff',
                             correctLevel: QRCode.CorrectLevel.M
                         });
