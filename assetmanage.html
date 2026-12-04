@@ -12,13 +12,33 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- SheetJS (xlsx) untuk Export Excel -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-    <!-- JsBarcode untuk Generate Barcode -->
-    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+    <!-- QRCode.js untuk Generate QR Code -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <!-- Google Font Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Inter', sans-serif; }
         [x-cloak] { display: none !important; }
+        .qris-frame {
+            border: 2px solid #111827;
+            border-radius: 16px;
+            overflow: hidden;
+            background: #ffffff;
+        }
+        .qris-header {
+            background: #111827;
+            color: #ffffff;
+            padding: 8px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            letter-spacing: 0.08em;
+        }
+        #asset-qrcode-box img,
+        #asset-qrcode-box canvas {
+            margin: 0 auto;
+            display: block;
+        }
         @media print {
             body.printing-barcode > :not(#barcode-print-portal) {
                 display: none !important;
@@ -28,6 +48,16 @@
                 position: static !important;
                 background: #fff !important;
                 padding: 0 !important;
+            }
+            .qris-frame {
+                border: 2px solid #000 !important;
+                box-shadow: none !important;
+            }
+            .qris-header {
+                background: #000 !important;
+                color: #fff !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
             }
             .no-print {
                 display: none !important;
@@ -318,7 +348,7 @@
                                         </td>
                                         <td class="px-4 sm:px-6 py-3.5 sm:py-4 whitespace-nowrap text-right space-x-1">
                                             <button type="button" @click="openBarcodeModal(asset)" class="text-gray-700 hover:text-gray-900 p-1.5 rounded-lg hover:bg-gray-100 transition-colors" :title="t('viewBarcode')">
-                                                <i class="fa-solid fa-barcode"></i>
+                                                <i class="fa-solid fa-qrcode"></i>
                                             </button>
                                             <button type="button" @click="editAsset(asset)" class="text-indigo-600 hover:text-indigo-900 p-1.5 rounded-lg hover:bg-indigo-50 transition-colors" :title="t('edit')">
                                                 <i class="fa-solid fa-pen-to-square"></i>
@@ -661,12 +691,12 @@
         </div>
     </div>
 
-    <!-- MODAL LABEL BARCODE ASSET -->
+    <!-- MODAL LABEL QR CODE ASSET -->
     <div id="barcode-print-portal" x-show="barcodeModal.open" class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-50 flex items-center justify-center p-3 sm:p-4" x-cloak>
         <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-xl border border-gray-200 space-y-4" @click.away="closeBarcodeModal()">
             <div class="flex items-center justify-between pb-3 border-b border-gray-100 no-print">
                 <h3 class="text-base sm:text-lg font-bold text-gray-900 flex items-center gap-2">
-                    <i class="fa-solid fa-barcode text-indigo-600"></i>
+                    <i class="fa-solid fa-qrcode text-indigo-600"></i>
                     <span x-text="t('barcodeModalTitle')"></span>
                 </h3>
                 <button type="button" @click="closeBarcodeModal()" class="text-gray-400 hover:text-gray-600 p-1 rounded-lg">
@@ -674,23 +704,36 @@
                 </button>
             </div>
 
-            <!-- Label Area (Kode Asset, Nama Barang, Lokasi Barang + Barcode) -->
-            <div class="border-2 border-dashed border-gray-300 rounded-xl p-4 bg-white text-center space-y-3">
-                <div class="flex justify-center overflow-x-auto py-1">
-                    <svg id="asset-barcode-svg"></svg>
+            <!-- Label Area Gaya QRIS (QR Code + ID Asset, Nama Asset, Lokasi Asset) -->
+            <div class="qris-frame text-center">
+                <div class="qris-header text-xs font-bold">
+                    <span class="flex items-center gap-1.5">
+                        <i class="fa-solid fa-qrcode"></i>
+                        <span>ASSET QR CODE</span>
+                    </span>
+                    <span class="px-2 py-0.5 rounded bg-white text-gray-900 text-[10px] font-extrabold" x-text="activeModule"></span>
                 </div>
-                <div class="text-left bg-gray-50 rounded-xl p-3 space-y-1.5 border border-gray-200 text-xs sm:text-sm">
-                    <div class="flex justify-between gap-2">
-                        <span class="text-gray-500 font-medium" x-text="t('fieldCode') + ':'"></span>
-                        <span class="font-mono font-bold text-gray-900" x-text="barcodeModal.asset?.code || '-'"></span>
+
+                <div class="p-4 space-y-3">
+                    <div class="inline-flex items-center justify-center p-2.5 bg-white border border-gray-200 rounded-xl">
+                        <div id="asset-qrcode-box"></div>
                     </div>
-                    <div class="flex justify-between gap-2">
-                        <span class="text-gray-500 font-medium" x-text="t('barcodeItemName') + ':'"></span>
-                        <span class="font-semibold text-gray-900 text-right" x-text="barcodeModal.asset?.name || '-'"></span>
-                    </div>
-                    <div class="flex justify-between gap-2">
-                        <span class="text-gray-500 font-medium" x-text="t('barcodeItemLocation') + ':'"></span>
-                        <span class="font-semibold text-gray-900 text-right" x-text="barcodeModal.asset?.location || '-'"></span>
+
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-500" x-text="t('qrScanHint')"></p>
+
+                    <div class="text-left bg-gray-50 rounded-xl p-3 space-y-2 border border-gray-200 text-xs sm:text-sm">
+                        <div class="flex justify-between items-start gap-2">
+                            <span class="text-gray-500 font-medium shrink-0" x-text="t('fieldCode') + ':'"></span>
+                            <span class="font-mono font-bold text-gray-900 text-right break-all" x-text="barcodeModal.asset?.code || '-'"></span>
+                        </div>
+                        <div class="flex justify-between items-start gap-2 border-t border-gray-200/70 pt-1.5">
+                            <span class="text-gray-500 font-medium shrink-0" x-text="t('barcodeItemName') + ':'"></span>
+                            <span class="font-semibold text-gray-900 text-right" x-text="barcodeModal.asset?.name || '-'"></span>
+                        </div>
+                        <div class="flex justify-between items-start gap-2 border-t border-gray-200/70 pt-1.5">
+                            <span class="text-gray-500 font-medium shrink-0" x-text="t('barcodeItemLocation') + ':'"></span>
+                            <span class="font-semibold text-gray-900 text-right" x-text="barcodeModal.asset?.location || '-'"></span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -864,11 +907,11 @@
                 statInUse: 'Asset Digunakan',
                 statAvailable: 'Tersedia di Gudang',
                 statIssue: 'Perbaikan / Rusak',
-                searchPlaceholder: 'Cari nama, barcode, PJ...',
+                searchPlaceholder: 'Cari nama, kode asset, PJ...',
                 allCategories: 'Semua Kategori',
                 allStatuses: 'Semua Status',
                 pdfPrint: 'PDF / Print',
-                colCode: 'Barcode / Kode',
+                colCode: 'ID / Kode Asset',
                 colName: 'Nama Asset',
                 colCategory: 'Kategori',
                 colCondition: 'Kondisi',
@@ -876,7 +919,7 @@
                 colHolder: 'Penanggung Jawab',
                 colStatus: 'Status',
                 colActions: 'Aksi',
-                viewBarcode: 'Lihat Barcode',
+                viewBarcode: 'Lihat QR Code',
                 edit: 'Edit',
                 delete: 'Hapus',
                 emptyAssets: 'Belum ada data asset. Klik "Tambah Asset" untuk memulai.',
@@ -924,17 +967,18 @@
                 footerCopyright: '© 2026 IT & GA Asset Management System. All rights reserved.',
                 modalAddTitle: 'Tambah Asset Baru',
                 modalEditTitle: 'Edit Asset',
-                fieldCode: 'Kode Asset',
+                fieldCode: 'ID Asset',
                 selectCategoryPlaceholder: '-- Pilih Kategori --',
                 fieldName: 'Nama Asset / Merk & Tipe',
                 fieldStatus: 'Status Asset',
                 cancel: 'Batal',
                 close: 'Tutup',
                 saveChanges: 'Simpan Perubahan',
-                barcodeModalTitle: 'Label Barcode Asset',
-                barcodeItemName: 'Nama Barang',
-                barcodeItemLocation: 'Lokasi Barang',
-                printLabel: 'Print Barcode',
+                barcodeModalTitle: 'Label QR Code Asset',
+                qrScanHint: 'Scan QR Code untuk Info Asset',
+                barcodeItemName: 'Nama Asset',
+                barcodeItemLocation: 'Lokasi Asset',
+                printLabel: 'Print QR Code',
                 confirmClearStorage: 'Hapus seluruh data tersimpan di storage (Asset & Histori IT & GA)?',
                 storageCleared: 'Storage berhasil dibersihkan. Data kosong.',
                 assetUpdated: 'Asset berhasil diperbarui!',
@@ -979,11 +1023,11 @@
                 statInUse: 'In Use',
                 statAvailable: 'Available in Warehouse',
                 statIssue: 'Maintenance / Damaged',
-                searchPlaceholder: 'Search name, barcode, holder...',
+                searchPlaceholder: 'Search name, asset ID, holder...',
                 allCategories: 'All Categories',
                 allStatuses: 'All Statuses',
                 pdfPrint: 'PDF / Print',
-                colCode: 'Barcode / Code',
+                colCode: 'Asset ID / Code',
                 colName: 'Asset Name',
                 colCategory: 'Category',
                 colCondition: 'Condition',
@@ -991,7 +1035,7 @@
                 colHolder: 'Custodian',
                 colStatus: 'Status',
                 colActions: 'Actions',
-                viewBarcode: 'View Barcode',
+                viewBarcode: 'View QR Code',
                 edit: 'Edit',
                 delete: 'Delete',
                 emptyAssets: 'No asset records yet. Click "Add Asset" to get started.',
@@ -1039,17 +1083,18 @@
                 footerCopyright: '© 2026 IT & GA Asset Management System. All rights reserved.',
                 modalAddTitle: 'Add New Asset',
                 modalEditTitle: 'Edit Asset',
-                fieldCode: 'Asset Code',
+                fieldCode: 'Asset ID',
                 selectCategoryPlaceholder: '-- Select Category --',
                 fieldName: 'Asset Name / Brand & Model',
                 fieldStatus: 'Asset Status',
                 cancel: 'Cancel',
                 close: 'Close',
                 saveChanges: 'Save Changes',
-                barcodeModalTitle: 'Asset Barcode Label',
-                barcodeItemName: 'Item Name',
-                barcodeItemLocation: 'Item Location',
-                printLabel: 'Print Barcode',
+                barcodeModalTitle: 'Asset QR Code Label',
+                qrScanHint: 'Scan QR Code for Asset Info',
+                barcodeItemName: 'Asset Name',
+                barcodeItemLocation: 'Asset Location',
+                printLabel: 'Print QR Code',
                 confirmClearStorage: 'Delete all data stored in storage (IT & GA Assets and History)?',
                 storageCleared: 'Storage cleared. Data is now empty.',
                 assetUpdated: 'Asset updated successfully!',
@@ -1098,7 +1143,7 @@
                 allCategories: '全部分类',
                 allStatuses: '全部状态',
                 pdfPrint: 'PDF / 打印',
-                colCode: '条码 / 编号',
+                colCode: '资产 ID / 编号',
                 colName: '资产名称',
                 colCategory: '分类',
                 colCondition: '成色状况',
@@ -1106,7 +1151,7 @@
                 colHolder: '负责人',
                 colStatus: '状态',
                 colActions: '操作',
-                viewBarcode: '查看条码',
+                viewBarcode: '查看二维码',
                 edit: '编辑',
                 delete: '删除',
                 emptyAssets: '暂无资产数据，请点击“添加资产”开始录入。',
@@ -1154,17 +1199,18 @@
                 footerCopyright: '© 2026 IT 与行政资产管理系统。保留所有权利。',
                 modalAddTitle: '添加新资产',
                 modalEditTitle: '编辑资产',
-                fieldCode: '资产编号',
+                fieldCode: '资产 ID',
                 selectCategoryPlaceholder: '-- 请选择分类 --',
                 fieldName: '资产名称 / 品牌型号',
                 fieldStatus: '资产状态',
                 cancel: '取消',
                 close: '关闭',
                 saveChanges: '保存更改',
-                barcodeModalTitle: '资产条码标签',
-                barcodeItemName: '物品名称',
-                barcodeItemLocation: '存放位置',
-                printLabel: '打印条码',
+                barcodeModalTitle: '资产二维码标签',
+                qrScanHint: '扫描二维码查看资产信息',
+                barcodeItemName: '资产名称',
+                barcodeItemLocation: '资产位置',
+                printLabel: '打印二维码',
                 confirmClearStorage: '确定删除本地存储中的所有数据（IT 与 GA 资产及历史记录）吗？',
                 storageCleared: '本地存储已清除，当前无数据。',
                 assetUpdated: '资产信息已更新！',
@@ -1272,6 +1318,8 @@
                     open: false,
                     asset: null
                 },
+
+                _qrInstance: null,
 
                 transferForm: {
                     assetId: '',
@@ -1541,7 +1589,7 @@
                     this.barcodeModal.asset = { ...asset };
                     this.barcodeModal.open = true;
                     this.$nextTick(() => {
-                        this.renderBarcode(asset.code);
+                        this.renderQRCode(asset);
                     });
                 },
 
@@ -1551,21 +1599,30 @@
                     document.body.classList.remove('printing-barcode');
                 },
 
-                renderBarcode(code) {
-                    const svg = document.getElementById('asset-barcode-svg');
-                    if (!svg || typeof JsBarcode === 'undefined') return;
+                renderQRCode(asset) {
+                    const container = document.getElementById('asset-qrcode-box');
+                    if (!container || typeof QRCode === 'undefined') return;
+                    container.innerHTML = '';
+                    this._qrInstance = null;
+
+                    const payload = JSON.stringify({
+                        id: asset.code || '',
+                        name: asset.name || '',
+                        location: asset.location || '',
+                        module: this.activeModule
+                    });
+
                     try {
-                        JsBarcode(svg, String(code || 'ASSET'), {
-                            format: 'CODE128',
-                            lineColor: '#111827',
-                            width: 2,
-                            height: 64,
-                            displayValue: true,
-                            fontSize: 13,
-                            margin: 8
+                        this._qrInstance = new QRCode(container, {
+                            text: payload,
+                            width: 156,
+                            height: 156,
+                            colorDark: '#111827',
+                            colorLight: '#ffffff',
+                            correctLevel: QRCode.CorrectLevel.M
                         });
                     } catch {
-                        // Fallback if barcode value is unsupported
+                        // Fallback if QR payload is unsupported
                     }
                 },
 
