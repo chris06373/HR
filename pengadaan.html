@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Global E-Procurement Admin Portal</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --success: #16a34a;
+      --warning: #d97706;
+      --radius: 10px;
+      --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header & Controls */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-weight: bold;
+      font-size: 1.1rem;
+    }
+
+    .brand h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .brand span {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    select, input, button {
+      font-size: 0.9rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.75rem;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      border: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    .btn-danger:hover {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 0.35rem 0.6rem;
+      font-size: 0.8rem;
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem;
+      flex: 1;
+    }
+
+    /* KPI Summary Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      padding: 1.25rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-card .label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .kpi-card .value {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-top: 0.35rem;
+      color: var(--text);
+    }
+
+    /* Navigation Tabs */
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+      padding-bottom: 0.5rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+      scrollbar-width: thin;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 0.65rem 1rem;
+      border-radius: 8px;
+      white-space: nowrap;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .tab-btn:hover {
+      background: #f1f5f9;
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Module Sections */
+    .module {
+      display: none;
+      animation: fadeIn 0.2s ease-in-out;
+    }
+
+    .module.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.5rem;
+    }
+
+    .card-header {
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.75rem;
+    }
+
+    .card-header h2 {
+      font-size: 1.15rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .card-header p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* Responsive Form Grid */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      align-items: end;
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .form-group label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* Responsive Tables */
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 650px;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .badge-info { background: #dbeafe; color: #1e40af; }
+    .badge-success { background: #dcfce7; color: #166534; }
+    .badge-warning { background: #fef3c7; color: #92400e; }
+    .badge-danger { background: #fee2e2; color: #991b1b; }
+
+    /* Progress Bar for Budget */
+    .progress-bg {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width 0.3s;
+    }
+
+    /* Tablet Breakpoint */
+    @media (max-width: 1024px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    /* Mobile Breakpoint */
+    @media (max-width: 640px) {
+      header {
+        padding: 0.85rem 1rem;
+      }
+      main {
+        padding: 1rem;
+      }
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .header-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-icon">EP</div>
+    <div>
+      <h1 data-i18n="appTitle">Enterprise E-Procurement</h1>
+      <span data-i18n="appSubtitle">Admin Control Center • GA, HR, IT Hardware & SaaS</span>
+    </div>
+  </div>
+  <div class="header-actions">
+    <select id="langSelect" aria-label="Language">
+      <option value="id">🇮🇩 Bahasa Indonesia</option>
+      <option value="en">🇺🇸 English</option>
+      <option value="zh">🇨🇳 中文 (简体)</option>
+    </select>
+    <button class="btn-danger" id="clearStorageBtn" data-i18n="clearStorage">Clear Storage</button>
+  </div>
+</header>
+
+<main>
+  <!-- Real-Time KPI Summary -->
+  <section class="kpi-grid">
+    <div class="kpi-card">
+      <div class="label" data-i18n="kpiCatalog">Total Catalog Items</div>
+      <div class="value" id="kpiCatalogVal">0</div>
+    </div>
+    <div class="kpi-card">
+      <div class="label" data-i18n="kpiBudget">Remaining Global Budget</div>
+      <div class="value" id="kpiBudgetVal">$0</div>
+    </div>
+    <div class="kpi-card">
+      <div class="label" data-i18n="kpiSaas">Active SaaS Seats</div>
+      <div class="value" id="kpiSaasVal">0</div>
+    </div>
+    <div class="kpi-card">
+      <div class="label" data-i18n="kpiPo">Matched 3-Way POs</div>
+      <div class="value" id="kpiPoVal">0</div>
+    </div>
+  </section>
+
+  <!-- 6 Core Admin Feature Tabs -->
+  <nav class="tabs" id="tabNav">
+    <button class="tab-btn active" data-tab="catalog" data-i18n="tabCatalog">1. Centralized Catalog</button>
+    <button class="tab-btn" data-tab="workflow" data-i18n="tabWorkflow">2. Approval Workflow</button>
+    <button class="tab-btn" data-tab="budget" data-i18n="tabBudget">3. Budget & Spend</button>
+    <button class="tab-btn" data-tab="saas" data-i18n="tabSaas">4. SaaS & Licenses</button>
+    <button class="tab-btn" data-tab="vendor" data-i18n="tabVendor">5. Vendors & Contracts</button>
+    <button class="tab-btn" data-tab="matching" data-i18n="tabMatching">6. 3-Way Matching & Audit</button>
+  </nav>
+
+  <!-- MODULE 1: Centralized Catalog & Guided Buying -->
+  <section id="mod-catalog" class="module active">
+    <div class="card">
+      <div class="card-header">
+        <h2 data-i18n="catTitle">Centralized Catalog & Guided Buying</h2>
+        <p data-i18n="catDesc">Admin creates standardized internal catalogs (IT Laptops, GA Supplies, HR Welcome Kits) so employees only request pre-approved items.</p>
+      </div>
+      <form id="formCatalog" class="form-grid">
+        <div class="form-group">
+          <label data-i18n="lblCategory">Category</label>
+          <select id="catCategory" required>
+            <option value="IT Hardware">IT Hardware</option>
+            <option value="GA Supplies">GA Supplies</option>
+            <option value="HR Welcome Kit">HR Welcome Kit</option>
+            <option value="Software">Software</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label data-i18n="lblItemName">Item / Spec Name</label>
+          <input type="text" id="catName" required />
+        </div>
+        <div class="form-group">
+          <label data-i18n="lblUnitPrice">Unit Price (USD)</label>
+          <input type="number" id="catPrice" min="0" step="0.01" required />
+        </div>
+        <div class="form-group">
+          <label data-i18n="lblApprovedVendor">Approved Vendor</label>
+          <input type="text" id="catVendor" required />
+        </div>
+        <div class="form-group">
+          <button type="submit" class="btn-primary" data-i18n="btnAddCatalog">+ Add Catalog Item</button>
+        </div>
+      </form>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="lblCategory">Category</th>
+              <th data-i18n="lblItemName">Item / Spec Name</th>
+              <th data-i18n="lblUnitPrice">Unit Price (USD)</th>
+              <th data-i18n="lblApprovedVendor">Approved Vendor</th>
+              <th data-i18n="lblAction">Action</th>
+            </tr>
+          </thead>
+          <tbody id="tblCatalog"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODULE 2: Multi-Level Approval Workflow -->
+  <section id="mod-workflow" class="module">
+    <div class="card">
+      <div class="card-header">
+        <h2 data-i18n="wfTitle">Multi-Level Approval Workflow</h2>
+        <p data-i18n="wfDesc">Automated approval routing rules based on transaction amount, department, or country location.</p>
+      </div>
+      <form id="formWorkflow" class="form-grid">
+        <div class="form-group">
+          <label data-i18n="lblDept">Department</label>
+          <select id="wfDept" required>
+            <option value="IT">IT</option>
+            <option value="GA">GA</option>
+            <option value="HR">HR</option>
+            <option value="Finance">Finance</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label data-i18n="lblCountry">Country / Region</label>
+          <input type="text" id="wfCountry" required />
+        </div>
+        <div class="form-group">
+          <label data-i18n="lblThreshold">Min Amount Threshold (USD)</label>
+          <input type="number" id="wfMin" min="0" required />
+        </div>
+        <div class="form-group">
+          <label data-i18n="lblApprover">Approver Chain</label>
+          <input type="text" id="wfApprover" required />
+        </div>
+        <div class="form-group">
+          <button type="submit" class="btn-primary" data-i18n="btnAddRule">+ Add Rule</button>
+        </div>
+      </form>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="lblDept">Department</th>
+              <th data-i18n="lblCountry">Country / Region</th>
+              <th data-i18n="lblThreshold">Min Amount Threshold (USD)</th>
+              <th data-i18n="lblApprover">Approver Chain</th>
+              <th data-i18n="lblAction">Action</th>
+            </tr>
+          </thead>
+          <tbody id="tblWorkflow"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODULE 3: Budget Control & Real-Time Spend Visibility -->
+  <section id="mod-budget" class="module">
+    <div class="card">
+      <div class="card-header">
+        <h2 data-i18n="bdTitle">Budget Control & Real-Time Spend Visibility</h2>
+        <p data-i18n="bdDesc">Monitor remaining departmental budgets in real time before issuing Purchase Orders to prevent overspending.</p>
+      </div>
+      <form id="formBudget" class="form-grid">
+        <div class="form-group">
+          <label data-i18n="lblDept">Department</label>
+          <select id="bdDept" required>
+            <option value="IT">IT</option>
+            <option value="GA">GA</option>
+            <option value="HR">HR</option>
+            <option value="Operations">Operations</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label data-i18n="lblAllocated">Allocated Budget (USD)</label>
+          <input type="number" id="bdAllocated" min="0" step="0.01" required />
+        </div>
+        <div class="form-group">
+          <label data-i18n="lblCommitted">Committed / Spent (USD)</label>
+          <input type="number" id="bdSpent" min="0" step="0.01" required />
+        </div>
+        <div class="form-group">
+          <button type="submit" class="btn-primary" data-i18n="btnSetBudget">+ Set Budget</button>
+        </div>
+      </form>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="lblDept">Department</th>
+              <th data-i18n="lblAllocated">Allocated (USD)</th>
+              <th data-i18n="lblCommitted">Spent (USD)</th>
+              <th data-i18n="lblRemaining">Remaining & Utilization</th>
+              <th data-i18n="lblAction">Action</th>
+            </tr>
+          </thead>
+          <tbody id="tblBudget"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODULE 4: SaaS & License Management -->
+  <section id="mod-saas" class="module">
+    <div class="card">
+      <div class="card-header">
+        <h2 data-i18n="saasTitle">SaaS & License Management</h2>
+        <p data-i18n="saasDesc">Track software renewal dates and active seat counts to eliminate unused subscription waste.</p>
+      </div>
+      <form id="formSaas" class="form-grid">
+        <div class="form-group">
+          <label data-i18n="lblSoftware">Software Name</label>
+          <input type="text" id="saasName" required />
+        </div>
+        <div class="form-group">
+          <label data-i18n="lblSeats">Purchased / Active Seats</label>
+          <input type="number" id="saasSeats" min="1" required />
+        </div>
+        <div class="form-group">
+          <label data-i18n="lblRenewalDate">Renewal Date</label>
+          <input type="date" id="saasRenewal" required />
+        </div>
+        <div class="form-group">
+          <label data-i18n="lblAnnualCost">Annual Cost (USD)</label>
+          <input type="number" id="saasCost" min="0" step="0.01" required />
+        </div>
+        <div class="form-group">
+          <button type="submit" class="btn-primary" data-i18n="btnAddSaas">+ Add License</button>
+        </div>
+      </form>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="lblSoftware">Software Name</th>
+              <th data-i18n="lblSeats">Seats</th>
+              <th data-i18n="lblRenewalDate">Renewal Date</th>
+              <th data-i18n="lblAnnualCost">Annual Cost (USD)</th>
+              <th data-i18n="lblAction">Action</th>
+            </tr>
+          </thead>
+          <tbody id="tblSaas"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODULE 5: Vendor & Contract Management -->
+  <section id="mod-vendor" class="module">
+    <div class="card">
+      <div class="card-header">
+        <h2 data-i18n="vnTitle">Vendor & Contract Management</h2>
+        <p data-i18n="vnDesc">Global supplier database with SLA performance ratings, contract storage, and expiration alerts.</p>
+      </div>
+      <form id="formVendor" class="form-grid">
+        <div class="form-group">
+          <label data-i18n="lblVendorName">Global Supplier Name</label>
+          <input type="text" id="vnName" required />
+        </div>
+        <div class="form-group">
+          <label data-i18n="lblCountry">Country</label>
+          <input type="text" id="vnCountry" required />
+        </div>
+        <div class="form-group">
+          <label data-i18n="lblRating">Performance Rating (1-5)</label>
+          <input type="number" id="vnRating" min="1" max="5" step="0.1" required />
+        </div>
+        <div class="form-group">
+          <label data-i18n="lblContractExp">Contract Expiry Date</label>
+          <input type="date" id="vnExpiry" required />
+        </div>
+        <div class="form-group">
+          <button type="submit" class="btn-primary" data-i18n="btnAddVendor">+ Add Vendor</button>
+        </div>
+      </form>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="lblVendorName">Global Supplier Name</th>
+              <th data-i18n="lblCountry">Country</th>
+              <th data-i18n="lblRating">Performance Rating</th>
+              <th data-i18n="lblContractExp">Contract Expiry</th>
+              <th data-i18n="lblAction">Action</th>
+            </tr>
+          </thead>
+          <tbody id="tblVendor"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODULE 6: 3-Way Matching & Audit Trail -->
+  <section id="mod-matching" class="module">
+    <div class="card">
+      <div class="card-header">
+        <h2 data-i18n="mtTitle">3-Way Matching & Audit Trail</h2>
+        <p data-i18n="mtDesc">Automated verification across Purchase Order (PO), Goods Receipt (GR), and Vendor Invoice with immutable audit logs.</p>
+      </div>
+      <form id="formMatching" class="form-grid">
+        <div class="form-group">
+          <label data-i18n="lblPoNumber">PO Number</label>
+          <input type="text" id="mtPo" required />
+        </div>
+        <div class="form-group">
+          <label data-i18n="lblGrStatus">Goods Receipt (GR)</label>
+          <select id="mtGr">
+            <option value="Verified">Verified</option>
+            <option value="Pending">Pending</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label data-i18n="lblInvStatus">Invoice Match</label>
+          <select id="mtInv">
+            <option value="Matched">Matched</option>
+            <option value="Discrepancy">Discrepancy</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label data-i18n="lblAmount">Amount (USD)</label>
+          <input type="number" id="mtAmount" min="0" step="0.01" required />
+        </div>
+        <div class="form-group">
+          <button type="submit" class="btn-primary" data-i18n="btnVerifyPo">+ Record 3-Way Match</button>
+        </div>
+      </form>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="lblPoNumber">PO Number</th>
+              <th data-i18n="lblGrStatus">Goods Receipt</th>
+              <th data-i18n="lblInvStatus">Invoice</th>
+              <th data-i18n="lblAmount">Amount (USD)</th>
+              <th data-i18n="lblStatus">3-Way Status</th>
+              <th data-i18n="lblAction">Action</th>
+            </tr>
+          </thead>
+          <tbody id="tblMatching"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Immutable Audit Trail Log -->
+    <div class="card">
+      <div class="card-header">
+        <h2 data-i18n="auditTitle">System Audit Trail Log</h2>
+        <p data-i18n="auditDesc">Chronological record of all admin actions across modules.</p>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="lblTimestamp">Timestamp</th>
+              <th data-i18n="lblModule">Module</th>
+              <th data-i18n="lblLogDetail">Action Detail</th>
+            </tr>
+          </thead>
+          <tbody id="tblAudit"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  // 1. MULTI-LANGUAGE DICTIONARY (ID, EN, ZH)
+  const i18n = {
+    id: {
+      appTitle: "Portal Admin E-Procurement",
+      appSubtitle: "Pusat Kendali Global • GA, HR, Perangkat Keras IT & SaaS",
+      clearStorage: "Hapus Penyimpanan (Clear Storage)",
+      confirmClear: "Hapus semua data yang tersimpan di browser ini?",
+      kpiCatalog: "Total Item Katalog",
+      kpiBudget: "Sisa Anggaran Global",
+      kpiSaas: "Kursi Lisensi SaaS Aktif",
+      kpiPo: "PO Terverifikasi (3-Way)",
+      tabCatalog: "1. Katalog Terpusat",
+      tabWorkflow: "2. Alur Persetujuan",
+      tabBudget: "3. Kontrol Anggaran",
+      tabSaas: "4. Manajemen SaaS",
+      tabVendor: "5. Vendor & Kontrak",
+      tabMatching: "6. 3-Way Matching & Audit",
+      catTitle: "Centralized Catalog & Guided Buying",
+      catDesc: "Admin membuat katalog internal berisi daftar barang standar (spesifikasi laptop IT, ATK GA, atau welcome kit HR) sehingga karyawan hanya memilih item yang disetujui.",
+      wfTitle: "Multi-Level Approval Workflow",
+      wfDesc: "Alur persetujuan otomatis berdasarkan nominal harga, departemen, atau lokasi negara.",
+      bdTitle: "Budget Control & Real-Time Spend Visibility",
+      bdDesc: "Pemantauan sisa anggaran per divisi secara langsung sebelum PO diterbitkan, mencegah pembelian di luar anggaran.",
+      saasTitle: "SaaS & License Management",
+      saasDesc: "Pelacakan jadwal perpanjangan (renewal) dan jumlah kursi (seat) lisensi software agar tidak terjadi pemborosan biaya langganan.",
+      vnTitle: "Vendor & Contract Management",
+      vnDesc: "Database pemasok global lengkap dengan evaluasi performa, penyimpanan kontrak, dan pengingat masa berlaku perjanjian.",
+      mtTitle: "3-Way Matching & Audit Trail",
+      mtDesc: "Pencocokan otomatis antara Purchase Order (PO), tanda terima barang (Goods Receipt), dan faktur tagihan (Invoice), disertai riwayat jejak audit lengkap.",
+      auditTitle: "Riwayat Jejak Audit (Audit Trail)",
+      auditDesc: "Catatan kronologis seluruh aktivitas admin di semua modul.",
+      lblCategory: "Kategori",
+      lblItemName: "Nama Barang / Spesifikasi",
+      lblUnitPrice: "Harga Satuan (USD)",
+      lblApprovedVendor: "Vendor Disetujui",
+      lblDept: "Departemen",
+      lblCountry: "Negara / Wilayah",
+      lblThreshold: "Batas Nominal Minimal (USD)",
+      lblApprover: "Rantai Persetujuan (Approver)",
+      lblAllocated: "Anggaran Dialokasikan (USD)",
+      lblCommitted: "Terpakai / Komitmen (USD)",
+      lblRemaining: "Sisa Anggaran & Utilisasi",
+      lblSoftware: "Nama Software",
+      lblSeats: "Jumlah Kursi (Seats)",
+      lblRenewalDate: "Tanggal Perpanjangan",
+      lblAnnualCost: "Biaya Tahunan (USD)",
+      lblVendorName: "Nama Pemasok Global",
+      lblRating: "Skor Performa (1-5)",
+      lblContractExp: "Masa Berlaku Kontrak",
+      lblPoNumber: "Nomor PO",
+      lblGrStatus: "Tanda Terima (GR)",
+      lblInvStatus: "Faktur (Invoice)",
+      lblAmount: "Nominal (USD)",
+      lblStatus: "Status 3-Way",
+      lblTimestamp: "Waktu",
+      lblModule: "Modul",
+      lblLogDetail: "Detail Aktivitas",
+      lblAction: "Aksi",
+      btnAddCatalog: "+ Tambah Item Katalog",
+      btnAddRule: "+ Tambah Aturan",
+      btnSetBudget: "+ Simpan Anggaran",
+      btnAddSaas: "+ Tambah Lisensi",
+      btnAddVendor: "+ Tambah Vendor",
+      btnVerifyPo: "+ Catat 3-Way Match",
+      btnDelete: "Hapus",
+      emptyData: "Belum ada data tersimpan. Gunakan formulir di atas untuk menambahkan data."
+    },
+    en: {
+      appTitle: "Enterprise E-Procurement",
+      appSubtitle: "Admin Control Center • GA, HR, IT Hardware & SaaS",
+      clearStorage: "Clear Storage",
+      confirmClear: "Clear all stored data in this browser?",
+      kpiCatalog: "Total Catalog Items",
+      kpiBudget: "Remaining Global Budget",
+      kpiSaas: "Active SaaS Seats",
+      kpiPo: "Matched 3-Way POs",
+      tabCatalog: "1. Centralized Catalog",
+      tabWorkflow: "2. Approval Workflow",
+      tabBudget: "3. Budget & Spend",
+      tabSaas: "4. SaaS & Licenses",
+      tabVendor: "5. Vendors & Contracts",
+      tabMatching: "6. 3-Way Matching & Audit",
+      catTitle: "Centralized Catalog & Guided Buying",
+      catDesc: "Admin creates standardized internal catalogs (IT Laptops, GA Supplies, HR Welcome Kits) so employees only request pre-approved items.",
+      wfTitle: "Multi-Level Approval Workflow",
+      wfDesc: "Automated approval routing rules based on transaction amount, department, or country location.",
+      bdTitle: "Budget Control & Real-Time Spend Visibility",
+      bdDesc: "Monitor remaining departmental budgets in real time before issuing Purchase Orders to prevent overspending.",
+      saasTitle: "SaaS & License Management",
+      saasDesc: "Track software renewal dates and active seat counts to eliminate unused subscription waste.",
+      vnTitle: "Vendor & Contract Management",
+      vnDesc: "Global supplier database with performance ratings, contract storage, and expiration reminders.",
+      mtTitle: "3-Way Matching & Audit Trail",
+      mtDesc: "Automated matching across Purchase Order (PO), Goods Receipt (GR), and Vendor Invoice with complete audit trail logs.",
+      auditTitle: "System Audit Trail Log",
+      auditDesc: "Chronological record of all admin actions across modules.",
+      lblCategory: "Category",
+      lblItemName: "Item / Spec Name",
+      lblUnitPrice: "Unit Price (USD)",
+      lblApprovedVendor: "Approved Vendor",
+      lblDept: "Department",
+      lblCountry: "Country / Region",
+      lblThreshold: "Min Amount Threshold (USD)",
+      lblApprover: "Approver Chain",
+      lblAllocated: "Allocated Budget (USD)",
+      lblCommitted: "Committed / Spent (USD)",
+      lblRemaining: "Remaining & Utilization",
+      lblSoftware: "Software Name",
+      lblSeats: "Active Seats",
+      lblRenewalDate: "Renewal Date",
+      lblAnnualCost: "Annual Cost (USD)",
+      lblVendorName: "Global Supplier Name",
+      lblRating: "Performance Rating (1-5)",
+      lblContractExp: "Contract Expiry",
+      lblPoNumber: "PO Number",
+      lblGrStatus: "Goods Receipt (GR)",
+      lblInvStatus: "Invoice Match",
+      lblAmount: "Amount (USD)",
+      lblStatus: "3-Way Status",
+      lblTimestamp: "Timestamp",
+      lblModule: "Module",
+      lblLogDetail: "Action Detail",
+      lblAction: "Action",
+      btnAddCatalog: "+ Add Catalog Item",
+      btnAddRule: "+ Add Rule",
+      btnSetBudget: "+ Set Budget",
+      btnAddSaas: "+ Add License",
+      btnAddVendor: "+ Add Vendor",
+      btnVerifyPo: "+ Record 3-Way Match",
+      btnDelete: "Delete",
+      emptyData: "No records stored yet. Use the form above to add entries."
+    },
+    zh: {
+      appTitle: "全球电子采购管理后台",
+      appSubtitle: "行政控制中心 • 行政(GA)、人事(HR)、IT硬件与SaaS软件",
+      clearStorage: "清除存储 (Clear Storage)",
+      confirmClear: "确定要清除浏览器中保存的所有采购数据吗？",
+      kpiCatalog: "目录商品总数",
+      kpiBudget: "全球剩余预算",
+      kpiSaas: "活跃 SaaS 席位数",
+      kpiPo: "三单匹配完成订单",
+      tabCatalog: "1. 集中目录与引导采购",
+      tabWorkflow: "2. 多级审批工作流",
+      tabBudget: "3. 预算控制与支出",
+      tabSaas: "4. SaaS 与许可证管理",
+      tabVendor: "5. 供应商与合同",
+      tabMatching: "6. 三单匹配与审计跟踪",
+      catTitle: "集中目录与引导采购 (Centralized Catalog & Guided Buying)",
+      catDesc: "管理员创建标准化内部目录（IT笔记本电脑规格、GA办公用品或HR入职礼包），确保员工仅选择已批准的项目。",
+      wfTitle: "多级审批工作流 (Multi-Level Approval Workflow)",
+      wfDesc: "根据交易金额、部门或国家/地区自动配置审批路由规则。",
+      bdTitle: "预算控制与实时支出可视性 (Budget Control & Spend Visibility)",
+      bdDesc: "在签发采购订单 (PO) 前实时监控各部门剩余预算，防止超预算采购。",
+      saasTitle: "SaaS 与许可证管理 (SaaS & License Management)",
+      saasDesc: "跟踪软件续订日期和许可证席位数量，消除订阅费用浪费。",
+      vnTitle: "供应商与合同管理 (Vendor & Contract Management)",
+      vnDesc: "全球供应商数据库，包含绩效评估、合同存储及协议到期提醒。",
+      mtTitle: "三单匹配与审计跟踪 (3-Way Matching & Audit Trail)",
+      mtDesc: "自动核对采购订单 (PO)、收货单 (GR) 和发票 (Invoice)，并附带完整的审计日志记录。",
+      auditTitle: "系统审计跟踪日志 (Audit Trail)",
+      auditDesc: "所有模块管理员操作的时间顺序记录。",
+      lblCategory: "类别",
+      lblItemName: "商品名称 / 规格",
+      lblUnitPrice: "单价 (USD)",
+      lblApprovedVendor: "认证供应商",
+      lblDept: "部门",
+      lblCountry: "国家 / 地区",
+      lblThreshold: "最低金额阈值 (USD)",
+      lblApprover: "审批链",
+      lblAllocated: "分配预算 (USD)",
+      lblCommitted: "已支出 / 占用 (USD)",
+      lblRemaining: "剩余预算与使用率",
+      lblSoftware: "软件名称",
+      lblSeats: "席位数量 (Seats)",
+      lblRenewalDate: "续订日期",
+      lblAnnualCost: "年费 (USD)",
+      lblVendorName: "全球供应商名称",
+      lblRating: "绩效评分 (1-5)",
+      lblContractExp: "合同到期日",
+      lblPoNumber: "采购订单号 (PO)",
+      lblGrStatus: "收货状态 (GR)",
+      lblInvStatus: "发票状态",
+      lblAmount: "金额 (USD)",
+      lblStatus: "三单匹配状态",
+      lblTimestamp: "时间戳",
+      lblModule: "模块",
+      lblLogDetail: "操作详情",
+      lblAction: "操作",
+      btnAddCatalog: "+ 添加目录商品",
+      btnAddRule: "+ 添加审批规则",
+      btnSetBudget: "+ 保存部门预算",
+      btnAddSaas: "+ 添加软件许可",
+      btnAddVendor: "+ 添加供应商",
+      btnVerifyPo: "+ 记录三单匹配",
+      btnDelete: "删除",
+      emptyData: "暂无存储数据，请使用上方表单添加记录。"
+    }
+  };
+
+  // 2. CLEAN STATE STORAGE (ZERO DUMMY DATA)
+  const STORAGE_KEY = "eprocurement_admin_clean_v1";
+
+  const defaultState = {
+    lang: "id",
+    catalog: [],
+    workflow: [],
+    budget: [],
+    saas: [],
+    vendor: [],
+    matching: [],
+    audit: []
+  };
+
+  let state = loadState();
+
+  function loadState() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      return saved ? { ...defaultState, ...JSON.parse(saved) } : { ...defaultState };
+    } catch (e) {
+      return { ...defaultState };
+    }
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    renderAll();
+  }
+
+  function logAudit(moduleName, detail) {
+    state.audit.unshift({
+      timestamp: new Date().toLocaleString(),
+      module: moduleName,
+      detail: detail
+    });
+  }
+
+  // 3. LANGUAGE & TRANSLATION HANDLER
+  const langSelect = document.getElementById("langSelect");
+  langSelect.value = state.lang;
+
+  langSelect.addEventListener("change", (e) => {
+    state.lang = e.target.value;
+    saveState();
+  });
+
+  function applyLanguage() {
+    const dict = i18n[state.lang] || i18n.id;
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const key = el.getAttribute("data-i18n");
+      if (dict[key]) el.textContent = dict[key];
+    });
+  }
+
+  // 4. CLEAR STORAGE HANDLER
+  document.getElementById("clearStorageBtn").addEventListener("click", () => {
+    const dict = i18n[state.lang] || i18n.id;
+    if (confirm(dict.confirmClear)) {
+      localStorage.removeItem(STORAGE_KEY);
+      const currentLang = state.lang;
+      state = { ...defaultState, lang: currentLang };
+      saveState();
+    }
+  });
+
+  // 5. TAB NAVIGATION
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll(".module").forEach((m) => m.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(`mod-${btn.dataset.tab}`).classList.add("active");
+    });
+  });
+
+  // 6. FORM SUBMISSIONS
+  // Module 1: Catalog
+  document.getElementById("formCatalog").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const item = {
+      id: Date.now(),
+      category: document.getElementById("catCategory").value,
+      name: document.getElementById("catName").value.trim(),
+      price: parseFloat(document.getElementById("catPrice").value),
+      vendor: document.getElementById("catVendor").value.trim()
+    };
+    state.catalog.push(item);
+    logAudit("Catalog", `Added [${item.category}] ${item.name} ($${item.price.toFixed(2)})`);
+    e.target.reset();
+    saveState();
+  });
+
+  // Module 2: Workflow
+  document.getElementById("formWorkflow").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const rule = {
+      id: Date.now(),
+      dept: document.getElementById("wfDept").value,
+      country: document.getElementById("wfCountry").value.trim(),
+      min: parseFloat(document.getElementById("wfMin").value),
+      approver: document.getElementById("wfApprover").value.trim()
+    };
+    state.workflow.push(rule);
+    logAudit("Workflow", `Added rule for ${rule.dept} (${rule.country}) >= $${rule.min}`);
+    e.target.reset();
+    saveState();
+  });
+
+  // Module 3: Budget
+  document.getElementById("formBudget").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const dept = document.getElementById("bdDept").value;
+    const allocated = parseFloat(document.getElementById("bdAllocated").value);
+    const spent = parseFloat(document.getElementById("bdSpent").value);
+    const existingIdx = state.budget.findIndex((b) => b.dept === dept);
+    if (existingIdx > -1) {
+      state.budget[existingIdx] = { id: state.budget[existingIdx].id, dept, allocated, spent };
+    } else {
+      state.budget.push({ id: Date.now(), dept, allocated, spent });
+    }
+    logAudit("Budget", `Set ${dept} budget: Allocated $${allocated.toFixed(2)}, Spent $${spent.toFixed(2)}`);
+    e.target.reset();
+    saveState();
+  });
+
+  // Module 4: SaaS
+  document.getElementById("formSaas").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const saas = {
+      id: Date.now(),
+      name: document.getElementById("saasName").value.trim(),
+      seats: parseInt(document.getElementById("saasSeats").value, 10),
+      renewal: document.getElementById("saasRenewal").value,
+      cost: parseFloat(document.getElementById("saasCost").value)
+    };
+    state.saas.push(saas);
+    logAudit("SaaS", `Added license ${saas.name} (${saas.seats} seats, renewal: ${saas.renewal})`);
+    e.target.reset();
+    saveState();
+  });
+
+  // Module 5: Vendor
+  document.getElementById("formVendor").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const vn = {
+      id: Date.now(),
+      name: document.getElementById("vnName").value.trim(),
+      country: document.getElementById("vnCountry").value.trim(),
+      rating: parseFloat(document.getElementById("vnRating").value),
+      expiry: document.getElementById("vnExpiry").value
+    };
+    state.vendor.push(vn);
+    logAudit("Vendor", `Added supplier ${vn.name} (${vn.country}, Rating: ${vn.rating}/5)`);
+    e.target.reset();
+    saveState();
+  });
+
+  // Module 6: 3-Way Matching
+  document.getElementById("formMatching").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const gr = document.getElementById("mtGr").value;
+    const inv = document.getElementById("mtInv").value;
+    const isMatched = gr === "Verified" && inv === "Matched";
+    const rec = {
+      id: Date.now(),
+      po: document.getElementById("mtPo").value.trim(),
+      gr,
+      inv,
+      amount: parseFloat(document.getElementById("mtAmount").value),
+      matched: isMatched
+    };
+    state.matching.push(rec);
+    logAudit("3-Way Match", `PO ${rec.po} ($${rec.amount.toFixed(2)}) -> ${isMatched ? "3-WAY MATCHED" : "HOLD / REVIEW"}`);
+    e.target.reset();
+    saveState();
+  });
+
+  // Delete Item Helper
+  window.deleteItem = function (collection, id) {
+    state[collection] = state[collection].filter((item) => item.id !== id);
+    logAudit(collection.toUpperCase(), `Deleted record ID #${id}`);
+    saveState();
+  };
+
+  // 7. RENDER TABLES & KPIs
+  function formatCurrency(num) {
+    return "$" + Number(num || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function renderAll() {
+    applyLanguage();
+    const dict = i18n[state.lang] || i18n.id;
+
+    // Update KPIs
+    document.getElementById("kpiCatalogVal").textContent = state.catalog.length;
+    const totalRemaining = state.budget.reduce((acc, b) => acc + (b.allocated - b.spent), 0);
+    document.getElementById("kpiBudgetVal").textContent = formatCurrency(totalRemaining);
+    const totalSeats = state.saas.reduce((acc, s) => acc + s.seats, 0);
+    document.getElementById("kpiSaasVal").textContent = totalSeats;
+    const matchedPos = state.matching.filter((m) => m.matched).length;
+    document.getElementById("kpiPoVal").textContent = matchedPos;
+
+    // Render Catalog
+    const tblCatalog = document.getElementById("tblCatalog");
+    tblCatalog.innerHTML = state.catalog.length === 0
+      ? `<tr><td colspan="5" class="empty-state">${dict.emptyData}</td></tr>`
+      : state.catalog.map(item => `
+        <tr>
+          <td><span class="badge badge-info">${escapeHtml(item.category)}</span></td>
+          <td><strong>${escapeHtml(item.name)}</strong></td>
+          <td>${formatCurrency(item.price)}</td>
+          <td>${escapeHtml(item.vendor)}</td>
+          <td><button class="btn-danger btn-sm" onclick="deleteItem('catalog', ${item.id})">${dict.btnDelete}</button></td>
+        </tr>`).join("");
+
+    // Render Workflow
+    const tblWorkflow = document.getElementById("tblWorkflow");
+    tblWorkflow.innerHTML = state.workflow.length === 0
+      ? `<tr><td colspan="5" class="empty-state">${dict.emptyData}</td></tr>`
+      : state.workflow.map(r => `
+        <tr>
+          <td><strong>${escapeHtml(r.dept)}</strong></td>
+          <td>${escapeHtml(r.country)}</td>
+          <td>&ge; ${formatCurrency(r.min)}</td>
+          <td>${escapeHtml(r.approver)}</td>
+          <td><button class="btn-danger btn-sm" onclick="deleteItem('workflow', ${r.id})">${dict.btnDelete}</button></td>
+        </tr>`).join("");
+
+    // Render Budget
+    const tblBudget = document.getElementById("tblBudget");
+    tblBudget.innerHTML = state.budget.length === 0
+      ? `<tr><td colspan="5" class="empty-state">${dict.emptyData}</td></tr>`
+      : state.budget.map(b => {
+          const rem = b.allocated - b.spent;
+          const pct = b.allocated > 0 ? Math.min(100, Math.round((b.spent / b.allocated) * 100)) : 0;
+          const isOver = rem < 0;
+          return `
+          <tr>
+            <td><strong>${escapeHtml(b.dept)}</strong></td>
+            <td>${formatCurrency(b.allocated)}</td>
+            <td>${formatCurrency(b.spent)}</td>
+            <td>
+              <span class="badge ${isOver ? 'badge-danger' : 'badge-success'}">${formatCurrency(rem)} (${pct}%)</span>
+              <div class="progress-bg"><div class="progress-fill" style="width:${pct}%; background:${isOver ? 'var(--danger)' : 'var(--primary)'}"></div></div>
+            </td>
+            <td><button class="btn-danger btn-sm" onclick="deleteItem('budget', ${b.id})">${dict.btnDelete}</button></td>
+          </tr>`;
+        }).join("");
+
+    // Render SaaS
+    const tblSaas = document.getElementById("tblSaas");
+    tblSaas.innerHTML = state.saas.length === 0
+      ? `<tr><td colspan="5" class="empty-state">${dict.emptyData}</td></tr>`
+      : state.saas.map(s => `
+        <tr>
+          <td><strong>${escapeHtml(s.name)}</strong></td>
+          <td><span class="badge badge-info">${s.seats}</span></td>
+          <td>${escapeHtml(s.renewal)}</td>
+          <td>${formatCurrency(s.cost)}</td>
+          <td><button class="btn-danger btn-sm" onclick="deleteItem('saas', ${s.id})">${dict.btnDelete}</button></td>
+        </tr>`).join("");
+
+    // Render Vendor
+    const tblVendor = document.getElementById("tblVendor");
+    tblVendor.innerHTML = state.vendor.length === 0
+      ? `<tr><td colspan="5" class="empty-state">${dict.emptyData}</td></tr>`
+      : state.vendor.map(v => `
+        <tr>
+          <td><strong>${escapeHtml(v.name)}</strong></td>
+          <td>${escapeHtml(v.country)}</td>
+          <td><span class="badge ${v.rating >= 4 ? 'badge-success' : 'badge-warning'}">${v.rating} / 5.0</span></td>
+          <td>${escapeHtml(v.expiry)}</td>
+          <td><button class="btn-danger btn-sm" onclick="deleteItem('vendor', ${v.id})">${dict.btnDelete}</button></td>
+        </tr>`).join("");
+
+    // Render Matching
+    const tblMatching = document.getElementById("tblMatching");
+    tblMatching.innerHTML = state.matching.length === 0
+      ? `<tr><td colspan="6" class="empty-state">${dict.emptyData}</td></tr>`
+      : state.matching.map(m => `
+        <tr>
+          <td><strong>${escapeHtml(m.po)}</strong></td>
+          <td>${escapeHtml(m.gr)}</td>
+          <td>${escapeHtml(m.inv)}</td>
+          <td>${formatCurrency(m.amount)}</td>
+          <td><span class="badge ${m.matched ? 'badge-success' : 'badge-warning'}">${m.matched ? '3-Way Matched' : 'Action Required'}</span></td>
+          <td><button class="btn-danger btn-sm" onclick="deleteItem('matching', ${m.id})">${dict.btnDelete}</button></td>
+        </tr>`).join("");
+
+    // Render Audit Trail
+    const tblAudit = document.getElementById("tblAudit");
+    tblAudit.innerHTML = state.audit.length === 0
+      ? `<tr><td colspan="3" class="empty-state">${dict.emptyData}</td></tr>`
+      : state.audit.map(a => `
+        <tr>
+          <td>${escapeHtml(a.timestamp)}</td>
+          <td><span class="badge badge-info">${escapeHtml(a.module)}</span></td>
+          <td>${escapeHtml(a.detail)}</td>
+        </tr>`).join("");
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, (m) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[m]));
+  }
+
+  // Initial render
+  renderAll();
+</script>
+</body>
+</html>
