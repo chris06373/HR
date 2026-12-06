@@ -542,7 +542,6 @@
 
             <!-- PROCUREMENT -->
             <div class="nav-section" data-i18n="sec_proc">Pengadaan &amp; Aset</div>
-            <button type="button" class="nav-link" data-mod="proc"><span data-i18n="mod_proc">Pengadaan &amp; Aset</span></button>
             <button type="button" class="nav-link" data-mod="fifo"><span data-i18n="mod_fifo">Pengadaan</span></button>
             <button type="button" class="nav-link" data-mod="aset"><span data-i18n="mod_aset">Manajemen Aset</span></button>
             <button type="button" class="nav-link" data-mod="vendorm"><span data-i18n="mod_vendorm">Manajemen Vendor</span></button>
@@ -1322,7 +1321,8 @@ const redirectMap = {
     esignature: "ttd.html",
     taxm: "tax.html",
     ticket: "helpdesk.html",
-    aset: "assetmanage.html"
+    aset: "assetmanage.html",
+    fifo: "pengadaan.html"
 };
 
 let currentLang = localStorage.getItem(STORAGE_KEYS.lang) || "id";
