@@ -72,23 +72,24 @@
     }
 
     select, input, button {
-      font-size: 0.88rem;
-      border-radius: 6px;
+      font-size: 0.86rem;
+      border-radius: 7px;
       border: 1px solid var(--border);
-      padding: 0.5rem 0.75rem;
+      padding: 0.48rem 0.7rem;
+      height: 38px;
       outline: none;
-      transition: all 0.2s;
+      transition: all 0.18s ease;
       background: var(--surface);
       color: var(--text);
     }
 
     select:focus, input:focus {
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
     }
 
     input[readonly] {
-      background: #f1f5f9;
+      background: #f8fafc;
       color: #334155;
       font-weight: 600;
     }
@@ -97,6 +98,10 @@
       cursor: pointer;
       font-weight: 600;
       border: 1px solid transparent;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .btn-primary {
@@ -118,13 +123,13 @@
     }
 
     .btn-secondary {
-      background: #f1f5f9;
+      background: #f8fafc;
       color: var(--text);
       border-color: var(--border);
     }
 
     .btn-secondary:hover {
-      background: #e2e8f0;
+      background: #f1f5f9;
     }
 
     .btn-edit {
@@ -150,7 +155,8 @@
     }
 
     .btn-sm {
-      padding: 0.35rem 0.65rem;
+      padding: 0.3rem 0.6rem;
+      height: auto;
       font-size: 0.78rem;
     }
 
@@ -209,7 +215,7 @@
       background: var(--surface);
       color: var(--text-muted);
       border: 1px solid var(--border);
-      padding: 0.6rem 0.95rem;
+      padding: 0.55rem 0.95rem;
       border-radius: 8px;
       white-space: nowrap;
       font-weight: 600;
@@ -270,6 +276,73 @@
       color: var(--text-muted);
     }
 
+    /* Form Pengajuan 1 Baris Modern & Minimalis */
+    .req-row-scroll {
+      width: 100%;
+      overflow-x: auto;
+      padding-bottom: 0.35rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .req-single-row {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      align-items: flex-end;
+      gap: 0.6rem;
+      min-width: 1080px;
+      padding: 0.75rem;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+    }
+
+    .req-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.28rem;
+      flex: 1 1 0;
+      min-width: 110px;
+    }
+
+    .req-field.w-sm {
+      flex: 0 0 76px;
+      min-width: 76px;
+    }
+
+    .req-field.w-md {
+      flex: 1.15 1 0;
+      min-width: 130px;
+    }
+
+    .req-field.w-lg {
+      flex: 1.45 1 0;
+      min-width: 165px;
+    }
+
+    .req-field label {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .req-field input,
+    .req-field select {
+      width: 100%;
+      background: var(--surface);
+    }
+
+    .req-submit-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-shrink: 0;
+    }
+
+    /* Form grid untuk tab Anggaran & Vendor */
     .form-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
@@ -397,6 +470,7 @@
 
     .page-btn {
       padding: 0.35rem 0.65rem;
+      height: auto;
       font-size: 0.8rem;
       border: 1px solid var(--border);
       background: var(--surface);
@@ -504,7 +578,7 @@
     </div>
   </section>
 
-  <!-- Navigation Tabs (Hanya 3 Tab: Pengajuan - Anggaran - Vendor) -->
+  <!-- Navigation Tabs -->
   <nav class="tabs" id="tabNav">
     <button type="button" class="tab-btn active" data-tab="pengajuan" data-i18n="tabPengajuan">Pengajuan</button>
     <button type="button" class="tab-btn" data-tab="anggaran" data-i18n="tabAnggaran">Anggaran</button>
@@ -523,48 +597,48 @@
 
       <div id="reqAlert" class="alert-box"></div>
 
-      <form id="formRequisition" class="form-grid">
-        <div class="form-group">
-          <label data-i18n="lblDept">Departemen</label>
-          <select id="reqDept" required>
-            <option value="IT">IT</option>
-            <option value="GA">GA</option>
-            <option value="HR">HR</option>
-            <option value="Operations">Operations</option>
-            <option value="Finance">Finance</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label data-i18n="lblVendor">Vendor</label>
-          <select id="reqVendor" required></select>
-        </div>
-        <div class="form-group">
-          <label data-i18n="lblItemName">Nama Item / Kebutuhan</label>
-          <input type="text" id="reqItemName" required />
-        </div>
-        <div class="form-group">
-          <label data-i18n="lblQty">Jumlah (Qty)</label>
-          <input type="number" id="reqQty" min="1" value="1" required />
-        </div>
-        <div class="form-group">
-          <label data-i18n="lblUnitPriceIdr">Harga Satuan (IDR)</label>
-          <input type="number" id="reqUnitPrice" min="0" step="100" required />
-        </div>
-        <div class="form-group">
-          <label data-i18n="lblTotalEstimate">Total Pengajuan (IDR)</label>
-          <input type="text" id="reqTotalDisplay" readonly />
-        </div>
-        <div class="form-group">
-          <label data-i18n="lblApproverRole">Approver Otomatis</label>
-          <input type="text" id="reqApproverDisplay" readonly />
-        </div>
-        <div class="form-group">
-          <div class="form-actions">
+      <div class="req-row-scroll">
+        <form id="formRequisition" class="req-single-row">
+          <div class="req-field w-md">
+            <label for="reqDept" data-i18n="lblDept">Departemen</label>
+            <select id="reqDept" required>
+              <option value="IT">IT</option>
+              <option value="GA">GA</option>
+              <option value="HR">HR</option>
+              <option value="Operations">Operations</option>
+              <option value="Finance">Finance</option>
+            </select>
+          </div>
+          <div class="req-field w-lg">
+            <label for="reqVendor" data-i18n="lblVendor">Vendor</label>
+            <select id="reqVendor" required></select>
+          </div>
+          <div class="req-field w-lg">
+            <label for="reqItemName" data-i18n="lblItemName">Nama Item / Kebutuhan</label>
+            <input type="text" id="reqItemName" required />
+          </div>
+          <div class="req-field w-sm">
+            <label for="reqQty" data-i18n="lblQty">Qty</label>
+            <input type="number" id="reqQty" min="1" value="1" required />
+          </div>
+          <div class="req-field w-md">
+            <label for="reqUnitPrice" data-i18n="lblUnitPriceIdr">Harga Satuan (IDR)</label>
+            <input type="number" id="reqUnitPrice" min="0" step="100" required />
+          </div>
+          <div class="req-field w-md">
+            <label for="reqTotalDisplay" data-i18n="lblTotalEstimate">Total (IDR)</label>
+            <input type="text" id="reqTotalDisplay" readonly />
+          </div>
+          <div class="req-field w-md">
+            <label for="reqApproverDisplay" data-i18n="lblApproverRole">Approver</label>
+            <input type="text" id="reqApproverDisplay" readonly />
+          </div>
+          <div class="req-submit-wrap">
             <button type="submit" class="btn-primary" id="btnSubmitRequisition" data-i18n="btnSubmitReq">Ajukan Pengadaan</button>
             <button type="button" class="btn-secondary hidden-cancel" id="btnCancelRequisition" data-i18n="btnCancel">Batal</button>
           </div>
-        </div>
-      </form>
+        </form>
+      </div>
 
       <div id="toolbar-requisition"></div>
       <div class="table-wrapper">
@@ -699,7 +773,7 @@
     <div id="audit-slot-vendor"></div>
   </section>
 
-  <!-- Shared Audit Trail Card Template (Injected into Every Tab) -->
+  <!-- Shared Audit Trail Card Template -->
   <template id="auditCardTemplate">
     <div class="card audit-card">
       <div class="card-header">
@@ -758,10 +832,10 @@
       lblDept: "Departemen",
       lblVendor: "Vendor",
       lblItemName: "Nama Item / Kebutuhan",
-      lblQty: "Jumlah (Qty)",
+      lblQty: "Qty",
       lblUnitPriceIdr: "Harga Satuan (IDR)",
-      lblTotalEstimate: "Total Pengajuan (IDR)",
-      lblApproverRole: "Approver Otomatis",
+      lblTotalEstimate: "Total (IDR)",
+      lblApproverRole: "Approver",
       lblReqCode: "No. Pengajuan",
       lblBudgetOnlyIdr: "Anggaran (IDR)",
       lblVendorName: "Nama Vendor",
@@ -820,11 +894,11 @@
       btnDownloadExcel: "Download Excel Audit Trail",
       lblDept: "Department",
       lblVendor: "Vendor",
-      lblItemName: "Item / Requirement Name",
-      lblQty: "Quantity",
+      lblItemName: "Item / Requirement",
+      lblQty: "Qty",
       lblUnitPriceIdr: "Unit Price (IDR)",
-      lblTotalEstimate: "Total Request (IDR)",
-      lblApproverRole: "Auto Approver",
+      lblTotalEstimate: "Total (IDR)",
+      lblApproverRole: "Approver",
       lblReqCode: "Request No.",
       lblBudgetOnlyIdr: "Budget (IDR)",
       lblVendorName: "Vendor Name",
@@ -839,7 +913,7 @@
       lblAction: "Action",
       btnSave: "Save Record",
       btnUpdate: "Update Record",
-      btnSubmitReq: "Submit Requisition",
+      btnSubmitReq: "Submit Request",
       btnCancel: "Cancel",
       btnEdit: "Edit",
       btnApprove: "Approve",
@@ -883,11 +957,11 @@
       btnDownloadExcel: "下载 Excel 审计日志",
       lblDept: "部门",
       lblVendor: "供应商",
-      lblItemName: "商品 / 需求名称",
+      lblItemName: "商品 / 需求",
       lblQty: "数量",
       lblUnitPriceIdr: "单价 (IDR)",
-      lblTotalEstimate: "申请总额 (IDR)",
-      lblApproverRole: "自动审批人",
+      lblTotalEstimate: "总额 (IDR)",
+      lblApproverRole: "审批人",
       lblReqCode: "申请编号",
       lblBudgetOnlyIdr: "预算 (IDR)",
       lblVendorName: "供应商名称",
@@ -902,7 +976,7 @@
       lblAction: "操作",
       btnSave: "保存记录",
       btnUpdate: "更新记录",
-      btnSubmitReq: "提交采购申请",
+      btnSubmitReq: "提交申请",
       btnCancel: "取消",
       btnEdit: "编辑",
       btnApprove: "审批通过",
@@ -1012,7 +1086,6 @@
     return Number(amount) < APPROVAL_THRESHOLD ? "Supervisor" : "Manager";
   }
 
-  // Inject Audit Trail card into all 3 tabs
   function mountAuditCards() {
     const tpl = document.getElementById("auditCardTemplate");
     const slots = document.querySelectorAll('[id^="audit-slot-"]');
@@ -1023,7 +1096,6 @@
   }
   mountAuditCards();
 
-  // Language & Clear Data (Reset Storage + Audit Trail)
   const langSelect = document.getElementById("langSelect");
   langSelect.value = state.lang;
   langSelect.addEventListener("change", (e) => {
@@ -1103,7 +1175,6 @@
     }
   });
 
-  // Tabs
   document.querySelectorAll(".tab-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
@@ -1113,7 +1184,6 @@
     });
   });
 
-  // Requisition Form Helpers
   const reqVendor = document.getElementById("reqVendor");
   const reqQty = document.getElementById("reqQty");
   const reqUnitPrice = document.getElementById("reqUnitPrice");
@@ -1142,13 +1212,12 @@
     const total = qty * unitPrice;
     const approver = getApproverByAmount(total);
     reqTotalDisplay.value = formatIDR(total);
-    reqApproverDisplay.value = `${approver} (${total < APPROVAL_THRESHOLD ? "< Rp 5.000.000" : "≥ Rp 5.000.000"})`;
+    reqApproverDisplay.value = `${approver} (${total < APPROVAL_THRESHOLD ? "<5jt" : "≥5jt"})`;
   }
 
   reqQty.addEventListener("input", updateRequisitionPreview);
   reqUnitPrice.addEventListener("input", updateRequisitionPreview);
 
-  // Submit Requisition (Wajib ada Anggaran & Vendor dahulu)
   document.getElementById("formRequisition").addEventListener("submit", (e) => {
     e.preventDefault();
     const dict = i18n[state.lang] || i18n.id;
@@ -1236,7 +1305,6 @@
     updateRequisitionPreview();
   });
 
-  // Approval & Reject Requisition
   window.approveRequisition = function (id) {
     const req = state.requisitions.find(r => r.id === id);
     if (!req || req.status !== "Pending") return;
@@ -1266,7 +1334,6 @@
     saveState();
   };
 
-  // Budget Form Handler
   document.getElementById("formBudget").addEventListener("submit", (e) => {
     e.preventDefault();
     const dept = document.getElementById("bdDept").value;
@@ -1297,7 +1364,6 @@
     applyLanguage();
   });
 
-  // Vendor Form Handler
   document.getElementById("formVendor").addEventListener("submit", (e) => {
     e.preventDefault();
     const record = {
@@ -1334,7 +1400,6 @@
     applyLanguage();
   });
 
-  // Edit Item Handler
   window.editItem = function (collection, id) {
     const item = state[collection].find(x => x.id === id);
     if (!item) return;
@@ -1362,7 +1427,6 @@
     window.scrollTo({ top: 160, behavior: "smooth" });
   };
 
-  // Export Audit Trail to Excel (.xls)
   window.downloadAuditExcel = function () {
     const dict = i18n[state.lang] || i18n.id;
     const rowsHtml = state.audit.map(a => `
@@ -1416,7 +1480,6 @@
     saveState();
   };
 
-  // Search & Pagination Engine
   function renderToolbar(key) {
     const dict = i18n[state.lang] || i18n.id;
     const container = document.getElementById(`toolbar-${key}`);
@@ -1571,7 +1634,6 @@
     updateRequisitionPreview();
     const dict = i18n[state.lang] || i18n.id;
 
-    // KPIs
     document.getElementById("kpiReqTotalVal").textContent = state.requisitions.length;
     const totalBudget = state.budget.reduce((acc, b) => acc + Number(b.allocated || 0), 0);
     document.getElementById("kpiBudgetVal").textContent = formatIDR(totalBudget);
@@ -1579,7 +1641,6 @@
     const approvedCount = state.requisitions.filter(r => r.status === "Approved").length;
     document.getElementById("kpiApprovedVal").textContent = approvedCount;
 
-    // 1. Requisitions & Approval
     renderToolbar("requisition");
     const reqMeta = paginateList("requisition", state.requisitions, x => `${x.code} ${x.dept} ${x.vendor} ${x.itemName} ${x.total} ${x.approver} ${x.status}`);
     document.getElementById("tblRequisition").innerHTML = reqMeta.slice.length === 0
@@ -1618,7 +1679,6 @@
         }).join("");
     renderPagination("requisition", reqMeta);
 
-    // 2. Budget
     renderToolbar("budget");
     const bdMeta = paginateList("budget", state.budget, x => `${x.dept} ${x.allocated}`);
     document.getElementById("tblBudget").innerHTML = bdMeta.slice.length === 0
@@ -1631,7 +1691,6 @@
         </tr>`).join("");
     renderPagination("budget", bdMeta);
 
-    // 3. Vendor
     renderToolbar("vendor");
     const vnMeta = paginateList("vendor", state.vendor, x => `${x.name} ${x.country} ${x.rating} ${x.expiry}`);
     document.getElementById("tblVendor").innerHTML = vnMeta.slice.length === 0
@@ -1646,7 +1705,6 @@
         </tr>`).join("");
     renderPagination("vendor", vnMeta);
 
-    // Render Audit Trail across all 3 tabs
     renderAllAuditCards(dict);
   }
 
