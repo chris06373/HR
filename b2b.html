@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B2B Sales Consultation Portal</title>
+    <style>
+        :root {
+            --primary: #0f172a;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --danger: #dc2626;
+            --danger-hover: #b91c1c;
+            --success: #16a34a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            padding: 1rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: var(--primary);
+            color: #ffffff;
+            padding: 1.25rem 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .brand h1 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            letter-spacing: -0.025em;
+        }
+
+        .brand p {
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+
+        .controls {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        select, input, textarea {
+            padding: 0.6rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            background: #ffffff;
+            color: var(--text);
+            width: 100%;
+        }
+
+        .controls select {
+            width: auto;
+            background: #1e293b;
+            color: #ffffff;
+            border-color: #334155;
+            cursor: pointer;
+        }
+
+        button {
+            padding: 0.6rem 1rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #ffffff;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: #ffffff;
+        }
+
+        .btn-danger:hover {
+            background: var(--danger-hover);
+        }
+
+        .btn-sm {
+            padding: 0.35rem 0.65rem;
+            font-size: 0.75rem;
+        }
+
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        /* Tablet & Desktop Responsive Breakpoints */
+        @media (min-width: 768px) {
+            body {
+                padding: 1.5rem 2rem;
+            }
+            .grid-layout {
+                grid-template-columns: 360px 1fr;
+                align-items: start;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .grid-layout {
+                grid-template-columns: 400px 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        }
+
+        .card h2 {
+            font-size: 1.1rem;
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--primary);
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.825rem;
+            font-weight: 600;
+            margin-bottom: 0.35rem;
+            color: var(--text);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            width: 100%;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.875rem;
+            min-width: 600px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+        }
+
+        th {
+            background-color: #f1f5f9;
+            font-weight: 600;
+            color: var(--primary);
+            white-space: nowrap;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .status-select {
+            padding: 0.3rem;
+            font-size: 0.8rem;
+            width: auto;
+        }
+    </style>
+</head>
+<body onload="initApp()">
+
+<div class="container">
+    <header>
+        <div class="brand">
+            <h1 id="t-title">Portal Konsultasi Penjualan & B2B</h1>
+            <p id="t-subtitle">Manajemen Prospek, Solusi Korporasi & Jadwal Konsultasi</p>
+        </div>
+        <div class="controls">
+            <select id="lang-selector" onchange="changeLanguage(this.value)" aria-label="Language">
+                <option value="id">Bahasa Indonesia</option>
+                <option value="en">English (Corporate)</option>
+                <option value="zh">简体中文 (商务)</option>
+            </select>
+            <button type="button" class="btn-danger" id="t-clear" onclick="clearLocalStorage()">Hapus Semua Data</button>
+        </div>
+    </header>
+
+    <div class="grid-layout">
+        <!-- Form Pengajuan Konsultasi B2B -->
+        <section class="card">
+            <h2 id="t-form-heading">Formulir Konsultasi Baru</h2>
+            <form id="b2b-form" onsubmit="return saveConsultation(event)">
+                <div class="form-group">
+                    <label for="company" id="t-lbl-company">Nama Perusahaan *</label>
+                    <input type="text" id="company" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="pic" id="t-lbl-pic">Nama PIC & Jabatan *</label>
+                    <input type="text" id="pic" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email" id="t-lbl-email">Email Korporasi *</label>
+                    <input type="email" id="email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="category" id="t-lbl-category">Kategori Solusi B2B</label>
+                    <select id="category">
+                        <option value="Enterprise SaaS" id="t-opt-1">Enterprise SaaS / Lisensi</option>
+                        <option value="Custom Integration" id="t-opt-2">Integrasi Sistem & API</option>
+                        <option value="Bulk Procurement" id="t-opt-3">Pengadaan Skala Besar</option>
+                        <option value="Strategic Partnership" id="t-opt-4">Kemitraan Strategis</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="budget" id="t-lbl-budget">Estimasi Anggaran / Skala Proyek</label>
+                    <input type="text" id="budget">
+                </div>
+
+                <div class="form-group">
+                    <label for="schedule" id="t-lbl-schedule">Tanggal & Waktu Konsultasi *</label>
+                    <input type="datetime-local" id="schedule" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="notes" id="t-lbl-notes">Ringkasan Kebutuhan Bisnis *</label>
+                    <textarea id="notes" rows="3" required></textarea>
+                </div>
+
+                <button type="submit" class="btn-primary" id="t-btn-submit">Simpan Jadwal Konsultasi</button>
+            </form>
+        </section>
+
+        <!-- Daftar & Manajemen Konsultasi -->
+        <section class="card">
+            <h2 id="t-list-heading">Daftar Sesi Konsultasi Aktif</h2>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th id="t-th-company">Perusahaan & PIC</th>
+                            <th id="t-th-solution">Solusi & Anggaran</th>
+                            <th id="t-th-schedule">Jadwal</th>
+                            <th id="t-th-status">Status</th>
+                            <th id="t-th-action">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="consultation-list">
+                        <!-- Diisi secara dinamis dari localStorage -->
+                    </tbody>
+                </table>
+            </div>
+            <div id="empty-msg" class="empty-state">Belum ada data konsultasi tersimpan di penyimpanan lokal.</div>
+        </section>
+    </div>
+</div>
+
+<script>
+    const STORAGE_KEY = 'b2b_consultation_records_v1';
+    const LANG_KEY = 'b2b_consultation_lang_v1';
+
+    const i18n = {
+        id: {
+            title: "Portal Konsultasi Penjualan & B2B",
+            subtitle: "Manajemen Prospek, Solusi Korporasi & Jadwal Konsultasi",
+            clear: "Hapus Semua Data",
+            formHeading: "Formulir Konsultasi Baru",
+            lblCompany: "Nama Perusahaan *",
+            lblPic: "Nama PIC & Jabatan *",
+            lblEmail: "Email Korporasi *",
+            lblCategory: "Kategori Solusi B2B",
+            opt1: "Enterprise SaaS / Lisensi",
+            opt2: "Integrasi Sistem & API",
+            opt3: "Pengadaan Skala Besar",
+            opt4: "Kemitraan Strategis",
+            lblBudget: "Estimasi Anggaran / Skala Proyek",
+            lblSchedule: "Tanggal & Waktu Konsultasi *",
+            lblNotes: "Ringkasan Kebutuhan Bisnis *",
+            btnSubmit: "Simpan Jadwal Konsultasi",
+            listHeading: "Daftar Sesi Konsultasi Aktif",
+            thCompany: "Perusahaan & PIC",
+            thSolution: "Solusi & Anggaran",
+            thSchedule: "Jadwal",
+            thStatus: "Status",
+            thAction: "Aksi",
+            emptyMsg: "Belum ada data konsultasi tersimpan di penyimpanan lokal.",
+            btnDelete: "Hapus",
+            confirmClear: "Hapus seluruh data konsultasi dari penyimpanan lokal browser?",
+            statusNew: "Terjadwal",
+            statusProgress: "Dalam Negosiasi",
+            statusClosed: "Selesai / Deal"
+        },
+        en: {
+            title: "B2B & Enterprise Sales Consultation Portal",
+            subtitle: "Lead Management, Corporate Solutions & Consultation Scheduling",
+            clear: "Clear Storage",
+            formHeading: "New Consultation Request",
+            lblCompany: "Company Name *",
+            lblPic: "Contact Person & Title *",
+            lblEmail: "Corporate Email *",
+            lblCategory: "B2B Solution Category",
+            opt1: "Enterprise SaaS / Licensing",
+            opt2: "System & API Integration",
+            opt3: "Volume Procurement",
+            opt4: "Strategic Partnership",
+            lblBudget: "Estimated Budget / Project Scope",
+            lblSchedule: "Consultation Date & Time *",
+            lblNotes: "Business Requirements Summary *",
+            btnSubmit: "Save Consultation Record",
+            listHeading: "Active Consultation Pipeline",
+            thCompany: "Company & Contact",
+            thSolution: "Solution & Budget",
+            thSchedule: "Schedule",
+            thStatus: "Status",
+            thAction: "Action",
+            emptyMsg: "No consultation records found in local storage.",
+            btnDelete: "Delete",
+            confirmClear: "Are you sure you want to permanently clear all records from local storage?",
+            statusNew: "Scheduled",
+            statusProgress: "In Negotiation",
+            statusClosed: "Closed / Won"
+        },
+        zh: {
+            title: "B2B 企业销售与商务咨询门户",
+            subtitle: "商业线索管理、企业级解决方案与咨询日程安排",
+            clear: "清空本地存储",
+            formHeading: "新建商务咨询登记",
+            lblCompany: "企业名称 *",
+            lblPic: "联系人及职位 *",
+            lblEmail: "企业邮箱 *",
+            lblCategory: "B2B 解决方案类别",
+            opt1: "企业级 SaaS / 软件许可",
+            opt2: "系统集成与 API 对接",
+            opt3: "大宗企业采购",
+            opt4: "战略合作伙伴关系",
+            lblBudget: "预算评估 / 项目规模",
+            lblSchedule: "预约咨询日期与时间 *",
+            lblNotes: "核心业务需求概述 *",
+            btnSubmit: "保存咨询日程",
+            listHeading: "当前咨询业务列表",
+            thCompany: "企业与联系人",
+            thSolution: "方案与预算",
+            thSchedule: "预约时间",
+            thStatus: "跟进状态",
+            thAction: "操作",
+            emptyMsg: "本地存储中暂无商务咨询记录。",
+            btnDelete: "删除",
+            confirmClear: "确定要清空浏览器本地存储中的所有咨询记录吗？",
+            statusNew: "已预约",
+            statusProgress: "商务洽谈中",
+            statusClosed: "已完成签约"
+        }
+    };
+
+    function getRecords() {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+    }
+
+    function setRecords(records) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
+
+    function getCurrentLang() {
+        return localStorage.getItem(LANG_KEY) || 'id';
+    }
+
+    function initApp() {
+        const savedLang = getCurrentLang();
+        document.getElementById('lang-selector').value = savedLang;
+        applyTranslations(savedLang);
+        renderTable();
+    }
+
+    function changeLanguage(lang) {
+        localStorage.setItem(LANG_KEY, lang);
+        applyTranslations(lang);
+        renderTable();
+    }
+
+    function applyTranslations(lang) {
+        const t = i18n[lang] || i18n.id;
+        document.documentElement.lang = lang;
+        document.getElementById('t-title').textContent = t.title;
+        document.getElementById('t-subtitle').textContent = t.subtitle;
+        document.getElementById('t-clear').textContent = t.clear;
+        document.getElementById('t-form-heading').textContent = t.formHeading;
+        document.getElementById('t-lbl-company').textContent = t.lblCompany;
+        document.getElementById('t-lbl-pic').textContent = t.lblPic;
+        document.getElementById('t-lbl-email').textContent = t.lblEmail;
+        document.getElementById('t-lbl-category').textContent = t.lblCategory;
+        document.getElementById('t-opt-1').textContent = t.opt1;
+        document.getElementById('t-opt-2').textContent = t.opt2;
+        document.getElementById('t-opt-3').textContent = t.opt3;
+        document.getElementById('t-opt-4').textContent = t.opt4;
+        document.getElementById('t-lbl-budget').textContent = t.lblBudget;
+        document.getElementById('t-lbl-schedule').textContent = t.lblSchedule;
+        document.getElementById('t-lbl-notes').textContent = t.lblNotes;
+        document.getElementById('t-btn-submit').textContent = t.btnSubmit;
+        document.getElementById('t-list-heading').textContent = t.listHeading;
+        document.getElementById('t-th-company').textContent = t.thCompany;
+        document.getElementById('t-th-solution').textContent = t.thSolution;
+        document.getElementById('t-th-schedule').textContent = t.thSchedule;
+        document.getElementById('t-th-status').textContent = t.thStatus;
+        document.getElementById('t-th-action').textContent = t.thAction;
+        document.getElementById('empty-msg').textContent = t.emptyMsg;
+    }
+
+    function saveConsultation(event) {
+        event.preventDefault();
+
+        const record = {
+            id: Date.now().toString(),
+            company: document.getElementById('company').value.trim(),
+            pic: document.getElementById('pic').value.trim(),
+            email: document.getElementById('email').value.trim(),
+            category: document.getElementById('category').value,
+            budget: document.getElementById('budget').value.trim() || '-',
+            schedule: document.getElementById('schedule').value,
+            notes: document.getElementById('notes').value.trim(),
+            status: 'new'
+        };
+
+        const records = getRecords();
+        records.unshift(record);
+        setRecords(records);
+
+        document.getElementById('b2b-form').reset();
+        renderTable();
+        return false;
+    }
+
+    function updateStatus(id, newStatus) {
+        const records = getRecords().map(item => {
+            if (item.id === id) {
+                item.status = newStatus;
+            }
+            return item;
+        });
+        setRecords(records);
+    }
+
+    function deleteRecord(id) {
+        const records = getRecords().filter(item => item.id !== id);
+        setRecords(records);
+        renderTable();
+    }
+
+    function clearLocalStorage() {
+        const t = i18n[getCurrentLang()];
+        if (confirm(t.confirmClear)) {
+            localStorage.removeItem(STORAGE_KEY);
+            renderTable();
+        }
+    }
+
+    function escapeHTML(str) {
+        return str.replace(/[&<>'"]/g, tag => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            "'": '&#39;',
+            '"': '&quot;'
+        }[tag]));
+    }
+
+    function renderTable() {
+        const records = getRecords();
+        const tbody = document.getElementById('consultation-list');
+        const emptyMsg = document.getElementById('empty-msg');
+        const t = i18n[getCurrentLang()];
+
+        tbody.innerHTML = '';
+
+        if (records.length === 0) {
+            emptyMsg.style.display = 'block';
+            return;
+        }
+
+        emptyMsg.style.display = 'none';
+
+        records.forEach(item => {
+            const tr = document.createElement('tr');
+            const formattedDate = item.schedule ? item.schedule.replace('T', ' ') : '-';
+
+            tr.innerHTML = `
+                <td>
+                    <strong>${escapeHTML(item.company)}</strong><br>
+                    <small>${escapeHTML(item.pic)}</small><br>
+                    <small style="color:#64748b;">${escapeHTML(item.email)}</small>
+                </td>
+                <td>
+                    <span class="badge">${escapeHTML(item.category)}</span><br>
+                    <small><strong>Budget:</strong> ${escapeHTML(item.budget)}</small><br>
+                    <small style="color:#475569;">${escapeHTML(item.notes)}</small>
+                </td>
+                <td>${escapeHTML(formattedDate)}</td>
+                <td>
+                    <select class="status-select" onchange="updateStatus('${item.id}', this.value)">
+                        <option value="new" ${item.status === 'new' ? 'selected' : ''}>${t.statusNew}</option>
+                        <option value="progress" ${item.status === 'progress' ? 'selected' : ''}>${t.statusProgress}</option>
+                        <option value="closed" ${item.status === 'closed' ? 'selected' : ''}>${t.statusClosed}</option>
+                    </select>
+                </td>
+                <td>
+                    <button type="button" class="btn-danger btn-sm" onclick="deleteRecord('${item.id}')">${t.btnDelete}</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+</script>
+
+</body>
+</html>
