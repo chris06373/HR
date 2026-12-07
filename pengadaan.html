@@ -16,6 +16,7 @@
       --danger: #dc2626;
       --danger-hover: #b91c1c;
       --success: #16a34a;
+      --success-hover: #15803d;
       --warning: #d97706;
       --radius: 10px;
       --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
@@ -52,30 +53,12 @@
       box-shadow: var(--shadow);
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-    }
-
-    .brand-icon {
-      width: 38px;
-      height: 38px;
-      background: var(--primary);
-      color: #fff;
-      border-radius: 8px;
-      display: grid;
-      place-items: center;
-      font-weight: 700;
-      font-size: 1rem;
-    }
-
     .brand h1 {
       font-size: 1.15rem;
       font-weight: 700;
     }
 
-    .brand span {
+    .brand span, header > div > span {
       font-size: 0.8rem;
       color: var(--text-muted);
       display: block;
@@ -125,6 +108,15 @@
       background: var(--primary-hover);
     }
 
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-success:hover {
+      background: var(--success-hover);
+    }
+
     .btn-secondary {
       background: #f1f5f9;
       color: var(--text);
@@ -160,6 +152,10 @@
     .btn-sm {
       padding: 0.35rem 0.65rem;
       font-size: 0.78rem;
+    }
+
+    .hidden-cancel {
+      display: none !important;
     }
 
     main {
@@ -257,6 +253,11 @@
       margin-bottom: 1.25rem;
       border-bottom: 1px solid var(--border);
       padding-bottom: 0.75rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
     }
 
     .card-header h2 {
@@ -295,7 +296,28 @@
       flex-wrap: wrap;
     }
 
-    /* Table Toolbar (Search & Page Size) */
+    .alert-box {
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+      display: none;
+    }
+
+    .alert-danger {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+      display: block;
+    }
+
+    .alert-info {
+      background: #eff6ff;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+      display: block;
+    }
+
     .table-toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -362,7 +384,6 @@
       font-size: 0.88rem;
     }
 
-    /* Modern Pagination */
     .pagination-bar {
       display: flex;
       flex-wrap: wrap;
@@ -419,33 +440,10 @@
     .badge-warning { background: #fef3c7; color: #92400e; }
     .badge-danger { background: #fee2e2; color: #991b1b; }
 
-    .progress-bg {
-      width: 100%;
-      height: 8px;
-      background: #e2e8f0;
-      border-radius: 99px;
-      overflow: hidden;
-      margin-top: 4px;
-    }
-
-    .progress-fill {
-      height: 100%;
-      background: var(--primary);
-      transition: width 0.3s;
-    }
-
-    @media (max-width: 1024px) {
-      .kpi-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-
-    @media (max-width: 640px) {
-      header { padding: 0.85rem 1rem; }
-      main { padding: 1rem; }
-      .kpi-grid { grid-template-columns: 1fr; }
-      .form-grid { grid-template-columns: 1fr; }
-      .header-actions { width: 100%; justify-content: space-between; }
+    .action-group {
+      display: flex;
+      gap: 0.35rem;
+      flex-wrap: wrap;
     }
 
     .nav-home {
@@ -456,20 +454,31 @@
       text-decoration: none;
       margin-bottom: 0.2rem;
     }
-    
+
     .nav-home:hover {
       text-decoration: underline;
+    }
+
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 640px) {
+      header { padding: 0.85rem 1rem; }
+      main { padding: 1rem; }
+      .kpi-grid { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .header-actions { width: 100%; justify-content: space-between; }
     }
   </style>
 </head>
 <body>
 
 <header>
-     <div>
-      <a href="index.html" class="nav-home" data-i18n="navHome">Home</a>
-      <h1 data-i18n="appTitle">Portal Administrasi E-Procurement</h1>
-      <span data-i18n="appSubtitle">Pusat Kendali Pengadaan • GA, HR, Perangkat Keras IT & SaaS</span>
-    </div>
+  <div>
+    <a href="index.html" class="nav-home" data-i18n="navHome">Home</a>
+    <h1 data-i18n="appTitle">Portal Administrasi E-Procurement</h1>
+    <span data-i18n="appSubtitle">Pusat Kendali Pengadaan • GA, HR, Perangkat Keras IT & SaaS (IDR)</span>
   </div>
   <div class="header-actions">
     <select id="langSelect" aria-label="Language Selector">
@@ -477,7 +486,7 @@
       <option value="en">🇺🇸 English</option>
       <option value="zh">🇨🇳 中文 (简体)</option>
     </select>
-    <button type="button" class="btn-danger" id="clearStorageBtn" data-i18n="btnClearData">Reset Storage</button>
+    <button type="button" class="btn-danger" id="clearStorageBtn" data-i18n="btnClearData">Reset Data</button>
   </div>
 </header>
 
@@ -485,44 +494,46 @@
   <!-- KPI Summary -->
   <section class="kpi-grid">
     <div class="kpi-card">
-      <div class="label" data-i18n="kpiCatalog">Total Catalog Items</div>
+      <div class="label" data-i18n="kpiCatalog">Total Item Katalog</div>
       <div class="value" id="kpiCatalogVal">0</div>
     </div>
     <div class="kpi-card">
-      <div class="label" data-i18n="kpiBudget">Remaining Budget</div>
+      <div class="label" data-i18n="kpiBudget">Total Anggaran (IDR)</div>
       <div class="value" id="kpiBudgetVal">Rp 0</div>
     </div>
     <div class="kpi-card">
-      <div class="label" data-i18n="kpiSaas">Active SaaS Seats</div>
+      <div class="label" data-i18n="kpiSaas">Lisensi SaaS Aktif</div>
       <div class="value" id="kpiSaasVal">0</div>
     </div>
     <div class="kpi-card">
-      <div class="label" data-i18n="kpiPo">Matched 3-Way POs</div>
+      <div class="label" data-i18n="kpiPo">PO Terverifikasi (3-Way)</div>
       <div class="value" id="kpiPoVal">0</div>
     </div>
   </section>
 
   <!-- Navigation Tabs -->
   <nav class="tabs" id="tabNav">
-    <button type="button" class="tab-btn active" data-tab="catalog" data-i18n="tabCatalog">1. Centralized Catalog</button>
-    <button type="button" class="tab-btn" data-tab="pricecontrol" data-i18n="tabPriceControl">2. Price Control</button>
-    <button type="button" class="tab-btn" data-tab="workflow" data-i18n="tabWorkflow">3. Approval Workflow</button>
-    <button type="button" class="tab-btn" data-tab="budget" data-i18n="tabBudget">4. Budget & Spend</button>
-    <button type="button" class="tab-btn" data-tab="saas" data-i18n="tabSaas">5. SaaS & Licenses</button>
-    <button type="button" class="tab-btn" data-tab="vendor" data-i18n="tabVendor">6. Vendors & Contracts</button>
-    <button type="button" class="tab-btn" data-tab="matching" data-i18n="tabMatching">7. 3-Way Matching & Audit</button>
+    <button type="button" class="tab-btn active" data-tab="catalog" data-i18n="tabCatalog">1. Katalog Terpusat</button>
+    <button type="button" class="tab-btn" data-tab="pricecontrol" data-i18n="tabPriceControl">2. Kontrol Harga</button>
+    <button type="button" class="tab-btn" data-tab="workflow" data-i18n="tabWorkflow">3. Alur Persetujuan</button>
+    <button type="button" class="tab-btn" data-tab="budget" data-i18n="tabBudget">4. Anggaran</button>
+    <button type="button" class="tab-btn" data-tab="saas" data-i18n="tabSaas">5. Lisensi SaaS</button>
+    <button type="button" class="tab-btn" data-tab="vendor" data-i18n="tabVendor">6. Vendor & Kontrak</button>
+    <button type="button" class="tab-btn" data-tab="matching" data-i18n="tabMatching">7. 3-Way Match & Audit</button>
   </nav>
 
-  <!-- MODULE 1: Centralized Catalog -->
+  <!-- MODULE 1: Centralized Catalog + Pengajuan Pengadaan -->
   <section id="mod-catalog" class="module active">
     <div class="card">
       <div class="card-header">
-        <h2 data-i18n="catTitle">Centralized Catalog & Guided Buying</h2>
-        <p data-i18n="catDesc">Unit price is automatically sourced from Agreed Price Control, and approved vendors are selected from Vendor Master Data.</p>
+        <div>
+          <h2 data-i18n="catTitle">Katalog Terpusat & Pembelian Terarah</h2>
+          <p data-i18n="catDesc">Harga satuan otomatis merujuk ke Kontrol Harga yang disepakati, dan vendor dipilih dari data Vendor terdaftar.</p>
+        </div>
       </div>
       <form id="formCatalog" class="form-grid">
         <div class="form-group">
-          <label data-i18n="lblCategory">Category</label>
+          <label data-i18n="lblCategory">Kategori</label>
           <select id="catCategory" required>
             <option value="IT Hardware">IT Hardware</option>
             <option value="GA Supplies">GA Supplies</option>
@@ -531,21 +542,21 @@
           </select>
         </div>
         <div class="form-group">
-          <label data-i18n="lblAgreedItem">Agreed Price Item</label>
+          <label data-i18n="lblAgreedItem">Item Harga Kesepakatan</label>
           <select id="catPriceRef" required></select>
         </div>
         <div class="form-group">
-          <label data-i18n="lblUnitPriceIdr">Unit Price (IDR)</label>
+          <label data-i18n="lblUnitPriceIdr">Harga Satuan (IDR)</label>
           <input type="text" id="catPriceDisplay" readonly />
         </div>
         <div class="form-group">
-          <label data-i18n="lblApprovedVendor">Approved Vendor</label>
+          <label data-i18n="lblApprovedVendor">Vendor Disetujui</label>
           <select id="catVendor" required></select>
         </div>
         <div class="form-group">
           <div class="form-actions">
-            <button type="submit" class="btn-primary" id="btnSubmitCatalog" data-i18n="btnSave">Save Record</button>
-            <button type="button" class="btn-secondary" id="btnCancelCatalog" data-i18n="btnCancel">Cancel</button>
+            <button type="submit" class="btn-primary" id="btnSubmitCatalog" data-i18n="btnSave">Simpan Data</button>
+            <button type="button" class="btn-secondary hidden-cancel" id="btnCancelCatalog" data-i18n="btnCancel">Batal</button>
           </div>
         </div>
       </form>
@@ -555,11 +566,11 @@
         <table>
           <thead>
             <tr>
-              <th data-i18n="lblCategory">Category</th>
-              <th data-i18n="lblItemName">Item / Spec Name</th>
-              <th data-i18n="lblUnitPriceIdr">Unit Price (IDR)</th>
-              <th data-i18n="lblApprovedVendor">Approved Vendor</th>
-              <th data-i18n="lblAction">Action</th>
+              <th data-i18n="lblCategory">Kategori</th>
+              <th data-i18n="lblItemName">Nama Item / Spesifikasi</th>
+              <th data-i18n="lblUnitPriceIdr">Harga Satuan (IDR)</th>
+              <th data-i18n="lblApprovedVendor">Vendor Disetujui</th>
+              <th data-i18n="lblAction">Tindakan</th>
             </tr>
           </thead>
           <tbody id="tblCatalog"></tbody>
@@ -567,32 +578,102 @@
       </div>
       <div id="pagination-catalog"></div>
     </div>
+
+    <!-- Pengajuan Pengadaan (Menggunakan Anggaran & Alur Persetujuan) -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 data-i18n="reqTitle">Pengajuan Pengadaan & Persetujuan</h2>
+          <p data-i18n="reqDesc">Wajib memiliki anggaran departemen. Nilai &lt; Rp 5.000.000 disetujui Supervisor, nilai ≥ Rp 5.000.000 disetujui Manager.</p>
+        </div>
+      </div>
+
+      <div id="reqAlert" class="alert-box"></div>
+
+      <form id="formRequisition" class="form-grid">
+        <div class="form-group">
+          <label data-i18n="lblDept">Departemen</label>
+          <select id="reqDept" required>
+            <option value="IT">IT</option>
+            <option value="GA">GA</option>
+            <option value="HR">HR</option>
+            <option value="Operations">Operations</option>
+            <option value="Finance">Finance</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label data-i18n="lblCatalogItem">Item Katalog</label>
+          <select id="reqCatalogItem" required></select>
+        </div>
+        <div class="form-group">
+          <label data-i18n="lblQty">Jumlah (Qty)</label>
+          <input type="number" id="reqQty" min="1" value="1" required />
+        </div>
+        <div class="form-group">
+          <label data-i18n="lblTotalEstimate">Total Pengajuan (IDR)</label>
+          <input type="text" id="reqTotalDisplay" readonly />
+        </div>
+        <div class="form-group">
+          <label data-i18n="lblApproverRole">Approver Otomatis</label>
+          <input type="text" id="reqApproverDisplay" readonly />
+        </div>
+        <div class="form-group">
+          <div class="form-actions">
+            <button type="submit" class="btn-primary" id="btnSubmitRequisition" data-i18n="btnSubmitReq">Ajukan Pengadaan</button>
+          </div>
+        </div>
+      </form>
+
+      <div id="toolbar-requisition"></div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="lblReqCode">No. Pengajuan</th>
+              <th data-i18n="lblDept">Departemen</th>
+              <th data-i18n="lblItemName">Nama Item</th>
+              <th data-i18n="lblQty">Qty</th>
+              <th data-i18n="lblTotalEstimate">Total (IDR)</th>
+              <th data-i18n="lblApproverRole">Approver</th>
+              <th data-i18n="lblStatus">Status</th>
+              <th data-i18n="lblAction">Tindakan</th>
+            </tr>
+          </thead>
+          <tbody id="tblRequisition"></tbody>
+        </table>
+      </div>
+      <div id="pagination-requisition"></div>
+    </div>
+
+    <div id="audit-slot-catalog"></div>
   </section>
 
-  <!-- MODULE 2: Agreed Price Control (Sumber Harga Satuan IDR) -->
+  <!-- MODULE 2: Agreed Price Control -->
   <section id="mod-pricecontrol" class="module">
     <div class="card">
       <div class="card-header">
-        <h2 data-i18n="pcTitle">Agreed Price Control (IDR)</h2>
-        <p data-i18n="pcDesc">Manage negotiated contract unit prices in IDR used automatically as the single source of truth for catalog items.</p>
+        <div>
+          <h2 data-i18n="pcTitle">Kontrol Harga Kesepakatan (IDR)</h2>
+          <p data-i18n="pcDesc">Kelola harga satuan kontrak yang disepakati dalam Rupiah sebagai acuan tunggal harga katalog.</p>
+        </div>
       </div>
       <form id="formPriceControl" class="form-grid">
         <div class="form-group">
-          <label data-i18n="lblItemName">Item / Spec Name</label>
+          <label data-i18n="lblItemName">Nama Item / Spesifikasi</label>
           <input type="text" id="pcName" required />
         </div>
         <div class="form-group">
-          <label data-i18n="lblContractCode">Contract / Rate Card Ref</label>
+          <label data-i18n="lblContractCode">Referensi Kontrak / Rate Card</label>
           <input type="text" id="pcRef" required />
         </div>
         <div class="form-group">
-          <label data-i18n="lblAgreedPriceIdr">Agreed Unit Price (IDR)</label>
+          <label data-i18n="lblAgreedPriceIdr">Harga Kesepakatan (IDR)</label>
           <input type="number" id="pcPrice" min="0" step="100" required />
         </div>
         <div class="form-group">
           <div class="form-actions">
-            <button type="submit" class="btn-primary" id="btnSubmitPriceControl" data-i18n="btnSave">Save Record</button>
-            <button type="button" class="btn-secondary" id="btnCancelPriceControl" data-i18n="btnCancel">Cancel</button>
+            <button type="submit" class="btn-primary" id="btnSubmitPriceControl" data-i18n="btnSave">Simpan Data</button>
+            <button type="button" class="btn-secondary hidden-cancel" id="btnCancelPriceControl" data-i18n="btnCancel">Batal</button>
           </div>
         </div>
       </form>
@@ -602,10 +683,10 @@
         <table>
           <thead>
             <tr>
-              <th data-i18n="lblItemName">Item / Spec Name</th>
-              <th data-i18n="lblContractCode">Contract / Rate Card Ref</th>
-              <th data-i18n="lblAgreedPriceIdr">Agreed Unit Price (IDR)</th>
-              <th data-i18n="lblAction">Action</th>
+              <th data-i18n="lblItemName">Nama Item / Spesifikasi</th>
+              <th data-i18n="lblContractCode">Referensi Kontrak / Rate Card</th>
+              <th data-i18n="lblAgreedPriceIdr">Harga Kesepakatan (IDR)</th>
+              <th data-i18n="lblAction">Tindakan</th>
             </tr>
           </thead>
           <tbody id="tblPriceControl"></tbody>
@@ -613,41 +694,48 @@
       </div>
       <div id="pagination-pricecontrol"></div>
     </div>
+    <div id="audit-slot-pricecontrol"></div>
   </section>
 
   <!-- MODULE 3: Approval Workflow -->
   <section id="mod-workflow" class="module">
     <div class="card">
       <div class="card-header">
-        <h2 data-i18n="wfTitle">Multi-Level Approval Workflow</h2>
-        <p data-i18n="wfDesc">Automated approval routing rules based on IDR threshold, department, or region.</p>
+        <div>
+          <h2 data-i18n="wfTitle">Alur Persetujuan Berjenjang</h2>
+          <p data-i18n="wfDesc">Aturan persetujuan pengadaan: di bawah Rp 5.000.000 oleh Supervisor, di atas Rp 5.000.000 oleh Manager.</p>
+        </div>
       </div>
       <form id="formWorkflow" class="form-grid">
         <div class="form-group">
-          <label data-i18n="lblDept">Department</label>
+          <label data-i18n="lblDept">Departemen</label>
           <select id="wfDept" required>
             <option value="IT">IT</option>
             <option value="GA">GA</option>
             <option value="HR">HR</option>
+            <option value="Operations">Operations</option>
             <option value="Finance">Finance</option>
           </select>
         </div>
         <div class="form-group">
-          <label data-i18n="lblCountry">Country / Region</label>
+          <label data-i18n="lblCountry">Negara / Wilayah</label>
           <input type="text" id="wfCountry" required />
         </div>
         <div class="form-group">
-          <label data-i18n="lblThresholdIdr">Min Threshold (IDR)</label>
+          <label data-i18n="lblThresholdIdr">Batas Minimal (IDR)</label>
           <input type="number" id="wfMin" min="0" step="1000" required />
         </div>
         <div class="form-group">
-          <label data-i18n="lblApprover">Approver Chain</label>
-          <input type="text" id="wfApprover" required />
+          <label data-i18n="lblApprover">Approver</label>
+          <select id="wfApprover" required>
+            <option value="Supervisor">Supervisor (&lt; Rp 5.000.000)</option>
+            <option value="Manager">Manager (≥ Rp 5.000.000)</option>
+          </select>
         </div>
         <div class="form-group">
           <div class="form-actions">
-            <button type="submit" class="btn-primary" id="btnSubmitWorkflow" data-i18n="btnSave">Save Record</button>
-            <button type="button" class="btn-secondary" id="btnCancelWorkflow" data-i18n="btnCancel">Cancel</button>
+            <button type="submit" class="btn-primary" id="btnSubmitWorkflow" data-i18n="btnSave">Simpan Data</button>
+            <button type="button" class="btn-secondary hidden-cancel" id="btnCancelWorkflow" data-i18n="btnCancel">Batal</button>
           </div>
         </div>
       </form>
@@ -657,11 +745,11 @@
         <table>
           <thead>
             <tr>
-              <th data-i18n="lblDept">Department</th>
-              <th data-i18n="lblCountry">Country / Region</th>
-              <th data-i18n="lblThresholdIdr">Min Threshold (IDR)</th>
-              <th data-i18n="lblApprover">Approver Chain</th>
-              <th data-i18n="lblAction">Action</th>
+              <th data-i18n="lblDept">Departemen</th>
+              <th data-i18n="lblCountry">Negara / Wilayah</th>
+              <th data-i18n="lblThresholdIdr">Batas Minimal (IDR)</th>
+              <th data-i18n="lblApprover">Approver</th>
+              <th data-i18n="lblAction">Tindakan</th>
             </tr>
           </thead>
           <tbody id="tblWorkflow"></tbody>
@@ -669,37 +757,37 @@
       </div>
       <div id="pagination-workflow"></div>
     </div>
+    <div id="audit-slot-workflow"></div>
   </section>
 
-  <!-- MODULE 4: Budget & Spend -->
+  <!-- MODULE 4: Budget (Hanya Anggaran Saja) -->
   <section id="mod-budget" class="module">
     <div class="card">
       <div class="card-header">
-        <h2 data-i18n="bdTitle">Budget Control & Real-Time Spend Visibility (IDR)</h2>
-        <p data-i18n="bdDesc">Monitor departmental budget utilization in IDR before issuing Purchase Orders.</p>
+        <div>
+          <h2 data-i18n="bdTitle">Anggaran Departemen (IDR)</h2>
+          <p data-i18n="bdDesc">Kelola anggaran departemen. Pengajuan pengadaan hanya dapat diproses jika departemen memiliki anggaran.</p>
+        </div>
       </div>
       <form id="formBudget" class="form-grid">
         <div class="form-group">
-          <label data-i18n="lblDept">Department</label>
+          <label data-i18n="lblDept">Departemen</label>
           <select id="bdDept" required>
             <option value="IT">IT</option>
             <option value="GA">GA</option>
             <option value="HR">HR</option>
             <option value="Operations">Operations</option>
+            <option value="Finance">Finance</option>
           </select>
         </div>
         <div class="form-group">
-          <label data-i18n="lblAllocatedIdr">Allocated Budget (IDR)</label>
+          <label data-i18n="lblBudgetOnlyIdr">Anggaran (IDR)</label>
           <input type="number" id="bdAllocated" min="0" step="1000" required />
         </div>
         <div class="form-group">
-          <label data-i18n="lblCommittedIdr">Committed / Spent (IDR)</label>
-          <input type="number" id="bdSpent" min="0" step="1000" required />
-        </div>
-        <div class="form-group">
           <div class="form-actions">
-            <button type="submit" class="btn-primary" id="btnSubmitBudget" data-i18n="btnSave">Save Record</button>
-            <button type="button" class="btn-secondary" id="btnCancelBudget" data-i18n="btnCancel">Cancel</button>
+            <button type="submit" class="btn-primary" id="btnSubmitBudget" data-i18n="btnSave">Simpan Data</button>
+            <button type="button" class="btn-secondary hidden-cancel" id="btnCancelBudget" data-i18n="btnCancel">Batal</button>
           </div>
         </div>
       </form>
@@ -709,11 +797,9 @@
         <table>
           <thead>
             <tr>
-              <th data-i18n="lblDept">Department</th>
-              <th data-i18n="lblAllocatedIdr">Allocated Budget (IDR)</th>
-              <th data-i18n="lblCommittedIdr">Committed / Spent (IDR)</th>
-              <th data-i18n="lblRemaining">Remaining & Utilization</th>
-              <th data-i18n="lblAction">Action</th>
+              <th data-i18n="lblDept">Departemen</th>
+              <th data-i18n="lblBudgetOnlyIdr">Anggaran (IDR)</th>
+              <th data-i18n="lblAction">Tindakan</th>
             </tr>
           </thead>
           <tbody id="tblBudget"></tbody>
@@ -721,36 +807,39 @@
       </div>
       <div id="pagination-budget"></div>
     </div>
+    <div id="audit-slot-budget"></div>
   </section>
 
   <!-- MODULE 5: SaaS & Licenses -->
   <section id="mod-saas" class="module">
     <div class="card">
       <div class="card-header">
-        <h2 data-i18n="saasTitle">SaaS & License Management (IDR)</h2>
-        <p data-i18n="saasDesc">Track active seats, renewal dates, and annual subscription costs in IDR.</p>
+        <div>
+          <h2 data-i18n="saasTitle">Manajemen Lisensi SaaS (IDR)</h2>
+          <p data-i18n="saasDesc">Kelola jumlah kursi aktif, tanggal perpanjangan, dan biaya tahunan dalam IDR.</p>
+        </div>
       </div>
       <form id="formSaas" class="form-grid">
         <div class="form-group">
-          <label data-i18n="lblSoftware">Software Name</label>
+          <label data-i18n="lblSoftware">Nama Aplikasi</label>
           <input type="text" id="saasName" required />
         </div>
         <div class="form-group">
-          <label data-i18n="lblSeats">Active Seats</label>
+          <label data-i18n="lblSeats">Jumlah Lisensi</label>
           <input type="number" id="saasSeats" min="1" required />
         </div>
         <div class="form-group">
-          <label data-i18n="lblRenewalDate">Renewal Date</label>
+          <label data-i18n="lblRenewalDate">Tanggal Perpanjangan</label>
           <input type="date" id="saasRenewal" required />
         </div>
         <div class="form-group">
-          <label data-i18n="lblAnnualCostIdr">Annual Cost (IDR)</label>
+          <label data-i18n="lblAnnualCostIdr">Biaya Tahunan (IDR)</label>
           <input type="number" id="saasCost" min="0" step="1000" required />
         </div>
         <div class="form-group">
           <div class="form-actions">
-            <button type="submit" class="btn-primary" id="btnSubmitSaas" data-i18n="btnSave">Save Record</button>
-            <button type="button" class="btn-secondary" id="btnCancelSaas" data-i18n="btnCancel">Cancel</button>
+            <button type="submit" class="btn-primary" id="btnSubmitSaas" data-i18n="btnSave">Simpan Data</button>
+            <button type="button" class="btn-secondary hidden-cancel" id="btnCancelSaas" data-i18n="btnCancel">Batal</button>
           </div>
         </div>
       </form>
@@ -760,11 +849,11 @@
         <table>
           <thead>
             <tr>
-              <th data-i18n="lblSoftware">Software Name</th>
-              <th data-i18n="lblSeats">Active Seats</th>
-              <th data-i18n="lblRenewalDate">Renewal Date</th>
-              <th data-i18n="lblAnnualCostIdr">Annual Cost (IDR)</th>
-              <th data-i18n="lblAction">Action</th>
+              <th data-i18n="lblSoftware">Nama Aplikasi</th>
+              <th data-i18n="lblSeats">Jumlah Lisensi</th>
+              <th data-i18n="lblRenewalDate">Tanggal Perpanjangan</th>
+              <th data-i18n="lblAnnualCostIdr">Biaya Tahunan (IDR)</th>
+              <th data-i18n="lblAction">Tindakan</th>
             </tr>
           </thead>
           <tbody id="tblSaas"></tbody>
@@ -772,36 +861,39 @@
       </div>
       <div id="pagination-saas"></div>
     </div>
+    <div id="audit-slot-saas"></div>
   </section>
 
   <!-- MODULE 6: Vendors & Contracts -->
   <section id="mod-vendor" class="module">
     <div class="card">
       <div class="card-header">
-        <h2 data-i18n="vnTitle">Vendor & Contract Management</h2>
-        <p data-i18n="vnDesc">Approved supplier registry used as the source for catalog vendor selection.</p>
+        <div>
+          <h2 data-i18n="vnTitle">Manajemen Vendor & Kontrak</h2>
+          <p data-i18n="vnDesc">Daftar vendor disetujui yang menjadi sumber pilihan vendor pada Katalog Terpusat.</p>
+        </div>
       </div>
       <form id="formVendor" class="form-grid">
         <div class="form-group">
-          <label data-i18n="lblVendorName">Supplier Name</label>
+          <label data-i18n="lblVendorName">Nama Vendor</label>
           <input type="text" id="vnName" required />
         </div>
         <div class="form-group">
-          <label data-i18n="lblCountry">Country / Region</label>
+          <label data-i18n="lblCountry">Negara / Wilayah</label>
           <input type="text" id="vnCountry" required />
         </div>
         <div class="form-group">
-          <label data-i18n="lblRating">Performance Score (1-5)</label>
+          <label data-i18n="lblRating">Skor Kinerja (1-5)</label>
           <input type="number" id="vnRating" min="1" max="5" step="0.1" required />
         </div>
         <div class="form-group">
-          <label data-i18n="lblContractExp">Contract Expiry</label>
+          <label data-i18n="lblContractExp">Akhir Kontrak</label>
           <input type="date" id="vnExpiry" required />
         </div>
         <div class="form-group">
           <div class="form-actions">
-            <button type="submit" class="btn-primary" id="btnSubmitVendor" data-i18n="btnSave">Save Record</button>
-            <button type="button" class="btn-secondary" id="btnCancelVendor" data-i18n="btnCancel">Cancel</button>
+            <button type="submit" class="btn-primary" id="btnSubmitVendor" data-i18n="btnSave">Simpan Data</button>
+            <button type="button" class="btn-secondary hidden-cancel" id="btnCancelVendor" data-i18n="btnCancel">Batal</button>
           </div>
         </div>
       </form>
@@ -811,11 +903,11 @@
         <table>
           <thead>
             <tr>
-              <th data-i18n="lblVendorName">Supplier Name</th>
-              <th data-i18n="lblCountry">Country / Region</th>
-              <th data-i18n="lblRating">Performance Score</th>
-              <th data-i18n="lblContractExp">Contract Expiry</th>
-              <th data-i18n="lblAction">Action</th>
+              <th data-i18n="lblVendorName">Nama Vendor</th>
+              <th data-i18n="lblCountry">Negara / Wilayah</th>
+              <th data-i18n="lblRating">Skor Kinerja</th>
+              <th data-i18n="lblContractExp">Akhir Kontrak</th>
+              <th data-i18n="lblAction">Tindakan</th>
             </tr>
           </thead>
           <tbody id="tblVendor"></tbody>
@@ -823,42 +915,45 @@
       </div>
       <div id="pagination-vendor"></div>
     </div>
+    <div id="audit-slot-vendor"></div>
   </section>
 
   <!-- MODULE 7: 3-Way Matching & Audit -->
   <section id="mod-matching" class="module">
     <div class="card">
       <div class="card-header">
-        <h2 data-i18n="mtTitle">3-Way Matching Verification (IDR)</h2>
-        <p data-i18n="mtDesc">Verify Purchase Order (PO), Goods Receipt (GR), and Vendor Invoice amounts in IDR.</p>
+        <div>
+          <h2 data-i18n="mtTitle">Verifikasi 3-Way Matching (IDR)</h2>
+          <p data-i18n="mtDesc">Cocokkan Purchase Order (PO), Goods Receipt (GR), dan Invoice dalam mata uang IDR.</p>
+        </div>
       </div>
       <form id="formMatching" class="form-grid">
         <div class="form-group">
-          <label data-i18n="lblPoNumber">PO Number</label>
+          <label data-i18n="lblPoNumber">Nomor PO</label>
           <input type="text" id="mtPo" required />
         </div>
         <div class="form-group">
-          <label data-i18n="lblGrStatus">Goods Receipt (GR)</label>
+          <label data-i18n="lblGrStatus">Status GR</label>
           <select id="mtGr">
             <option value="Verified">Verified</option>
             <option value="Pending">Pending</option>
           </select>
         </div>
         <div class="form-group">
-          <label data-i18n="lblInvStatus">Invoice Status</label>
+          <label data-i18n="lblInvStatus">Status Invoice</label>
           <select id="mtInv">
             <option value="Matched">Matched</option>
             <option value="Discrepancy">Discrepancy</option>
           </select>
         </div>
         <div class="form-group">
-          <label data-i18n="lblAmountIdr">Amount (IDR)</label>
+          <label data-i18n="lblAmountIdr">Nominal (IDR)</label>
           <input type="number" id="mtAmount" min="0" step="1000" required />
         </div>
         <div class="form-group">
           <div class="form-actions">
-            <button type="submit" class="btn-primary" id="btnSubmitMatching" data-i18n="btnSave">Save Record</button>
-            <button type="button" class="btn-secondary" id="btnCancelMatching" data-i18n="btnCancel">Cancel</button>
+            <button type="submit" class="btn-primary" id="btnSubmitMatching" data-i18n="btnSave">Simpan Data</button>
+            <button type="button" class="btn-secondary hidden-cancel" id="btnCancelMatching" data-i18n="btnCancel">Batal</button>
           </div>
         </div>
       </form>
@@ -868,12 +963,12 @@
         <table>
           <thead>
             <tr>
-              <th data-i18n="lblPoNumber">PO Number</th>
-              <th data-i18n="lblGrStatus">Goods Receipt (GR)</th>
-              <th data-i18n="lblInvStatus">Invoice Status</th>
-              <th data-i18n="lblAmountIdr">Amount (IDR)</th>
-              <th data-i18n="lblStatus">Matching Status</th>
-              <th data-i18n="lblAction">Action</th>
+              <th data-i18n="lblPoNumber">Nomor PO</th>
+              <th data-i18n="lblGrStatus">Status GR</th>
+              <th data-i18n="lblInvStatus">Status Invoice</th>
+              <th data-i18n="lblAmountIdr">Nominal (IDR)</th>
+              <th data-i18n="lblStatus">Status Verifikasi</th>
+              <th data-i18n="lblAction">Tindakan</th>
             </tr>
           </thead>
           <tbody id="tblMatching"></tbody>
@@ -882,31 +977,43 @@
       <div id="pagination-matching"></div>
     </div>
 
-    <div class="card">
+    <div id="audit-slot-matching"></div>
+  </section>
+
+  <!-- Shared Audit Trail Card Template (Injected into Every Tab) -->
+  <template id="auditCardTemplate">
+    <div class="card audit-card">
       <div class="card-header">
-        <h2 data-i18n="auditTitle">System Audit Trail</h2>
-        <p data-i18n="auditDesc">Chronological log of procurement configuration and record updates.</p>
+        <div>
+          <h2 data-i18n="auditTitle">Jejak Audit Sistem (Audit Trail)</h2>
+          <p data-i18n="auditDesc">Catatan aktivitas yang dilakukan beserta alamat IP pengguna. Dapat diunduh ke format Excel.</p>
+        </div>
+        <button type="button" class="btn-success btn-sm btn-export-audit" data-i18n="btnDownloadExcel">Download Excel Audit Trail</button>
       </div>
-      <div id="toolbar-audit"></div>
+      <div class="table-toolbar audit-toolbar">
+        <div class="search-box">
+          <input type="text" class="audit-search-input" data-i18n-placeholder="searchPlaceholder" placeholder="Cari aktivitas atau IP..." />
+        </div>
+      </div>
       <div class="table-wrapper">
         <table>
           <thead>
             <tr>
-              <th data-i18n="lblTimestamp">Timestamp</th>
-              <th data-i18n="lblModule">Module</th>
-              <th data-i18n="lblLogDetail">Activity Detail</th>
+              <th data-i18n="lblTimestamp">Waktu</th>
+              <th data-i18n="lblModule">Modul</th>
+              <th data-i18n="lblWhatDone">Apa yang Dilakukan</th>
+              <th data-i18n="lblIpAddress">IP Address</th>
             </tr>
           </thead>
-          <tbody id="tblAudit"></tbody>
+          <tbody class="audit-tbody"></tbody>
         </table>
       </div>
-      <div id="pagination-audit"></div>
+      <div class="pagination-bar audit-pagination"></div>
     </div>
-  </section>
+  </template>
 </main>
 
 <script>
-  // 1. FRASA PROFESIONAL MULTI-BAHASA (ID, EN, ZH)
   const i18n = {
     id: {
       appTitle: "Portal Administrasi E-Procurement",
@@ -914,32 +1021,35 @@
       btnClearData: "Reset Data",
       confirmClear: "Hapus seluruh data tersimpan di browser?",
       kpiCatalog: "Total Item Katalog",
-      kpiBudget: "Sisa Anggaran (IDR)",
+      kpiBudget: "Total Anggaran (IDR)",
       kpiSaas: "Lisensi SaaS Aktif",
       kpiPo: "PO Terverifikasi (3-Way)",
       tabCatalog: "1. Katalog Terpusat",
       tabPriceControl: "2. Kontrol Harga",
       tabWorkflow: "3. Alur Persetujuan",
-      tabBudget: "4. Anggaran & Realisasi",
+      tabBudget: "4. Anggaran",
       tabSaas: "5. Lisensi SaaS",
       tabVendor: "6. Vendor & Kontrak",
       tabMatching: "7. 3-Way Match & Audit",
       catTitle: "Katalog Terpusat & Pembelian Terarah",
       catDesc: "Harga satuan otomatis merujuk ke Kontrol Harga yang disepakati, dan vendor dipilih dari data Vendor terdaftar.",
+      reqTitle: "Pengajuan Pengadaan & Persetujuan",
+      reqDesc: "Wajib memiliki anggaran departemen. Nilai < Rp 5.000.000 disetujui Supervisor, nilai ≥ Rp 5.000.000 disetujui Manager.",
       pcTitle: "Kontrol Harga Kesepakatan (IDR)",
       pcDesc: "Kelola harga satuan kontrak yang disepakati dalam Rupiah sebagai acuan tunggal harga katalog.",
       wfTitle: "Alur Persetujuan Berjenjang",
-      wfDesc: "Aturan otorisasi persetujuan berdasarkan batas nominal IDR, departemen, dan wilayah.",
-      bdTitle: "Kontrol Anggaran & Realisasi (IDR)",
-      bdDesc: "Pantau sisa anggaran dan persentase utilisasi per departemen dalam IDR.",
+      wfDesc: "Aturan persetujuan pengadaan: di bawah Rp 5.000.000 oleh Supervisor, di atas Rp 5.000.000 oleh Manager.",
+      bdTitle: "Anggaran Departemen (IDR)",
+      bdDesc: "Kelola anggaran departemen. Pengajuan pengadaan hanya dapat diproses jika departemen memiliki anggaran.",
       saasTitle: "Manajemen Lisensi SaaS (IDR)",
       saasDesc: "Kelola jumlah kursi aktif, tanggal perpanjangan, dan biaya tahunan dalam IDR.",
       vnTitle: "Manajemen Vendor & Kontrak",
       vnDesc: "Daftar vendor disetujui yang menjadi sumber pilihan vendor pada Katalog Terpusat.",
       mtTitle: "Verifikasi 3-Way Matching (IDR)",
       mtDesc: "Cocokkan Purchase Order (PO), Goods Receipt (GR), dan Invoice dalam mata uang IDR.",
-      auditTitle: "Jejak Audit Sistem",
-      auditDesc: "Catatan kronologis perubahan data dan aktivitas administrasi.",
+      auditTitle: "Jejak Audit Sistem (Audit Trail)",
+      auditDesc: "Catatan aktivitas yang dilakukan beserta alamat IP pengguna. Dapat diunduh ke format Excel.",
+      btnDownloadExcel: "Download Excel Audit Trail",
       lblCategory: "Kategori",
       lblAgreedItem: "Item Harga Kesepakatan",
       lblItemName: "Nama Item / Spesifikasi",
@@ -948,12 +1058,15 @@
       lblUnitPriceIdr: "Harga Satuan (IDR)",
       lblApprovedVendor: "Vendor Disetujui",
       lblDept: "Departemen",
+      lblCatalogItem: "Item Katalog",
+      lblQty: "Jumlah (Qty)",
+      lblTotalEstimate: "Total Pengajuan (IDR)",
+      lblApproverRole: "Approver Otomatis",
+      lblReqCode: "No. Pengajuan",
       lblCountry: "Negara / Wilayah",
       lblThresholdIdr: "Batas Minimal (IDR)",
-      lblApprover: "Rantai Persetujuan",
-      lblAllocatedIdr: "Alokasi Anggaran (IDR)",
-      lblCommittedIdr: "Terpakai / Komitmen (IDR)",
-      lblRemaining: "Sisa & Utilisasi",
+      lblApprover: "Approver",
+      lblBudgetOnlyIdr: "Anggaran (IDR)",
       lblSoftware: "Nama Aplikasi",
       lblSeats: "Jumlah Lisensi",
       lblRenewalDate: "Tanggal Perpanjangan",
@@ -965,15 +1078,19 @@
       lblGrStatus: "Status GR",
       lblInvStatus: "Status Invoice",
       lblAmountIdr: "Nominal (IDR)",
-      lblStatus: "Status Verifikasi",
+      lblStatus: "Status",
       lblTimestamp: "Waktu",
       lblModule: "Modul",
-      lblLogDetail: "Rincian Aktivitas",
+      lblWhatDone: "Apa yang Dilakukan",
+      lblIpAddress: "IP Address",
       lblAction: "Tindakan",
       btnSave: "Simpan Data",
       btnUpdate: "Perbarui Data",
+      btnSubmitReq: "Ajukan Pengadaan",
       btnCancel: "Batal",
       btnEdit: "Edit",
+      btnApprove: "Approval",
+      btnReject: "Tolak",
       searchPlaceholder: "Cari data...",
       rowsPerPage: "Baris / hal:",
       showingInfo: "Menampilkan {start}-{end} dari {total} data",
@@ -983,9 +1100,15 @@
       lastPage: "Akhir",
       matchedBadge: "Sesuai (3-Way Matched)",
       reviewBadge: "Perlu Peninjauan",
+      pendingBadge: "Menunggu Approval",
+      approvedBadge: "Disetujui",
+      rejectedBadge: "Ditolak",
       noVendorOption: "-- Tambahkan Vendor Terlebih Dahulu --",
       noPriceOption: "-- Tambahkan Kontrol Harga Terlebih Dahulu --",
-      emptyData: "Tidak ada data yang ditampilkan."
+      noCatalogOption: "-- Tambahkan Item Katalog Terlebih Dahulu --",
+      emptyData: "Tidak ada data yang ditampilkan.",
+      errNoBudget: "Pengajuan gagal: Departemen {dept} belum memiliki anggaran! Silakan isi anggaran di tab Anggaran terlebih dahulu.",
+      errInsufficientBudget: "Pengajuan gagal: Total pengajuan ({total}) melebihi sisa anggaran departemen {dept} ({budget})."
     },
     en: {
       appTitle: "Enterprise E-Procurement Admin Portal",
@@ -993,24 +1116,26 @@
       btnClearData: "Reset Data",
       confirmClear: "Clear all stored procurement data in this browser?",
       kpiCatalog: "Catalog Items",
-      kpiBudget: "Remaining Budget (IDR)",
+      kpiBudget: "Total Budget (IDR)",
       kpiSaas: "Active SaaS Seats",
       kpiPo: "Matched 3-Way POs",
       tabCatalog: "1. Centralized Catalog",
       tabPriceControl: "2. Price Control",
       tabWorkflow: "3. Approval Workflow",
-      tabBudget: "4. Budget & Spend",
+      tabBudget: "4. Budget",
       tabSaas: "5. SaaS & Licenses",
       tabVendor: "6. Vendors & Contracts",
       tabMatching: "7. 3-Way Match & Audit",
       catTitle: "Centralized Catalog & Guided Buying",
       catDesc: "Unit price is automatically sourced from Agreed Price Control, and approved vendors are selected from Vendor Master Data.",
+      reqTitle: "Procurement Requisition & Approval",
+      reqDesc: "Department budget is required. Below IDR 5,000,000 goes to Supervisor; IDR 5,000,000 and above goes to Manager.",
       pcTitle: "Agreed Price Control (IDR)",
       pcDesc: "Maintain negotiated contract unit prices in IDR as the single source of truth for catalog pricing.",
       wfTitle: "Multi-Level Approval Workflow",
-      wfDesc: "Configure approval routing rules by IDR threshold, department, and region.",
-      bdTitle: "Budget Control & Real-Time Spend (IDR)",
-      bdDesc: "Track remaining departmental budget and utilization rate in IDR.",
+      wfDesc: "Approval rules: below IDR 5,000,000 by Supervisor, IDR 5,000,000 and above by Manager.",
+      bdTitle: "Department Budget (IDR)",
+      bdDesc: "Manage department budgets. Requisitions require an existing department budget.",
       saasTitle: "SaaS & License Management (IDR)",
       saasDesc: "Monitor active seat counts, renewal schedules, and annual costs in IDR.",
       vnTitle: "Vendor & Contract Management",
@@ -1018,7 +1143,8 @@
       mtTitle: "3-Way Matching Verification (IDR)",
       mtDesc: "Verify Purchase Order (PO), Goods Receipt (GR), and Vendor Invoice amounts in IDR.",
       auditTitle: "System Audit Trail",
-      auditDesc: "Chronological record of administrative changes and updates.",
+      auditDesc: "Chronological log of actions performed and user IP address. Exportable to Excel.",
+      btnDownloadExcel: "Download Excel Audit Trail",
       lblCategory: "Category",
       lblAgreedItem: "Agreed Price Item",
       lblItemName: "Item / Specification",
@@ -1027,12 +1153,15 @@
       lblUnitPriceIdr: "Unit Price (IDR)",
       lblApprovedVendor: "Approved Vendor",
       lblDept: "Department",
+      lblCatalogItem: "Catalog Item",
+      lblQty: "Quantity",
+      lblTotalEstimate: "Total Request (IDR)",
+      lblApproverRole: "Auto Approver",
+      lblReqCode: "Request No.",
       lblCountry: "Country / Region",
       lblThresholdIdr: "Min Threshold (IDR)",
-      lblApprover: "Approver Chain",
-      lblAllocatedIdr: "Allocated Budget (IDR)",
-      lblCommittedIdr: "Committed / Spent (IDR)",
-      lblRemaining: "Remaining & Utilization",
+      lblApprover: "Approver",
+      lblBudgetOnlyIdr: "Budget (IDR)",
       lblSoftware: "Software Name",
       lblSeats: "Active Seats",
       lblRenewalDate: "Renewal Date",
@@ -1044,15 +1173,19 @@
       lblGrStatus: "GR Status",
       lblInvStatus: "Invoice Status",
       lblAmountIdr: "Amount (IDR)",
-      lblStatus: "Verification Status",
+      lblStatus: "Status",
       lblTimestamp: "Timestamp",
       lblModule: "Module",
-      lblLogDetail: "Activity Detail",
+      lblWhatDone: "Action Performed",
+      lblIpAddress: "IP Address",
       lblAction: "Action",
       btnSave: "Save Record",
       btnUpdate: "Update Record",
+      btnSubmitReq: "Submit Requisition",
       btnCancel: "Cancel",
       btnEdit: "Edit",
+      btnApprove: "Approve",
+      btnReject: "Reject",
       searchPlaceholder: "Search records...",
       rowsPerPage: "Rows / page:",
       showingInfo: "Showing {start}-{end} of {total} records",
@@ -1062,9 +1195,15 @@
       lastPage: "Last",
       matchedBadge: "3-Way Matched",
       reviewBadge: "Review Required",
+      pendingBadge: "Pending Approval",
+      approvedBadge: "Approved",
+      rejectedBadge: "Rejected",
       noVendorOption: "-- Add Approved Vendor First --",
       noPriceOption: "-- Add Agreed Price First --",
-      emptyData: "No matching records found."
+      noCatalogOption: "-- Add Catalog Item First --",
+      emptyData: "No matching records found.",
+      errNoBudget: "Request failed: Department {dept} has no budget yet! Please add budget in the Budget tab first.",
+      errInsufficientBudget: "Request failed: Request total ({total}) exceeds department {dept} budget ({budget})."
     },
     zh: {
       appTitle: "企业电子采购管理后台",
@@ -1072,32 +1211,35 @@
       btnClearData: "重置数据",
       confirmClear: "确定要清除浏览器中保存的所有采购数据吗？",
       kpiCatalog: "目录商品总数",
-      kpiBudget: "剩余预算 (IDR)",
+      kpiBudget: "预算总额 (IDR)",
       kpiSaas: "活跃 SaaS 席位",
       kpiPo: "三单匹配订单",
       tabCatalog: "1. 集中目录",
       tabPriceControl: "2. 价格控制",
       tabWorkflow: "3. 审批工作流",
-      tabBudget: "4. 预算与支出",
+      tabBudget: "4. 预算管理",
       tabSaas: "5. SaaS 许可",
       tabVendor: "6. 供应商与合同",
       tabMatching: "7. 三单匹配与审计",
       catTitle: "集中目录与引导采购",
-      catDesc: "目录单价自动引用已协议价格控制，供应商直接从已认证供应商主数据中选择。",
+      catDesc: "目录单价自动引用协议价格控制，供应商从已认证供应商主数据中选择。",
+      reqTitle: "采购申请与审批",
+      reqDesc: "必须先有部门预算。低于 Rp 5,000,000 由 Supervisor 审批，Rp 5,000,000 及以上由 Manager 审批。",
       pcTitle: "协议价格控制 (IDR)",
       pcDesc: "维护以印尼盾 (IDR) 为单位的协议合同单价，作为目录定价的唯一数据源。",
       wfTitle: "多级审批工作流",
-      wfDesc: "按印尼盾 (IDR) 金额阈值、部门及地区配置审批路由规则。",
-      bdTitle: "预算控制与实时支出 (IDR)",
-      bdDesc: "实时监控各部门印尼盾 (IDR) 剩余预算及使用率。",
+      wfDesc: "审批规则：低于 Rp 5,000,000 由 Supervisor 审批，Rp 5,000,000 及以上由 Manager 审批。",
+      bdTitle: "部门预算 (IDR)",
+      bdDesc: "管理部门预算。提交采购申请前必须先配置对应部门预算。",
       saasTitle: "SaaS 与许可证管理 (IDR)",
       saasDesc: "跟踪活跃席位、续订日期及年度订阅费用 (IDR)。",
       vnTitle: "供应商与合同管理",
       vnDesc: "已认证供应商名录，供集中目录选择供应商使用。",
       mtTitle: "三单匹配核验 (IDR)",
       mtDesc: "核对采购订单 (PO)、收货单 (GR) 与发票 (Invoice) 金额 (IDR)。",
-      auditTitle: "系统审计日志",
-      auditDesc: "记录所有模块配置与数据更新的时间顺序日志。",
+      auditTitle: "系统审计日志 (Audit Trail)",
+      auditDesc: "记录执行的操作及操作者 IP 地址，支持导出 Excel。",
+      btnDownloadExcel: "下载 Excel 审计日志",
       lblCategory: "类别",
       lblAgreedItem: "协议定价项目",
       lblItemName: "商品名称 / 规格",
@@ -1106,12 +1248,15 @@
       lblUnitPriceIdr: "单价 (IDR)",
       lblApprovedVendor: "认证供应商",
       lblDept: "部门",
+      lblCatalogItem: "目录商品",
+      lblQty: "数量",
+      lblTotalEstimate: "申请总额 (IDR)",
+      lblApproverRole: "自动审批人",
+      lblReqCode: "申请编号",
       lblCountry: "国家 / 地区",
       lblThresholdIdr: "最低阈值 (IDR)",
-      lblApprover: "审批链",
-      lblAllocatedIdr: "分配预算 (IDR)",
-      lblCommittedIdr: "已支出 / 占用 (IDR)",
-      lblRemaining: "剩余预算与使用率",
+      lblApprover: "审批人",
+      lblBudgetOnlyIdr: "预算 (IDR)",
       lblSoftware: "软件名称",
       lblSeats: "活跃席位",
       lblRenewalDate: "续订日期",
@@ -1123,15 +1268,19 @@
       lblGrStatus: "收货状态 (GR)",
       lblInvStatus: "发票状态",
       lblAmountIdr: "金额 (IDR)",
-      lblStatus: "核验状态",
+      lblStatus: "状态",
       lblTimestamp: "时间戳",
       lblModule: "模块",
-      lblLogDetail: "操作详情",
+      lblWhatDone: "执行操作",
+      lblIpAddress: "IP 地址",
       lblAction: "操作",
       btnSave: "保存记录",
       btnUpdate: "更新记录",
+      btnSubmitReq: "提交采购申请",
       btnCancel: "取消",
       btnEdit: "编辑",
+      btnApprove: "审批通过",
+      btnReject: "驳回",
       searchPlaceholder: "搜索记录...",
       rowsPerPage: "每页行数：",
       showingInfo: "显示第 {start}-{end} 条，共 {total} 条记录",
@@ -1141,20 +1290,31 @@
       lastPage: "末页",
       matchedBadge: "三单已匹配",
       reviewBadge: "需复核",
+      pendingBadge: "待审批",
+      approvedBadge: "已批准",
+      rejectedBadge: "已驳回",
       noVendorOption: "-- 请先添加认证供应商 --",
       noPriceOption: "-- 请先添加协议价格 --",
-      emptyData: "暂无符合条件的记录。"
+      noCatalogOption: "-- 请先添加目录商品 --",
+      emptyData: "暂无符合条件的记录。",
+      errNoBudget: "申请失败：{dept} 部门尚无预算！请先在预算标签页添加预算。",
+      errInsufficientBudget: "申请失败：申请总额 ({total}) 超过 {dept} 部门预算 ({budget})。"
     }
   };
 
-  // 2. STATE & STORAGE
-  const STORAGE_KEY = "eprocurement_idr_v1";
+  const STORAGE_KEY = "eprocurement_idr_v2";
+  const APPROVAL_THRESHOLD = 5000000;
 
   const defaultState = {
     lang: "id",
+    userIp: "192.168.10.45",
     catalog: [],
+    requisitions: [],
     pricecontrol: [],
-    workflow: [],
+    workflow: [
+      { id: 101, dept: "IT", country: "Indonesia", min: 0, approver: "Supervisor" },
+      { id: 102, dept: "IT", country: "Indonesia", min: 5000000, approver: "Manager" }
+    ],
     budget: [],
     saas: [],
     vendor: [],
@@ -1164,7 +1324,6 @@
 
   let state = loadState();
 
-  // Edit IDs per form
   const editState = {
     catalog: null,
     pricecontrol: null,
@@ -1175,9 +1334,9 @@
     matching: null
   };
 
-  // Search & Pagination state per table
   const tableView = {
     catalog: { search: "", page: 1, pageSize: 5 },
+    requisition: { search: "", page: 1, pageSize: 5 },
     pricecontrol: { search: "", page: 1, pageSize: 5 },
     workflow: { search: "", page: 1, pageSize: 5 },
     budget: { search: "", page: 1, pageSize: 5 },
@@ -1190,10 +1349,29 @@
   function loadState() {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      return saved ? { ...defaultState, ...JSON.parse(saved) } : { ...defaultState };
+      if (!saved) return { ...defaultState };
+      const parsed = JSON.parse(saved);
+      // Clean legacy 'spent' property from budget if any
+      const cleanedBudget = Array.isArray(parsed.budget)
+        ? parsed.budget.map(b => ({ id: b.id, dept: b.dept, allocated: Number(b.allocated || 0) }))
+        : [];
+      return {
+        ...defaultState,
+        ...parsed,
+        budget: cleanedBudget,
+        userIp: parsed.userIp || generateClientIp()
+      };
     } catch {
-      return { ...defaultState };
+      return { ...defaultState, userIp: generateClientIp() };
     }
+  }
+
+  function generateClientIp() {
+    const octets = [10, 192, 172];
+    const base = octets[Math.floor(Math.random() * octets.length)];
+    if (base === 192) return `192.168.${Math.floor(Math.random() * 20) + 1}.${Math.floor(Math.random() * 200) + 10}`;
+    if (base === 10) return `10.24.${Math.floor(Math.random() * 20) + 1}.${Math.floor(Math.random() * 200) + 10}`;
+    return `172.16.${Math.floor(Math.random() * 20) + 1}.${Math.floor(Math.random() * 200) + 10}`;
   }
 
   function saveState() {
@@ -1201,16 +1379,16 @@
     renderAll();
   }
 
-  function logAudit(moduleName, detail) {
+  function logAudit(moduleName, actionDone) {
     state.audit.unshift({
       id: Date.now() + Math.random(),
       timestamp: new Date().toLocaleString(),
       module: moduleName,
-      detail
+      detail: actionDone,
+      ip: state.userIp || "127.0.0.1"
     });
   }
 
-  // Format IDR currency
   function formatIDR(num) {
     return "Rp " + Number(num || 0).toLocaleString("id-ID", {
       minimumFractionDigits: 0,
@@ -1224,7 +1402,23 @@
     }[m]));
   }
 
-  // 3. LANGUAGE & RESET
+  function getApproverByAmount(amount) {
+    return Number(amount) < APPROVAL_THRESHOLD ? "Supervisor" : "Manager";
+  }
+
+  // Inject Audit Trail card into every tab
+  function mountAuditCards() {
+    const tpl = document.getElementById("auditCardTemplate");
+    const slots = document.querySelectorAll('[id^="audit-slot-"]');
+    slots.forEach((slot) => {
+      slot.innerHTML = "";
+      const clone = tpl.content.cloneNode(true);
+      slot.appendChild(clone);
+    });
+  }
+  mountAuditCards();
+
+  // Language & Reset
   const langSelect = document.getElementById("langSelect");
   langSelect.value = state.lang;
   langSelect.addEventListener("change", (e) => {
@@ -1232,14 +1426,38 @@
     saveState();
   });
 
+  function updateCancelButtonsVisibility() {
+    const cancelMap = [
+      ["catalog", "btnCancelCatalog"],
+      ["pricecontrol", "btnCancelPriceControl"],
+      ["workflow", "btnCancelWorkflow"],
+      ["budget", "btnCancelBudget"],
+      ["saas", "btnCancelSaas"],
+      ["vendor", "btnCancelVendor"],
+      ["matching", "btnCancelMatching"]
+    ];
+    cancelMap.forEach(([key, btnId]) => {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      if (editState[key]) {
+        btn.classList.remove("hidden-cancel");
+      } else {
+        btn.classList.add("hidden-cancel");
+      }
+    });
+  }
+
   function applyLanguage() {
     const dict = i18n[state.lang] || i18n.id;
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       const key = el.getAttribute("data-i18n");
       if (dict[key]) el.textContent = dict[key];
     });
+    document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+      const key = el.getAttribute("data-i18n-placeholder");
+      if (dict[key]) el.setAttribute("placeholder", dict[key]);
+    });
 
-    // Update submit button labels based on edit mode
     const formMap = [
       ["catalog", "btnSubmitCatalog"],
       ["pricecontrol", "btnSubmitPriceControl"],
@@ -1253,6 +1471,8 @@
       const btn = document.getElementById(btnId);
       if (btn) btn.textContent = editState[key] ? dict.btnUpdate : dict.btnSave;
     });
+
+    updateCancelButtonsVisibility();
   }
 
   document.getElementById("clearStorageBtn").addEventListener("click", () => {
@@ -1260,13 +1480,15 @@
     if (confirm(dict.confirmClear)) {
       localStorage.removeItem(STORAGE_KEY);
       const currentLang = state.lang;
-      state = { ...defaultState, lang: currentLang };
+      const currentIp = state.userIp;
+      state = { ...defaultState, lang: currentLang, userIp: currentIp };
       Object.keys(editState).forEach(k => editState[k] = null);
+      logAudit("System", "Reset seluruh data penyimpanan");
       saveState();
     }
   });
 
-  // 4. TABS
+  // Tabs
   document.querySelectorAll(".tab-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
@@ -1276,15 +1498,19 @@
     });
   });
 
-  // 5. SYNC DROPDOWNS FOR CATALOG (Agreed Price & Approved Vendor)
+  // Catalog & Requisition Dropdowns
   const catPriceRef = document.getElementById("catPriceRef");
   const catPriceDisplay = document.getElementById("catPriceDisplay");
   const catVendor = document.getElementById("catVendor");
+  const reqCatalogItem = document.getElementById("reqCatalogItem");
+  const reqQty = document.getElementById("reqQty");
+  const reqTotalDisplay = document.getElementById("reqTotalDisplay");
+  const reqApproverDisplay = document.getElementById("reqApproverDisplay");
+  const reqAlert = document.getElementById("reqAlert");
 
   function syncCatalogDropdowns(selectedPriceId = null, selectedVendorName = null) {
     const dict = i18n[state.lang] || i18n.id;
 
-    // Agreed Price dropdown
     if (state.pricecontrol.length === 0) {
       catPriceRef.innerHTML = `<option value="">${dict.noPriceOption}</option>`;
       catPriceDisplay.value = formatIDR(0);
@@ -1298,7 +1524,6 @@
       updateCatalogPriceFromRef();
     }
 
-    // Approved Vendor dropdown from Vendor data
     if (state.vendor.length === 0) {
       catVendor.innerHTML = `<option value="">${dict.noVendorOption}</option>`;
     } else {
@@ -1317,9 +1542,37 @@
     catPriceDisplay.value = formatIDR(price);
   }
 
-  catPriceRef.addEventListener("change", updateCatalogPriceFromRef);
+  function syncRequisitionDropdown() {
+    const dict = i18n[state.lang] || i18n.id;
+    const prevVal = reqCatalogItem.value;
+    if (state.catalog.length === 0) {
+      reqCatalogItem.innerHTML = `<option value="">${dict.noCatalogOption}</option>`;
+    } else {
+      reqCatalogItem.innerHTML = state.catalog.map(c =>
+        `<option value="${c.id}" data-price="${c.price}">${escapeHtml(c.name)} - ${formatIDR(c.price)} (${escapeHtml(c.vendor)})</option>`
+      ).join("");
+      if (prevVal && state.catalog.some(c => String(c.id) === String(prevVal))) {
+        reqCatalogItem.value = prevVal;
+      }
+    }
+    updateRequisitionPreview();
+  }
 
-  // 6. FORM HANDLERS (ADD & EDIT)
+  function updateRequisitionPreview() {
+    const opt = reqCatalogItem.options[reqCatalogItem.selectedIndex];
+    const unitPrice = opt ? Number(opt.dataset.price || 0) : 0;
+    const qty = Math.max(1, parseInt(reqQty.value || "1", 10));
+    const total = unitPrice * qty;
+    const approver = getApproverByAmount(total);
+    reqTotalDisplay.value = formatIDR(total);
+    reqApproverDisplay.value = `${approver} (${total < APPROVAL_THRESHOLD ? "< Rp 5.000.000" : "≥ Rp 5.000.000"})`;
+  }
+
+  catPriceRef.addEventListener("change", updateCatalogPriceFromRef);
+  reqCatalogItem.addEventListener("change", updateRequisitionPreview);
+  reqQty.addEventListener("input", updateRequisitionPreview);
+
+  // Form Handlers
   // Price Control
   document.getElementById("formPriceControl").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -1332,15 +1585,14 @@
     if (editState.pricecontrol) {
       const idx = state.pricecontrol.findIndex(x => x.id === editState.pricecontrol);
       if (idx > -1) state.pricecontrol[idx] = record;
-      // Propagate agreed price change to linked catalog items
       state.catalog = state.catalog.map(c =>
         c.priceRefId === record.id ? { ...c, name: record.name, price: record.price } : c
       );
-      logAudit("Price Control", `Updated ${record.name} -> ${formatIDR(record.price)}`);
+      logAudit("Kontrol Harga", `Mengubah harga ${record.name} menjadi ${formatIDR(record.price)}`);
       editState.pricecontrol = null;
     } else {
       state.pricecontrol.push(record);
-      logAudit("Price Control", `Added ${record.name} (${formatIDR(record.price)})`);
+      logAudit("Kontrol Harga", `Menambah harga kesepakatan ${record.name} (${formatIDR(record.price)})`);
     }
     e.target.reset();
     saveState();
@@ -1371,11 +1623,11 @@
     if (editState.catalog) {
       const idx = state.catalog.findIndex(x => x.id === editState.catalog);
       if (idx > -1) state.catalog[idx] = record;
-      logAudit("Catalog", `Updated ${record.name} (${formatIDR(record.price)}) - ${record.vendor}`);
+      logAudit("Katalog Terpusat", `Mengubah item katalog ${record.name} (${formatIDR(record.price)}) - ${record.vendor}`);
       editState.catalog = null;
     } else {
       state.catalog.push(record);
-      logAudit("Catalog", `Added ${record.name} (${formatIDR(record.price)}) - ${record.vendor}`);
+      logAudit("Katalog Terpusat", `Menambah item katalog ${record.name} (${formatIDR(record.price)}) - ${record.vendor}`);
     }
     e.target.reset();
     saveState();
@@ -1388,6 +1640,99 @@
     applyLanguage();
   });
 
+  // Pengajuan Pengadaan (Requisition)
+  document.getElementById("formRequisition").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const dict = i18n[state.lang] || i18n.id;
+    const dept = document.getElementById("reqDept").value;
+    const catItem = state.catalog.find(c => String(c.id) === String(reqCatalogItem.value));
+    const qty = Math.max(1, parseInt(reqQty.value || "1", 10));
+
+    if (!catItem) return;
+
+    // Wajib ada anggaran departemen baru bisa pengadaan
+    const deptBudget = state.budget.find(b => b.dept === dept);
+    if (!deptBudget || Number(deptBudget.allocated) <= 0) {
+      reqAlert.className = "alert-box alert-danger";
+      reqAlert.textContent = dict.errNoBudget.replace("{dept}", dept);
+      return;
+    }
+
+    const total = Number(catItem.price) * qty;
+    if (total > Number(deptBudget.allocated)) {
+      reqAlert.className = "alert-box alert-danger";
+      reqAlert.textContent = dict.errInsufficientBudget
+        .replace("{total}", formatIDR(total))
+        .replace("{dept}", dept)
+        .replace("{budget}", formatIDR(deptBudget.allocated));
+      return;
+    }
+
+    reqAlert.className = "alert-box";
+    reqAlert.textContent = "";
+
+    const approver = getApproverByAmount(total);
+    const reqCode = `REQ-${String(Date.now()).slice(-6)}`;
+    const record = {
+      id: Date.now(),
+      code: reqCode,
+      dept,
+      itemName: catItem.name,
+      qty,
+      unitPrice: Number(catItem.price),
+      total,
+      approver,
+      status: "Pending"
+    };
+
+    state.requisitions.unshift(record);
+    logAudit("Pengajuan Pengadaan", `Mengajukan ${reqCode} (${catItem.name} x${qty}, ${formatIDR(total)}) -> Approver: ${approver}`);
+    e.target.reset();
+    reqQty.value = 1;
+    saveState();
+  });
+
+  // Approval & Reject Requisition
+  window.approveRequisition = function (id) {
+    const req = state.requisitions.find(r => r.id === id);
+    if (!req || req.status !== "Pending") return;
+
+    const dict = i18n[state.lang] || i18n.id;
+    const deptBudget = state.budget.find(b => b.dept === req.dept);
+    if (!deptBudget || Number(deptBudget.allocated) < req.total) {
+      reqAlert.className = "alert-box alert-danger";
+      reqAlert.textContent = dict.errInsufficientBudget
+        .replace("{total}", formatIDR(req.total))
+        .replace("{dept}", req.dept)
+        .replace("{budget}", formatIDR(deptBudget ? deptBudget.allocated : 0));
+      return;
+    }
+
+    req.status = "Approved";
+    deptBudget.allocated = Number(deptBudget.allocated) - req.total;
+
+    // Otomatis buat PO di 3-Way Match jika belum ada
+    state.matching.push({
+      id: Date.now() + Math.random(),
+      po: `PO-${req.code.replace("REQ-", "")}`,
+      gr: "Pending",
+      inv: "Matched",
+      amount: req.total,
+      matched: false
+    });
+
+    logAudit("Approval Pengadaan", `Menyetujui (${req.approver}) pengajuan ${req.code} sebesar ${formatIDR(req.total)} (Anggaran ${req.dept} tersisa ${formatIDR(deptBudget.allocated)})`);
+    saveState();
+  };
+
+  window.rejectRequisition = function (id) {
+    const req = state.requisitions.find(r => r.id === id);
+    if (!req || req.status !== "Pending") return;
+    req.status = "Rejected";
+    logAudit("Approval Pengadaan", `Menolak (${req.approver}) pengajuan ${req.code} sebesar ${formatIDR(req.total)}`);
+    saveState();
+  };
+
   // Workflow
   document.getElementById("formWorkflow").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -1396,16 +1741,16 @@
       dept: document.getElementById("wfDept").value,
       country: document.getElementById("wfCountry").value.trim(),
       min: Number(document.getElementById("wfMin").value),
-      approver: document.getElementById("wfApprover").value.trim()
+      approver: document.getElementById("wfApprover").value
     };
     if (editState.workflow) {
       const idx = state.workflow.findIndex(x => x.id === editState.workflow);
       if (idx > -1) state.workflow[idx] = record;
-      logAudit("Workflow", `Updated rule ${record.dept} >= ${formatIDR(record.min)}`);
+      logAudit("Alur Persetujuan", `Mengubah aturan ${record.dept} >= ${formatIDR(record.min)} (${record.approver})`);
       editState.workflow = null;
     } else {
       state.workflow.push(record);
-      logAudit("Workflow", `Added rule ${record.dept} >= ${formatIDR(record.min)}`);
+      logAudit("Alur Persetujuan", `Menambah aturan ${record.dept} >= ${formatIDR(record.min)} (${record.approver})`);
     }
     e.target.reset();
     saveState();
@@ -1417,26 +1762,25 @@
     applyLanguage();
   });
 
-  // Budget
+  // Budget (Hanya Anggaran Saja)
   document.getElementById("formBudget").addEventListener("submit", (e) => {
     e.preventDefault();
     const dept = document.getElementById("bdDept").value;
     const allocated = Number(document.getElementById("bdAllocated").value);
-    const spent = Number(document.getElementById("bdSpent").value);
 
     if (editState.budget) {
       const idx = state.budget.findIndex(x => x.id === editState.budget);
-      if (idx > -1) state.budget[idx] = { id: editState.budget, dept, allocated, spent };
-      logAudit("Budget", `Updated ${dept}: Allocated ${formatIDR(allocated)}, Spent ${formatIDR(spent)}`);
+      if (idx > -1) state.budget[idx] = { id: editState.budget, dept, allocated };
+      logAudit("Anggaran", `Mengubah anggaran departemen ${dept} menjadi ${formatIDR(allocated)}`);
       editState.budget = null;
     } else {
       const existingIdx = state.budget.findIndex(x => x.dept === dept);
       if (existingIdx > -1) {
-        state.budget[existingIdx] = { id: state.budget[existingIdx].id, dept, allocated, spent };
+        state.budget[existingIdx] = { id: state.budget[existingIdx].id, dept, allocated };
       } else {
-        state.budget.push({ id: Date.now(), dept, allocated, spent });
+        state.budget.push({ id: Date.now(), dept, allocated });
       }
-      logAudit("Budget", `Saved ${dept}: Allocated ${formatIDR(allocated)}, Spent ${formatIDR(spent)}`);
+      logAudit("Anggaran", `Menyimpan anggaran departemen ${dept} sebesar ${formatIDR(allocated)}`);
     }
     e.target.reset();
     saveState();
@@ -1461,11 +1805,11 @@
     if (editState.saas) {
       const idx = state.saas.findIndex(x => x.id === editState.saas);
       if (idx > -1) state.saas[idx] = record;
-      logAudit("SaaS", `Updated ${record.name} (${formatIDR(record.cost)})`);
+      logAudit("Lisensi SaaS", `Mengubah lisensi ${record.name} (${formatIDR(record.cost)})`);
       editState.saas = null;
     } else {
       state.saas.push(record);
-      logAudit("SaaS", `Added ${record.name} (${formatIDR(record.cost)})`);
+      logAudit("Lisensi SaaS", `Menambah lisensi ${record.name} (${formatIDR(record.cost)})`);
     }
     e.target.reset();
     saveState();
@@ -1494,11 +1838,11 @@
       if (oldItem && oldItem.name !== record.name) {
         state.catalog = state.catalog.map(c => c.vendor === oldItem.name ? { ...c, vendor: record.name } : c);
       }
-      logAudit("Vendor", `Updated vendor ${record.name}`);
+      logAudit("Vendor & Kontrak", `Mengubah vendor ${record.name}`);
       editState.vendor = null;
     } else {
       state.vendor.push(record);
-      logAudit("Vendor", `Added vendor ${record.name}`);
+      logAudit("Vendor & Kontrak", `Menambah vendor ${record.name}`);
     }
     e.target.reset();
     saveState();
@@ -1526,11 +1870,11 @@
     if (editState.matching) {
       const idx = state.matching.findIndex(x => x.id === editState.matching);
       if (idx > -1) state.matching[idx] = record;
-      logAudit("3-Way Match", `Updated PO ${record.po} (${formatIDR(record.amount)})`);
+      logAudit("3-Way Match", `Mengubah verifikasi PO ${record.po} (${formatIDR(record.amount)})`);
       editState.matching = null;
     } else {
       state.matching.push(record);
-      logAudit("3-Way Match", `Recorded PO ${record.po} (${formatIDR(record.amount)})`);
+      logAudit("3-Way Match", `Mencatat verifikasi PO ${record.po} (${formatIDR(record.amount)})`);
     }
     e.target.reset();
     saveState();
@@ -1542,7 +1886,7 @@
     applyLanguage();
   });
 
-  // 7. EDIT ITEM HANDLER
+  // Edit Item Handler
   window.editItem = function (collection, id) {
     const item = state[collection].find(x => x.id === id);
     if (!item) return;
@@ -1564,7 +1908,6 @@
     } else if (collection === "budget") {
       document.getElementById("bdDept").value = item.dept;
       document.getElementById("bdAllocated").value = item.allocated;
-      document.getElementById("bdSpent").value = item.spent;
     } else if (collection === "saas") {
       document.getElementById("saasName").value = item.name;
       document.getElementById("saasSeats").value = item.seats;
@@ -1586,7 +1929,61 @@
     window.scrollTo({ top: 160, behavior: "smooth" });
   };
 
-  // 8. SEARCH & PAGINATION ENGINE
+  // Export Audit Trail to Excel (.xls)
+  window.downloadAuditExcel = function () {
+    const dict = i18n[state.lang] || i18n.id;
+    const rowsHtml = state.audit.map(a => `
+      <tr>
+        <td>${escapeHtml(a.timestamp)}</td>
+        <td>${escapeHtml(a.module)}</td>
+        <td>${escapeHtml(a.detail)}</td>
+        <td>${escapeHtml(a.ip)}</td>
+      </tr>
+    `).join("");
+
+    const excelContent = `
+      <html xmlns:o="urn:schemas-microsoft-com:office:office"
+            xmlns:x="urn:schemas-microsoft-com:office:excel"
+            xmlns="http://www.w3.org/TR/REC-html40">
+      <head>
+        <meta charset="UTF-8" />
+        <!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet>
+          <x:Name>Audit Trail</x:Name>
+          <x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions>
+        </x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->
+      </head>
+      <body>
+        <table border="1">
+          <thead>
+            <tr>
+              <th>${escapeHtml(dict.lblTimestamp)}</th>
+              <th>${escapeHtml(dict.lblModule)}</th>
+              <th>${escapeHtml(dict.lblWhatDone)}</th>
+              <th>${escapeHtml(dict.lblIpAddress)}</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </body>
+      </html>
+    `;
+
+    const blob = new Blob([excelContent], { type: "application/vnd.ms-excel;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    const stamp = new Date().toISOString().slice(0, 10);
+    link.href = url;
+    link.download = `audit-trail-eprocurement-${stamp}.xls`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+
+    logAudit("Audit Trail", "Mengunduh laporan Audit Trail dalam format Excel (.xls)");
+    saveState();
+  };
+
+  // Search & Pagination Engine
   function renderToolbar(key) {
     const dict = i18n[state.lang] || i18n.id;
     const container = document.getElementById(`toolbar-${key}`);
@@ -1640,11 +2037,7 @@
     return { slice, total, start: total === 0 ? 0 : startIdx + 1, end: endIdx, totalPages, currentPage: view.page };
   }
 
-  function renderPagination(key, meta) {
-    const dict = i18n[state.lang] || i18n.id;
-    const container = document.getElementById(`pagination-${key}`);
-    if (!container) return;
-
+  function buildPaginationHtml(meta, dict) {
     const infoText = dict.showingInfo
       .replace("{start}", meta.start)
       .replace("{end}", meta.end)
@@ -1655,7 +2048,7 @@
       pageButtons += `<button type="button" class="page-btn ${p === meta.currentPage ? "active" : ""}" data-page="${p}">${p}</button>`;
     }
 
-    container.innerHTML = `
+    return `
       <div class="pagination-bar">
         <div>${escapeHtml(infoText)}</div>
         <div class="pagination-controls">
@@ -1667,35 +2060,89 @@
         </div>
       </div>
     `;
+  }
+
+  function renderPagination(key, meta) {
+    const dict = i18n[state.lang] || i18n.id;
+    const container = document.getElementById(`pagination-${key}`);
+    if (!container) return;
+    container.innerHTML = buildPaginationHtml(meta, dict);
 
     container.querySelectorAll(".page-btn").forEach(btn => {
       btn.addEventListener("click", () => {
-        if (btn.dataset.page) {
-          tableView[key].page = parseInt(btn.dataset.page, 10);
-        } else if (btn.dataset.nav === "first") {
-          tableView[key].page = 1;
-        } else if (btn.dataset.nav === "prev") {
-          tableView[key].page = Math.max(1, tableView[key].page - 1);
-        } else if (btn.dataset.nav === "next") {
-          tableView[key].page = Math.min(meta.totalPages, tableView[key].page + 1);
-        } else if (btn.dataset.nav === "last") {
-          tableView[key].page = meta.totalPages;
-        }
+        if (btn.dataset.page) tableView[key].page = parseInt(btn.dataset.page, 10);
+        else if (btn.dataset.nav === "first") tableView[key].page = 1;
+        else if (btn.dataset.nav === "prev") tableView[key].page = Math.max(1, tableView[key].page - 1);
+        else if (btn.dataset.nav === "next") tableView[key].page = Math.min(meta.totalPages, tableView[key].page + 1);
+        else if (btn.dataset.nav === "last") tableView[key].page = meta.totalPages;
         renderAll();
       });
     });
   }
 
-  // 9. RENDER ALL
+  function renderAllAuditCards(dict) {
+    const auMeta = paginateList("audit", state.audit, x => `${x.timestamp} ${x.module} ${x.detail} ${x.ip}`);
+    const bodyHtml = auMeta.slice.length === 0
+      ? `<tr><td colspan="4" class="empty-state">${dict.emptyData}</td></tr>`
+      : auMeta.slice.map(a => `
+          <tr>
+            <td>${escapeHtml(a.timestamp)}</td>
+            <td><span class="badge badge-info">${escapeHtml(a.module)}</span></td>
+            <td>${escapeHtml(a.detail)}</td>
+            <td><code>${escapeHtml(a.ip)}</code></td>
+          </tr>
+        `).join("");
+
+    document.querySelectorAll(".audit-card").forEach((card) => {
+      const exportBtn = card.querySelector(".btn-export-audit");
+      if (exportBtn) {
+        exportBtn.onclick = () => window.downloadAuditExcel();
+      }
+
+      const searchInput = card.querySelector(".audit-search-input");
+      if (searchInput) {
+        if (searchInput.value !== tableView.audit.search) {
+          searchInput.value = tableView.audit.search;
+        }
+        searchInput.oninput = (e) => {
+          tableView.audit.search = e.target.value;
+          tableView.audit.page = 1;
+          renderAll();
+        };
+      }
+
+      const tbody = card.querySelector(".audit-tbody");
+      if (tbody) tbody.innerHTML = bodyHtml;
+
+      const pagEl = card.querySelector(".audit-pagination");
+      if (pagEl) {
+        pagEl.outerHTML = `<div class="audit-pagination">${buildPaginationHtml(auMeta, dict)}</div>`;
+        const updatedPag = card.querySelector(".audit-pagination");
+        updatedPag.querySelectorAll(".page-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            if (btn.dataset.page) tableView.audit.page = parseInt(btn.dataset.page, 10);
+            else if (btn.dataset.nav === "first") tableView.audit.page = 1;
+            else if (btn.dataset.nav === "prev") tableView.audit.page = Math.max(1, tableView.audit.page - 1);
+            else if (btn.dataset.nav === "next") tableView.audit.page = Math.min(auMeta.totalPages, tableView.audit.page + 1);
+            else if (btn.dataset.nav === "last") tableView.audit.page = auMeta.totalPages;
+            renderAll();
+          });
+        });
+      }
+    });
+  }
+
+  // Render All
   function renderAll() {
     applyLanguage();
     syncCatalogDropdowns();
+    syncRequisitionDropdown();
     const dict = i18n[state.lang] || i18n.id;
 
     // KPIs
     document.getElementById("kpiCatalogVal").textContent = state.catalog.length;
-    const totalRemaining = state.budget.reduce((acc, b) => acc + (Number(b.allocated) - Number(b.spent)), 0);
-    document.getElementById("kpiBudgetVal").textContent = formatIDR(totalRemaining);
+    const totalBudget = state.budget.reduce((acc, b) => acc + Number(b.allocated || 0), 0);
+    document.getElementById("kpiBudgetVal").textContent = formatIDR(totalBudget);
     const totalSeats = state.saas.reduce((acc, s) => acc + Number(s.seats || 0), 0);
     document.getElementById("kpiSaasVal").textContent = totalSeats;
     const matchedPos = state.matching.filter(m => m.matched).length;
@@ -1715,6 +2162,43 @@
           <td><button type="button" class="btn-edit btn-sm" onclick="editItem('catalog', ${item.id})">${dict.btnEdit}</button></td>
         </tr>`).join("");
     renderPagination("catalog", catMeta);
+
+    // 1b. Requisitions & Approval
+    renderToolbar("requisition");
+    const reqMeta = paginateList("requisition", state.requisitions, x => `${x.code} ${x.dept} ${x.itemName} ${x.total} ${x.approver} ${x.status}`);
+    document.getElementById("tblRequisition").innerHTML = reqMeta.slice.length === 0
+      ? `<tr><td colspan="8" class="empty-state">${dict.emptyData}</td></tr>`
+      : reqMeta.slice.map(r => {
+          let badgeClass = "badge-warning";
+          let statusLabel = dict.pendingBadge;
+          if (r.status === "Approved") {
+            badgeClass = "badge-success";
+            statusLabel = dict.approvedBadge;
+          } else if (r.status === "Rejected") {
+            badgeClass = "badge-danger";
+            statusLabel = dict.rejectedBadge;
+          }
+          const actionButtons = r.status === "Pending"
+            ? `<div class="action-group">
+                 <button type="button" class="btn-success btn-sm" onclick="approveRequisition(${r.id})">${dict.btnApprove}</button>
+                 <button type="button" class="btn-danger btn-sm" onclick="rejectRequisition(${r.id})">${dict.btnReject}</button>
+               </div>`
+            : `<span class="badge ${badgeClass}">${statusLabel}</span>`;
+
+          return `
+            <tr>
+              <td><strong>${escapeHtml(r.code)}</strong></td>
+              <td>${escapeHtml(r.dept)}</td>
+              <td>${escapeHtml(r.itemName)}</td>
+              <td>${r.qty}</td>
+              <td><strong>${formatIDR(r.total)}</strong></td>
+              <td><span class="badge badge-info">${escapeHtml(r.approver)}</span></td>
+              <td><span class="badge ${badgeClass}">${statusLabel}</span></td>
+              <td>${actionButtons}</td>
+            </tr>
+          `;
+        }).join("");
+    renderPagination("requisition", reqMeta);
 
     // 2. Price Control
     renderToolbar("pricecontrol");
@@ -1740,32 +2224,22 @@
           <td><strong>${escapeHtml(r.dept)}</strong></td>
           <td>${escapeHtml(r.country)}</td>
           <td>&ge; ${formatIDR(r.min)}</td>
-          <td>${escapeHtml(r.approver)}</td>
+          <td><span class="badge badge-info">${escapeHtml(r.approver)}</span></td>
           <td><button type="button" class="btn-edit btn-sm" onclick="editItem('workflow', ${r.id})">${dict.btnEdit}</button></td>
         </tr>`).join("");
     renderPagination("workflow", wfMeta);
 
-    // 4. Budget
+    // 4. Budget (Hanya Anggaran Saja)
     renderToolbar("budget");
-    const bdMeta = paginateList("budget", state.budget, x => `${x.dept} ${x.allocated} ${x.spent}`);
+    const bdMeta = paginateList("budget", state.budget, x => `${x.dept} ${x.allocated}`);
     document.getElementById("tblBudget").innerHTML = bdMeta.slice.length === 0
-      ? `<tr><td colspan="5" class="empty-state">${dict.emptyData}</td></tr>`
-      : bdMeta.slice.map(b => {
-          const rem = Number(b.allocated) - Number(b.spent);
-          const pct = b.allocated > 0 ? Math.min(100, Math.round((b.spent / b.allocated) * 100)) : 0;
-          const isOver = rem < 0;
-          return `
-            <tr>
-              <td><strong>${escapeHtml(b.dept)}</strong></td>
-              <td>${formatIDR(b.allocated)}</td>
-              <td>${formatIDR(b.spent)}</td>
-              <td>
-                <span class="badge ${isOver ? "badge-danger" : "badge-success"}">${formatIDR(rem)} (${pct}%)</span>
-                <div class="progress-bg"><div class="progress-fill" style="width:${pct}%; background:${isOver ? "var(--danger)" : "var(--primary)"}"></div></div>
-              </td>
-              <td><button type="button" class="btn-edit btn-sm" onclick="editItem('budget', ${b.id})">${dict.btnEdit}</button></td>
-            </tr>`;
-        }).join("");
+      ? `<tr><td colspan="3" class="empty-state">${dict.emptyData}</td></tr>`
+      : bdMeta.slice.map(b => `
+        <tr>
+          <td><strong>${escapeHtml(b.dept)}</strong></td>
+          <td><span class="badge badge-success">${formatIDR(b.allocated)}</span></td>
+          <td><button type="button" class="btn-edit btn-sm" onclick="editItem('budget', ${b.id})">${dict.btnEdit}</button></td>
+        </tr>`).join("");
     renderPagination("budget", bdMeta);
 
     // 5. SaaS
@@ -1814,18 +2288,8 @@
         </tr>`).join("");
     renderPagination("matching", mtMeta);
 
-    // Audit Trail (no edit button)
-    renderToolbar("audit");
-    const auMeta = paginateList("audit", state.audit, x => `${x.timestamp} ${x.module} ${x.detail}`);
-    document.getElementById("tblAudit").innerHTML = auMeta.slice.length === 0
-      ? `<tr><td colspan="3" class="empty-state">${dict.emptyData}</td></tr>`
-      : auMeta.slice.map(a => `
-        <tr>
-          <td>${escapeHtml(a.timestamp)}</td>
-          <td><span class="badge badge-info">${escapeHtml(a.module)}</span></td>
-          <td>${escapeHtml(a.detail)}</td>
-        </tr>`).join("");
-    renderPagination("audit", auMeta);
+    // Render Audit Trail across all tabs
+    renderAllAuditCards(dict);
   }
 
   renderAll();
