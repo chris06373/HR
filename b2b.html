@@ -121,12 +121,6 @@
             border-color: var(--accent);
         }
 
-        .locked-datetime {
-            background-color: #f8fafc;
-            color: #334155;
-            user-select: none;
-        }
-
         .controls select {
             width: auto;
             background: #f1f5f9;
@@ -317,6 +311,13 @@
             font-weight: 600;
             margin-bottom: 0.3rem;
             color: var(--text);
+        }
+
+        .field-hint {
+            display: block;
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
         }
 
         .form-row-2 {
@@ -725,7 +726,8 @@
 
                 <div class="form-group">
                     <label for="schedule" id="t-lbl-schedule">Tanggal & Waktu Konsultasi *</label>
-                    <input type="datetime-local" id="schedule" class="locked-datetime" required readonly aria-readonly="true">
+                    <input type="datetime-local" id="schedule" required>
+                    <small class="field-hint" id="t-schedule-hint">Tanggal dan jam dapat diubah ke waktu yang lebih maju, namun tidak bisa mundur.</small>
                 </div>
 
                 <div class="form-group">
@@ -787,9 +789,9 @@
         <div class="modern-alert-top">
             <div class="modern-alert-icon">!</div>
             <div>
-                <div class="modern-alert-title" id="modern-alert-title">Akses Tanggal &amp; Jam Dibatasi</div>
+                <div class="modern-alert-title" id="modern-alert-title">Jadwal Tidak Bisa Mundur</div>
                 <div class="modern-alert-desc" id="modern-alert-desc">
-                    Tanggal dan jam tidak bisa dipilih dari menu, serta tidak bisa diinput atau dipindahkan secara manual.
+                    Tanggal dan jam tidak bisa diubah mundur ke waktu yang lebih awal dari batas minimum.
                 </div>
             </div>
         </div>
@@ -930,6 +932,7 @@
     let statusFilter = 'all';
     let isDrawingSig = false;
     let currentInvoiceRecordId = null;
+    let activeScheduleMin = '';
 
     const i18n = {
         id: {
@@ -953,6 +956,7 @@
             opt4: "Kemitraan Strategis",
             lblBudget: "Estimasi Anggaran / Skala Proyek",
             lblSchedule: "Tanggal & Waktu Konsultasi *",
+            scheduleHint: "Tanggal dan jam dapat diubah ke waktu yang lebih maju, namun tidak bisa mundur.",
             lblNotes: "Ringkasan Kebutuhan Bisnis *",
             btnSubmit: "Simpan Jadwal Konsultasi",
             btnUpdate: "Simpan Perubahan",
@@ -1000,9 +1004,8 @@
             notifSchedPrefix: "Terjadwal",
             notifDealPrefix: "DEAL",
             notifEmpty: "Belum ada notifikasi transaksi terjadwal atau deal.",
-            alertTitle: "Tindakan Tidak Bisa Dilakukan",
-            alertMenuBlocked: "Tanggal dan jam tidak bisa dipilih dari menu.",
-            alertManualOrMoveBlocked: "Tanggal dan jam tidak bisa diinput atau dipindahkan secara manual.",
+            alertTitle: "Tanggal & Jam Tidak Bisa Mundur",
+            alertRollbackBlocked: "Tanggal dan jam tetap bisa diubah, namun tidak bisa mundur ke waktu yang lebih awal.",
             alertOk: "Mengerti"
         },
         en: {
@@ -1026,6 +1029,7 @@
             opt4: "Strategic Partnership",
             lblBudget: "Estimated Budget / Project Scope",
             lblSchedule: "Consultation Date & Time *",
+            scheduleHint: "Date and time can be changed forward, but cannot be moved backward.",
             lblNotes: "Business Requirements Summary *",
             btnSubmit: "Save Consultation Record",
             btnUpdate: "Save Changes",
@@ -1073,9 +1077,8 @@
             notifSchedPrefix: "Scheduled",
             notifDealPrefix: "DEAL",
             notifEmpty: "No scheduled or deal notifications yet.",
-            alertTitle: "Action Not Allowed",
-            alertMenuBlocked: "Date and time cannot be selected from the menu.",
-            alertManualOrMoveBlocked: "Date and time cannot be manually entered or moved.",
+            alertTitle: "Date & Time Cannot Go Backward",
+            alertRollbackBlocked: "Date and time can still be changed, but cannot be set backward to an earlier time.",
             alertOk: "OK"
         },
         zh: {
@@ -1099,6 +1102,7 @@
             opt4: "战略合作伙伴关系",
             lblBudget: "预算评估 / 项目规模",
             lblSchedule: "预约咨询日期与时间 *",
+            scheduleHint: "日期和时间可以向后调整，但不能提前回退。",
             lblNotes: "核心业务需求概述 *",
             btnSubmit: "保存咨询日程",
             btnUpdate: "保存修改",
@@ -1146,12 +1150,27 @@
             notifSchedPrefix: "已预约",
             notifDealPrefix: "已成交",
             notifEmpty: "暂无已预约或已成交通知。",
-            alertTitle: "操作不可用",
-            alertMenuBlocked: "无法从菜单中选择日期和时间。",
-            alertManualOrMoveBlocked: "无法手动输入或移动日期和时间。",
+            alertTitle: "日期和时间不能提前回退",
+            alertRollbackBlocked: "日期和时间仍可修改，但不能改回更早的时间。",
             alertOk: "知道了"
         }
     };
+
+    function getNowDateTimeLocal() {
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    }
+
+    function applyScheduleMin(minValue) {
+        const input = document.getElementById('schedule');
+        const nowLocal = getNowDateTimeLocal();
+        const effectiveMin = minValue && minValue < nowLocal ? minValue : nowLocal;
+        activeScheduleMin = effectiveMin;
+        if (input) {
+            input.min = effectiveMin;
+        }
+    }
 
     function showModernAlert(message) {
         const t = i18n[getCurrentLang()] || i18n.id;
@@ -1167,54 +1186,34 @@
         document.getElementById('modern-alert-modal').classList.remove('open');
     }
 
-    function setupLockedScheduleInput() {
+    function enforceScheduleNotBackward(showAlertWhenRolledBack = true) {
+        const input = document.getElementById('schedule');
+        if (!input || !input.value) return true;
+
+        applyScheduleMin(activeScheduleMin);
+        if (activeScheduleMin && input.value < activeScheduleMin) {
+            input.value = activeScheduleMin;
+            if (showAlertWhenRolledBack) {
+                const t = i18n[getCurrentLang()] || i18n.id;
+                showModernAlert(t.alertRollbackBlocked);
+            }
+            return false;
+        }
+        return true;
+    }
+
+    function setupAntiRollbackScheduleInput() {
         const input = document.getElementById('schedule');
         if (!input) return;
 
-        // Blokir pemanggilan picker menu bawaan browser
-        if (typeof input.showPicker === 'function') {
-            input.showPicker = function () {
-                const t = i18n[getCurrentLang()] || i18n.id;
-                showModernAlert(t.alertMenuBlocked);
-            };
-        }
+        applyScheduleMin('');
 
-        // Klik pada menu/input tanggal & jam tidak bisa dibuka
-        input.addEventListener('mousedown', (e) => {
-            e.preventDefault();
-            const t = i18n[getCurrentLang()] || i18n.id;
-            showModernAlert(t.alertMenuBlocked);
+        input.addEventListener('focus', () => {
+            applyScheduleMin(activeScheduleMin);
         });
 
-        // Input manual via keyboard atau beforeinput tidak bisa
-        input.addEventListener('keydown', (e) => {
-            if (e.key === 'Tab') return;
-            e.preventDefault();
-            const t = i18n[getCurrentLang()] || i18n.id;
-            showModernAlert(t.alertManualOrMoveBlocked);
-        });
-
-        input.addEventListener('beforeinput', (e) => {
-            e.preventDefault();
-            const t = i18n[getCurrentLang()] || i18n.id;
-            showModernAlert(t.alertManualOrMoveBlocked);
-        });
-
-        input.addEventListener('paste', (e) => {
-            e.preventDefault();
-            const t = i18n[getCurrentLang()] || i18n.id;
-            showModernAlert(t.alertManualOrMoveBlocked);
-        });
-
-        // Pemindahan (drag & drop) tidak bisa
-        input.addEventListener('dragover', (e) => {
-            e.preventDefault();
-        });
-
-        input.addEventListener('drop', (e) => {
-            e.preventDefault();
-            const t = i18n[getCurrentLang()] || i18n.id;
-            showModernAlert(t.alertManualOrMoveBlocked);
+        input.addEventListener('change', () => {
+            enforceScheduleNotBackward(true);
         });
     }
 
@@ -1258,7 +1257,7 @@
     function initApp() {
         const savedLang = getCurrentLang();
         document.getElementById('lang-selector').value = savedLang;
-        setupLockedScheduleInput();
+        setupAntiRollbackScheduleInput();
         initSignaturePad();
         applyTranslations(savedLang);
         renderAll();
@@ -1312,6 +1311,7 @@
         document.getElementById('t-opt-4').textContent = t.opt4;
         document.getElementById('t-lbl-budget').textContent = t.lblBudget;
         document.getElementById('t-lbl-schedule').textContent = t.lblSchedule;
+        document.getElementById('t-schedule-hint').textContent = t.scheduleHint;
         document.getElementById('t-lbl-notes').textContent = t.lblNotes;
         document.getElementById('t-btn-submit').textContent = isEditing ? t.btnUpdate : t.btnSubmit;
 
@@ -1356,6 +1356,10 @@
 
     function saveConsultation(event) {
         event.preventDefault();
+        if (!enforceScheduleNotBackward(true)) {
+            return false;
+        }
+
         const editingId = document.getElementById('editing-id').value;
         const records = getRecords();
 
@@ -1403,6 +1407,7 @@
         pushNotification('scheduled', record);
 
         document.getElementById('b2b-form').reset();
+        applyScheduleMin('');
         currentPage = 1;
         renderAll();
         return false;
@@ -1419,6 +1424,7 @@
         document.getElementById('email').value = record.email;
         document.getElementById('category').value = record.category;
         document.getElementById('budget').value = record.budget === '-' ? '' : record.budget;
+        applyScheduleMin(record.schedule || '');
         document.getElementById('schedule').value = record.schedule || '';
         document.getElementById('notes').value = record.notes;
         document.getElementById('btn-cancel-edit').style.display = 'inline-block';
@@ -1431,6 +1437,7 @@
         document.getElementById('editing-id').value = '';
         document.getElementById('b2b-form').reset();
         document.getElementById('btn-cancel-edit').style.display = 'none';
+        applyScheduleMin('');
         applyTranslations(getCurrentLang());
     }
 
