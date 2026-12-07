@@ -121,6 +121,12 @@
             border-color: var(--accent);
         }
 
+        .locked-datetime {
+            background-color: #f8fafc;
+            color: #334155;
+            user-select: none;
+        }
+
         .controls select {
             width: auto;
             background: #f1f5f9;
@@ -189,7 +195,6 @@
             width: 100%;
         }
 
-        /* Notifikasi Sejajar Selector Bahasa */
         .notif-wrapper {
             position: relative;
         }
@@ -270,7 +275,6 @@
             border-color: #bfdbfe;
         }
 
-        /* Grid Layout */
         .grid-layout {
             display: grid;
             grid-template-columns: 1fr;
@@ -321,7 +325,6 @@
             gap: 0.75rem;
         }
 
-        /* Toolbar Search & Pagination */
         .table-toolbar {
             display: flex;
             flex-wrap: wrap;
@@ -425,11 +428,11 @@
             font-size: 0.88rem;
         }
 
-        /* Modal */
         .modal-backdrop {
             position: fixed;
             inset: 0;
             background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(3px);
             display: none;
             align-items: center;
             justify-content: center;
@@ -439,6 +442,66 @@
 
         .modal-backdrop.open {
             display: flex;
+        }
+
+        #modern-alert-modal {
+            z-index: 200;
+        }
+
+        .modern-alert-card {
+            background: #ffffff;
+            border-radius: 14px;
+            max-width: 430px;
+            width: 100%;
+            padding: 1.5rem;
+            box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.28);
+            border: 1px solid #fecaca;
+            animation: alertPop 0.18s ease-out;
+        }
+
+        @keyframes alertPop {
+            from { opacity: 0; transform: scale(0.96) translateY(6px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .modern-alert-top {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.9rem;
+        }
+
+        .modern-alert-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: #fef2f2;
+            color: var(--danger);
+            border: 1px solid #fecaca;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .modern-alert-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.3rem;
+        }
+
+        .modern-alert-desc {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .modern-alert-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 1.35rem;
         }
 
         .modal-card {
@@ -475,7 +538,6 @@
             border-top: 1px solid var(--border);
         }
 
-        /* Signature Pad */
         .sig-box {
             border: 1.5px dashed #94a3b8;
             border-radius: 6px;
@@ -504,7 +566,6 @@
             flex-wrap: wrap;
         }
 
-        /* Invoice Preview & Print Styles */
         .invoice-sheet {
             border: 1px solid var(--border);
             border-radius: 8px;
@@ -621,7 +682,6 @@
     </header>
 
     <div class="grid-layout">
-        <!-- Form Pengajuan / Edit Konsultasi B2B -->
         <section class="card" id="form-section">
             <h2 id="t-form-heading">Formulir Konsultasi Baru</h2>
             <form id="b2b-form" onsubmit="return saveConsultation(event)">
@@ -632,7 +692,6 @@
                     <input type="text" id="company" required>
                 </div>
 
-                <!-- Nama PIC dan Jabatan dipisah -->
                 <div class="form-row-2">
                     <div class="form-group">
                         <label for="pic-name" id="t-lbl-pic-name">Nama PIC *</label>
@@ -666,7 +725,7 @@
 
                 <div class="form-group">
                     <label for="schedule" id="t-lbl-schedule">Tanggal & Waktu Konsultasi *</label>
-                    <input type="datetime-local" id="schedule" required>
+                    <input type="datetime-local" id="schedule" class="locked-datetime" required readonly aria-readonly="true">
                 </div>
 
                 <div class="form-group">
@@ -681,7 +740,6 @@
             </form>
         </section>
 
-        <!-- Daftar & Manajemen Konsultasi -->
         <section class="card" id="list-section">
             <h2 id="t-list-heading">Daftar Sesi Konsultasi Aktif</h2>
 
@@ -720,6 +778,24 @@
                 <div class="pagination-buttons" id="pagination-buttons"></div>
             </div>
         </section>
+    </div>
+</div>
+
+<!-- Modern Alert Modal -->
+<div class="modal-backdrop" id="modern-alert-modal" role="alertdialog" aria-modal="true" aria-labelledby="modern-alert-title" aria-describedby="modern-alert-desc">
+    <div class="modern-alert-card">
+        <div class="modern-alert-top">
+            <div class="modern-alert-icon">!</div>
+            <div>
+                <div class="modern-alert-title" id="modern-alert-title">Akses Tanggal &amp; Jam Dibatasi</div>
+                <div class="modern-alert-desc" id="modern-alert-desc">
+                    Tanggal dan jam tidak bisa dipilih dari menu, serta tidak bisa diinput atau dipindahkan secara manual.
+                </div>
+            </div>
+        </div>
+        <div class="modern-alert-actions">
+            <button type="button" class="btn-danger" id="modern-alert-ok" onclick="closeModernAlert()">Mengerti</button>
+        </div>
     </div>
 </div>
 
@@ -821,7 +897,6 @@
             </div>
         </div>
 
-        <!-- Form Tanda Tangan Penerima Invoice -->
         <div class="no-print" style="margin-top:1.15rem; padding-top:1rem; border-top:1px solid var(--border);">
             <div class="form-group">
                 <label for="recipient-name-input" id="t-lbl-recipient">Nama Penerima Invoice *</label>
@@ -924,7 +999,11 @@
             btnPrintInv: "Cetak Invoice",
             notifSchedPrefix: "Terjadwal",
             notifDealPrefix: "DEAL",
-            notifEmpty: "Belum ada notifikasi transaksi terjadwal atau deal."
+            notifEmpty: "Belum ada notifikasi transaksi terjadwal atau deal.",
+            alertTitle: "Tindakan Tidak Bisa Dilakukan",
+            alertMenuBlocked: "Tanggal dan jam tidak bisa dipilih dari menu.",
+            alertManualOrMoveBlocked: "Tanggal dan jam tidak bisa diinput atau dipindahkan secara manual.",
+            alertOk: "Mengerti"
         },
         en: {
             navHome: "Home",
@@ -993,7 +1072,11 @@
             btnPrintInv: "Print Invoice",
             notifSchedPrefix: "Scheduled",
             notifDealPrefix: "DEAL",
-            notifEmpty: "No scheduled or deal notifications yet."
+            notifEmpty: "No scheduled or deal notifications yet.",
+            alertTitle: "Action Not Allowed",
+            alertMenuBlocked: "Date and time cannot be selected from the menu.",
+            alertManualOrMoveBlocked: "Date and time cannot be manually entered or moved.",
+            alertOk: "OK"
         },
         zh: {
             navHome: "Home",
@@ -1062,9 +1145,78 @@
             btnPrintInv: "打印发票",
             notifSchedPrefix: "已预约",
             notifDealPrefix: "已成交",
-            notifEmpty: "暂无已预约或已成交通知。"
+            notifEmpty: "暂无已预约或已成交通知。",
+            alertTitle: "操作不可用",
+            alertMenuBlocked: "无法从菜单中选择日期和时间。",
+            alertManualOrMoveBlocked: "无法手动输入或移动日期和时间。",
+            alertOk: "知道了"
         }
     };
+
+    function showModernAlert(message) {
+        const t = i18n[getCurrentLang()] || i18n.id;
+        document.getElementById('modern-alert-title').textContent = t.alertTitle;
+        document.getElementById('modern-alert-desc').textContent = message;
+        document.getElementById('modern-alert-ok').textContent = t.alertOk;
+        const modal = document.getElementById('modern-alert-modal');
+        modal.classList.add('open');
+        document.getElementById('modern-alert-ok').focus();
+    }
+
+    function closeModernAlert() {
+        document.getElementById('modern-alert-modal').classList.remove('open');
+    }
+
+    function setupLockedScheduleInput() {
+        const input = document.getElementById('schedule');
+        if (!input) return;
+
+        // Blokir pemanggilan picker menu bawaan browser
+        if (typeof input.showPicker === 'function') {
+            input.showPicker = function () {
+                const t = i18n[getCurrentLang()] || i18n.id;
+                showModernAlert(t.alertMenuBlocked);
+            };
+        }
+
+        // Klik pada menu/input tanggal & jam tidak bisa dibuka
+        input.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            const t = i18n[getCurrentLang()] || i18n.id;
+            showModernAlert(t.alertMenuBlocked);
+        });
+
+        // Input manual via keyboard atau beforeinput tidak bisa
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Tab') return;
+            e.preventDefault();
+            const t = i18n[getCurrentLang()] || i18n.id;
+            showModernAlert(t.alertManualOrMoveBlocked);
+        });
+
+        input.addEventListener('beforeinput', (e) => {
+            e.preventDefault();
+            const t = i18n[getCurrentLang()] || i18n.id;
+            showModernAlert(t.alertManualOrMoveBlocked);
+        });
+
+        input.addEventListener('paste', (e) => {
+            e.preventDefault();
+            const t = i18n[getCurrentLang()] || i18n.id;
+            showModernAlert(t.alertManualOrMoveBlocked);
+        });
+
+        // Pemindahan (drag & drop) tidak bisa
+        input.addEventListener('dragover', (e) => {
+            e.preventDefault();
+        });
+
+        input.addEventListener('drop', (e) => {
+            e.preventDefault();
+            const t = i18n[getCurrentLang()] || i18n.id;
+            showModernAlert(t.alertManualOrMoveBlocked);
+        });
+    }
 
     function getRecords() {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -1106,6 +1258,7 @@
     function initApp() {
         const savedLang = getCurrentLang();
         document.getElementById('lang-selector').value = savedLang;
+        setupLockedScheduleInput();
         initSignaturePad();
         applyTranslations(savedLang);
         renderAll();
@@ -1198,6 +1351,7 @@
         document.getElementById('t-btn-save-sig').textContent = t.btnSaveSig;
         document.getElementById('t-btn-close-inv').textContent = t.btnCloseInv;
         document.getElementById('t-btn-print-inv').textContent = t.btnPrintInv;
+        document.getElementById('modern-alert-ok').textContent = t.alertOk;
     }
 
     function saveConsultation(event) {
@@ -1265,7 +1419,7 @@
         document.getElementById('email').value = record.email;
         document.getElementById('category').value = record.category;
         document.getElementById('budget').value = record.budget === '-' ? '' : record.budget;
-        document.getElementById('schedule').value = record.schedule;
+        document.getElementById('schedule').value = record.schedule || '';
         document.getElementById('notes').value = record.notes;
         document.getElementById('btn-cancel-edit').style.display = 'inline-block';
 
