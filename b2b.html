@@ -7,6 +7,7 @@
     <style>
         :root {
             --primary: #0f172a;
+            --primary-soft: #1e293b;
             --accent: #2563eb;
             --accent-hover: #1d4ed8;
             --bg: #f8fafc;
@@ -17,6 +18,7 @@
             --danger: #dc2626;
             --danger-hover: #b91c1c;
             --success: #16a34a;
+            --warning: #d97706;
         }
 
         * {
@@ -30,81 +32,209 @@
             background-color: var(--bg);
             color: var(--text);
             line-height: 1.5;
-            padding: 1rem;
         }
 
-        .container {
-            max-width: 1200px;
+        .app-shell {
+            display: grid;
+            grid-template-columns: 1fr;
+            min-height: 100vh;
+        }
+
+        @media (min-width: 900px) {
+            .app-shell {
+                grid-template-columns: 240px 1fr;
+            }
+        }
+
+        /* Sidebar Home Kiri */
+        .sidebar {
+            background: var(--primary);
+            color: #ffffff;
+            padding: 1.5rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .sidebar-brand h2 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .sidebar-brand p {
+            font-size: 0.78rem;
+            color: #94a3b8;
+            margin-top: 0.2rem;
+        }
+
+        .nav-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .nav-btn {
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            color: #cbd5e1;
+            padding: 0.65rem 0.85rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            border: none;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: var(--primary-soft);
+            color: #ffffff;
+        }
+
+        .nav-btn.active {
+            border-left: 3px solid #3b82f6;
+        }
+
+        .nav-pill {
+            font-size: 0.72rem;
+            padding: 0.1rem 0.45rem;
+            border-radius: 999px;
+            background: #334155;
+            color: #f8fafc;
+        }
+
+        .sidebar-summary {
+            margin-top: auto;
+            background: var(--primary-soft);
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 0.85rem;
+            font-size: 0.8rem;
+        }
+
+        .sidebar-summary .stat-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 0.4rem;
+            color: #cbd5e1;
+        }
+
+        /* Main Area */
+        .main-content {
+            padding: 1.25rem;
+            max-width: 1400px;
+            width: 100%;
             margin: 0 auto;
         }
 
+        @media (min-width: 768px) {
+            .main-content {
+                padding: 1.5rem 2rem;
+            }
+        }
+
         header {
-            background: var(--primary);
-            color: #ffffff;
-            padding: 1.25rem 1.5rem;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 1.15rem 1.5rem;
             border-radius: 8px;
-            margin-bottom: 1.5rem;
+            margin-bottom: 1.25rem;
             display: flex;
             flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
             gap: 1rem;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
         }
 
         .brand h1 {
             font-size: 1.25rem;
-            font-weight: 600;
-            letter-spacing: -0.025em;
+            font-weight: 700;
+            color: var(--primary);
         }
 
         .brand p {
             font-size: 0.85rem;
-            color: #94a3b8;
+            color: var(--text-muted);
         }
 
         .controls {
             display: flex;
-            gap: 0.75rem;
+            gap: 0.65rem;
             align-items: center;
             flex-wrap: wrap;
         }
 
         select, input, textarea {
-            padding: 0.6rem 0.75rem;
+            padding: 0.55rem 0.75rem;
             border: 1px solid var(--border);
             border-radius: 6px;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             background: #ffffff;
             color: var(--text);
             width: 100%;
         }
 
+        input:focus, select:focus, textarea:focus {
+            outline: 2px solid rgba(37, 99, 235, 0.25);
+            border-color: var(--accent);
+        }
+
         .controls select {
             width: auto;
-            background: #1e293b;
-            color: #ffffff;
-            border-color: #334155;
+            background: #f1f5f9;
+            color: var(--primary);
+            border-color: var(--border);
             cursor: pointer;
         }
 
         button {
-            padding: 0.6rem 1rem;
+            padding: 0.55rem 0.9rem;
             border: none;
             border-radius: 6px;
-            font-size: 0.875rem;
+            font-size: 0.85rem;
             font-weight: 500;
             cursor: pointer;
-            transition: background 0.15s ease;
+            transition: background 0.15s ease, opacity 0.15s ease;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
         }
 
         .btn-primary {
             background: var(--accent);
             color: #ffffff;
-            width: 100%;
         }
 
-        .btn-primary:hover {
+        .btn-primary:hover:not(:disabled) {
             background: var(--accent-hover);
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: var(--primary);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #cbd5e1;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: #ffffff;
+        }
+
+        .btn-success:hover:not(:disabled) {
+            background: #15803d;
         }
 
         .btn-danger {
@@ -112,35 +242,87 @@
             color: #ffffff;
         }
 
-        .btn-danger:hover {
+        .btn-danger:hover:not(:disabled) {
             background: var(--danger-hover);
         }
 
         .btn-sm {
-            padding: 0.35rem 0.65rem;
+            padding: 0.35rem 0.6rem;
             font-size: 0.75rem;
         }
 
+        .w-full {
+            width: 100%;
+        }
+
+        /* Notification Banner */
+        .notif-panel {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--accent);
+            border-radius: 8px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .notif-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.6rem;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .notif-header h3 {
+            font-size: 0.95rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .notif-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+            max-height: 170px;
+            overflow-y: auto;
+        }
+
+        .notif-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+        }
+
+        .notif-item.deal {
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+        }
+
+        .notif-item.scheduled {
+            background: #eff6ff;
+            border-color: #bfdbfe;
+        }
+
+        /* Grid Layout */
         .grid-layout {
             display: grid;
             grid-template-columns: 1fr;
             gap: 1.5rem;
         }
 
-        /* Tablet & Desktop Responsive Breakpoints */
-        @media (min-width: 768px) {
-            body {
-                padding: 1.5rem 2rem;
-            }
-            .grid-layout {
-                grid-template-columns: 360px 1fr;
-                align-items: start;
-            }
-        }
-
         @media (min-width: 1024px) {
             .grid-layout {
-                grid-template-columns: 400px 1fr;
+                grid-template-columns: 380px 1fr;
+                align-items: start;
             }
         }
 
@@ -148,28 +330,71 @@
             background: var(--card-bg);
             border: 1px solid var(--border);
             border-radius: 8px;
-            padding: 1.5rem;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+            padding: 1.35rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
         }
 
         .card h2 {
-            font-size: 1.1rem;
-            margin-bottom: 1.25rem;
-            padding-bottom: 0.75rem;
+            font-size: 1.05rem;
+            margin-bottom: 1.1rem;
+            padding-bottom: 0.65rem;
             border-bottom: 1px solid var(--border);
             color: var(--primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
 
         .form-group {
-            margin-bottom: 1rem;
+            margin-bottom: 0.9rem;
         }
 
         .form-group label {
             display: block;
-            font-size: 0.825rem;
+            font-size: 0.8rem;
             font-weight: 600;
-            margin-bottom: 0.35rem;
+            margin-bottom: 0.3rem;
             color: var(--text);
+        }
+
+        .form-row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+
+        /* Toolbar Search & Pagination */
+        .table-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .search-box {
+            flex: 1 1 240px;
+            max-width: 360px;
+        }
+
+        .pagination-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            margin-top: 1rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid var(--border);
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        .pagination-buttons {
+            display: flex;
+            gap: 0.35rem;
+            align-items: center;
         }
 
         .table-wrapper {
@@ -180,13 +405,13 @@
         table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 0.875rem;
-            min-width: 600px;
+            font-size: 0.85rem;
+            min-width: 720px;
         }
 
         th, td {
             text-align: left;
-            padding: 0.75rem;
+            padding: 0.7rem;
             border-bottom: 1px solid var(--border);
             vertical-align: top;
         }
@@ -200,131 +425,536 @@
 
         .badge {
             display: inline-block;
-            padding: 0.2rem 0.5rem;
+            padding: 0.18rem 0.5rem;
             border-radius: 4px;
-            font-size: 0.75rem;
+            font-size: 0.72rem;
             font-weight: 600;
             background: #e0f2fe;
             color: #0369a1;
         }
 
-        .empty-state {
-            text-align: center;
-            padding: 3rem 1rem;
-            color: var(--text-muted);
-            font-size: 0.9rem;
+        .badge-deal {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .deal-note-box {
+            margin-top: 0.35rem;
+            padding: 0.4rem 0.55rem;
+            background: #f0fdf4;
+            border-left: 3px solid var(--success);
+            border-radius: 4px;
+            font-size: 0.78rem;
+            color: #14532d;
+        }
+
+        .action-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
         }
 
         .status-select {
-            padding: 0.3rem;
+            padding: 0.3rem 0.45rem;
             font-size: 0.8rem;
             width: auto;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2.5rem 1rem;
+            color: var(--text-muted);
+            font-size: 0.88rem;
+        }
+
+        /* Modal */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 100;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background: #ffffff;
+            border-radius: 10px;
+            max-width: 640px;
+            width: 100%;
+            max-height: 92vh;
+            overflow-y: auto;
+            padding: 1.5rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 0.75rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-header h3 {
+            font-size: 1.05rem;
+            color: var(--primary);
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.5rem;
+            margin-top: 1.25rem;
+            padding-top: 0.85rem;
+            border-top: 1px solid var(--border);
+        }
+
+        /* Signature Pad */
+        .sig-box {
+            border: 1.5px dashed #94a3b8;
+            border-radius: 6px;
+            background: #f8fafc;
+            padding: 0.5rem;
+            margin-top: 0.35rem;
+        }
+
+        canvas#sig-canvas {
+            width: 100%;
+            height: 150px;
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            display: block;
+            touch-action: none;
+            cursor: crosshair;
+        }
+
+        .sig-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 0.45rem;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        /* Invoice Preview & Print Styles */
+        .invoice-sheet {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.25rem;
+            background: #ffffff;
+        }
+
+        .invoice-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .invoice-meta-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+        }
+
+        .invoice-table {
+            width: 100%;
+            min-width: 0;
+            border-collapse: collapse;
+            margin-bottom: 1rem;
+            font-size: 0.85rem;
+        }
+
+        .invoice-table th, .invoice-table td {
+            border: 1px solid var(--border);
+            padding: 0.55rem 0.7rem;
+        }
+
+        .invoice-sign-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.25rem;
+            margin-top: 1.25rem;
+            align-items: end;
+            font-size: 0.84rem;
+        }
+
+        .sig-preview-img {
+            max-height: 90px;
+            max-width: 100%;
+            border-bottom: 1px solid #475569;
+            display: block;
+            margin: 0.35rem 0;
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #print-area, #print-area * {
+                visibility: visible;
+            }
+            #print-area {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                padding: 1rem;
+                background: #ffffff;
+            }
+            .no-print {
+                display: none !important;
+            }
         }
     </style>
 </head>
 <body onload="initApp()">
 
-<div class="container">
-    <header>
-        <div class="brand">
-            <h1 id="t-title">Portal Konsultasi Penjualan & B2B</h1>
-            <p id="t-subtitle">Manajemen Prospek, Solusi Korporasi & Jadwal Konsultasi</p>
+<div class="app-shell">
+    <!-- Sidebar Home Sebelah Kiri -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <h2 id="t-brand-short">B2B Portal</h2>
+            <p id="t-home-desc">Beranda & Manajemen Konsultasi</p>
         </div>
-        <div class="controls">
-            <select id="lang-selector" onchange="changeLanguage(this.value)" aria-label="Language">
-                <option value="id">Bahasa Indonesia</option>
-                <option value="en">English (Corporate)</option>
-                <option value="zh">简体中文 (商务)</option>
-            </select>
-            <button type="button" class="btn-danger" id="t-clear" onclick="clearLocalStorage()">Hapus Semua Data</button>
+
+        <ul class="nav-list">
+            <li>
+                <button type="button" class="nav-btn active" id="nav-home" onclick="navigateHome('home')">
+                    <span id="t-nav-home">Home</span>
+                    <span class="nav-pill" id="pill-total">0</span>
+                </button>
+            </li>
+            <li>
+                <button type="button" class="nav-btn" id="nav-scheduled" onclick="navigateHome('scheduled')">
+                    <span id="t-nav-scheduled">Terjadwal</span>
+                    <span class="nav-pill" id="pill-scheduled">0</span>
+                </button>
+            </li>
+            <li>
+                <button type="button" class="nav-btn" id="nav-deal" onclick="navigateHome('deal')">
+                    <span id="t-nav-deal">Transaksi Deal</span>
+                    <span class="nav-pill" id="pill-deal">0</span>
+                </button>
+            </li>
+        </ul>
+
+        <div class="sidebar-summary">
+            <strong id="t-summary-title">Ringkasan Cepat</strong>
+            <div class="stat-row">
+                <span id="t-stat-sched">Jadwal Aktif:</span>
+                <strong id="stat-scheduled-count">0</strong>
+            </div>
+            <div class="stat-row">
+                <span id="t-stat-deal">Total Deal:</span>
+                <strong id="stat-deal-count">0</strong>
+            </div>
         </div>
-    </header>
+    </aside>
 
-    <div class="grid-layout">
-        <!-- Form Pengajuan Konsultasi B2B -->
-        <section class="card">
-            <h2 id="t-form-heading">Formulir Konsultasi Baru</h2>
-            <form id="b2b-form" onsubmit="return saveConsultation(event)">
-                <div class="form-group">
-                    <label for="company" id="t-lbl-company">Nama Perusahaan *</label>
-                    <input type="text" id="company" required>
-                </div>
+    <!-- Konten Utama -->
+    <div class="main-content">
+        <header>
+            <div class="brand">
+                <h1 id="t-title">Portal Konsultasi Penjualan & B2B</h1>
+                <p id="t-subtitle">Manajemen Prospek, Solusi Korporasi & Jadwal Konsultasi</p>
+            </div>
+            <div class="controls">
+                <select id="lang-selector" onchange="changeLanguage(this.value)" aria-label="Language">
+                    <option value="id">Bahasa Indonesia</option>
+                    <option value="en">English (Corporate)</option>
+                    <option value="zh">简体中文 (商务)</option>
+                </select>
+                <button type="button" class="btn-danger" id="t-clear" onclick="clearLocalStorage()">Hapus Semua Data</button>
+            </div>
+        </header>
 
-                <div class="form-group">
-                    <label for="pic" id="t-lbl-pic">Nama PIC & Jabatan *</label>
-                    <input type="text" id="pic" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="email" id="t-lbl-email">Email Korporasi *</label>
-                    <input type="email" id="email" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="category" id="t-lbl-category">Kategori Solusi B2B</label>
-                    <select id="category">
-                        <option value="Enterprise SaaS" id="t-opt-1">Enterprise SaaS / Lisensi</option>
-                        <option value="Custom Integration" id="t-opt-2">Integrasi Sistem & API</option>
-                        <option value="Bulk Procurement" id="t-opt-3">Pengadaan Skala Besar</option>
-                        <option value="Strategic Partnership" id="t-opt-4">Kemitraan Strategis</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label for="budget" id="t-lbl-budget">Estimasi Anggaran / Skala Proyek</label>
-                    <input type="text" id="budget">
-                </div>
-
-                <div class="form-group">
-                    <label for="schedule" id="t-lbl-schedule">Tanggal & Waktu Konsultasi *</label>
-                    <input type="datetime-local" id="schedule" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="notes" id="t-lbl-notes">Ringkasan Kebutuhan Bisnis *</label>
-                    <textarea id="notes" rows="3" required></textarea>
-                </div>
-
-                <button type="submit" class="btn-primary" id="t-btn-submit">Simpan Jadwal Konsultasi</button>
-            </form>
+        <!-- Notifikasi Transaksi Deal & Terjadwal -->
+        <section class="notif-panel" aria-live="polite">
+            <div class="notif-header">
+                <h3>
+                    <span id="t-notif-title">Notifikasi Transaksi Deal & Terjadwal</span>
+                    <span class="badge" id="notif-unread-badge">0</span>
+                </h3>
+                <button type="button" class="btn-secondary btn-sm" id="t-mark-read" onclick="markAllNotificationsRead()">
+                    Tandai Semua Dibaca
+                </button>
+            </div>
+            <div class="notif-list" id="notif-list"></div>
         </section>
 
-        <!-- Daftar & Manajemen Konsultasi -->
-        <section class="card">
-            <h2 id="t-list-heading">Daftar Sesi Konsultasi Aktif</h2>
-            <div class="table-wrapper">
-                <table>
+        <div class="grid-layout">
+            <!-- Form Pengajuan / Edit Konsultasi B2B -->
+            <section class="card" id="form-section">
+                <h2 id="t-form-heading">Formulir Konsultasi Baru</h2>
+                <form id="b2b-form" onsubmit="return saveConsultation(event)">
+                    <input type="hidden" id="editing-id" value="">
+
+                    <div class="form-group">
+                        <label for="company" id="t-lbl-company">Nama Perusahaan *</label>
+                        <input type="text" id="company" required>
+                    </div>
+
+                    <!-- Nama PIC dan Jabatan dipisah -->
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="pic-name" id="t-lbl-pic-name">Nama PIC *</label>
+                            <input type="text" id="pic-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="pic-role" id="t-lbl-pic-role">Jabatan PIC *</label>
+                            <input type="text" id="pic-role" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email" id="t-lbl-email">Email Korporasi *</label>
+                        <input type="email" id="email" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="category" id="t-lbl-category">Kategori Solusi B2B</label>
+                        <select id="category">
+                            <option value="Enterprise SaaS" id="t-opt-1">Enterprise SaaS / Lisensi</option>
+                            <option value="Custom Integration" id="t-opt-2">Integrasi Sistem & API</option>
+                            <option value="Bulk Procurement" id="t-opt-3">Pengadaan Skala Besar</option>
+                            <option value="Strategic Partnership" id="t-opt-4">Kemitraan Strategis</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="budget" id="t-lbl-budget">Estimasi Anggaran / Skala Proyek</label>
+                        <input type="text" id="budget" placeholder="Contoh: Rp 150.000.000">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="schedule" id="t-lbl-schedule">Tanggal & Waktu Konsultasi *</label>
+                        <input type="datetime-local" id="schedule" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="notes" id="t-lbl-notes">Ringkasan Kebutuhan Bisnis *</label>
+                        <textarea id="notes" rows="3" required></textarea>
+                    </div>
+
+                    <div style="display:flex; gap:0.5rem;">
+                        <button type="submit" class="btn-primary w-full" id="t-btn-submit">Simpan Jadwal Konsultasi</button>
+                        <button type="button" class="btn-secondary" id="btn-cancel-edit" style="display:none;" onclick="cancelEdit()">Batal</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Daftar & Manajemen Konsultasi -->
+            <section class="card" id="list-section">
+                <h2 id="t-list-heading">Daftar Sesi Konsultasi Aktif</h2>
+
+                <div class="table-toolbar">
+                    <div class="search-box">
+                        <input type="search" id="search-input" placeholder="Cari perusahaan, PIC, jabatan, solusi..." oninput="onSearchChange(this.value)">
+                    </div>
+                    <div style="display:flex; gap:0.5rem; align-items:center;">
+                        <select id="filter-status" class="status-select" onchange="onFilterStatusChange(this.value)">
+                            <option value="all" id="t-filter-all">Semua Status</option>
+                            <option value="new" id="t-filter-new">Terjadwal</option>
+                            <option value="progress" id="t-filter-progress">Dalam Negosiasi</option>
+                            <option value="closed" id="t-filter-closed">Deal</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th id="t-th-company">Perusahaan, PIC & Jabatan</th>
+                                <th id="t-th-solution">Solusi & Anggaran</th>
+                                <th id="t-th-schedule">Jadwal</th>
+                                <th id="t-th-status">Status</th>
+                                <th id="t-th-action">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="consultation-list"></tbody>
+                    </table>
+                </div>
+                <div id="empty-msg" class="empty-state">Belum ada data konsultasi tersimpan di penyimpanan lokal.</div>
+
+                <div class="pagination-bar" id="pagination-bar">
+                    <span id="pagination-info">Menampilkan 0 data</span>
+                    <div class="pagination-buttons" id="pagination-buttons"></div>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Catatan Deal -->
+<div class="modal-backdrop" id="deal-modal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3 id="t-deal-modal-title">Konfirmasi Deal & Catatan Kesepakatan</h3>
+            <button type="button" class="btn-secondary btn-sm" onclick="closeDealModal()">✕</button>
+        </div>
+        <form id="deal-note-form" onsubmit="return submitDealNote(event)">
+            <input type="hidden" id="deal-target-id">
+            <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:0.85rem;" id="t-deal-warning">
+                Perhatian: Transaksi yang ditandai Deal akan terkunci dan tidak dapat diedit lagi.
+            </p>
+            <div class="form-group">
+                <label for="deal-note-input" id="t-lbl-deal-note">Catatan Deal (Nilai Final, Termin, atau Kesepakatan) *</label>
+                <textarea id="deal-note-input" rows="4" required placeholder="Tuliskan catatan kesepakatan deal..."></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" onclick="closeDealModal()" id="t-btn-cancel-deal">Batal</button>
+                <button type="submit" class="btn-success" id="t-btn-confirm-deal">Simpan & Kunci Deal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Cetak Invoice & Tanda Tangan Penerima -->
+<div class="modal-backdrop" id="invoice-modal">
+    <div class="modal-card" style="max-width:740px;">
+        <div class="modal-header no-print">
+            <h3 id="t-inv-modal-title">Invoice Transaksi Deal & Tanda Tangan Penerima</h3>
+            <button type="button" class="btn-secondary btn-sm" onclick="closeInvoiceModal()">✕</button>
+        </div>
+
+        <div id="print-area">
+            <div class="invoice-sheet">
+                <div class="invoice-top">
+                    <div>
+                        <h2 style="border:none; margin:0; padding:0; font-size:1.35rem;">INVOICE B2B</h2>
+                        <small style="color:var(--text-muted);" id="inv-number">INV-0000</small>
+                    </div>
+                    <div style="text-align:right; font-size:0.84rem;">
+                        <div><strong id="t-inv-status-label">Status:</strong> <span class="badge badge-deal">DEAL</span></div>
+                        <div id="inv-date-label">Tanggal: -</div>
+                    </div>
+                </div>
+
+                <div class="invoice-meta-grid">
+                    <div>
+                        <strong id="t-inv-bill-to">Ditagihkan Kepada:</strong>
+                        <div id="inv-company" style="font-weight:600; margin-top:0.2rem;">-</div>
+                        <div id="inv-pic">-</div>
+                        <div id="inv-email" style="color:var(--text-muted);"></div>
+                    </div>
+                    <div>
+                        <strong id="t-inv-detail-title">Detail Layanan & Jadwal:</strong>
+                        <div id="inv-category" style="margin-top:0.2rem;">-</div>
+                        <div id="inv-schedule">-</div>
+                        <div id="inv-note" class="deal-note-box" style="margin-top:0.4rem;">-</div>
+                    </div>
+                </div>
+
+                <table class="invoice-table">
                     <thead>
                         <tr>
-                            <th id="t-th-company">Perusahaan & PIC</th>
-                            <th id="t-th-solution">Solusi & Anggaran</th>
-                            <th id="t-th-schedule">Jadwal</th>
-                            <th id="t-th-status">Status</th>
-                            <th id="t-th-action">Aksi</th>
+                            <th id="t-inv-th-desc">Deskripsi Proyek / Solusi</th>
+                            <th id="t-inv-th-notes">Kebutuhan Bisnis</th>
+                            <th id="t-inv-th-amount">Estimasi / Nilai Anggaran</th>
                         </tr>
                     </thead>
-                    <tbody id="consultation-list">
-                        <!-- Diisi secara dinamis dari localStorage -->
+                    <tbody>
+                        <tr>
+                            <td id="inv-item-cat">-</td>
+                            <td id="inv-item-biz">-</td>
+                            <td id="inv-item-budget" style="font-weight:600;">-</td>
+                        </tr>
                     </tbody>
                 </table>
+
+                <div class="invoice-sign-area">
+                    <div>
+                        <strong id="t-inv-issuer">Penerbit / Sales B2B</strong>
+                        <div style="height:90px; display:flex; align-items:flex-end; border-bottom:1px solid #475569; margin:0.35rem 0;">
+                            <span style="color:var(--text-muted); font-size:0.78rem; margin-bottom:0.25rem;">Portal B2B Resmi</span>
+                        </div>
+                        <small id="t-inv-issuer-sub">Disetujui Sistem</small>
+                    </div>
+
+                    <div>
+                        <strong id="t-inv-recipient-title">Tanda Tangan Penerima Invoice</strong>
+                        <img id="inv-sig-display" class="sig-preview-img" alt="Tanda tangan penerima" style="display:none;">
+                        <div id="inv-sig-placeholder" style="height:90px; display:flex; align-items:flex-end; border-bottom:1px solid #475569; margin:0.35rem 0; color:#94a3b8; font-size:0.78rem;">
+                            <span id="t-inv-no-sig" style="margin-bottom:0.25rem;">Belum ditandatangani</span>
+                        </div>
+                        <div id="inv-recipient-name-display" style="font-weight:600; font-size:0.84rem;">-</div>
+                    </div>
+                </div>
             </div>
-            <div id="empty-msg" class="empty-state">Belum ada data konsultasi tersimpan di penyimpanan lokal.</div>
-        </section>
+        </div>
+
+        <!-- Form Tanda Tangan Penerima Invoice -->
+        <div class="no-print" style="margin-top:1.15rem; padding-top:1rem; border-top:1px solid var(--border);">
+            <div class="form-group">
+                <label for="recipient-name-input" id="t-lbl-recipient">Nama Penerima Invoice *</label>
+                <input type="text" id="recipient-name-input" placeholder="Masukkan nama penerima invoice">
+            </div>
+            <label style="font-size:0.8rem; font-weight:600; display:block;" id="t-lbl-sig">Gambar Tanda Tangan Penerima:</label>
+            <div class="sig-box">
+                <canvas id="sig-canvas" width="620" height="150"></canvas>
+                <div class="sig-actions">
+                    <button type="button" class="btn-secondary btn-sm" onclick="clearSignaturePad()" id="t-btn-clear-sig">Hapus Tanda Tangan</button>
+                    <button type="button" class="btn-primary btn-sm" onclick="saveInvoiceSignature()" id="t-btn-save-sig">Simpan Tanda Tangan</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-footer no-print">
+            <button type="button" class="btn-secondary" onclick="closeInvoiceModal()" id="t-btn-close-inv">Tutup</button>
+            <button type="button" class="btn-success" onclick="window.print()" id="t-btn-print-inv">Cetak Invoice</button>
+        </div>
     </div>
 </div>
 
 <script>
-    const STORAGE_KEY = 'b2b_consultation_records_v1';
+    const STORAGE_KEY = 'b2b_consultation_records_v2';
+    const NOTIF_KEY = 'b2b_consultation_notifs_v2';
     const LANG_KEY = 'b2b_consultation_lang_v1';
+    const PAGE_SIZE = 5;
+
+    let currentPage = 1;
+    let searchQuery = '';
+    let statusFilter = 'all';
+    let isDrawingSig = false;
+    let currentInvoiceRecordId = null;
 
     const i18n = {
         id: {
+            brandShort: "B2B Portal",
+            homeDesc: "Beranda & Manajemen Konsultasi",
+            navHome: "Home",
+            navScheduled: "Terjadwal",
+            navDeal: "Transaksi Deal",
+            summaryTitle: "Ringkasan Cepat",
+            statSched: "Jadwal Aktif:",
+            statDeal: "Total Deal:",
             title: "Portal Konsultasi Penjualan & B2B",
             subtitle: "Manajemen Prospek, Solusi Korporasi & Jadwal Konsultasi",
             clear: "Hapus Semua Data",
+            notifTitle: "Notifikasi Transaksi Deal & Terjadwal",
+            markRead: "Tandai Semua Dibaca",
             formHeading: "Formulir Konsultasi Baru",
+            formHeadingEdit: "Edit Data Konsultasi",
             lblCompany: "Nama Perusahaan *",
-            lblPic: "Nama PIC & Jabatan *",
+            lblPicName: "Nama PIC *",
+            lblPicRole: "Jabatan PIC *",
             lblEmail: "Email Korporasi *",
             lblCategory: "Kategori Solusi B2B",
             opt1: "Enterprise SaaS / Lisensi",
@@ -335,26 +965,71 @@
             lblSchedule: "Tanggal & Waktu Konsultasi *",
             lblNotes: "Ringkasan Kebutuhan Bisnis *",
             btnSubmit: "Simpan Jadwal Konsultasi",
-            listHeading: "Daftar Sesi Konsultasi Aktif",
-            thCompany: "Perusahaan & PIC",
+            btnUpdate: "Simpan Perubahan",
+            listHeading: "Daftar Sesi Konsultasi",
+            searchPlaceholder: "Cari perusahaan, PIC, jabatan, solusi...",
+            filterAll: "Semua Status",
+            filterNew: "Terjadwal",
+            filterProgress: "Dalam Negosiasi",
+            filterClosed: "Deal",
+            thCompany: "Perusahaan, PIC & Jabatan",
             thSolution: "Solusi & Anggaran",
             thSchedule: "Jadwal",
             thStatus: "Status",
             thAction: "Aksi",
-            emptyMsg: "Belum ada data konsultasi tersimpan di penyimpanan lokal.",
-            btnDelete: "Hapus",
-            confirmClear: "Hapus seluruh data konsultasi dari penyimpanan lokal browser?",
+            emptyMsg: "Belum ada data konsultasi yang sesuai atau tersimpan.",
+            btnEdit: "Edit",
+            btnLocked: "Terkunci (Deal)",
+            btnInvoice: "Cetak Invoice",
+            confirmClear: "Hapus seluruh data konsultasi dan notifikasi dari penyimpanan lokal browser?",
             statusNew: "Terjadwal",
             statusProgress: "Dalam Negosiasi",
-            statusClosed: "Selesai / Deal"
+            statusClosed: "Deal",
+            dealNoteLabel: "Catatan Deal:",
+            dealModalTitle: "Konfirmasi Deal & Catatan Kesepakatan",
+            dealWarning: "Perhatian: Transaksi yang ditandai Deal akan terkunci dan tidak dapat diedit lagi.",
+            lblDealNote: "Catatan Deal (Nilai Final, Termin, atau Kesepakatan) *",
+            btnCancelDeal: "Batal",
+            btnConfirmDeal: "Simpan & Kunci Deal",
+            invModalTitle: "Invoice Transaksi Deal & Tanda Tangan Penerima",
+            invBillTo: "Ditagihkan Kepada:",
+            invDetailTitle: "Detail Layanan & Jadwal:",
+            invThDesc: "Deskripsi Proyek / Solusi",
+            invThNotes: "Kebutuhan Bisnis",
+            invThAmount: "Estimasi / Nilai Anggaran",
+            invIssuer: "Penerbit / Sales B2B",
+            invIssuerSub: "Disetujui Sistem",
+            invRecipientTitle: "Tanda Tangan Penerima Invoice",
+            invNoSig: "Belum ditandatangani",
+            lblRecipient: "Nama Penerima Invoice *",
+            lblSig: "Gambar Tanda Tangan Penerima:",
+            btnClearSig: "Hapus Tanda Tangan",
+            btnSaveSig: "Simpan Tanda Tangan",
+            btnCloseInv: "Tutup",
+            btnPrintInv: "Cetak Invoice",
+            notifSchedPrefix: "Terjadwal",
+            notifDealPrefix: "DEAL",
+            notifEmpty: "Belum ada notifikasi transaksi terjadwal atau deal."
         },
         en: {
+            brandShort: "B2B Portal",
+            homeDesc: "Home & Consultation Management",
+            navHome: "Home",
+            navScheduled: "Scheduled",
+            navDeal: "Closed Deals",
+            summaryTitle: "Quick Summary",
+            statSched: "Scheduled:",
+            statDeal: "Total Deals:",
             title: "B2B & Enterprise Sales Consultation Portal",
             subtitle: "Lead Management, Corporate Solutions & Consultation Scheduling",
             clear: "Clear Storage",
+            notifTitle: "Deal & Scheduled Transaction Notifications",
+            markRead: "Mark All as Read",
             formHeading: "New Consultation Request",
+            formHeadingEdit: "Edit Consultation Record",
             lblCompany: "Company Name *",
-            lblPic: "Contact Person & Title *",
+            lblPicName: "PIC Name *",
+            lblPicRole: "PIC Title / Role *",
             lblEmail: "Corporate Email *",
             lblCategory: "B2B Solution Category",
             opt1: "Enterprise SaaS / Licensing",
@@ -365,26 +1040,71 @@
             lblSchedule: "Consultation Date & Time *",
             lblNotes: "Business Requirements Summary *",
             btnSubmit: "Save Consultation Record",
-            listHeading: "Active Consultation Pipeline",
-            thCompany: "Company & Contact",
+            btnUpdate: "Save Changes",
+            listHeading: "Consultation Pipeline",
+            searchPlaceholder: "Search company, PIC, role, solution...",
+            filterAll: "All Statuses",
+            filterNew: "Scheduled",
+            filterProgress: "In Negotiation",
+            filterClosed: "Deal",
+            thCompany: "Company, PIC & Title",
             thSolution: "Solution & Budget",
             thSchedule: "Schedule",
             thStatus: "Status",
             thAction: "Action",
-            emptyMsg: "No consultation records found in local storage.",
-            btnDelete: "Delete",
-            confirmClear: "Are you sure you want to permanently clear all records from local storage?",
+            emptyMsg: "No matching or saved consultation records found.",
+            btnEdit: "Edit",
+            btnLocked: "Locked (Deal)",
+            btnInvoice: "Print Invoice",
+            confirmClear: "Permanently clear all consultation records and notifications from local storage?",
             statusNew: "Scheduled",
             statusProgress: "In Negotiation",
-            statusClosed: "Closed / Won"
+            statusClosed: "Deal",
+            dealNoteLabel: "Deal Notes:",
+            dealModalTitle: "Confirm Deal & Agreement Notes",
+            dealWarning: "Notice: Deals are locked after confirmation and cannot be edited again.",
+            lblDealNote: "Deal Notes (Final Value, Terms, or Agreement) *",
+            btnCancelDeal: "Cancel",
+            btnConfirmDeal: "Save & Lock Deal",
+            invModalTitle: "Deal Invoice & Recipient Signature",
+            invBillTo: "Billed To:",
+            invDetailTitle: "Service & Schedule Details:",
+            invThDesc: "Project / Solution Description",
+            invThNotes: "Business Requirements",
+            invThAmount: "Estimated / Budget Amount",
+            invIssuer: "Issued By / B2B Sales",
+            invIssuerSub: "System Approved",
+            invRecipientTitle: "Invoice Recipient Signature",
+            invNoSig: "Not yet signed",
+            lblRecipient: "Invoice Recipient Name *",
+            lblSig: "Draw Recipient Signature:",
+            btnClearSig: "Clear Signature",
+            btnSaveSig: "Save Signature",
+            btnCloseInv: "Close",
+            btnPrintInv: "Print Invoice",
+            notifSchedPrefix: "Scheduled",
+            notifDealPrefix: "DEAL",
+            notifEmpty: "No scheduled or deal notifications yet."
         },
         zh: {
+            brandShort: "B2B 门户",
+            homeDesc: "首页与商务咨询管理",
+            navHome: "首页",
+            navScheduled: "已预约",
+            navDeal: "已成交",
+            summaryTitle: "快速统计",
+            statSched: "已预约：",
+            statDeal: "已成交：",
             title: "B2B 企业销售与商务咨询门户",
             subtitle: "商业线索管理、企业级解决方案与咨询日程安排",
             clear: "清空本地存储",
+            notifTitle: "已成交与已预约交易通知",
+            markRead: "全部标为已读",
             formHeading: "新建商务咨询登记",
+            formHeadingEdit: "编辑咨询记录",
             lblCompany: "企业名称 *",
-            lblPic: "联系人及职位 *",
+            lblPicName: "联系人姓名 *",
+            lblPicRole: "联系人职位 *",
             lblEmail: "企业邮箱 *",
             lblCategory: "B2B 解决方案类别",
             opt1: "企业级 SaaS / 软件许可",
@@ -395,18 +1115,51 @@
             lblSchedule: "预约咨询日期与时间 *",
             lblNotes: "核心业务需求概述 *",
             btnSubmit: "保存咨询日程",
-            listHeading: "当前咨询业务列表",
-            thCompany: "企业与联系人",
+            btnUpdate: "保存修改",
+            listHeading: "咨询业务列表",
+            searchPlaceholder: "搜索企业、联系人、职位、方案...",
+            filterAll: "全部状态",
+            filterNew: "已预约",
+            filterProgress: "商务洽谈中",
+            filterClosed: "已成交",
+            thCompany: "企业、联系人及职位",
             thSolution: "方案与预算",
             thSchedule: "预约时间",
             thStatus: "跟进状态",
             thAction: "操作",
-            emptyMsg: "本地存储中暂无商务咨询记录。",
-            btnDelete: "删除",
-            confirmClear: "确定要清空浏览器本地存储中的所有咨询记录吗？",
+            emptyMsg: "暂无匹配或已保存的咨询记录。",
+            btnEdit: "编辑",
+            btnLocked: "已锁定 (成交)",
+            btnInvoice: "打印发票",
+            confirmClear: "确定要清空浏览器本地存储中的所有咨询记录和通知吗？",
             statusNew: "已预约",
             statusProgress: "商务洽谈中",
-            statusClosed: "已完成签约"
+            statusClosed: "已成交",
+            dealNoteLabel: "成交备注：",
+            dealModalTitle: "确认成交与协议备注",
+            dealWarning: "提示：标记为“已成交”后记录将被锁定，无法再次编辑。",
+            lblDealNote: "成交备注（最终金额、条款或协议内容）*",
+            btnCancelDeal: "取消",
+            btnConfirmDeal: "保存并锁定成交",
+            invModalTitle: "成交发票与签收人签名",
+            invBillTo: "客户单位：",
+            invDetailTitle: "服务与预约详情：",
+            invThDesc: "项目 / 解决方案",
+            invThNotes: "业务需求",
+            invThAmount: "预算 / 金额",
+            invIssuer: "开具方 / B2B 销售",
+            invIssuerSub: "系统已确认",
+            invRecipientTitle: "发票签收人签名",
+            invNoSig: "尚未签名",
+            lblRecipient: "发票签收人姓名 *",
+            lblSig: "绘制签收人签名：",
+            btnClearSig: "清除签名",
+            btnSaveSig: "保存签名",
+            btnCloseInv: "关闭",
+            btnPrintInv: "打印发票",
+            notifSchedPrefix: "已预约",
+            notifDealPrefix: "已成交",
+            notifEmpty: "暂无已预约或已成交通知。"
         }
     };
 
@@ -419,6 +1172,30 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
     }
 
+    function getNotifications() {
+        const raw = localStorage.getItem(NOTIF_KEY);
+        return raw ? JSON.parse(raw) : [];
+    }
+
+    function setNotifications(notifs) {
+        localStorage.setItem(NOTIF_KEY, JSON.stringify(notifs));
+    }
+
+    function pushNotification(type, record) {
+        const notifs = getNotifications();
+        notifs.unshift({
+            id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            type, // 'scheduled' | 'deal'
+            recordId: record.id,
+            company: record.company,
+            picName: record.picName,
+            schedule: record.schedule,
+            read: false,
+            createdAt: new Date().toISOString()
+        });
+        setNotifications(notifs.slice(0, 30));
+    }
+
     function getCurrentLang() {
         return localStorage.getItem(LANG_KEY) || 'id';
     }
@@ -426,25 +1203,41 @@
     function initApp() {
         const savedLang = getCurrentLang();
         document.getElementById('lang-selector').value = savedLang;
+        initSignaturePad();
         applyTranslations(savedLang);
-        renderTable();
+        renderAll();
     }
 
     function changeLanguage(lang) {
         localStorage.setItem(LANG_KEY, lang);
         applyTranslations(lang);
-        renderTable();
+        renderAll();
     }
 
     function applyTranslations(lang) {
         const t = i18n[lang] || i18n.id;
+        const isEditing = Boolean(document.getElementById('editing-id').value);
+
         document.documentElement.lang = lang;
+        document.getElementById('t-brand-short').textContent = t.brandShort;
+        document.getElementById('t-home-desc').textContent = t.homeDesc;
+        document.getElementById('t-nav-home').textContent = t.navHome;
+        document.getElementById('t-nav-scheduled').textContent = t.navScheduled;
+        document.getElementById('t-nav-deal').textContent = t.navDeal;
+        document.getElementById('t-summary-title').textContent = t.summaryTitle;
+        document.getElementById('t-stat-sched').textContent = t.statSched;
+        document.getElementById('t-stat-deal').textContent = t.statDeal;
+
         document.getElementById('t-title').textContent = t.title;
         document.getElementById('t-subtitle').textContent = t.subtitle;
         document.getElementById('t-clear').textContent = t.clear;
-        document.getElementById('t-form-heading').textContent = t.formHeading;
+        document.getElementById('t-notif-title').textContent = t.notifTitle;
+        document.getElementById('t-mark-read').textContent = t.markRead;
+
+        document.getElementById('t-form-heading').textContent = isEditing ? t.formHeadingEdit : t.formHeading;
         document.getElementById('t-lbl-company').textContent = t.lblCompany;
-        document.getElementById('t-lbl-pic').textContent = t.lblPic;
+        document.getElementById('t-lbl-pic-name').textContent = t.lblPicName;
+        document.getElementById('t-lbl-pic-role').textContent = t.lblPicRole;
         document.getElementById('t-lbl-email').textContent = t.lblEmail;
         document.getElementById('t-lbl-category').textContent = t.lblCategory;
         document.getElementById('t-opt-1').textContent = t.opt1;
@@ -454,66 +1247,393 @@
         document.getElementById('t-lbl-budget').textContent = t.lblBudget;
         document.getElementById('t-lbl-schedule').textContent = t.lblSchedule;
         document.getElementById('t-lbl-notes').textContent = t.lblNotes;
-        document.getElementById('t-btn-submit').textContent = t.btnSubmit;
+        document.getElementById('t-btn-submit').textContent = isEditing ? t.btnUpdate : t.btnSubmit;
+
         document.getElementById('t-list-heading').textContent = t.listHeading;
+        document.getElementById('search-input').placeholder = t.searchPlaceholder;
+        document.getElementById('t-filter-all').textContent = t.filterAll;
+        document.getElementById('t-filter-new').textContent = t.filterNew;
+        document.getElementById('t-filter-progress').textContent = t.filterProgress;
+        document.getElementById('t-filter-closed').textContent = t.filterClosed;
+
         document.getElementById('t-th-company').textContent = t.thCompany;
         document.getElementById('t-th-solution').textContent = t.thSolution;
         document.getElementById('t-th-schedule').textContent = t.thSchedule;
         document.getElementById('t-th-status').textContent = t.thStatus;
         document.getElementById('t-th-action').textContent = t.thAction;
         document.getElementById('empty-msg').textContent = t.emptyMsg;
+
+        // Deal Modal
+        document.getElementById('t-deal-modal-title').textContent = t.dealModalTitle;
+        document.getElementById('t-deal-warning').textContent = t.dealWarning;
+        document.getElementById('t-lbl-deal-note').textContent = t.lblDealNote;
+        document.getElementById('t-btn-cancel-deal').textContent = t.btnCancelDeal;
+        document.getElementById('t-btn-confirm-deal').textContent = t.btnConfirmDeal;
+
+        // Invoice Modal
+        document.getElementById('t-inv-modal-title').textContent = t.invModalTitle;
+        document.getElementById('t-inv-bill-to').textContent = t.invBillTo;
+        document.getElementById('t-inv-detail-title').textContent = t.invDetailTitle;
+        document.getElementById('t-inv-th-desc').textContent = t.invThDesc;
+        document.getElementById('t-inv-th-notes').textContent = t.invThNotes;
+        document.getElementById('t-inv-th-amount').textContent = t.invThAmount;
+        document.getElementById('t-inv-issuer').textContent = t.invIssuer;
+        document.getElementById('t-inv-issuer-sub').textContent = t.invIssuerSub;
+        document.getElementById('t-inv-recipient-title').textContent = t.invRecipientTitle;
+        document.getElementById('t-inv-no-sig').textContent = t.invNoSig;
+        document.getElementById('t-lbl-recipient').textContent = t.lblRecipient;
+        document.getElementById('t-lbl-sig').textContent = t.lblSig;
+        document.getElementById('t-btn-clear-sig').textContent = t.btnClearSig;
+        document.getElementById('t-btn-save-sig').textContent = t.btnSaveSig;
+        document.getElementById('t-btn-close-inv').textContent = t.btnCloseInv;
+        document.getElementById('t-btn-print-inv').textContent = t.btnPrintInv;
+    }
+
+    function navigateHome(section) {
+        document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+        if (section === 'home') {
+            document.getElementById('nav-home').classList.add('active');
+            statusFilter = 'all';
+            document.getElementById('filter-status').value = 'all';
+        } else if (section === 'scheduled') {
+            document.getElementById('nav-scheduled').classList.add('active');
+            statusFilter = 'new';
+            document.getElementById('filter-status').value = 'new';
+        } else if (section === 'deal') {
+            document.getElementById('nav-deal').classList.add('active');
+            statusFilter = 'closed';
+            document.getElementById('filter-status').value = 'closed';
+        }
+        currentPage = 1;
+        renderTable();
     }
 
     function saveConsultation(event) {
         event.preventDefault();
+        const editingId = document.getElementById('editing-id').value;
+        const records = getRecords();
+
+        if (editingId) {
+            const target = records.find(r => r.id === editingId);
+            if (!target) return false;
+            // Transaksi deal tidak bisa diedit lagi
+            if (target.status === 'closed') {
+                cancelEdit();
+                return false;
+            }
+
+            target.company = document.getElementById('company').value.trim();
+            target.picName = document.getElementById('pic-name').value.trim();
+            target.picRole = document.getElementById('pic-role').value.trim();
+            target.email = document.getElementById('email').value.trim();
+            target.category = document.getElementById('category').value;
+            target.budget = document.getElementById('budget').value.trim() || '-';
+            target.schedule = document.getElementById('schedule').value;
+            target.notes = document.getElementById('notes').value.trim();
+
+            setRecords(records);
+            cancelEdit();
+            renderAll();
+            return false;
+        }
 
         const record = {
             id: Date.now().toString(),
             company: document.getElementById('company').value.trim(),
-            pic: document.getElementById('pic').value.trim(),
+            picName: document.getElementById('pic-name').value.trim(),
+            picRole: document.getElementById('pic-role').value.trim(),
             email: document.getElementById('email').value.trim(),
             category: document.getElementById('category').value,
             budget: document.getElementById('budget').value.trim() || '-',
             schedule: document.getElementById('schedule').value,
             notes: document.getElementById('notes').value.trim(),
-            status: 'new'
+            status: 'new',
+            dealNote: '',
+            invoiceSignature: '',
+            invoiceRecipient: ''
         };
 
-        const records = getRecords();
         records.unshift(record);
         setRecords(records);
+        pushNotification('scheduled', record);
 
         document.getElementById('b2b-form').reset();
-        renderTable();
+        currentPage = 1;
+        renderAll();
         return false;
     }
 
-    function updateStatus(id, newStatus) {
-        const records = getRecords().map(item => {
-            if (item.id === id) {
-                item.status = newStatus;
-            }
-            return item;
-        });
-        setRecords(records);
+    function startEditRecord(id) {
+        const record = getRecords().find(r => r.id === id);
+        if (!record || record.status === 'closed') return;
+
+        document.getElementById('editing-id').value = record.id;
+        document.getElementById('company').value = record.company;
+        document.getElementById('pic-name').value = record.picName;
+        document.getElementById('pic-role').value = record.picRole;
+        document.getElementById('email').value = record.email;
+        document.getElementById('category').value = record.category;
+        document.getElementById('budget').value = record.budget === '-' ? '' : record.budget;
+        document.getElementById('schedule').value = record.schedule;
+        document.getElementById('notes').value = record.notes;
+        document.getElementById('btn-cancel-edit').style.display = 'inline-block';
+
+        applyTranslations(getCurrentLang());
+        document.getElementById('form-section').scrollIntoView({ behavior: 'smooth' });
     }
 
-    function deleteRecord(id) {
-        const records = getRecords().filter(item => item.id !== id);
+    function cancelEdit() {
+        document.getElementById('editing-id').value = '';
+        document.getElementById('b2b-form').reset();
+        document.getElementById('btn-cancel-edit').style.display = 'none';
+        applyTranslations(getCurrentLang());
+    }
+
+    function handleStatusChange(id, newStatus) {
+        const records = getRecords();
+        const target = records.find(item => item.id === id);
+        if (!target) return;
+
+        // Jika sudah deal, tidak bisa diubah lagi
+        if (target.status === 'closed') {
+            renderTable();
+            return;
+        }
+
+        if (newStatus === 'closed') {
+            openDealModal(id);
+            renderTable();
+            return;
+        }
+
+        target.status = newStatus;
         setRecords(records);
-        renderTable();
+        if (newStatus === 'new') {
+            pushNotification('scheduled', target);
+        }
+        renderAll();
+    }
+
+    function openDealModal(id) {
+        const record = getRecords().find(r => r.id === id);
+        if (!record) return;
+        document.getElementById('deal-target-id').value = id;
+        document.getElementById('deal-note-input').value = record.dealNote || '';
+        document.getElementById('deal-modal').classList.add('open');
+        document.getElementById('deal-note-input').focus();
+    }
+
+    function closeDealModal() {
+        document.getElementById('deal-modal').classList.remove('open');
+        document.getElementById('deal-target-id').value = '';
+        document.getElementById('deal-note-form').reset();
+    }
+
+    function submitDealNote(event) {
+        event.preventDefault();
+        const id = document.getElementById('deal-target-id').value;
+        const note = document.getElementById('deal-note-input').value.trim();
+        if (!id || !note) return false;
+
+        const records = getRecords();
+        const target = records.find(r => r.id === id);
+        if (!target) return false;
+
+        target.status = 'closed';
+        target.dealNote = note;
+        target.dealAt = new Date().toISOString();
+
+        if (document.getElementById('editing-id').value === id) {
+            cancelEdit();
+        }
+
+        setRecords(records);
+        pushNotification('deal', target);
+        closeDealModal();
+        renderAll();
+        return false;
+    }
+
+    // Invoice & Tanda Tangan Penerima
+    function openInvoiceModal(id) {
+        const record = getRecords().find(r => r.id === id);
+        if (!record || record.status !== 'closed') return;
+
+        currentInvoiceRecordId = id;
+        document.getElementById('inv-number').textContent = `INV-${record.id.slice(-6)}`;
+        document.getElementById('inv-date-label').textContent = `Tanggal: ${(record.dealAt || new Date().toISOString()).slice(0, 10)}`;
+        document.getElementById('inv-company').textContent = record.company;
+        document.getElementById('inv-pic').textContent = `${record.picName} — ${record.picRole}`;
+        document.getElementById('inv-email').textContent = record.email;
+        document.getElementById('inv-category').textContent = record.category;
+        document.getElementById('inv-schedule').textContent = record.schedule ? record.schedule.replace('T', ' ') : '-';
+        document.getElementById('inv-note').textContent = `${i18n[getCurrentLang()].dealNoteLabel} ${record.dealNote || '-'}`;
+        document.getElementById('inv-item-cat').textContent = record.category;
+        document.getElementById('inv-item-biz').textContent = record.notes;
+        document.getElementById('inv-item-budget').textContent = record.budget;
+
+        document.getElementById('recipient-name-input').value = record.invoiceRecipient || record.picName || '';
+        document.getElementById('inv-recipient-name-display').textContent = record.invoiceRecipient || record.picName || '-';
+
+        clearSignaturePad();
+        const sigImg = document.getElementById('inv-sig-display');
+        const sigPlaceholder = document.getElementById('inv-sig-placeholder');
+
+        if (record.invoiceSignature) {
+            sigImg.src = record.invoiceSignature;
+            sigImg.style.display = 'block';
+            sigPlaceholder.style.display = 'none';
+            loadImageToCanvas(record.invoiceSignature);
+        } else {
+            sigImg.style.display = 'none';
+            sigPlaceholder.style.display = 'flex';
+        }
+
+        document.getElementById('invoice-modal').classList.add('open');
+    }
+
+    function closeInvoiceModal() {
+        document.getElementById('invoice-modal').classList.remove('open');
+        currentInvoiceRecordId = null;
+    }
+
+    function initSignaturePad() {
+        const canvas = document.getElementById('sig-canvas');
+        const ctx = canvas.getContext('2d');
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.2;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        const getPos = (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: ((clientX - rect.left) / rect.width) * canvas.width,
+                y: ((clientY - rect.top) / rect.height) * canvas.height
+            };
+        };
+
+        const start = (e) => {
+            e.preventDefault();
+            isDrawingSig = true;
+            const pos = getPos(e);
+            ctx.beginPath();
+            ctx.moveTo(pos.x, pos.y);
+        };
+
+        const move = (e) => {
+            if (!isDrawingSig) return;
+            e.preventDefault();
+            const pos = getPos(e);
+            ctx.lineTo(pos.x, pos.y);
+            ctx.stroke();
+        };
+
+        const end = () => {
+            isDrawingSig = false;
+        };
+
+        canvas.addEventListener('mousedown', start);
+        canvas.addEventListener('mousemove', move);
+        window.addEventListener('mouseup', end);
+
+        canvas.addEventListener('touchstart', start, { passive: false });
+        canvas.addEventListener('touchmove', move, { passive: false });
+        window.addEventListener('touchend', end);
+    }
+
+    function clearSignaturePad() {
+        const canvas = document.getElementById('sig-canvas');
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function loadImageToCanvas(dataUrl) {
+        const canvas = document.getElementById('sig-canvas');
+        const ctx = canvas.getContext('2d');
+        const img = new Image();
+        img.onload = () => {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        };
+        img.src = dataUrl;
+    }
+
+    function isCanvasBlank(canvas) {
+        const ctx = canvas.getContext('2d');
+        const pixelBuffer = new Uint32Array(ctx.getImageData(0, 0, canvas.width, canvas.height).data.buffer);
+        return !pixelBuffer.some(color => color !== 0);
+    }
+
+    function saveInvoiceSignature() {
+        if (!currentInvoiceRecordId) return;
+        const recipientName = document.getElementById('recipient-name-input').value.trim();
+        const canvas = document.getElementById('sig-canvas');
+
+        if (!recipientName) {
+            document.getElementById('recipient-name-input').focus();
+            return;
+        }
+        if (isCanvasBlank(canvas)) {
+            return;
+        }
+
+        const dataUrl = canvas.toDataURL('image/png');
+        const records = getRecords();
+        const target = records.find(r => r.id === currentInvoiceRecordId);
+        if (!target) return;
+
+        target.invoiceRecipient = recipientName;
+        target.invoiceSignature = dataUrl;
+        setRecords(records);
+
+        document.getElementById('inv-recipient-name-display').textContent = recipientName;
+        const sigImg = document.getElementById('inv-sig-display');
+        const sigPlaceholder = document.getElementById('inv-sig-placeholder');
+        sigImg.src = dataUrl;
+        sigImg.style.display = 'block';
+        sigPlaceholder.style.display = 'none';
+    }
+
+    function markAllNotificationsRead() {
+        const notifs = getNotifications().map(n => ({ ...n, read: true }));
+        setNotifications(notifs);
+        renderNotifications();
+    }
+
+    function markSingleNotificationRead(notifId) {
+        const notifs = getNotifications().map(n => n.id === notifId ? { ...n, read: true } : n);
+        setNotifications(notifs);
+        renderNotifications();
     }
 
     function clearLocalStorage() {
         const t = i18n[getCurrentLang()];
         if (confirm(t.confirmClear)) {
             localStorage.removeItem(STORAGE_KEY);
-            renderTable();
+            localStorage.removeItem(NOTIF_KEY);
+            cancelEdit();
+            currentPage = 1;
+            renderAll();
         }
     }
 
+    function onSearchChange(val) {
+        searchQuery = val.trim().toLowerCase();
+        currentPage = 1;
+        renderTable();
+    }
+
+    function onFilterStatusChange(val) {
+        statusFilter = val;
+        currentPage = 1;
+        renderTable();
+    }
+
     function escapeHTML(str) {
-        return str.replace(/[&<>'"]/g, tag => ({
+        return String(str || '').replace(/[&<>'"]/g, tag => ({
             '&': '&amp;',
             '<': '&lt;',
             '>': '&gt;',
@@ -522,50 +1642,173 @@
         }[tag]));
     }
 
-    function renderTable() {
+    function renderAll() {
+        updateCounts();
+        renderNotifications();
+        renderTable();
+    }
+
+    function updateCounts() {
         const records = getRecords();
+        const schedCount = records.filter(r => r.status === 'new').length;
+        const dealCount = records.filter(r => r.status === 'closed').length;
+
+        document.getElementById('pill-total').textContent = records.length;
+        document.getElementById('pill-scheduled').textContent = schedCount;
+        document.getElementById('pill-deal').textContent = dealCount;
+        document.getElementById('stat-scheduled-count').textContent = schedCount;
+        document.getElementById('stat-deal-count').textContent = dealCount;
+    }
+
+    function renderNotifications() {
+        const t = i18n[getCurrentLang()];
+        const notifs = getNotifications().filter(n => n.type === 'deal' || n.type === 'scheduled');
+        const listEl = document.getElementById('notif-list');
+        const unreadCount = notifs.filter(n => !n.read).length;
+
+        document.getElementById('notif-unread-badge').textContent = unreadCount;
+
+        if (notifs.length === 0) {
+            listEl.innerHTML = `<div class="empty-state" style="padding:0.75rem;">${escapeHTML(t.notifEmpty)}</div>`;
+            return;
+        }
+
+        listEl.innerHTML = notifs.map(n => {
+            const isDeal = n.type === 'deal';
+            const prefix = isDeal ? t.notifDealPrefix : t.notifSchedPrefix;
+            const timeInfo = n.schedule ? n.schedule.replace('T', ' ') : '';
+            return `
+                <div class="notif-item ${isDeal ? 'deal' : 'scheduled'}" style="${n.read ? 'opacity:0.65;' : ''}">
+                    <div>
+                        <span class="badge ${isDeal ? 'badge-deal' : ''}">${escapeHTML(prefix)}</span>
+                        <strong style="margin-left:0.35rem;">${escapeHTML(n.company)}</strong>
+                        <span>(${escapeHTML(n.picName)})</span>
+                        ${timeInfo ? `<small style="color:var(--text-muted); margin-left:0.4rem;">• ${escapeHTML(timeInfo)}</small>` : ''}
+                    </div>
+                    ${!n.read ? `<button type="button" class="btn-secondary btn-sm" onclick="markSingleNotificationRead('${n.id}')">✓</button>` : ''}
+                </div>
+            `;
+        }).join('');
+    }
+
+    function getFilteredRecords() {
+        const records = getRecords();
+        return records.filter(item => {
+            if (statusFilter !== 'all' && item.status !== statusFilter) return false;
+            if (!searchQuery) return true;
+            const hay = [
+                item.company,
+                item.picName,
+                item.picRole,
+                item.email,
+                item.category,
+                item.budget,
+                item.notes,
+                item.dealNote
+            ].join(' ').toLowerCase();
+            return hay.includes(searchQuery);
+        });
+    }
+
+    function renderTable() {
+        const t = i18n[getCurrentLang()];
+        const filtered = getFilteredRecords();
         const tbody = document.getElementById('consultation-list');
         const emptyMsg = document.getElementById('empty-msg');
-        const t = i18n[getCurrentLang()];
+        const paginationInfo = document.getElementById('pagination-info');
+        const paginationBtns = document.getElementById('pagination-buttons');
 
         tbody.innerHTML = '';
+        paginationBtns.innerHTML = '';
 
-        if (records.length === 0) {
+        if (filtered.length === 0) {
             emptyMsg.style.display = 'block';
+            paginationInfo.textContent = '0 / 0';
             return;
         }
 
         emptyMsg.style.display = 'none';
+        const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
+        if (currentPage > totalPages) currentPage = totalPages;
 
-        records.forEach(item => {
+        const startIdx = (currentPage - 1) * PAGE_SIZE;
+        const pageItems = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+
+        pageItems.forEach(item => {
             const tr = document.createElement('tr');
+            const isDeal = item.status === 'closed';
             const formattedDate = item.schedule ? item.schedule.replace('T', ' ') : '-';
+
+            const dealNoteHtml = isDeal && item.dealNote
+                ? `<div class="deal-note-box"><strong>${escapeHTML(t.dealNoteLabel)}</strong> ${escapeHTML(item.dealNote)}</div>`
+                : '';
+
+            // Hanya tombol Edit (tidak ada tombol hapus per baris); jika sudah Deal, tombol Edit terkunci & muncul Cetak Invoice
+            const actionButtonsHtml = isDeal
+                ? `
+                    <div class="action-group">
+                        <button type="button" class="btn-secondary btn-sm" disabled>${escapeHTML(t.btnLocked)}</button>
+                        <button type="button" class="btn-success btn-sm" onclick="openInvoiceModal('${item.id}')">${escapeHTML(t.btnInvoice)}</button>
+                    </div>
+                  `
+                : `
+                    <div class="action-group">
+                        <button type="button" class="btn-primary btn-sm" onclick="startEditRecord('${item.id}')">${escapeHTML(t.btnEdit)}</button>
+                    </div>
+                  `;
 
             tr.innerHTML = `
                 <td>
                     <strong>${escapeHTML(item.company)}</strong><br>
-                    <small>${escapeHTML(item.pic)}</small><br>
+                    <small><strong>PIC:</strong> ${escapeHTML(item.picName)}</small><br>
+                    <small><strong>Jabatan:</strong> ${escapeHTML(item.picRole)}</small><br>
                     <small style="color:#64748b;">${escapeHTML(item.email)}</small>
                 </td>
                 <td>
-                    <span class="badge">${escapeHTML(item.category)}</span><br>
+                    <span class="badge ${isDeal ? 'badge-deal' : ''}">${escapeHTML(item.category)}</span><br>
                     <small><strong>Budget:</strong> ${escapeHTML(item.budget)}</small><br>
                     <small style="color:#475569;">${escapeHTML(item.notes)}</small>
+                    ${dealNoteHtml}
                 </td>
                 <td>${escapeHTML(formattedDate)}</td>
                 <td>
-                    <select class="status-select" onchange="updateStatus('${item.id}', this.value)">
+                    <select class="status-select" ${isDeal ? 'disabled' : ''} onchange="handleStatusChange('${item.id}', this.value)">
                         <option value="new" ${item.status === 'new' ? 'selected' : ''}>${t.statusNew}</option>
                         <option value="progress" ${item.status === 'progress' ? 'selected' : ''}>${t.statusProgress}</option>
                         <option value="closed" ${item.status === 'closed' ? 'selected' : ''}>${t.statusClosed}</option>
                     </select>
                 </td>
-                <td>
-                    <button type="button" class="btn-danger btn-sm" onclick="deleteRecord('${item.id}')">${t.btnDelete}</button>
-                </td>
+                <td>${actionButtonsHtml}</td>
             `;
             tbody.appendChild(tr);
         });
+
+        paginationInfo.textContent = `${startIdx + 1}–${Math.min(startIdx + PAGE_SIZE, filtered.length)} / ${filtered.length} (Hal ${currentPage}/${totalPages})`;
+
+        const prevBtn = document.createElement('button');
+        prevBtn.type = 'button';
+        prevBtn.className = 'btn-secondary btn-sm';
+        prevBtn.textContent = '‹';
+        prevBtn.disabled = currentPage <= 1;
+        prevBtn.onclick = () => { currentPage--; renderTable(); };
+        paginationBtns.appendChild(prevBtn);
+
+        for (let p = 1; p <= totalPages; p++) {
+            const pBtn = document.createElement('button');
+            pBtn.type = 'button';
+            pBtn.className = `btn-sm ${p === currentPage ? 'btn-primary' : 'btn-secondary'}`;
+            pBtn.textContent = p;
+            pBtn.onclick = () => { currentPage = p; renderTable(); };
+            paginationBtns.appendChild(pBtn);
+        }
+
+        const nextBtn = document.createElement('button');
+        nextBtn.type = 'button';
+        nextBtn.className = 'btn-secondary btn-sm';
+        nextBtn.textContent = '›';
+        nextBtn.disabled = currentPage >= totalPages;
+        nextBtn.onclick = () => { currentPage++; renderTable(); };
+        paginationBtns.appendChild(nextBtn);
     }
 </script>
 
