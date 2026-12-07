@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#4f46e5">
+<title>Stock Gudang Internal</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+[x-cloak]{display:none!important}
+body{background:#f8fafc}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{min-width:760px}
+.mobile-card{display:none}
+@media(max-width:640px){
+  .desktop-table{display:none}
+  .mobile-card{display:block}
+}
+button:disabled{opacity:.4;cursor:not-allowed}
+</style>
+</head>
+<body class="text-slate-800 font-sans antialiased" x-data="divisionErpApp()" x-init="init()" x-cloak>
+
+  <!-- Hidden Excel Inputs -->
+  <input type="file" x-ref="excelInput" accept=".xlsx,.xls,.csv" class="hidden" @change="handleExcelUpload($event)">
+
+  <!-- Mobile & Tablet Backdrop -->
+  <div x-show="sidebarOpen" @click="sidebarOpen=false" class="fixed inset-0 z-40 bg-slate-900/50 lg:hidden"></div>
+
+  <div class="min-h-screen flex">
+    <!-- LEFT SIDEBAR: HOME (index.html) & DIVISI HR, IT, GA -->
+    <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
+           class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 shrink-0 bg-slate-900 text-slate-100 flex flex-col justify-between transition-transform duration-200 ease-out border-r border-slate-800">
+      <div class="p-4 space-y-5 overflow-y-auto">
+        <!-- Brand + Close on Mobile/Tablet -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-sky-400 flex items-center justify-center font-extrabold text-white shadow">
+              CJ
+            </div>
+            <div>
+              <p class="text-xs font-bold tracking-wider uppercase text-sky-300">CJ Tech ERP</p>
+              <p class="text-sm font-semibold text-white">Perlengkapan Divisi</p>
+            </div>
+          </div>
+          <button @click="sidebarOpen=false" class="lg:hidden text-slate-400 hover:text-white text-xl px-2">×</button>
+        </div>
+
+        <!-- HOME LINK TO index.html -->
+        <div>
+          <a href="index.html"
+             class="flex items-center gap-3 w-full px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm shadow-sm transition">
+            <span>🏠</span>
+            <span>Home</span>
+            <span class="ml-auto text-[11px] bg-indigo-800/80 px-2 py-0.5 rounded-md font-mono">index.html</span>
+          </a>
+        </div>
+
+        <!-- DIVISION SELECTOR (HR, IT, GA) -->
+        <div class="space-y-1.5">
+          <p class="px-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">Filter Divisi</p>
+          <button @click="selectDivision('ALL')" :class="divBtnClass('ALL')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition">
+            <span class="flex items-center gap-2.5"><span>🌐</span><span>Semua Divisi</span></span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-slate-800" x-text="items.length"></span>
+          </button>
+          <button @click="selectDivision('HR')" :class="divBtnClass('HR')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition">
+            <span class="flex items-center gap-2.5"><span>👥</span><span>Divisi HR</span></span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-slate-800" x-text="countByDiv('HR')"></span>
+          </button>
+          <button @click="selectDivision('IT')" :class="divBtnClass('IT')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition">
+            <span class="flex items-center gap-2.5"><span>💻</span><span>Divisi IT</span></span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-slate-800" x-text="countByDiv('IT')"></span>
+          </button>
+          <button @click="selectDivision('GA')" :class="divBtnClass('GA')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition">
+            <span class="flex items-center gap-2.5"><span>🏢</span><span>Divisi GA</span></span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-slate-800" x-text="countByDiv('GA')"></span>
+          </button>
+        </div>
+
+        <!-- MODULES -->
+        <div class="space-y-1.5">
+          <p class="px-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">Menu Operasional</p>
+          <button @click="activeTab='equipment'; sidebarOpen=false" :class="navClass('equipment')" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition">
+            <span>📦</span><span>Perlengkapan &amp; Stok</span>
+          </button>
+          <button @click="activeTab='movements'; sidebarOpen=false" :class="navClass('movements')" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition">
+            <span>🔄</span><span>Mutasi Masuk / Keluar</span>
+          </button>
+          <button @click="activeTab='serials'; sidebarOpen=false" :class="navClass('serials')" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition">
+            <span>🏷️</span><span>Serial Number / Aset</span>
+          </button>
+          <button @click="activeTab='orders'; sidebarOpen=false" :class="navClass('orders')" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition">
+            <span>🛒</span><span>Pengadaan / PO</span>
+          </button>
+          <button @click="activeTab='opname'; sidebarOpen=false" :class="navClass('opname')" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition">
+            <span>📋</span><span>Opname &amp; Laporan</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sidebar Footer -->
+      <div class="p-4 border-t border-slate-800 text-xs text-slate-400 space-y-2">
+        <div class="flex items-center justify-between">
+          <span>Divisi Aktif:</span>
+          <span class="font-bold text-white px-2 py-0.5 rounded bg-indigo-600/40" x-text="selectedDivision==='ALL'?'Semua (HR, IT, GA)':selectedDivision"></span>
+        </div>
+        <button @click="resetDemoData()" class="w-full text-left text-sky-400 hover:underline">↺ Muat Ulang Data Contoh Divisi</button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Top Header -->
+      <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <button @click="sidebarOpen=true" class="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50" aria-label="Buka Menu">
+            ☰
+          </button>
+          <a href="index.html" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">
+            <span>🏠</span><span>Home</span>
+          </a>
+          <div>
+            <h1 class="text-base sm:text-xl font-bold text-slate-900" x-text="pageTitle"></h1>
+            <p class="text-[11px] sm:text-xs text-slate-500" x-text="divisionSubtitle"></p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button @click="openItemModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold">+ Perlengkapan</button>
+          <button @click="openMovementModal('IN')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold">↓ Masuk</button>
+          <button @click="openMovementModal('OUT')" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold">↑ Keluar / Assign</button>
+        </div>
+      </header>
+
+      <main class="p-3 sm:p-5 md:p-6 max-w-7xl w-full mx-auto space-y-5">
+        <!-- Quick Division Pills (Helpful on Tablet & Mobile) -->
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-3 rounded-2xl border shadow-sm">
+          <div class="flex flex-wrap gap-1.5">
+            <template x-for="d in ['ALL','HR','IT','GA']" :key="d">
+              <button @click="selectDivision(d)"
+                      :class="selectedDivision===d ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'"
+                      class="px-3 py-1.5 rounded-xl text-xs font-semibold transition">
+                <span x-text="d==='ALL' ? 'Semua Divisi' : 'Divisi '+d"></span>
+              </button>
+            </template>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <button @click="$refs.excelInput.click()" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-3 py-1.5 rounded-lg font-semibold">⬆ Import Excel</button>
+            <button @click="exportDivisionExcel()" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 px-3 py-1.5 rounded-lg font-semibold">⬇ Export Excel</button>
+            <button @click="downloadTemplate()" class="text-slate-600 hover:underline font-semibold">Template</button>
+          </div>
+        </div>
+
+        <!-- KPI SUMMARY -->
+        <section class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div class="bg-white p-4 rounded-2xl border shadow-sm">
+            <p class="text-[11px] font-bold uppercase text-slate-400">Item Perlengkapan</p>
+            <p class="text-2xl font-bold text-slate-900 mt-1" x-text="scopedItems.length"></p>
+            <p class="text-xs text-slate-500 mt-1" x-text="selectedDivision==='ALL'?'HR · IT · GA':'Divisi '+selectedDivision"></p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border shadow-sm">
+            <p class="text-[11px] font-bold uppercase text-slate-400">Stok Tersedia</p>
+            <p class="text-2xl font-bold text-indigo-600 mt-1" x-text="totalAvailable+' unit'"></p>
+            <p class="text-xs text-slate-500 mt-1" x-text="'Low stock: '+lowStockItems.length+' item'"></p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border shadow-sm">
+            <p class="text-[11px] font-bold uppercase text-slate-400">Terpakai / Di-Assign</p>
+            <p class="text-2xl font-bold text-amber-600 mt-1" x-text="totalAssigned+' unit'"></p>
+            <p class="text-xs text-slate-500 mt-1">Staf / Ruang / Operasional</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border shadow-sm">
+            <p class="text-[11px] font-bold uppercase text-slate-400">Serial Number</p>
+            <p class="text-2xl font-bold text-emerald-600 mt-1" x-text="scopedSerials.length"></p>
+            <p class="text-xs text-slate-500 mt-1">Tercatat pada divisi</p>
+          </div>
+        </section>
+
+        <!-- Search Bar -->
+        <div class="bg-white p-3 rounded-2xl border shadow-sm flex flex-col sm:flex-row gap-2 sm:items-center justify-between">
+          <input x-model="search" type="search" placeholder="Cari kode, nama perlengkapan, kategori, atau pemegang..." class="w-full sm:max-w-md px-3.5 py-2 border rounded-xl text-sm focus:outline-none focus:border-indigo-500">
+          <button @click="clearAllStorage()" class="text-xs font-semibold text-rose-600 hover:bg-rose-50 px-3 py-2 rounded-xl border border-rose-200 self-end sm:self-auto">Reset Storage</button>
+        </div>
+
+        <!-- TAB 1: PERLENGKAPAN & STOK -->
+        <section x-show="activeTab==='equipment'" class="bg-white rounded-2xl border shadow-sm overflow-hidden">
+          <div class="p-4 sm:p-5 border-b flex items-center justify-between">
+            <div>
+              <h2 class="font-bold text-base sm:text-lg">Daftar Perlengkapan Divisi</h2>
+              <p class="text-xs text-slate-500">Data khusus perlengkapan HR, IT, dan GA sesuai divisi terpilih.</p>
+            </div>
+          </div>
+
+          <div class="table-wrap desktop-table">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 text-xs uppercase text-slate-400">
+                <tr>
+                  <th class="p-4">Kode</th>
+                  <th class="p-4">Divisi</th>
+                  <th class="p-4">Perlengkapan</th>
+                  <th class="p-4">Kategori</th>
+                  <th class="p-4">Tersedia</th>
+                  <th class="p-4">Terpakai</th>
+                  <th class="p-4">Min. Stok</th>
+                  <th class="p-4">Aksi</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y">
+                <template x-for="item in filteredItems" :key="item.id">
+                  <tr>
+                    <td class="p-4 font-mono text-xs" x-text="item.kode"></td>
+                    <td class="p-4"><span class="px-2.5 py-1 rounded-full text-xs font-bold" :class="divBadge(item.divisi)" x-text="item.divisi"></span></td>
+                    <td class="p-4 font-semibold" x-text="item.nama"></td>
+                    <td class="p-4 text-xs text-slate-600" x-text="item.kategori"></td>
+                    <td class="p-4 font-bold text-indigo-600" x-text="item.tersedia+' unit'"></td>
+                    <td class="p-4 font-bold text-amber-600" x-text="item.terpakai+' unit'"></td>
+                    <td class="p-4 text-xs" x-text="item.minStok+' unit'"></td>
+                    <td class="p-4 flex gap-2">
+                      <button @click="openMovementModal('OUT', item.id)" class="bg-amber-50 text-amber-700 hover:bg-amber-100 px-2.5 py-1.5 rounded-lg text-xs font-semibold">Assign</button>
+                      <button @click="editItem(item)" class="border px-2.5 py-1.5 rounded-lg text-xs font-semibold">Edit</button>
+                      <button @click="deleteItem(item.id)" class="text-rose-600 hover:underline text-xs font-semibold">Hapus</button>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="mobile-card p-3 space-y-2.5">
+            <template x-for="item in filteredItems" :key="item.id">
+              <div class="border rounded-xl p-3 bg-slate-50/50 space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold" :class="divBadge(item.divisi)" x-text="item.divisi"></span>
+                    <h3 class="font-bold text-sm mt-1" x-text="item.nama"></h3>
+                    <p class="text-[11px] font-mono text-slate-500" x-text="item.kode+' · '+item.kategori"></p>
+                  </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2 bg-white p-2.5 rounded-lg border text-xs">
+                  <span>Stok: <b class="text-indigo-600" x-text="item.tersedia"></b></span>
+                  <span>Pakai: <b class="text-amber-600" x-text="item.terpakai"></b></span>
+                  <span>Min: <b x-text="item.minStok"></b></span>
+                </div>
+                <div class="flex gap-2">
+                  <button @click="openMovementModal('OUT', item.id)" class="flex-1 bg-amber-50 text-amber-700 py-2 rounded-lg text-xs font-semibold">Assign</button>
+                  <button @click="editItem(item)" class="px-3 border bg-white py-2 rounded-lg text-xs font-semibold">Edit</button>
+                  <button @click="deleteItem(item.id)" class="px-3 border border-rose-200 text-rose-600 bg-white py-2 rounded-lg text-xs font-semibold">Hapus</button>
+                </div>
+              </div>
+            </template>
+          </div>
+          <div x-show="!filteredItems.length" class="p-8 text-center text-slate-400 text-sm">Belum ada perlengkapan untuk filter ini.</div>
+        </section>
+
+        <!-- TAB 2: MUTASI MASUK / KELUAR -->
+        <section x-show="activeTab==='movements'" class="bg-white rounded-2xl border shadow-sm overflow-hidden">
+          <div class="p-4 sm:p-5 border-b">
+            <h2 class="font-bold text-base sm:text-lg">Riwayat Mutasi Masuk &amp; Keluar / Assign</h2>
+            <p class="text-xs text-slate-500">Pencatatan distribusi perlengkapan ke pengguna/ruang serta penerimaan stok.</p>
+          </div>
+          <div class="table-wrap desktop-table">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 text-xs uppercase text-slate-400">
+                <tr>
+                  <th class="p-4">Waktu</th>
+                  <th class="p-4">Divisi</th>
+                  <th class="p-4">Jenis</th>
+                  <th class="p-4">Perlengkapan</th>
+                  <th class="p-4">Qty</th>
+                  <th class="p-4">Penerima / Keterangan</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y">
+                <template x-for="m in scopedMovements" :key="m.id">
+                  <tr>
+                    <td class="p-4 text-xs text-slate-500" x-text="m.waktu"></td>
+                    <td class="p-4"><span class="px-2.5 py-1 rounded-full text-xs font-bold" :class="divBadge(m.divisi)" x-text="m.divisi"></span></td>
+                    <td class="p-4"><span class="px-2.5 py-1 rounded-full text-xs font-semibold" :class="m.tipe==='IN'?'bg-emerald-50 text-emerald-700':'bg-amber-50 text-amber-700'" x-text="m.tipe==='IN'?'Masuk':'Keluar'"></span></td>
+                    <td class="p-4 font-semibold" x-text="m.namaItem"></td>
+                    <td class="p-4 font-bold" x-text="(m.tipe==='IN'?'+':'-')+m.qty+' unit'"></td>
+                    <td class="p-4 text-xs" x-text="(m.penerima||'-')+(m.catatan?' · '+m.catatan:'')"></td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+          <div class="mobile-card p-3 space-y-2">
+            <template x-for="m in scopedMovements" :key="m.id">
+              <div class="border rounded-xl p-3 bg-slate-50/50 text-xs space-y-1">
+                <div class="flex justify-between"><span class="font-bold" :class="divBadge(m.divisi)" x-text="m.divisi"></span><span class="text-slate-400" x-text="m.waktu"></span></div>
+                <div class="font-bold text-sm" x-text="m.namaItem+' ('+(m.tipe==='IN'?'+':'-')+m.qty+')'"></div>
+                <div class="text-slate-600" x-text="(m.penerima||'-')+(m.catatan?' · '+m.catatan:'')"></div>
+              </div>
+            </template>
+          </div>
+          <div x-show="!scopedMovements.length" class="p-8 text-center text-slate-400 text-sm">Belum ada mutasi tercatat.</div>
+        </section>
+
+        <!-- TAB 3: SERIAL NUMBER / ASET -->
+        <section x-show="activeTab==='serials'" class="bg-white rounded-2xl border shadow-sm overflow-hidden">
+          <div class="p-4 sm:p-5 border-b flex items-center justify-between gap-2">
+            <div>
+              <h2 class="font-bold text-base sm:text-lg">Tracking Serial Number &amp; Aset Divisi</h2>
+              <p class="text-xs text-slate-500">Pantau posisi unit perlengkapan per divisi.</p>
+            </div>
+            <button @click="openSerialModal()" class="bg-indigo-600 text-white px-3.5 py-2 rounded-xl text-xs font-semibold">+ Serial</button>
+          </div>
+          <div class="table-wrap desktop-table">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 text-xs uppercase text-slate-400">
+                <tr>
+                  <th class="p-4">Serial Number</th>
+                  <th class="p-4">Divisi</th>
+                  <th class="p-4">Perlengkapan</th>
+                  <th class="p-4">Status</th>
+                  <th class="p-4">Pemegang / Lokasi</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y">
+                <template x-for="s in scopedSerials" :key="s.sn">
+                  <tr>
+                    <td class="p-4 font-mono font-bold text-indigo-600" x-text="s.sn"></td>
+                    <td class="p-4"><span class="px-2.5 py-1 rounded-full text-xs font-bold" :class="divBadge(s.divisi)" x-text="s.divisi"></span></td>
+                    <td class="p-4 font-medium" x-text="s.namaItem"></td>
+                    <td class="p-4 text-xs font-semibold" x-text="s.status"></td>
+                    <td class="p-4 text-xs" x-text="s.pemegang||'-'"></td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+          <div class="mobile-card p-3 space-y-2">
+            <template x-for="s in scopedSerials" :key="s.sn">
+              <div class="border rounded-xl p-3 bg-slate-50/50 text-xs space-y-1">
+                <div class="flex justify-between font-mono"><b class="text-indigo-600" x-text="s.sn"></b><span x-text="s.divisi"></span></div>
+                <div class="font-bold text-sm" x-text="s.namaItem"></div>
+                <div class="text-slate-600" x-text="s.status+' · '+(s.pemegang||'-')"></div>
+              </div>
+            </template>
+          </div>
+          <div x-show="!scopedSerials.length" class="p-8 text-center text-slate-400 text-sm">Belum ada serial number tercatat.</div>
+        </section>
+
+        <!-- TAB 4: PENGADAAN / PO -->
+        <section x-show="activeTab==='orders'" class="bg-white rounded-2xl border shadow-sm overflow-hidden">
+          <div class="p-4 sm:p-5 border-b flex items-center justify-between gap-2">
+            <div>
+              <h2 class="font-bold text-base sm:text-lg">Pengadaan / Purchase Order (PO)</h2>
+              <p class="text-xs text-slate-500">Terima PO untuk menambah stok tersedia sesuai divisi.</p>
+            </div>
+            <button @click="openOrderModal()" class="bg-slate-900 text-white px-3.5 py-2 rounded-xl text-xs font-semibold">+ Buat PO</button>
+          </div>
+          <div class="table-wrap desktop-table">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 text-xs uppercase text-slate-400">
+                <tr>
+                  <th class="p-4">No. PO</th>
+                  <th class="p-4">Divisi</th>
+                  <th class="p-4">Perlengkapan</th>
+                  <th class="p-4">Vendor</th>
+                  <th class="p-4">Qty</th>
+                  <th class="p-4">Status</th>
+                  <th class="p-4">Aksi</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y">
+                <template x-for="o in scopedOrders" :key="o.id">
+                  <tr>
+                    <td class="p-4 font-mono font-bold text-indigo-600" x-text="o.kode"></td>
+                    <td class="p-4"><span class="px-2.5 py-1 rounded-full text-xs font-bold" :class="divBadge(o.divisi)" x-text="o.divisi"></span></td>
+                    <td class="p-4 font-medium" x-text="o.namaItem"></td>
+                    <td class="p-4 text-xs" x-text="o.vendor"></td>
+                    <td class="p-4 font-bold" x-text="o.qty+' unit'"></td>
+                    <td class="p-4"><span class="px-2 py-1 rounded-full text-xs font-semibold" :class="o.status==='Diterima'?'bg-emerald-50 text-emerald-700':'bg-amber-50 text-amber-700'" x-text="o.status"></span></td>
+                    <td class="p-4"><button x-show="o.status!=='Diterima'" @click="receiveOrder(o.id)" class="bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">Terima</button></td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+          <div x-show="!scopedOrders.length" class="p-8 text-center text-slate-400 text-sm">Belum ada PO untuk divisi ini.</div>
+        </section>
+
+        <!-- TAB 5: OPNAME & LAPORAN -->
+        <section x-show="activeTab==='opname'" class="bg-white rounded-2xl border shadow-sm overflow-hidden">
+          <div class="p-4 sm:p-5 border-b flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-bold text-base sm:text-lg">Stock Opname &amp; Laporan Perlengkapan</h2>
+              <p class="text-xs text-slate-500">Sesuaikan stok fisik dan simpan sesi opname per divisi.</p>
+            </div>
+            <button @click="saveOpname()" class="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold">💾 Simpan Opname</button>
+          </div>
+          <div class="table-wrap desktop-table">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 text-xs uppercase text-slate-400">
+                <tr>
+                  <th class="p-4">Kode</th>
+                  <th class="p-4">Divisi</th>
+                  <th class="p-4">Perlengkapan</th>
+                  <th class="p-4">Sistem</th>
+                  <th class="p-4">Fisik</th>
+                  <th class="p-4">Selisih</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y">
+                <template x-for="item in filteredItems" :key="item.id">
+                  <tr>
+                    <td class="p-4 font-mono text-xs" x-text="item.kode"></td>
+                    <td class="p-4"><span class="px-2.5 py-1 rounded-full text-xs font-bold" :class="divBadge(item.divisi)" x-text="item.divisi"></span></td>
+                    <td class="p-4 font-semibold" x-text="item.nama"></td>
+                    <td class="p-4" x-text="item.tersedia"></td>
+                    <td class="p-4"><input type="number" min="0" x-model.number="item.fisik" class="w-24 border rounded-lg px-2 py-1.5 text-sm"></td>
+                    <td class="p-4 font-bold" :class="(item.fisik-item.tersedia)<0?'text-rose-600':((item.fisik-item.tersedia)>0?'text-blue-600':'text-emerald-600')" x-text="((item.fisik-item.tersedia)>0?'+':'')+(item.fisik-item.tersedia)"></td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH / EDIT PERLENGKAPAN -->
+  <div x-show="showItemModal" class="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-3">
+    <div @click.outside="showItemModal=false" class="bg-white rounded-2xl p-5 w-full max-w-lg shadow-xl">
+      <h3 class="font-bold text-lg mb-4" x-text="isEdit?'Edit Perlengkapan':'Tambah Perlengkapan Divisi'"></h3>
+      <form @submit.prevent="saveItem()" class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="text-xs font-semibold">Divisi
+            <select x-model="itemForm.divisi" required class="mt-1 w-full border rounded-xl p-2.5 text-sm">
+              <option value="HR">HR</option>
+              <option value="IT">IT</option>
+              <option value="GA">GA</option>
+            </select>
+          </label>
+          <label class="text-xs font-semibold">Kode Barang
+            <input required x-model.trim="itemForm.kode" placeholder="Contoh: IT-LAP-01" class="mt-1 w-full border rounded-xl p-2.5 text-sm">
+          </label>
+        </div>
+        <label class="block text-xs font-semibold">Nama Perlengkapan
+          <input required x-model.trim="itemForm.nama" placeholder="Nama perlengkapan" class="mt-1 w-full border rounded-xl p-2.5 text-sm">
+        </label>
+        <label class="block text-xs font-semibold">Kategori
+          <input required x-model.trim="itemForm.kategori" placeholder="Contoh: Laptop & Jaringan / ATK & ID Card / Fasilitas Kantor" class="mt-1 w-full border rounded-xl p-2.5 text-sm">
+        </label>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <label class="text-xs font-semibold">Tersedia<input type="number" min="0" required x-model.number="itemForm.tersedia" class="mt-1 w-full border rounded-xl p-2 text-sm"></label>
+          <label class="text-xs font-semibold">Terpakai<input type="number" min="0" required x-model.number="itemForm.terpakai" class="mt-1 w-full border rounded-xl p-2 text-sm"></label>
+          <label class="text-xs font-semibold">Fisik<input type="number" min="0" required x-model.number="itemForm.fisik" class="mt-1 w-full border rounded-xl p-2 text-sm"></label>
+          <label class="text-xs font-semibold">Min. Stok<input type="number" min="0" required x-model.number="itemForm.minStok" class="mt-1 w-full border rounded-xl p-2 text-sm"></label>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" @click="showItemModal=false" class="border px-4 py-2 rounded-xl text-sm">Batal</button>
+          <button class="bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm font-semibold">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL MUTASI MASUK / KELUAR -->
+  <div x-show="showMovementModal" class="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-3">
+    <div @click.outside="showMovementModal=false" class="bg-white rounded-2xl p-5 w-full max-w-md shadow-xl">
+      <h3 class="font-bold text-lg mb-4" x-text="movementForm.tipe==='IN'?'Catat Barang Masuk':'Catat Barang Keluar / Assign'"></h3>
+      <form @submit.prevent="saveMovement()" class="space-y-3">
+        <label class="block text-xs font-semibold">Perlengkapan
+          <select x-model.number="movementForm.itemId" required class="mt-1 w-full border rounded-xl p-2.5 text-sm">
+            <template x-for="i in scopedItems" :key="i.id">
+              <option :value="i.id" x-text="'['+i.divisi+'] '+i.kode+' - '+i.nama+' (Stok: '+i.tersedia+')'"></option>
+            </template>
+          </select>
+        </label>
+        <label class="block text-xs font-semibold">Jumlah (unit)
+          <input type="number" min="1" required x-model.number="movementForm.qty" class="mt-1 w-full border rounded-xl p-2.5 text-sm">
+        </label>
+        <label class="block text-xs font-semibold">Penerima / Staff / Ruangan
+          <input x-model.trim="movementForm.penerima" placeholder="Contoh: Budi (IT) / Ruang Meeting Lt.2" class="mt-1 w-full border rounded-xl p-2.5 text-sm">
+        </label>
+        <label class="block text-xs font-semibold">Serial Number (opsional, pisahkan koma)
+          <input x-model="movementForm.serialsText" placeholder="SN-IT-001, SN-IT-002" class="mt-1 w-full border rounded-xl p-2.5 text-sm font-mono">
+        </label>
+        <label class="block text-xs font-semibold">Catatan
+          <input x-model.trim="movementForm.catatan" class="mt-1 w-full border rounded-xl p-2.5 text-sm">
+        </label>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" @click="showMovementModal=false" class="border px-4 py-2 rounded-xl text-sm">Batal</button>
+          <button class="bg-slate-900 text-white px-4 py-2 rounded-xl text-sm font-semibold">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL SERIAL NUMBER -->
+  <div x-show="showSerialModal" class="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-3">
+    <div @click.outside="showSerialModal=false" class="bg-white rounded-2xl p-5 w-full max-w-md shadow-xl">
+      <h3 class="font-bold text-lg mb-4">Daftarkan Serial Number Aset</h3>
+      <form @submit.prevent="saveSerial()" class="space-y-3">
+        <label class="block text-xs font-semibold">Perlengkapan
+          <select x-model.number="serialForm.itemId" required class="mt-1 w-full border rounded-xl p-2.5 text-sm">
+            <template x-for="i in scopedItems" :key="i.id">
+              <option :value="i.id" x-text="'['+i.divisi+'] '+i.nama"></option>
+            </template>
+          </select>
+        </label>
+        <label class="block text-xs font-semibold">Serial Number
+          <input required x-model.trim="serialForm.sn" placeholder="Contoh: SN-HR-2026-01" class="mt-1 w-full border rounded-xl p-2.5 text-sm font-mono">
+        </label>
+        <label class="block text-xs font-semibold">Status
+          <select x-model="serialForm.status" class="mt-1 w-full border rounded-xl p-2.5 text-sm">
+            <option value="Tersedia">Tersedia</option>
+            <option value="Terpakai">Terpakai</option>
+            <option value="Maintenance">Maintenance</option>
+          </select>
+        </label>
+        <label class="block text-xs font-semibold">Pemegang / Lokasi
+          <input x-model.trim="serialForm.pemegang" placeholder="Nama karyawan atau ruang" class="mt-1 w-full border rounded-xl p-2.5 text-sm">
+        </label>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" @click="showSerialModal=false" class="border px-4 py-2 rounded-xl text-sm">Batal</button>
+          <button class="bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm font-semibold">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL BUAT PO -->
+  <div x-show="showOrderModal" class="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-3">
+    <div @click.outside="showOrderModal=false" class="bg-white rounded-2xl p-5 w-full max-w-md shadow-xl">
+      <h3 class="font-bold text-lg mb-4">Buat Order Pengadaan (PO)</h3>
+      <form @submit.prevent="createOrder()" class="space-y-3">
+        <label class="block text-xs font-semibold">Perlengkapan
+          <select x-model.number="orderForm.itemId" required class="mt-1 w-full border rounded-xl p-2.5 text-sm">
+            <template x-for="i in scopedItems" :key="i.id">
+              <option :value="i.id" x-text="'['+i.divisi+'] '+i.nama"></option>
+            </template>
+          </select>
+        </label>
+        <label class="block text-xs font-semibold">Vendor / Supplier
+          <input required x-model.trim="orderForm.vendor" class="mt-1 w-full border rounded-xl p-2.5 text-sm">
+        </label>
+        <label class="block text-xs font-semibold">Jumlah Order
+          <input type="number" min="1" required x-model.number="orderForm.qty" class="mt-1 w-full border rounded-xl p-2.5 text-sm">
+        </label>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" @click="showOrderModal=false" class="border px-4 py-2 rounded-xl text-sm">Batal</button>
+          <button class="bg-slate-900 text-white px-4 py-2 rounded-xl text-sm font-semibold">Simpan PO</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+<script>
+function divisionErpApp() {
+  const SEED_ITEMS = [
+    { id: 101, divisi: 'HR', kode: 'HR-IDC-01', nama: 'Blanko ID Card & Lanyard Karyawan', kategori: 'Onboarding & identitas', tersedia: 140, terpakai: 85, fisik: 140, minStok: 40 },
+    { id: 102, divisi: 'HR', kode: 'HR-KIT-02', nama: 'Welcome Kit Karyawan Baru', kategori: 'Onboarding', tersedia: 24, terpakai: 36, fisik: 24, minStok: 15 },
+    { id: 103, divisi: 'IT', kode: 'IT-LAP-01', nama: 'Laptop Kerja 14" (Core i5 / 16GB)', kategori: 'Perangkat komputasi', tersedia: 8, terpakai: 42, fisik: 8, minStok: 5 },
+    { id: 104, divisi: 'IT', kode: 'IT-NET-02', nama: 'Access Point Wi-Fi & Kabel LAN Cat6', kategori: 'Infrastruktur & jaringan', tersedia: 18, terpakai: 14, fisik: 18, minStok: 6 },
+    { id: 105, divisi: 'GA', kode: 'GA-ATK-01', nama: 'Paket ATK & Kertas A4 (Rim)', kategori: 'Perlengkapan kantor', tersedia: 55, terpakai: 30, fisik: 55, minStok: 20 },
+    { id: 106, divisi: 'GA', kode: 'GA-FAS-02', nama: 'Dispenser / Air Mineral & Kebersihan', kategori: 'Fasilitas gedung', tersedia: 12, terpakai: 18, fisik: 12, minStok: 10 }
+  ];
+
+  const SEED_SERIALS = [
+    { sn: 'SN-IT-LAP-001', divisi: 'IT', itemId: 103, namaItem: 'Laptop Kerja 14" (Core i5 / 16GB)', status: 'Terpakai', pemegang: 'Rina (Finance)' },
+    { sn: 'SN-IT-LAP-002', divisi: 'IT', itemId: 103, namaItem: 'Laptop Kerja 14" (Core i5 / 16GB)', status: 'Tersedia', pemegang: 'Gudang IT' },
+    { sn: 'SN-GA-DSP-001', divisi: 'GA', itemId: 106, namaItem: 'Dispenser / Air Mineral & Kebersihan', status: 'Terpakai', pemegang: 'Pantry Lt. 2' }
+  ];
+
+  const read = (key, fallback) => {
+    try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+    catch { return fallback; }
+  };
+
+  return {
+    sidebarOpen: false,
+    selectedDivision: 'ALL',
+    activeTab: 'equipment',
+    search: '',
+    items: read('erp_div_items', []),
+    movements: read('erp_div_movements', []),
+    serials: read('erp_div_serials', []),
+    orders: read('erp_div_orders', []),
+    opnames: read('erp_div_opnames', []),
+
+    showItemModal: false,
+    showMovementModal: false,
+    showSerialModal: false,
+    showOrderModal: false,
+    isEdit: false,
+
+    itemForm: { id: null, divisi: 'IT', kode: '', nama: '', kategori: '', tersedia: 0, terpakai: 0, fisik: 0, minStok: 0 },
+    movementForm: { tipe: 'OUT', itemId: null, qty: 1, penerima: '', serialsText: '', catatan: '' },
+    serialForm: { itemId: null, sn: '', status: 'Tersedia', pemegang: '' },
+    orderForm: { itemId: null, vendor: '', qty: 1 },
+
+    init() {
+      if (!this.items.length) {
+        this.items = JSON.parse(JSON.stringify(SEED_ITEMS));
+        this.serials = JSON.parse(JSON.stringify(SEED_SERIALS));
+      }
+      this.persist();
+    },
+    persist() {
+      localStorage.setItem('erp_div_items', JSON.stringify(this.items));
+      localStorage.setItem('erp_div_movements', JSON.stringify(this.movements));
+      localStorage.setItem('erp_div_serials', JSON.stringify(this.serials));
+      localStorage.setItem('erp_div_orders', JSON.stringify(this.orders));
+      localStorage.setItem('erp_div_opnames', JSON.stringify(this.opnames));
+    },
+    resetDemoData() {
+      if (!confirm('Muat ulang data contoh perlengkapan HR, IT, dan GA?')) return;
+      this.items = JSON.parse(JSON.stringify(SEED_ITEMS));
+      this.serials = JSON.parse(JSON.stringify(SEED_SERIALS));
+      this.persist();
+    },
+    clearAllStorage() {
+      if (!confirm('Hapus semua data tersimpan di browser?')) return;
+      ['erp_div_items','erp_div_movements','erp_div_serials','erp_div_orders','erp_div_opnames'].forEach(k => localStorage.removeItem(k));
+      this.items = []; this.movements = []; this.serials = []; this.orders = []; this.opnames = [];
+    },
+
+    selectDivision(div) {
+      this.selectedDivision = div;
+      this.sidebarOpen = false;
+    },
+    countByDiv(div) {
+      return this.items.filter(i => i.divisi === div).length;
+    },
+    divBtnClass(div) {
+      return this.selectedDivision === div ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white';
+    },
+    navClass(tab) {
+      return this.activeTab === tab ? 'bg-slate-800 text-sky-300 font-semibold' : 'text-slate-300 hover:bg-slate-800/70 hover:text-white';
+    },
+    divBadge(div) {
+      if (div === 'HR') return 'bg-rose-50 text-rose-700';
+      if (div === 'IT') return 'bg-indigo-50 text-indigo-700';
+      if (div === 'GA') return 'bg-emerald-50 text-emerald-700';
+      return 'bg-slate-100 text-slate-700';
+    },
+
+    get pageTitle() {
+      const map = {
+        equipment: 'Perlengkapan & Stok Divisi',
+        movements: 'Mutasi Masuk & Keluar',
+        serials: 'Tracking Serial Number & Aset',
+        orders: 'Pengadaan / Purchase Order',
+        opname: 'Stock Opname & Laporan'
+      };
+      return map[this.activeTab] || 'ERP Divisi';
+    },
+    get divisionSubtitle() {
+      if (this.selectedDivision === 'ALL') return 'Menampilkan data terhubung untuk Divisi HR, IT, dan GA';
+      return 'Fokus perlengkapan & aset khusus Divisi ' + this.selectedDivision;
+    },
+
+    get scopedItems() {
+      return this.selectedDivision === 'ALL' ? this.items : this.items.filter(i => i.divisi === this.selectedDivision);
+    },
+    get filteredItems() {
+      const q = this.search.trim().toLowerCase();
+      if (!q) return this.scopedItems;
+      return this.scopedItems.filter(i => [i.kode, i.nama, i.kategori, i.divisi].some(f => String(f || '').toLowerCase().includes(q)));
+    },
+    get scopedMovements() {
+      const base = this.selectedDivision === 'ALL' ? this.movements : this.movements.filter(m => m.divisi === this.selectedDivision);
+      const q = this.search.trim().toLowerCase();
+      if (!q) return base;
+      return base.filter(m => [m.namaItem, m.penerima, m.catatan, m.divisi].some(f => String(f || '').toLowerCase().includes(q)));
+    },
+    get scopedSerials() {
+      const base = this.selectedDivision === 'ALL' ? this.serials : this.serials.filter(s => s.divisi === this.selectedDivision);
+      const q = this.search.trim().toLowerCase();
+      if (!q) return base;
+      return base.filter(s => [s.sn, s.namaItem, s.pemegang, s.divisi].some(f => String(f || '').toLowerCase().includes(q)));
+    },
+    get scopedOrders() {
+      return this.selectedDivision === 'ALL' ? this.orders : this.orders.filter(o => o.divisi === this.selectedDivision);
+    },
+
+    get totalAvailable() { return this.scopedItems.reduce((s, i) => s + Number(i.tersedia || 0), 0); },
+    get totalAssigned() { return this.scopedItems.reduce((s, i) => s + Number(i.terpakai || 0), 0); },
+    get lowStockItems() { return this.scopedItems.filter(i => Number(i.tersedia) <= Number(i.minStok)); },
+
+    defaultDivisionForForm() {
+      return this.selectedDivision === 'ALL' ? 'IT' : this.selectedDivision;
+    },
+
+    openItemModal() {
+      this.isEdit = false;
+      this.itemForm = { id: null, divisi: this.defaultDivisionForForm(), kode: '', nama: '', kategori: '', tersedia: 0, terpakai: 0, fisik: 0, minStok: 5 };
+      this.showItemModal = true;
+    },
+    editItem(item) {
+      this.isEdit = true;
+      this.itemForm = { ...item };
+      this.showItemModal = true;
+    },
+    saveItem() {
+      const payload = {
+        ...this.itemForm,
+        tersedia: Number(this.itemForm.tersedia || 0),
+        terpakai: Number(this.itemForm.terpakai || 0),
+        fisik: Number(this.itemForm.fisik || 0),
+        minStok: Number(this.itemForm.minStok || 0)
+      };
+      if (this.isEdit) {
+        const idx = this.items.findIndex(x => x.id === payload.id);
+        if (idx >= 0) this.items.splice(idx, 1, payload);
+      } else {
+        this.items.push({ ...payload, id: Date.now() });
+      }
+      this.showItemModal = false;
+      this.persist();
+    },
+    deleteItem(id) {
+      if (!confirm('Hapus perlengkapan ini?')) return;
+      this.items = this.items.filter(x => x.id !== id);
+      this.persist();
+    },
+
+    openMovementModal(tipe = 'OUT', itemId = null) {
+      if (!this.scopedItems.length) { alert('Belum ada perlengkapan pada divisi ini.'); return; }
+      this.movementForm = { tipe, itemId: itemId ?? this.scopedItems[0].id, qty: 1, penerima: '', serialsText: '', catatan: '' };
+      this.showMovementModal = true;
+    },
+    saveMovement() {
+      const item = this.items.find(x => x.id === Number(this.movementForm.itemId));
+      if (!item) return;
+      const qty = Number(this.movementForm.qty || 0);
+      if (qty <= 0) return;
+
+      if (this.movementForm.tipe === 'IN') {
+        item.tersedia += qty;
+        item.fisik += qty;
+      } else {
+        if (item.tersedia < qty) { alert('Stok tersedia tidak cukup.'); return; }
+        item.tersedia -= qty;
+        item.terpakai += qty;
+        item.fisik = item.tersedia;
+      }
+
+      const snList = String(this.movementForm.serialsText || '').split(/[\n,;]+/).map(s => s.trim()).filter(Boolean);
+      snList.forEach(sn => {
+        const existing = this.serials.find(s => s.sn.toLowerCase() === sn.toLowerCase());
+        const status = this.movementForm.tipe === 'IN' ? 'Tersedia' : 'Terpakai';
+        const pemegang = this.movementForm.tipe === 'IN' ? ('Gudang ' + item.divisi) : (this.movementForm.penerima || item.divisi);
+        if (existing) {
+          existing.status = status; existing.pemegang = pemegang; existing.divisi = item.divisi;
+        } else {
+          this.serials.unshift({ sn, divisi: item.divisi, itemId: item.id, namaItem: item.nama, status, pemegang });
+        }
+      });
+
+      this.movements.unshift({
+        id: Date.now(),
+        waktu: new Date().toLocaleString('id-ID'),
+        divisi: item.divisi,
+        tipe: this.movementForm.tipe,
+        itemId: item.id,
+        namaItem: item.nama,
+        qty,
+        penerima: this.movementForm.penerima,
+        catatan: this.movementForm.catatan
+      });
+      this.showMovementModal = false;
+      this.persist();
+    },
+
+    openSerialModal() {
+      if (!this.scopedItems.length) { alert('Tambahkan perlengkapan terlebih dahulu.'); return; }
+      this.serialForm = { itemId: this.scopedItems[0].id, sn: '', status: 'Tersedia', pemegang: '' };
+      this.showSerialModal = true;
+    },
+    saveSerial() {
+      const item = this.items.find(x => x.id === Number(this.serialForm.itemId));
+      if (!item || !this.serialForm.sn) return;
+      this.serials.unshift({
+        sn: this.serialForm.sn,
+        divisi: item.divisi,
+        itemId: item.id,
+        namaItem: item.nama,
+        status: this.serialForm.status,
+        pemegang: this.serialForm.pemegang
+      });
+      this.showSerialModal = false;
+      this.persist();
+    },
+
+    openOrderModal() {
+      if (!this.scopedItems.length) { alert('Tambahkan perlengkapan terlebih dahulu.'); return; }
+      this.orderForm = { itemId: this.scopedItems[0].id, vendor: '', qty: 5 };
+      this.showOrderModal = true;
+    },
+    createOrder() {
+      const item = this.items.find(x => x.id === Number(this.orderForm.itemId));
+      if (!item) return;
+      const num = this.orders.length + 1;
+      this.orders.unshift({
+        id: Date.now(),
+        kode: `PO-${item.divisi}-${String(num).padStart(3, '0')}`,
+        divisi: item.divisi,
+        itemId: item.id,
+        namaItem: item.nama,
+        vendor: this.orderForm.vendor,
+        qty: Number(this.orderForm.qty),
+        status: 'Menunggu'
+      });
+      this.showOrderModal = false;
+      this.persist();
+    },
+    receiveOrder(id) {
+      const o = this.orders.find(x => x.id === id);
+      if (!o || o.status === 'Diterima') return;
+      const item = this.items.find(x => x.id === o.itemId);
+      if (item) {
+        item.tersedia += Number(o.qty);
+        item.fisik += Number(o.qty);
+      }
+      o.status = 'Diterima';
+      this.persist();
+    },
+
+    saveOpname() {
+      this.opnames.unshift({
+        id: Date.now(),
+        waktu: new Date().toLocaleString('id-ID'),
+        divisi: this.selectedDivision,
+        total: this.scopedItems.length
+      });
+      this.scopedItems.forEach(i => { i.tersedia = Number(i.fisik); });
+      this.persist();
+      alert('Opname disimpan dan stok sistem diselaraskan dengan stok fisik.');
+    },
+
+    downloadTemplate() {
+      if (!window.XLSX) return alert('Library XLSX belum termuat.');
+      const sample = [
+        { divisi: 'HR', kode: 'HR-001', nama: 'Seragam Operasional', kategori: 'HR', tersedia: 30, terpakai: 20, fisik: 30, minStok: 10 },
+        { divisi: 'IT', kode: 'IT-001', nama: 'Mouse Wireless', kategori: 'IT', tersedia: 25, terpakai: 15, fisik: 25, minStok: 8 },
+        { divisi: 'GA', kode: 'GA-001', nama: 'Lampu LED 18W', kategori: 'GA', tersedia: 40, terpakai: 12, fisik: 40, minStok: 10 }
+      ];
+      const ws = XLSX.utils.json_to_sheet(sample);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Template_Divisi');
+      XLSX.writeFile(wb, 'Template_Perlengkapan_HR_IT_GA.xlsx');
+    },
+    handleExcelUpload(e) {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file || !window.XLSX) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
+        rows.forEach((r, idx) => {
+          const div = ['HR','IT','GA'].includes(String(r.divisi || '').toUpperCase().trim()) ? String(r.divisi).toUpperCase().trim() : 'GA';
+          const kode = String(r.kode || `${div}-${Date.now()+idx}`).trim();
+          const nama = String(r.nama || '').trim();
+          if (!nama) return;
+          const tersedia = Number(r.tersedia ?? r.stok ?? 0) || 0;
+          const terpakai = Number(r.terpakai ?? 0) || 0;
+          const fisik = Number(r.fisik ?? tersedia) || 0;
+          const minStok = Number(r.minStok ?? r.min_stok ?? 5) || 0;
+          const kategori = String(r.kategori || div).trim();
+          const existing = this.items.find(x => x.kode.toLowerCase() === kode.toLowerCase());
+          if (existing) {
+            Object.assign(existing, { divisi: div, nama, kategori, tersedia, terpakai, fisik, minStok });
+          } else {
+            this.items.push({ id: Date.now() + idx, divisi: div, kode, nama, kategori, tersedia, terpakai, fisik, minStok });
+          }
+        });
+        this.persist();
+        alert('Import Excel perlengkapan divisi berhasil.');
+      };
+      reader.readAsArrayBuffer(file);
+    },
+    exportDivisionExcel() {
+      if (!window.XLSX) return alert('Library XLSX belum termuat.');
+      const rows = this.scopedItems.map(i => ({
+        Divisi: i.divisi,
+        Kode: i.kode,
+        Perlengkapan: i.nama,
+        Kategori: i.kategori,
+        Tersedia: i.tersedia,
+        Terpakai: i.terpakai,
+        Fisik: i.fisik,
+        Min_Stok: i.minStok
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Perlengkapan');
+      XLSX.writeFile(wb, `ERP_Perlengkapan_${this.selectedDivision}.xlsx`);
+    }
+  };
+}
+</script>
+</body>
+</html>
