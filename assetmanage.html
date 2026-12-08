@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-Content-Type-Options" content="nosniff">
     <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=()">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob: 'unsafe-inline' 'unsafe-eval'; img-src 'self' https: data: blob:; font-src 'self' https: data:; style-src 'self' https: 'unsafe-inline'; script-src 'self' https: 'unsafe-inline' 'unsafe-eval';">
     <title>Manajemen Asset IT & GA</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -122,10 +124,10 @@
             background: #f9fafb;
         }
 
-        /* Pengaturan Khusus Print Label */
+        /* Pengaturan Khusus Print Label & Laporan */
         @media print {
             @page {
-                margin: 2mm;
+                margin: 4mm;
             }
             html, body {
                 margin: 0 !important;
@@ -133,6 +135,11 @@
                 background: #ffffff !important;
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
+            }
+            body:not(.printing-barcode) header,
+            body:not(.printing-barcode) footer,
+            body:not(.printing-barcode) .no-print {
+                display: none !important;
             }
             body.printing-barcode > :not(#barcode-print-portal) {
                 display: none !important;
@@ -297,7 +304,7 @@
 
     <!-- Custom Notification Toast -->
     <div x-show="toast.show" x-transition x-cloak role="status" aria-live="polite"
-         class="fixed top-4 right-4 left-4 sm:left-auto z-50 px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium flex items-center space-x-2 max-w-md"
+         class="fixed top-4 right-4 left-4 sm:left-auto z-50 px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium flex items-center space-x-2 max-w-md no-print"
          :class="toast.type === 'success' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800'">
         <i :class="toast.type === 'success' ? 'fa-solid fa-circle-check text-emerald-500' : 'fa-solid fa-circle-exclamation text-rose-500'"></i>
         <span x-text="toast.message"></span>
@@ -440,7 +447,7 @@
             <!-- TAB 1: DAFTAR ASSET -->
             <div x-show="currentTab === 'assets'" class="space-y-4 sm:space-y-6">
                 <!-- Summary Cards -->
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 no-print">
                     <div class="bg-white p-3.5 sm:p-5 rounded-2xl border border-gray-200 shadow-sm flex items-center justify-between gap-2">
                         <div class="min-w-0">
                             <p class="text-[11px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider truncate">
@@ -486,7 +493,7 @@
                 </div>
 
                 <!-- Controls & Filter Toolbar -->
-                <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-gray-200 shadow-sm flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 sm:gap-4">
+                <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-gray-200 shadow-sm flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 sm:gap-4 no-print">
                     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-3 flex-1">
                         <!-- Search Bar -->
                         <div class="relative sm:col-span-2 md:col-span-1">
@@ -516,15 +523,23 @@
                         </select>
                     </div>
 
-                    <!-- Export Buttons -->
+                    <!-- Export Buttons (Non-aktif jika tidak ada data) -->
                     <div class="flex items-center space-x-2 justify-end shrink-0">
-                        <button type="button" @click="exportToExcel()"
-                                class="flex-1 sm:flex-initial min-h-[40px] bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center justify-center space-x-2 shadow-sm">
+                        <button type="button"
+                                @click="exportToExcel()"
+                                :disabled="filteredAssets.length === 0"
+                                :aria-disabled="filteredAssets.length === 0"
+                                :title="filteredAssets.length === 0 ? t('noDataExport') : ''"
+                                class="flex-1 sm:flex-initial min-h-[40px] bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center justify-center space-x-2 shadow-sm disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none">
                             <i class="fa-solid fa-file-excel"></i>
                             <span>Excel <span x-text="activeModule"></span></span>
                         </button>
-                        <button type="button" @click="exportToPDF()"
-                                class="flex-1 sm:flex-initial min-h-[40px] bg-rose-600 hover:bg-rose-700 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center justify-center space-x-2 shadow-sm">
+                        <button type="button"
+                                @click="exportToPDF()"
+                                :disabled="filteredAssets.length === 0"
+                                :aria-disabled="filteredAssets.length === 0"
+                                :title="filteredAssets.length === 0 ? t('noDataExport') : ''"
+                                class="flex-1 sm:flex-initial min-h-[40px] bg-rose-600 hover:bg-rose-700 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center justify-center space-x-2 shadow-sm disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none">
                             <i class="fa-solid fa-file-pdf"></i>
                             <span x-text="t('pdfPrint')"></span>
                         </button>
@@ -544,7 +559,7 @@
                                     <th class="px-4 sm:px-6 py-3" x-text="t('colLocation')"></th>
                                     <th class="px-4 sm:px-6 py-3" x-text="t('colHolder')"></th>
                                     <th class="px-4 sm:px-6 py-3" x-text="t('colStatus')"></th>
-                                    <th class="px-4 sm:px-6 py-3 text-right" x-text="t('colActions')"></th>
+                                    <th class="px-4 sm:px-6 py-3 text-right no-print" x-text="t('colActions')"></th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-gray-200 text-xs sm:text-sm">
@@ -574,7 +589,7 @@
                                                       'bg-rose-100 text-rose-800': asset.status === 'damaged'
                                                   }" x-text="getStatusLabel(asset.status)"></span>
                                         </td>
-                                        <td class="px-4 sm:px-6 py-3.5 sm:py-4 whitespace-nowrap text-right space-x-1">
+                                        <td class="px-4 sm:px-6 py-3.5 sm:py-4 whitespace-nowrap text-right space-x-1 no-print">
                                             <button type="button" @click="openBarcodeModal(asset)" class="text-gray-700 hover:text-gray-900 p-1.5 rounded-lg hover:bg-gray-100 transition-colors" :title="t('viewBarcode')">
                                                 <i class="fa-solid fa-qrcode"></i>
                                             </button>
@@ -600,7 +615,7 @@
                     </div>
 
                     <!-- Pagination -->
-                    <div class="px-4 sm:px-6 py-3.5 sm:py-4 bg-gray-50 border-t border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
+                    <div class="px-4 sm:px-6 py-3.5 sm:py-4 bg-gray-50 border-t border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 no-print">
                         <div class="text-xs sm:text-sm text-gray-500 text-center sm:text-left">
                             <span x-text="t('showing')"></span>
                             <span class="font-medium" x-text="filteredAssets.length > 0 ? (currentPage - 1) * itemsPerPage + 1 : 0"></span>
@@ -754,10 +769,19 @@
                         <p class="text-xs text-gray-500" x-text="t('historyDesc')"></p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <button type="button" @click="exportHistoryToExcel()" class="min-h-[36px] text-xs text-emerald-700 hover:text-emerald-900 font-medium px-3 py-1.5 bg-emerald-50 rounded-lg border border-emerald-200 transition-colors">
+                        <button type="button"
+                                @click="exportHistoryToExcel()"
+                                :disabled="currentHistories.length === 0"
+                                :aria-disabled="currentHistories.length === 0"
+                                :title="currentHistories.length === 0 ? t('noDataExport') : ''"
+                                class="min-h-[36px] text-xs text-emerald-700 hover:text-emerald-900 font-medium px-3 py-1.5 bg-emerald-50 rounded-lg border border-emerald-200 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none">
                             <i class="fa-solid fa-file-excel mr-1"></i> <span x-text="t('exportHistory')"></span>
                         </button>
-                        <button type="button" @click="clearHistory()" class="min-h-[36px] text-xs text-rose-600 hover:text-rose-800 font-medium px-3 py-1.5 bg-rose-50 rounded-lg border border-rose-200 transition-colors">
+                        <button type="button"
+                                @click="clearHistory()"
+                                :disabled="currentHistories.length === 0"
+                                :aria-disabled="currentHistories.length === 0"
+                                class="min-h-[36px] text-xs text-rose-600 hover:text-rose-800 font-medium px-3 py-1.5 bg-rose-50 rounded-lg border border-rose-200 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none">
                             <i class="fa-solid fa-trash-can mr-1"></i> <span x-text="t('clearLog')"></span>
                         </button>
                     </div>
@@ -945,7 +969,7 @@
                 </select>
             </div>
 
-            <!-- Area Stiker Label Aset (Landscape: QR di Kiri, Data Jelas di Kanan) -->
+            <!-- Area Stiker Label Aset -->
             <div class="py-1">
                 <div class="asset-label-sheet" :class="labelSize">
                     <div class="asset-label-header">
@@ -1042,6 +1066,14 @@
                     .slice(0, maxLength);
             },
 
+            sanitizeSpreadsheetCell(value) {
+                const str = this.sanitizeText(String(value ?? ''), 300);
+                if (/^[=+\-@\t\r]/.test(str)) {
+                    return `'${str}`;
+                }
+                return str;
+            },
+
             isSafeRelativeUrl(url) {
                 if (typeof url !== 'string') return false;
                 const trimmed = url.trim();
@@ -1061,14 +1093,26 @@
             hasDangerousKeys(obj) {
                 if (!obj || typeof obj !== 'object') return false;
                 const forbidden = ['__proto__', 'constructor', 'prototype'];
-                return Object.keys(obj).some(k => forbidden.includes(k));
+                const stack = [obj];
+                const visited = new Set();
+                while (stack.length > 0) {
+                    const current = stack.pop();
+                    if (!current || typeof current !== 'object' || visited.has(current)) continue;
+                    visited.add(current);
+                    for (const key of Object.keys(current)) {
+                        if (forbidden.includes(key)) return true;
+                        const val = current[key];
+                        if (val && typeof val === 'object') stack.push(val);
+                    }
+                }
+                return false;
             },
 
             validateAsset(raw, allowedCategories = []) {
                 if (!raw || typeof raw !== 'object' || this.hasDangerousKeys(raw)) {
                     return { valid: false, errorKey: 'errInvalidPayload' };
                 }
-                const code = this.sanitizeText(raw.code, 50);
+                const code = this.sanitizeText(raw.code, 50).toUpperCase();
                 const name = this.sanitizeText(raw.name, 120);
                 const category = this.sanitizeText(raw.category, 60);
                 const condition = VALID_CONDITIONS.includes(raw.condition) ? raw.condition : 'good';
@@ -1155,6 +1199,7 @@
                 allCategories: 'Semua Kategori',
                 allStatuses: 'Semua Status',
                 pdfPrint: 'PDF / Print',
+                noDataExport: 'Tidak ada data untuk diexport',
                 colCode: 'ID / Kode Asset',
                 colName: 'Nama Asset',
                 colCategory: 'Kategori',
@@ -1240,6 +1285,7 @@
                 errRequiredFields: 'Harap lengkapi semua kolom wajib.',
                 errInvalidCategory: 'Kategori tidak valid untuk modul ini.',
                 errInvalidCode: 'Kode hanya boleh berisi huruf, angka, titik, strip, atau garis miring.',
+                errDuplicateCode: 'Kode asset sudah digunakan pada modul ini.',
                 errTransferFields: 'Lengkapi lokasi tujuan, penanggung jawab baru, dan pilih asset.',
                 errReturnAsset: 'Pilih asset yang sedang digunakan untuk dikembalikan.',
                 errStorageWrite: 'Gagal menyimpan data ke penyimpanan lokal.'
@@ -1272,6 +1318,7 @@
                 allCategories: 'All Categories',
                 allStatuses: 'All Statuses',
                 pdfPrint: 'PDF / Print',
+                noDataExport: 'No data available to export',
                 colCode: 'Asset ID / Code',
                 colName: 'Asset Name',
                 colCategory: 'Category',
@@ -1357,6 +1404,7 @@
                 errRequiredFields: 'Please fill in all required fields.',
                 errInvalidCategory: 'Invalid category for this module.',
                 errInvalidCode: 'Code may only contain letters, numbers, dots, hyphens, or slashes.',
+                errDuplicateCode: 'Asset code is already in use in this module.',
                 errTransferFields: 'Select an asset and fill in the new location and custodian.',
                 errReturnAsset: 'Select an in-use asset to return.',
                 errStorageWrite: 'Failed to save data to local storage.'
@@ -1389,6 +1437,7 @@
                 allCategories: '全部分类',
                 allStatuses: '全部状态',
                 pdfPrint: 'PDF / 打印',
+                noDataExport: '暂无可导出的数据',
                 colCode: '资产 ID / 编号',
                 colName: '资产名称',
                 colCategory: '分类',
@@ -1474,6 +1523,7 @@
                 errRequiredFields: '请填写所有必填项。',
                 errInvalidCategory: '所选分类对此模块无效。',
                 errInvalidCode: '编号仅支持字母、数字、点、短横线或斜杠。',
+                errDuplicateCode: '该模块中已存在相同的资产编号。',
                 errTransferFields: '请选择资产并填写新位置与新负责人。',
                 errReturnAsset: '请选择正在使用中的资产进行归还。',
                 errStorageWrite: '保存到本地存储失败。'
@@ -1781,6 +1831,14 @@
                     this.isAssetModalOpen = false;
                 },
 
+                isDuplicateCode(code, excludeId = null) {
+                    const normalized = String(code || '').toUpperCase().trim();
+                    return this.currentAssets.some(item =>
+                        String(item.code || '').toUpperCase().trim() === normalized &&
+                        (!excludeId || item.id !== excludeId)
+                    );
+                },
+
                 saveAsset() {
                     const payload = {
                         ...this.assetForm,
@@ -1794,6 +1852,12 @@
                     }
 
                     const cleanAsset = check.data;
+                    const excludeId = this.isEditMode ? this.assetForm.id : null;
+                    if (this.isDuplicateCode(cleanAsset.code, excludeId)) {
+                        this.showToast(this.t('errDuplicateCode'), 'error');
+                        return;
+                    }
+
                     const list = this.assetsByModule[this.activeModule];
 
                     if (this.isEditMode) {
@@ -1983,6 +2047,7 @@
                 },
 
                 clearHistory() {
+                    if (this.currentHistories.length === 0) return;
                     if (confirm(this.t('confirmClearHistory'))) {
                         this.historiesByModule[this.activeModule] = [];
                         if (this.saveToStorage()) {
@@ -2023,14 +2088,19 @@
                 lastPage() { this.currentPage = this.totalPages || 1; },
 
                 exportToExcel() {
+                    if (this.filteredAssets.length === 0 || typeof XLSX === 'undefined') {
+                        this.showToast(this.t('noDataExport'), 'error');
+                        return;
+                    }
+
                     const dataToExport = this.filteredAssets.map(a => ({
-                        [this.t('colCode')]: a.code,
-                        [this.t('colName')]: a.name,
-                        [this.t('colCategory')]: this.getCategoryLabel(a.category),
-                        [this.t('colCondition')]: this.getConditionLabel(a.condition),
-                        [this.t('colLocation')]: a.location,
-                        [this.t('colHolder')]: a.holder,
-                        [this.t('colStatus')]: this.getStatusLabel(a.status)
+                        [this.t('colCode')]: SecurityGuard.sanitizeSpreadsheetCell(a.code),
+                        [this.t('colName')]: SecurityGuard.sanitizeSpreadsheetCell(a.name),
+                        [this.t('colCategory')]: SecurityGuard.sanitizeSpreadsheetCell(this.getCategoryLabel(a.category)),
+                        [this.t('colCondition')]: SecurityGuard.sanitizeSpreadsheetCell(this.getConditionLabel(a.condition)),
+                        [this.t('colLocation')]: SecurityGuard.sanitizeSpreadsheetCell(a.location),
+                        [this.t('colHolder')]: SecurityGuard.sanitizeSpreadsheetCell(a.holder),
+                        [this.t('colStatus')]: SecurityGuard.sanitizeSpreadsheetCell(this.getStatusLabel(a.status))
                     }));
 
                     const worksheet = XLSX.utils.json_to_sheet(dataToExport);
@@ -2041,13 +2111,18 @@
                 },
 
                 exportHistoryToExcel() {
+                    if (this.currentHistories.length === 0 || typeof XLSX === 'undefined') {
+                        this.showToast(this.t('noDataExport'), 'error');
+                        return;
+                    }
+
                     const dataToExport = this.currentHistories.map(h => ({
-                        [this.t('colTime')]: h.timestamp,
-                        [this.t('colActivityType')]: this.getHistoryTypeLabel(h.type),
-                        [this.t('colCode')]: h.code,
-                        [this.t('colName')]: h.assetName,
-                        [this.t('colDetail')]: h.detail,
-                        [this.t('colNotes')]: h.notes || '-'
+                        [this.t('colTime')]: SecurityGuard.sanitizeSpreadsheetCell(h.timestamp),
+                        [this.t('colActivityType')]: SecurityGuard.sanitizeSpreadsheetCell(this.getHistoryTypeLabel(h.type)),
+                        [this.t('colCode')]: SecurityGuard.sanitizeSpreadsheetCell(h.code),
+                        [this.t('colName')]: SecurityGuard.sanitizeSpreadsheetCell(h.assetName),
+                        [this.t('colDetail')]: SecurityGuard.sanitizeSpreadsheetCell(h.detail),
+                        [this.t('colNotes')]: SecurityGuard.sanitizeSpreadsheetCell(h.notes || '-')
                     }));
 
                     const worksheet = XLSX.utils.json_to_sheet(dataToExport);
@@ -2058,6 +2133,11 @@
                 },
 
                 exportToPDF() {
+                    if (this.filteredAssets.length === 0) {
+                        this.showToast(this.t('noDataExport'), 'error');
+                        return;
+                    }
+                    document.body.classList.remove('printing-barcode');
                     window.print();
                 }
             };
