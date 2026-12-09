@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ITOps Core — Project, Ticket & Network Change Hub</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #121a2f;
+      --surface-2: #18223d;
+      --border: #27355c;
+      --text: #eef2ff;
+      --muted: #9aa7c7;
+      --accent: #3b82f6;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 16, 32, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+
+    .topbar {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.1rem;
+      letter-spacing: 0.2px;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    select, button, input, textarea {
+      font: inherit;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 11px;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: opacity 0.15s ease, background 0.15s ease;
+    }
+
+    button:hover { opacity: 0.92; }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-success {
+      background: var(--accent-2);
+      border-color: var(--accent-2);
+      color: #062118;
+    }
+
+    .btn-warn {
+      background: var(--warn);
+      border-color: var(--warn);
+      color: #1f1300;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: var(--danger);
+      color: #fecaca;
+    }
+
+    main {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .stat-label { font-size: 0.78rem; color: var(--muted); }
+    .stat-value { font-size: 1.5rem; font-weight: 700; margin-top: 4px; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 1024px) {
+      .grid-2 { grid-template-columns: 380px 1fr; align-items: start; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .field {
+      display: grid;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    textarea {
+      min-height: 70px;
+      resize: vertical;
+    }
+
+    .list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .item-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .item-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .badge.ok { border-color: var(--accent-2); color: #6ee7b7; }
+    .badge.warn { border-color: var(--warn); color: #fcd34d; }
+    .badge.alert { border-color: var(--danger); color: #fca5a5; }
+
+    .item-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .item-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 28px 14px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="topbar">
+      <div class="brand">
+        <h1 id="t-app-title"></h1>
+        <p id="t-app-subtitle"></p>
+      </div>
+      <div class="controls">
+        <select id="lang-select" aria-label="Language" onchange="changeLanguage(this.value)">
+          <option value="id">Bahasa Indonesia</option>
+          <option value="en">English</option>
+          <option value="zh">简体中文</option>
+        </select>
+        <button type="button" class="btn-danger" id="t-clear-btn" onclick="clearAllStorage()"></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <nav class="tabs" aria-label="Workspace Sections">
+      <button type="button" class="tab-btn active" id="tab-projects" onclick="switchTab('projects')"></button>
+      <button type="button" class="tab-btn" id="tab-tickets" onclick="switchTab('tickets')"></button>
+      <button type="button" class="tab-btn" id="tab-network" onclick="switchTab('network')"></button>
+    </nav>
+
+    <section class="stats" id="stats-bar"></section>
+
+    <!-- 1. PROJECTS: PM, Developer, QA, Collaboration -->
+    <section id="section-projects" class="grid-2">
+      <div class="panel">
+        <h2 id="t-proj-form-title"></h2>
+        <div class="form-grid">
+          <div class="field">
+            <label id="t-proj-name-lbl" for="proj-name"></label>
+            <input type="text" id="proj-name" />
+          </div>
+          <div class="field">
+            <label id="t-proj-role-lbl" for="proj-role"></label>
+            <select id="proj-role">
+              <option value="PM">PM</option>
+              <option value="Developer">Developer</option>
+              <option value="QA">QA</option>
+            </select>
+          </div>
+          <div class="field">
+            <label id="t-proj-stage-lbl" for="proj-stage"></label>
+            <select id="proj-stage">
+              <option value="backlog">Backlog</option>
+              <option value="dev">Development</option>
+              <option value="qa">QA Verification</option>
+              <option value="released">Released</option>
+            </select>
+          </div>
+          <div class="field">
+            <label id="t-proj-collab-lbl" for="proj-collab"></label>
+            <textarea id="proj-collab"></textarea>
+          </div>
+          <button type="button" class="btn-primary" id="t-proj-submit" onclick="addProjectItem()"></button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 id="t-proj-list-title"></h2>
+        <div class="list" id="projects-list"></div>
+      </div>
+    </section>
+
+    <!-- 2. TICKETS: Helpdesk & Escalation (Separated from Projects) -->
+    <section id="section-tickets" class="grid-2 hidden">
+      <div class="panel">
+        <h2 id="t-tkt-form-title"></h2>
+        <div class="form-grid">
+          <div class="field">
+            <label id="t-tkt-subject-lbl" for="tkt-subject"></label>
+            <input type="text" id="tkt-subject" />
+          </div>
+          <div class="field">
+            <label id="t-tkt-sla-lbl" for="tkt-sla"></label>
+            <select id="tkt-sla">
+              <option value="P1 - 1h">P1 - 1h</option>
+              <option value="P2 - 4h">P2 - 4h</option>
+              <option value="P3 - 24h">P3 - 24h</option>
+            </select>
+          </div>
+          <div class="field">
+            <label id="t-tkt-route-lbl" for="tkt-route"></label>
+            <select id="tkt-route">
+              <option value="Helpdesk">Helpdesk</option>
+              <option value="Developer">Developer</option>
+              <option value="QA">QA</option>
+              <option value="Network">Network</option>
+            </select>
+          </div>
+          <div class="field">
+            <label id="t-tkt-note-lbl" for="tkt-note"></label>
+            <textarea id="tkt-note"></textarea>
+          </div>
+          <button type="button" class="btn-primary" id="t-tkt-submit" onclick="addTicketItem()"></button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 id="t-tkt-list-title"></h2>
+        <div class="list" id="tickets-list"></div>
+      </div>
+    </section>
+
+    <!-- 3. NETWORK: Change Approval, Downtime Window & Automated Alert Ingestion -->
+    <section id="section-network" class="grid-2 hidden">
+      <div class="form-grid" style="gap:16px;">
+        <div class="panel">
+          <h2 id="t-chg-form-title"></h2>
+          <div class="form-grid">
+            <div class="field">
+              <label id="t-chg-device-lbl" for="chg-device"></label>
+              <input type="text" id="chg-device" />
+            </div>
+            <div class="field">
+              <label id="t-chg-window-lbl" for="chg-window"></label>
+              <input type="datetime-local" id="chg-window" />
+            </div>
+            <div class="field">
+              <label id="t-chg-summary-lbl" for="chg-summary"></label>
+              <textarea id="chg-summary"></textarea>
+            </div>
+            <button type="button" class="btn-warn" id="t-chg-submit" onclick="addNetworkChange()"></button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2 id="t-alert-form-title"></h2>
+          <div class="form-grid">
+            <div class="field">
+              <label id="t-alert-source-lbl" for="alert-source"></label>
+              <input type="text" id="alert-source" />
+            </div>
+            <div class="field">
+              <label id="t-alert-sev-lbl" for="alert-sev"></label>
+              <select id="alert-sev">
+                <option value="CRITICAL">CRITICAL</option>
+                <option value="MAJOR">MAJOR</option>
+                <option value="WARNING">WARNING</option>
+              </select>
+            </div>
+            <div class="field">
+              <label id="t-alert-msg-lbl" for="alert-msg"></label>
+              <textarea id="alert-msg"></textarea>
+            </div>
+            <button type="button" class="btn-success" id="t-alert-submit" onclick="ingestNetworkAlert()"></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-grid" style="gap:16px;">
+        <div class="panel">
+          <h2 id="t-chg-list-title"></h2>
+          <div class="list" id="net-changes-list"></div>
+        </div>
+        <div class="panel">
+          <h2 id="t-alert-list-title"></h2>
+          <div class="list" id="net-alerts-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEYS = {
+      lang: "itops_lang_v1",
+      projects: "itops_projects_v1",
+      tickets: "itops_tickets_v1",
+      changes: "itops_net_changes_v1",
+      alerts: "itops_net_alerts_v1"
+    };
+
+    const I18N = {
+      id: {
+        appTitle: "ITOps Core — Manajemen Proyek IT, Tiket & Jaringan",
+        appSubtitle: "Pemisahan Proyek & Tiket • Kolaborasi PM, Dev, QA, Helpdesk • Kontrol Perubahan & Alert Jaringan",
+        clearBtn: "Hapus Storage",
+        clearConfirm: "Hapus seluruh data tersimpan di browser (localStorage)?",
+        tabProjects: "1. Proyek (PM / Dev / QA)",
+        tabTickets: "2. Tiket Helpdesk",
+        tabNetwork: "3. Change & Alert Jaringan",
+        statProj: "Item Proyek",
+        statTkt: "Tiket Aktif",
+        statChg: "Perubahan Jaringan",
+        statAlert: "Alert Otomatis",
+        projFormTitle: "Tambah Item Proyek & Kolaborasi",
+        projNameLbl: "Nama Fitur / Task Proyek",
+        projRoleLbl: "Peran Utama",
+        projStageLbl: "Tahap Alur Kerja",
+        projCollabLbl: "Catatan Kolaborasi (PM / Dev / QA)",
+        projSubmit: "Simpan Item Proyek",
+        projListTitle: "Daftar Proyek (Terpisah dari Tiket)",
+        tktFormTitle: "Catat Tiket Helpdesk / Eskalasi",
+        tktSubjectLbl: "Ringkasan Insiden / Permintaan Layanan",
+        tktSlaLbl: "Target SLA",
+        tktRouteLbl: "Eskalasi Tim",
+        tktNoteLbl: "Catatan Kolaborasi & Diagnosa",
+        tktSubmit: "Buat Tiket",
+        tktListTitle: "Antrean Tiket Helpdesk",
+        chgFormTitle: "Pengajuan Change & Jadwal Downtime Jaringan",
+        chgDeviceLbl: "Perangkat / Segmen Jaringan",
+        chgWindowLbl: "Jadwal Downtime / Maintenance",
+        chgSummaryLbl: "Rencana Perubahan Konfigurasi & Rollback",
+        chgSubmit: "Ajukan Persetujuan Change",
+        chgListTitle: "Daftar Change & Persetujuan Downtime",
+        alertFormTitle: "Integrasi Alert Otomatis Jaringan (Webhook / NMS)",
+        alertSourceLbl: "Sumber Monitoring / Host / Interface",
+        alertSevLbl: "Tingkat Keparahan",
+        alertMsgLbl: "Payload / Pesan Alert Otomatis",
+        alertSubmit: "Kirim Alert Otomatis",
+        alertListTitle: "Log Gangguan Jaringan dari Alert Otomatis",
+        empty: "Belum ada data tersimpan.",
+        approveBtn: "Setujui Change",
+        rejectBtn: "Tolak Change",
+        resolveBtn: "Tandai Selesai",
+        deleteBtn: "Hapus",
+        pendingApproval: "Menunggu Persetujuan",
+        approved: "Disetujui",
+        rejected: "Ditolak",
+        open: "Terbuka",
+        closed: "Selesai",
+        autoIngested: "Tercatat Otomatis via Alert"
+      },
+      en: {
+        appTitle: "ITOps Core — IT Project, Ticket & Network Hub",
+        appSubtitle: "Separated Projects & Tickets • PM, Dev, QA, Helpdesk Collaboration • Network Change & Alert Control",
+        clearBtn: "Clear Storage",
+        clearConfirm: "Clear all data stored in browser (localStorage)?",
+        tabProjects: "1. Projects (PM / Dev / QA)",
+        tabTickets: "2. Helpdesk Tickets",
+        tabNetwork: "3. Network Change & Alerts",
+        statProj: "Project Items",
+        statTkt: "Open Tickets",
+        statChg: "Network Changes",
+        statAlert: "Auto Alerts",
+        projFormTitle: "Add Project & Collaboration Item",
+        projNameLbl: "Project Feature / Task Name",
+        projRoleLbl: "Primary Role",
+        projStageLbl: "Workflow Stage",
+        projCollabLbl: "Collaboration Notes (PM / Dev / QA)",
+        projSubmit: "Save Project Item",
+        projListTitle: "Project Board (Separated from Tickets)",
+        tktFormTitle: "Log Helpdesk Ticket / Escalation",
+        tktSubjectLbl: "Incident / Service Request Summary",
+        tktSlaLbl: "SLA Target",
+        tktRouteLbl: "Route to Team",
+        tktNoteLbl: "Collaboration & Diagnostic Notes",
+        tktSubmit: "Create Ticket",
+        tktListTitle: "Helpdesk Ticket Queue",
+        chgFormTitle: "Network Change & Downtime Approval Request",
+        chgDeviceLbl: "Network Device / Segment",
+        chgWindowLbl: "Downtime / Maintenance Window",
+        chgSummaryLbl: "Configuration Change & Rollback Plan",
+        chgSubmit: "Submit for Approval",
+        chgListTitle: "Change Requests & Downtime Approvals",
+        alertFormTitle: "Automated Network Alert Ingestion (Webhook / NMS)",
+        alertSourceLbl: "Monitoring Source / Host / Interface",
+        alertSevLbl: "Severity",
+        alertMsgLbl: "Automated Alert Payload / Message",
+        alertSubmit: "Ingest Automated Alert",
+        alertListTitle: "Network Incidents from Automated Alerts",
+        empty: "No stored records yet.",
+        approveBtn: "Approve Change",
+        rejectBtn: "Reject Change",
+        resolveBtn: "Mark Resolved",
+        deleteBtn: "Delete",
+        pendingApproval: "Pending Approval",
+        approved: "Approved",
+        rejected: "Rejected",
+        open: "Open",
+        closed: "Resolved",
+        autoIngested: "Auto-Logged via Alert"
+      },
+      zh: {
+        appTitle: "ITOps Core — IT 项目、工单与网络管理中心",
+        appSubtitle: "项目与工单分离 • PM/开发/QA/客服协同 • 网络变更审批与自动告警接入",
+        clearBtn: "清除存储",
+        clearConfirm: "确定清除浏览器本地存储（localStorage）中的所有数据？",
+        tabProjects: "1. 项目管理（PM/开发/QA）",
+        tabTickets: "2. 服务台工单",
+        tabNetwork: "3. 网络变更与告警",
+        statProj: "项目任务",
+        statTkt: "待处理工单",
+        statChg: "网络变更",
+        statAlert: "自动告警",
+        projFormTitle: "新建项目任务与协同记录",
+        projNameLbl: "项目功能 / 任务名称",
+        projRoleLbl: "主要角色",
+        projStageLbl: "工作流阶段",
+        projCollabLbl: "跨角色协同说明（PM / 开发 / QA）",
+        projSubmit: "保存项目任务",
+        projListTitle: "项目列表（与工单独立隔离）",
+        tktFormTitle: "登记服务台工单 / 升级处理",
+        tktSubjectLbl: "故障 / 服务请求摘要",
+        tktSlaLbl: "SLA 目标",
+        tktRouteLbl: "分派团队",
+        tktNoteLbl: "协同与排查记录",
+        tktSubmit: "创建工单",
+        tktListTitle: "服务台工单队列",
+        chgFormTitle: "网络配置变更与停机窗口审批",
+        chgDeviceLbl: "网络设备 / 网段",
+        chgWindowLbl: "计划停机 / 维护窗口",
+        chgSummaryLbl: "配置变更方案与回退计划",
+        chgSubmit: "提交审批",
+        chgListTitle: "网络变更与停机审批列表",
+        alertFormTitle: "网络自动告警接入（Webhook / 网管）",
+        alertSourceLbl: "监控源 / 主机 / 接口",
+        alertSevLbl: "告警级别",
+        alertMsgLbl: "自动告警报文 / 内容",
+        alertSubmit: "写入自动告警",
+        alertListTitle: "自动告警生成的网络故障记录",
+        empty: "暂无已保存数据。",
+        approveBtn: "批准变更",
+        rejectBtn: "驳回变更",
+        resolveBtn: "标记已解决",
+        deleteBtn: "删除",
+        pendingApproval: "待审批",
+        approved: "已批准",
+        rejected: "已驳回",
+        open: "处理中",
+        closed: "已解决",
+        autoIngested: "告警自动建单"
+      }
+    };
+
+    let currentLang = localStorage.getItem(STORAGE_KEYS.lang) || "id";
+    if (!I18N[currentLang]) currentLang = "id";
+
+    function loadList(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveList(key, data) {
+      localStorage.setItem(key, JSON.stringify(data));
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function t() {
+      return I18N[currentLang];
+    }
+
+    function changeLanguage(lang) {
+      if (!I18N[lang]) return;
+      currentLang = lang;
+      document.documentElement.lang = lang === "zh" ? "zh-CN" : lang;
+      localStorage.setItem(STORAGE_KEYS.lang, lang);
+      applyTranslations();
+      renderAll();
+    }
+
+    function applyTranslations() {
+      const tr = t();
+      document.getElementById("lang-select").value = currentLang;
+      document.getElementById("t-app-title").textContent = tr.appTitle;
+      document.getElementById("t-app-subtitle").textContent = tr.appSubtitle;
+      document.getElementById("t-clear-btn").textContent = tr.clearBtn;
+      document.getElementById("tab-projects").textContent = tr.tabProjects;
+      document.getElementById("tab-tickets").textContent = tr.tabTickets;
+      document.getElementById("tab-network").textContent = tr.tabNetwork;
+
+      document.getElementById("t-proj-form-title").textContent = tr.projFormTitle;
+      document.getElementById("t-proj-name-lbl").textContent = tr.projNameLbl;
+      document.getElementById("t-proj-role-lbl").textContent = tr.projRoleLbl;
+      document.getElementById("t-proj-stage-lbl").textContent = tr.projStageLbl;
+      document.getElementById("t-proj-collab-lbl").textContent = tr.projCollabLbl;
+      document.getElementById("t-proj-submit").textContent = tr.projSubmit;
+      document.getElementById("t-proj-list-title").textContent = tr.projListTitle;
+
+      document.getElementById("t-tkt-form-title").textContent = tr.tktFormTitle;
+      document.getElementById("t-tkt-subject-lbl").textContent = tr.tktSubjectLbl;
+      document.getElementById("t-tkt-sla-lbl").textContent = tr.tktSlaLbl;
+      document.getElementById("t-tkt-route-lbl").textContent = tr.tktRouteLbl;
+      document.getElementById("t-tkt-note-lbl").textContent = tr.tktNoteLbl;
+      document.getElementById("t-tkt-submit").textContent = tr.tktSubmit;
+      document.getElementById("t-tkt-list-title").textContent = tr.tktListTitle;
+
+      document.getElementById("t-chg-form-title").textContent = tr.chgFormTitle;
+      document.getElementById("t-chg-device-lbl").textContent = tr.chgDeviceLbl;
+      document.getElementById("t-chg-window-lbl").textContent = tr.chgWindowLbl;
+      document.getElementById("t-chg-summary-lbl").textContent = tr.chgSummaryLbl;
+      document.getElementById("t-chg-submit").textContent = tr.chgSubmit;
+      document.getElementById("t-chg-list-title").textContent = tr.chgListTitle;
+
+      document.getElementById("t-alert-form-title").textContent = tr.alertFormTitle;
+      document.getElementById("t-alert-source-lbl").textContent = tr.alertSourceLbl;
+      document.getElementById("t-alert-sev-lbl").textContent = tr.alertSevLbl;
+      document.getElementById("t-alert-msg-lbl").textContent = tr.alertMsgLbl;
+      document.getElementById("t-alert-submit").textContent = tr.alertSubmit;
+      document.getElementById("t-alert-list-title").textContent = tr.alertListTitle;
+    }
+
+    function switchTab(tabName) {
+      ["projects", "tickets", "network"].forEach(name => {
+        document.getElementById("section-" + name).classList.toggle("hidden", name !== tabName);
+        document.getElementById("tab-" + name).classList.toggle("active", name === tabName);
+      });
+    }
+
+    function clearAllStorage() {
+      if (!confirm(t().clearConfirm)) return;
+      Object.values(STORAGE_KEYS).forEach(k => localStorage.removeItem(k));
+      currentLang = "id";
+      applyTranslations();
+      renderAll();
+    }
+
+    function addProjectItem() {
+      const name = document.getElementById("proj-name").value.trim();
+      const role = document.getElementById("proj-role").value;
+      const stage = document.getElementById("proj-stage").value;
+      const collab = document.getElementById("proj-collab").value.trim();
+      if (!name) return;
+
+      const list = loadList(STORAGE_KEYS.projects);
+      list.unshift({
+        id: "PRJ-" + Date.now(),
+        name,
+        role,
+        stage,
+        collab,
+        createdAt: new Date().toISOString()
+      });
+      saveList(STORAGE_KEYS.projects, list);
+      document.getElementById("proj-name").value = "";
+      document.getElementById("proj-collab").value = "";
+      renderAll();
+    }
+
+    function cycleProjectStage(id) {
+      const order = ["backlog", "dev", "qa", "released"];
+      const list = loadList(STORAGE_KEYS.projects).map(item => {
+        if (item.id !== id) return item;
+        const next = order[(order.indexOf(item.stage) + 1) % order.length];
+        return { ...item, stage: next };
+      });
+      saveList(STORAGE_KEYS.projects, list);
+      renderAll();
+    }
+
+    function deleteItem(storageKey, id) {
+      const list = loadList(storageKey).filter(item => item.id !== id);
+      saveList(storageKey, list);
+      renderAll();
+    }
+
+    function addTicketItem() {
+      const subject = document.getElementById("tkt-subject").value.trim();
+      const sla = document.getElementById("tkt-sla").value;
+      const route = document.getElementById("tkt-route").value;
+      const note = document.getElementById("tkt-note").value.trim();
+      if (!subject) return;
+
+      const list = loadList(STORAGE_KEYS.tickets);
+      list.unshift({
+        id: "TKT-" + Date.now(),
+        subject,
+        sla,
+        route,
+        note,
+        status: "open",
+        createdAt: new Date().toISOString()
+      });
+      saveList(STORAGE_KEYS.tickets, list);
+      document.getElementById("tkt-subject").value = "";
+      document.getElementById("tkt-note").value = "";
+      renderAll();
+    }
+
+    function toggleTicketStatus(id) {
+      const list = loadList(STORAGE_KEYS.tickets).map(item => {
+        if (item.id !== id) return item;
+        return { ...item, status: item.status === "open" ? "closed" : "open" };
+      });
+      saveList(STORAGE_KEYS.tickets, list);
+      renderAll();
+    }
+
+    function addNetworkChange() {
+      const device = document.getElementById("chg-device").value.trim();
+      const windowTime = document.getElementById("chg-window").value;
+      const summary = document.getElementById("chg-summary").value.trim();
+      if (!device || !windowTime) return;
+
+      const list = loadList(STORAGE_KEYS.changes);
+      list.unshift({
+        id: "CHG-" + Date.now(),
+        device,
+        windowTime,
+        summary,
+        approval: "pending",
+        createdAt: new Date().toISOString()
+      });
+      saveList(STORAGE_KEYS.changes, list);
+      document.getElementById("chg-device").value = "";
+      document.getElementById("chg-window").value = "";
+      document.getElementById("chg-summary").value = "";
+      renderAll();
+    }
+
+    function setChangeApproval(id, approval) {
+      const list = loadList(STORAGE_KEYS.changes).map(item =>
+        item.id === id ? { ...item, approval } : item
+      );
+      saveList(STORAGE_KEYS.changes, list);
+      renderAll();
+    }
+
+    function ingestNetworkAlert() {
+      const source = document.getElementById("alert-source").value.trim();
+      const severity = document.getElementById("alert-sev").value;
+      const message = document.getElementById("alert-msg").value.trim();
+      if (!source || !message) return;
+
+      const alerts = loadList(STORAGE_KEYS.alerts);
+      const alertId = "NET-INC-" + Date.now();
+      alerts.unshift({
+        id: alertId,
+        source,
+        severity,
+        message,
+        ingestedAt: new Date().toISOString(),
+        status: "open"
+      });
+      saveList(STORAGE_KEYS.alerts, alerts);
+
+      document.getElementById("alert-source").value = "";
+      document.getElementById("alert-msg").value = "";
+      renderAll();
+    }
+
+    function toggleAlertStatus(id) {
+      const alerts = loadList(STORAGE_KEYS.alerts).map(item =>
+        item.id === id ? { ...item, status: item.status === "open" ? "closed" : "open" } : item
+      );
+      saveList(STORAGE_KEYS.alerts, alerts);
+      renderAll();
+    }
+
+    function renderStats(projects, tickets, changes, alerts) {
+      const tr = t();
+      const openTickets = tickets.filter(x => x.status === "open").length;
+      document.getElementById("stats-bar").innerHTML = `
+        <div class="stat-card"><div class="stat-label">${escapeHtml(tr.statProj)}</div><div class="stat-value">${projects.length}</div></div>
+        <div class="stat-card"><div class="stat-label">${escapeHtml(tr.statTkt)}</div><div class="stat-value">${openTickets}</div></div>
+        <div class="stat-card"><div class="stat-label">${escapeHtml(tr.statChg)}</div><div class="stat-value">${changes.length}</div></div>
+        <div class="stat-card"><div class="stat-label">${escapeHtml(tr.statAlert)}</div><div class="stat-value">${alerts.length}</div></div>
+      `;
+    }
+
+    function renderProjects(projects) {
+      const tr = t();
+      const el = document.getElementById("projects-list");
+      if (!projects.length) {
+        el.innerHTML = `<div class="empty">${escapeHtml(tr.empty)}</div>`;
+        return;
+      }
+      el.innerHTML = projects.map(p => `
+        <div class="item">
+          <div class="item-head">
+            <span class="item-title">${escapeHtml(p.name)}</span>
+            <div class="badges">
+              <span class="badge">${escapeHtml(p.role)}</span>
+              <span class="badge ${p.stage === "released" ? "ok" : "warn"}">${escapeHtml(p.stage.toUpperCase())}</span>
+            </div>
+          </div>
+          ${p.collab ? `<div class="item-meta"><span>${escapeHtml(p.collab)}</span></div>` : ""}
+          <div class="item-meta"><span>${escapeHtml(p.id)}</span><span>${escapeHtml(p.createdAt)}</span></div>
+          <div class="item-actions">
+            <button type="button" class="btn-primary" onclick="cycleProjectStage('${escapeHtml(p.id)}')">${escapeHtml(p.stage)} →</button>
+            <button type="button" class="btn-danger" onclick="deleteItem('${STORAGE_KEYS.projects}', '${escapeHtml(p.id)}')">${escapeHtml(tr.deleteBtn)}</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderTickets(tickets) {
+      const tr = t();
+      const el = document.getElementById("tickets-list");
+      if (!tickets.length) {
+        el.innerHTML = `<div class="empty">${escapeHtml(tr.empty)}</div>`;
+        return;
+      }
+      el.innerHTML = tickets.map(tk => `
+        <div class="item">
+          <div class="item-head">
+            <span class="item-title">${escapeHtml(tk.subject)}</span>
+            <div class="badges">
+              <span class="badge alert">${escapeHtml(tk.sla)}</span>
+              <span class="badge">${escapeHtml(tk.route)}</span>
+              <span class="badge ${tk.status === "closed" ? "ok" : "warn"}">${escapeHtml(tk.status === "closed" ? tr.closed : tr.open)}</span>
+            </div>
+          </div>
+          ${tk.note ? `<div class="item-meta"><span>${escapeHtml(tk.note)}</span></div>` : ""}
+          <div class="item-meta"><span>${escapeHtml(tk.id)}</span><span>${escapeHtml(tk.createdAt)}</span></div>
+          <div class="item-actions">
+            <button type="button" class="btn-success" onclick="toggleTicketStatus('${escapeHtml(tk.id)}')">${escapeHtml(tk.status === "open" ? tr.resolveBtn : tr.open)}</button>
+            <button type="button" class="btn-danger" onclick="deleteItem('${STORAGE_KEYS.tickets}', '${escapeHtml(tk.id)}')">${escapeHtml(tr.deleteBtn)}</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderChanges(changes) {
+      const tr = t();
+      const el = document.getElementById("net-changes-list");
+      if (!changes.length) {
+        el.innerHTML = `<div class="empty">${escapeHtml(tr.empty)}</div>`;
+        return;
+      }
+      const badgeMap = {
+        pending: ["warn", tr.pendingApproval],
+        approved: ["ok", tr.approved],
+        rejected: ["alert", tr.rejected]
+      };
+      el.innerHTML = changes.map(c => {
+        const [cls, label] = badgeMap[c.approval] || badgeMap.pending;
+        return `
+          <div class="item">
+            <div class="item-head">
+              <span class="item-title">${escapeHtml(c.device)}</span>
+              <span class="badge ${cls}">${escapeHtml(label)}</span>
+            </div>
+            <div class="item-meta"><span>Downtime: ${escapeHtml(c.windowTime)}</span><span>${escapeHtml(c.id)}</span></div>
+            ${c.summary ? `<div class="item-meta"><span>${escapeHtml(c.summary)}</span></div>` : ""}
+            <div class="item-actions">
+              <button type="button" class="btn-success" onclick="setChangeApproval('${escapeHtml(c.id)}', 'approved')">${escapeHtml(tr.approveBtn)}</button>
+              <button type="button" class="btn-danger" onclick="setChangeApproval('${escapeHtml(c.id)}', 'rejected')">${escapeHtml(tr.rejectBtn)}</button>
+              <button type="button" onclick="deleteItem('${STORAGE_KEYS.changes}', '${escapeHtml(c.id)}')">${escapeHtml(tr.deleteBtn)}</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAlerts(alerts) {
+      const tr = t();
+      const el = document.getElementById("net-alerts-list");
+      if (!alerts.length) {
+        el.innerHTML = `<div class="empty">${escapeHtml(tr.empty)}</div>`;
+        return;
+      }
+      el.innerHTML = alerts.map(a => `
+        <div class="item">
+          <div class="item-head">
+            <span class="item-title">${escapeHtml(a.source)}</span>
+            <div class="badges">
+              <span class="badge alert">${escapeHtml(a.severity)}</span>
+              <span class="badge ok">${escapeHtml(tr.autoIngested)}</span>
+              <span class="badge ${a.status === "closed" ? "ok" : "warn"}">${escapeHtml(a.status === "closed" ? tr.closed : tr.open)}</span>
+            </div>
+          </div>
+          <div class="item-meta"><span>${escapeHtml(a.message)}</span></div>
+          <div class="item-meta"><span>${escapeHtml(a.id)}</span><span>${escapeHtml(a.ingestedAt)}</span></div>
+          <div class="item-actions">
+            <button type="button" class="btn-success" onclick="toggleAlertStatus('${escapeHtml(a.id)}')">${escapeHtml(a.status === "open" ? tr.resolveBtn : tr.open)}</button>
+            <button type="button" class="btn-danger" onclick="deleteItem('${STORAGE_KEYS.alerts}', '${escapeHtml(a.id)}')">${escapeHtml(tr.deleteBtn)}</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderAll() {
+      const projects = loadList(STORAGE_KEYS.projects);
+      const tickets = loadList(STORAGE_KEYS.tickets);
+      const changes = loadList(STORAGE_KEYS.changes);
+      const alerts = loadList(STORAGE_KEYS.alerts);
+
+      renderStats(projects, tickets, changes, alerts);
+      renderProjects(projects);
+      renderTickets(tickets);
+      renderChanges(changes);
+      renderAlerts(alerts);
+    }
+
+    applyTranslations();
+    renderAll();
+  </script>
+</body>
+</html>
