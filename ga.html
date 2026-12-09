@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Work Management Office (GA) — Modern Workflow</title>
+    <title>Work Management Office (GA)</title>
     <style>
         :root {
             --bg-app: #f1f5f9;
@@ -22,18 +22,16 @@
             --warn-soft: #fef3c7;
             --danger: #b91c1c;
             --danger-soft: #fee2e2;
+            --indigo: #4338ca;
+            --indigo-soft: #e0e7ff;
             --radius: 14px;
-            --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 4px 10px -6px rgba(15, 23, 42, 0.04);
+            --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.04);
         }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
-            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
             font-size: 15px;
             line-height: 1.55;
             background: var(--bg-app);
@@ -41,10 +39,7 @@
             padding: 24px;
         }
 
-        button, input, select, textarea {
-            font-family: inherit;
-            font-size: 14px;
-        }
+        button, input, select, textarea { font-family: inherit; font-size: 14px; }
 
         button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
             outline: 3px solid #93c5fd;
@@ -56,10 +51,7 @@
             cursor: not-allowed;
         }
 
-        .container {
-            max-width: 1180px;
-            margin: 0 auto;
-        }
+        .container { max-width: 1180px; margin: 0 auto; }
 
         /* Topbar */
         .topbar {
@@ -76,45 +68,46 @@
             margin-bottom: 20px;
         }
 
-        .brand-wrap {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
+        .brand-wrap { display: flex; align-items: center; gap: 12px; }
 
         .brand-badge {
-            width: 42px;
+            width: 46px;
             height: 42px;
             border-radius: 12px;
-            background: linear-gradient(135deg, #2563eb, #1e40af);
+            background: linear-gradient(135deg, #2563eb, #1e3a8a);
             color: #fff;
             font-weight: 700;
             display: grid;
             place-items: center;
-            font-size: 15px;
-        }
-
-        .page-title {
-            font-size: 20px;
-            font-weight: 700;
-            letter-spacing: -0.01em;
-        }
-
-        .page-subtitle {
             font-size: 13px;
-            color: var(--text-secondary);
+            text-decoration: none;
         }
+
+        .page-title { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+        .page-subtitle { font-size: 13px; color: var(--text-secondary); }
 
         .topbar-actions {
             display: flex;
             gap: 10px;
             flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .lang-select {
+            height: 40px;
+            padding: 0 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border-strong);
+            background: var(--bg-subtle);
+            font-weight: 600;
+            color: var(--text-primary);
+            cursor: pointer;
         }
 
         /* Stats */
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
             gap: 14px;
             margin-bottom: 20px;
         }
@@ -135,11 +128,7 @@
             color: var(--text-secondary);
         }
 
-        .stat-value {
-            font-size: 22px;
-            font-weight: 700;
-            margin-top: 4px;
-        }
+        .stat-value { font-size: 22px; font-weight: 700; margin-top: 4px; }
 
         /* Cards */
         .card {
@@ -162,18 +151,10 @@
             border-bottom: 1px solid var(--border);
         }
 
-        .card-title {
-            font-size: 18px;
-            font-weight: 700;
-        }
+        .card-title { font-size: 18px; font-weight: 700; }
 
         /* Stepper */
-        .stepper {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            align-items: center;
-        }
+        .stepper { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
         .step {
             padding: 5px 12px;
@@ -190,31 +171,20 @@
         .step.active.approved { background: var(--success-soft); color: var(--success); border-color: #86efac; }
         .step.active.rejected { background: var(--danger-soft); color: var(--danger); border-color: #fca5a5; }
 
-        /* Modern Form */
+        /* Form */
         .form-grid {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 16px;
         }
 
-        .field {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
+        .field { display: flex; flex-direction: column; gap: 6px; }
         .field.span-2 { grid-column: span 2; }
         .field.span-3 { grid-column: 1 / -1; }
 
-        .field label {
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--text-primary);
-        }
+        .field label { font-size: 13px; font-weight: 600; color: var(--text-primary); }
 
-        .field input,
-        .field select,
-        .field textarea {
+        .field input, .field select, .field textarea {
             width: 100%;
             padding: 10px 12px;
             border-radius: 10px;
@@ -224,17 +194,12 @@
             transition: border-color 0.15s, background 0.15s;
         }
 
-        .field input:focus,
-        .field select:focus,
-        .field textarea:focus {
+        .field input:focus, .field select:focus, .field textarea:focus {
             background: #fff;
             border-color: var(--primary);
         }
 
-        .field textarea {
-            min-height: 78px;
-            resize: vertical;
-        }
+        .field textarea { min-height: 78px; resize: vertical; }
 
         .workflow-box {
             margin-top: 20px;
@@ -244,11 +209,7 @@
             border: 1px solid var(--border);
         }
 
-        .workflow-title {
-            font-size: 14px;
-            font-weight: 700;
-            margin-bottom: 12px;
-        }
+        .workflow-title { font-size: 14px; font-weight: 700; margin-bottom: 12px; }
 
         .reject-alert {
             margin-top: 12px;
@@ -260,37 +221,15 @@
             font-size: 13px;
         }
 
-        /* Cash Request Panel */
-        .cash-panel {
-            margin-top: 20px;
-            padding: 20px;
-            border-radius: 12px;
-            background: #f0fdf4;
-            border: 1px solid #86efac;
-        }
-
-        .cash-panel-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-bottom: 14px;
-        }
-
-        .cash-panel-title {
-            font-size: 15px;
-            font-weight: 700;
+        .approved-meta {
+            margin-top: 10px;
+            font-size: 13px;
             color: var(--success);
+            font-weight: 600;
         }
 
         /* Buttons */
-        .btn-row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 20px;
-        }
+        .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 
         .btn {
             height: 40px;
@@ -306,43 +245,28 @@
             transition: all 0.15s;
         }
 
-        .btn-primary {
-            background: var(--primary);
-            color: #fff;
-        }
+        .btn-primary { background: var(--primary); color: #fff; }
         .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
 
-        .btn-submit {
-            background: var(--warn-soft);
-            color: var(--warn);
-            border-color: #fcd34d;
-        }
+        .btn-submit { background: var(--warn-soft); color: var(--warn); border-color: #fcd34d; }
         .btn-submit:hover:not(:disabled) { background: #fde68a; }
 
-        .btn-approve {
-            background: var(--success);
-            color: #fff;
-        }
+        .btn-revise { background: var(--indigo-soft); color: var(--indigo); border-color: #a5b4fc; }
+        .btn-revise:hover:not(:disabled) { background: #c7d2fe; }
+
+        .btn-approve { background: var(--success); color: #fff; }
         .btn-approve:hover:not(:disabled) { background: #166534; }
 
-        .btn-reject {
-            background: var(--danger-soft);
-            color: var(--danger);
-            border-color: #fca5a5;
-        }
+        .btn-reject { background: var(--danger-soft); color: var(--danger); border-color: #fca5a5; }
         .btn-reject:hover:not(:disabled) { background: #fecaca; }
 
-        .btn-ghost {
-            background: #fff;
-            color: var(--text-primary);
-            border-color: var(--border-strong);
-        }
+        .btn-ghost { background: #fff; color: var(--text-primary); border-color: var(--border-strong); }
         .btn-ghost:hover:not(:disabled) { background: var(--bg-subtle); }
 
-        .btn-print {
-            background: #0f172a;
-            color: #fff;
-        }
+        .btn-cash { background: #0f766e; color: #fff; }
+        .btn-cash:hover:not(:disabled) { background: #115e59; }
+
+        .btn-print { background: #0f172a; color: #fff; }
         .btn-print:hover:not(:disabled) { background: #1e293b; }
 
         .feedback {
@@ -354,15 +278,9 @@
         }
 
         /* List */
-        .toolbar {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-bottom: 16px;
-        }
+        .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
 
-        .toolbar input,
-        .toolbar select {
+        .toolbar input, .toolbar select {
             height: 40px;
             padding: 0 12px;
             border-radius: 10px;
@@ -370,16 +288,9 @@
             background: var(--bg-subtle);
         }
 
-        .toolbar input {
-            flex: 1;
-            min-width: 220px;
-        }
+        .toolbar input { flex: 1; min-width: 220px; }
 
-        .task-list {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
+        .task-list { display: flex; flex-direction: column; gap: 12px; }
 
         .task-row {
             border: 1px solid var(--border);
@@ -391,16 +302,8 @@
             transition: transform 0.12s, box-shadow 0.12s, border-color 0.12s;
         }
 
-        .task-row:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
-        }
-
-        .task-row.selected {
-            border-color: var(--primary);
-            background: var(--primary-soft);
-        }
-
+        .task-row:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06); }
+        .task-row.selected { border-color: var(--primary); background: var(--primary-soft); }
         .task-row.submitted { border-left-color: #d97706; }
         .task-row.approved { border-left-color: #16a34a; }
         .task-row.rejected { border-left-color: #dc2626; }
@@ -414,36 +317,20 @@
             margin-bottom: 6px;
         }
 
-        .badges {
-            display: flex;
-            gap: 6px;
-            flex-wrap: wrap;
-        }
+        .badges { display: flex; gap: 6px; flex-wrap: wrap; }
 
-        .badge {
-            padding: 2px 10px;
-            border-radius: 999px;
-            font-size: 12px;
-            font-weight: 700;
-        }
-
+        .badge { padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
         .badge.draft { background: #e2e8f0; color: #334155; }
         .badge.submitted { background: var(--warn-soft); color: var(--warn); }
         .badge.approved { background: var(--success-soft); color: var(--success); }
         .badge.rejected { background: var(--danger-soft); color: var(--danger); }
+        .badge.area-indoor { background: #e0f2fe; color: #0369a1; }
+        .badge.area-outdoor { background: #fef3c7; color: #92400e; }
         .badge.prio-tinggi { background: var(--danger-soft); color: var(--danger); }
-        .badge.prio-normal, .badge.prio-rendah { background: #e0f2fe; color: #0369a1; }
+        .badge.prio-normal, .badge.prio-rendah { background: #f1f5f9; color: #334155; }
 
-        .task-title {
-            font-size: 16px;
-            font-weight: 700;
-        }
-
-        .task-meta {
-            font-size: 13px;
-            color: var(--text-secondary);
-            margin-top: 4px;
-        }
+        .task-title { font-size: 16px; font-weight: 700; }
+        .task-meta { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
 
         .task-reject-note {
             margin-top: 8px;
@@ -462,33 +349,87 @@
             border-radius: 12px;
         }
 
-        /* Printable Cash Request Sheet */
-        .print-sheet {
+        /* Pop-up Modal Cash Request */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
             display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            z-index: 1000;
         }
 
+        .modal-backdrop.open { display: flex; }
+
+        .modal-card {
+            width: 100%;
+            max-width: 680px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: 0 24px 48px rgba(15, 23, 42, 0.25);
+            overflow: hidden;
+            animation: modalIn 0.16s ease-out;
+        }
+
+        @keyframes modalIn {
+            from { opacity: 0; transform: translateY(8px) scale(0.99); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .modal-header {
+            padding: 18px 22px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            background: var(--bg-subtle);
+        }
+
+        .modal-title { font-size: 17px; font-weight: 700; }
+
+        .modal-close {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            border: 1px solid var(--border-strong);
+            background: #fff;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .modal-body { padding: 22px; }
+
+        .modal-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .modal-footer {
+            padding: 14px 22px;
+            border-top: 1px solid var(--border);
+            background: var(--bg-subtle);
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .print-sheet { display: none; }
+
         @media (max-width: 820px) {
-            .form-grid {
-                grid-template-columns: 1fr;
-            }
-            .field.span-2, .field.span-3 {
-                grid-column: auto;
-            }
+            .form-grid, .modal-grid { grid-template-columns: 1fr; }
+            .field.span-2, .field.span-3 { grid-column: auto; }
         }
 
         @media print {
-            body {
-                background: #fff;
-                padding: 0;
-            }
-            .container > :not(.print-sheet) {
-                display: none !important;
-            }
-            .print-sheet {
-                display: block !important;
-                padding: 20px;
-                color: #000;
-            }
+            body { background: #fff; padding: 0; }
+            .container > :not(.print-sheet), .modal-backdrop { display: none !important; }
+            .print-sheet { display: block !important; padding: 20px; color: #000; }
             .print-header {
                 border-bottom: 2px solid #000;
                 padding-bottom: 12px;
@@ -496,21 +437,14 @@
                 display: flex;
                 justify-content: space-between;
             }
-            .print-table {
-                width: 100%;
-                border-collapse: collapse;
-                margin-bottom: 24px;
-            }
+            .print-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
             .print-table th, .print-table td {
                 border: 1px solid #333;
                 padding: 9px 12px;
                 text-align: left;
                 font-size: 13px;
             }
-            .print-table th {
-                background: #f1f5f9;
-                width: 210px;
-            }
+            .print-table th { background: #f1f5f9; width: 220px; }
             .sign-grid {
                 display: grid;
                 grid-template-columns: repeat(3, 1fr);
@@ -519,11 +453,7 @@
                 text-align: center;
                 font-size: 13px;
             }
-            .sign-line {
-                margin-top: 64px;
-                border-top: 1px solid #000;
-                padding-top: 6px;
-            }
+            .sign-line { margin-top: 64px; border-top: 1px solid #000; padding-top: 6px; }
         }
     </style>
 </head>
@@ -531,49 +461,54 @@
 <div class="container">
     <header class="topbar">
         <div class="brand-wrap">
-           <a href="index.html" class="brand-badge" title="Kembali ke Home" style="text-decoration: none;">Home</a>
+            <a href="index.html" class="brand-badge" data-i18n="homeBadge">Home</a>
             <div>
-                <h1 class="page-title">Work Management Office</h1>
-                <p class="page-subtitle">Approval terpusat di form & Cash Request Finance</p>
+                <h1 class="page-title" data-i18n="appTitle">Work Management Office (GA)</h1>
+                <p class="page-subtitle" data-i18n="appSubtitle">Manajemen Pekerjaan Indoor &amp; Outdoor, Approval &amp; Cash Request</p>
             </div>
         </div>
         <div class="topbar-actions">
-            <button type="button" class="btn btn-ghost" id="newTaskBtn">+ Pekerjaan Baru</button>
-            <button type="button" class="btn btn-reject" id="clearStorageBtn">Reset Data</button>
+            <select id="langSelect" class="lang-select" aria-label="Language Selector">
+                <option value="id">🇮🇩 Bahasa Indonesia</option>
+                <option value="en">🇺🇸 English</option>
+                <option value="zh">🇨🇳 简体中文</option>
+            </select>
+            <button type="button" class="btn btn-ghost" id="newTaskBtn" data-i18n="newTask">+ Pekerjaan Baru</button>
+            <button type="button" class="btn btn-reject" id="clearStorageBtn" data-i18n="resetData">Reset Data</button>
         </div>
     </header>
 
-    <section class="stats-grid" aria-label="Ringkasan">
+    <section class="stats-grid" aria-label="Summary">
         <div class="stat-card">
-            <div class="stat-label">Total Pekerjaan</div>
+            <div class="stat-label" data-i18n="statTotal">Total Pekerjaan</div>
             <div class="stat-value" id="statTotal">0</div>
         </div>
         <div class="stat-card">
-            <div class="stat-label">Menunggu Approval</div>
+            <div class="stat-label" data-i18n="statSubmitted">Menunggu Approval</div>
             <div class="stat-value" id="statSubmitted">0</div>
         </div>
         <div class="stat-card">
-            <div class="stat-label">Approved</div>
+            <div class="stat-label" data-i18n="statApproved">Approved</div>
             <div class="stat-value" id="statApproved">0</div>
         </div>
         <div class="stat-card">
-            <div class="stat-label">Total Approved Budget</div>
+            <div class="stat-label" data-i18n="statApprovedBudget">Total Approved Budget</div>
             <div class="stat-value" id="statApprovedBudget">Rp 0</div>
         </div>
     </section>
 
-    <!-- FORM UTAMA (SIMPAN, SUBMIT, APPROVE, REJECT, CASH REQUEST) -->
+    <!-- FORM UTAMA -->
     <section class="card" aria-labelledby="formTitle">
         <div class="card-header">
             <div>
-                <h2 class="card-title" id="formTitle">Form Pekerjaan &amp; Approval GA</h2>
+                <h2 class="card-title" id="formTitle" data-i18n="formTitle">Form Pekerjaan &amp; Approval GA</h2>
                 <span class="page-subtitle" id="activeDocCode">Mode: Pekerjaan Baru (Draft)</span>
             </div>
             <div class="stepper" id="statusStepper">
-                <span class="step draft" data-step="draft">1. Draft</span>
-                <span class="step submitted" data-step="submitted">2. Submitted</span>
-                <span class="step approved" data-step="approved">3. Approved</span>
-                <span class="step rejected" data-step="rejected">Rejected</span>
+                <span class="step draft" data-step="draft" data-i18n="stepDraft">1. Draft</span>
+                <span class="step submitted" data-step="submitted" data-i18n="stepSubmitted">2. Submitted</span>
+                <span class="step approved" data-step="approved" data-i18n="stepApproved">3. Approved</span>
+                <span class="step rejected" data-step="rejected" data-i18n="stepRejected">Rejected</span>
             </div>
         </div>
 
@@ -582,172 +517,480 @@
 
             <div class="form-grid">
                 <div class="field">
-                    <label for="judulInput">Judul Pekerjaan *</label>
-                    <input type="text" id="judulInput" required placeholder="Contoh: Perbaikan Pintu Kaca Lantai 2">
+                    <label for="judulInput" data-i18n="labelTitle">Judul Pekerjaan *</label>
+                    <input type="text" id="judulInput" required placeholder="Contoh: Perbaikan Pintu Kaca / Kanopi">
                 </div>
 
                 <div class="field">
-                    <label for="kategoriSelect">Kategori GA</label>
+                    <label for="areaTypeSelect" data-i18n="labelAreaType">Tipe Area (Indoor / Outdoor)</label>
+                    <select id="areaTypeSelect">
+                        <option value="Indoor" data-i18n="indoor">Indoor</option>
+                        <option value="Outdoor" data-i18n="outdoor">Outdoor</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="kategoriSelect" data-i18n="labelCategory">Kategori GA</label>
                     <select id="kategoriSelect">
-                        <option value="Fasilitas & Gedung">Fasilitas &amp; Gedung</option>
-                        <option value="Aset & Inventaris">Aset &amp; Inventaris</option>
-                        <option value="Pengadaan & ATK">Pengadaan &amp; ATK</option>
-                        <option value="Kendaraan & Operasional">Kendaraan &amp; Operasional</option>
-                        <option value="Administrasi & Vendor">Administrasi &amp; Vendor</option>
+                        <option value="Fasilitas & Gedung" data-i18n="catFacility">Fasilitas &amp; Gedung</option>
+                        <option value="Aset & Inventaris" data-i18n="catAsset">Aset &amp; Inventaris</option>
+                        <option value="Pengadaan & ATK" data-i18n="catProcurement">Pengadaan &amp; ATK</option>
+                        <option value="Kendaraan & Operasional" data-i18n="catOps">Kendaraan &amp; Operasional</option>
+                        <option value="Administrasi & Vendor" data-i18n="catVendor">Administrasi &amp; Vendor</option>
                     </select>
                 </div>
 
                 <div class="field">
-                    <label for="prioritasSelect">Prioritas</label>
+                    <label for="prioritasSelect" data-i18n="labelPriority">Prioritas</label>
                     <select id="prioritasSelect">
-                        <option value="Normal">Normal</option>
-                        <option value="Tinggi">Tinggi</option>
-                        <option value="Rendah">Rendah</option>
+                        <option value="Normal" data-i18n="prioNormal">Normal</option>
+                        <option value="Tinggi" data-i18n="prioHigh">Tinggi</option>
+                        <option value="Rendah" data-i18n="prioLow">Rendah</option>
                     </select>
                 </div>
 
                 <div class="field">
-                    <label for="budgetInput">Budget Diajukan (Rp)</label>
-                    <input type="number" id="budgetInput" min="0" step="1000" placeholder="Contoh: 1500000">
+                    <label for="budgetInput" data-i18n="labelBudget">Budget Diajukan (Rp)</label>
+                    <input type="number" id="budgetInput" min="0" step="1000" placeholder="1500000">
                 </div>
 
                 <div class="field">
-                    <label for="picInput">PIC / Vendor</label>
+                    <label for="picInput" data-i18n="labelPic">PIC / Vendor</label>
                     <input type="text" id="picInput" placeholder="Nama PIC atau vendor">
                 </div>
 
                 <div class="field">
-                    <label for="lokasiInput">Lokasi / Area</label>
-                    <input type="text" id="lokasiInput" placeholder="Lantai, ruang, atau cabang">
+                    <label for="lokasiInput" data-i18n="labelLocation">Detail Lokasi / Area</label>
+                    <input type="text" id="lokasiInput" placeholder="Lantai 2 / Halaman Depan / Area Parkir">
                 </div>
 
                 <div class="field">
-                    <label for="deadlineInput">Target Selesai</label>
+                    <label for="deadlineInput" data-i18n="labelDeadline">Target Selesai</label>
                     <input type="date" id="deadlineInput">
                 </div>
 
-                <div class="field span-2">
-                    <label for="catatanInput">Detail Kebutuhan / Catatan</label>
-                    <textarea id="catatanInput" placeholder="Rincian pekerjaan, spesifikasi, atau nomor aset..."></textarea>
+                <div class="field">
+                    <label for="catatanInput" data-i18n="labelNotes">Detail Kebutuhan / Catatan</label>
+                    <textarea id="catatanInput" placeholder="Rincian pekerjaan, spesifikasi..."></textarea>
                 </div>
             </div>
 
-            <!-- Panel Approval & Reject di dalam Form -->
+            <!-- Panel Approval & Reject -->
             <div class="workflow-box">
-                <div class="workflow-title">Proses Submit, Approval &amp; Reject</div>
+                <div class="workflow-title" data-i18n="workflowTitle">Proses Submit, Revise, Approval &amp; Reject</div>
                 <div class="form-grid">
                     <div class="field">
-                        <label for="approvedBudgetInput">Nominal Approved Budget (Rp)</label>
+                        <label for="approvedBudgetInput" data-i18n="labelApprovedBudget">Nominal Approved Budget (Rp)</label>
                         <input type="number" id="approvedBudgetInput" min="0" step="1000" placeholder="Diisi saat Approve">
                     </div>
 
                     <div class="field span-2">
-                        <label for="rejectNoteInput">Catatan Reject (Wajib diisi jika Reject)</label>
-                        <input type="text" id="rejectNoteInput" placeholder="Tuliskan alasan penolakan / revisi yang diperlukan...">
+                        <label for="rejectNoteInput" data-i18n="labelRejectNote">Catatan Reject (Wajib diisi jika Reject)</label>
+                        <input type="text" id="rejectNoteInput" placeholder="Tuliskan alasan penolakan / revisi...">
                     </div>
                 </div>
 
+                <div id="approvedMetaBox" class="approved-meta" style="display: none;"></div>
                 <div id="rejectAlertBox" class="reject-alert" style="display: none;"></div>
             </div>
 
-            <!-- Panel Cash Request (Aktif hanya setelah Approved) -->
-            <div class="cash-panel" id="cashRequestPanel" style="display: none;">
-                <div class="cash-panel-header">
-                    <div class="cash-panel-title">Cash Request untuk Finance (Status: Approved)</div>
-                    <span id="crNumberLabel" style="font-size: 13px; font-weight: 700;"></span>
-                </div>
-
-                <div class="form-grid">
-                    <div class="field">
-                        <label for="crPayeeInput">Penerima Dana (Payee)</label>
-                        <input type="text" id="crPayeeInput" placeholder="Nama staf GA / vendor">
-                    </div>
-
-                    <div class="field">
-                        <label for="crMethodSelect">Metode Pencairan</label>
-                        <select id="crMethodSelect">
-                            <option value="Cash / Kas Kecil">Cash / Kas Kecil</option>
-                            <option value="Transfer Bank">Transfer Bank</option>
-                        </select>
-                    </div>
-
-                    <div class="field">
-                        <label for="crDateInput">Tanggal Dibutuhkan</label>
-                        <input type="date" id="crDateInput">
-                    </div>
-
-                    <div class="field span-3">
-                        <label for="crNotesInput">Catatan Tambahan untuk Finance</label>
-                        <input type="text" id="crNotesInput" placeholder="No. rekening, lampiran invoice/quotation, atau instruksi pencairan...">
-                    </div>
-                </div>
-
-                <div class="btn-row" style="margin-top: 14px;">
-                    <button type="button" class="btn btn-ghost" id="saveCashReqBtn">Simpan Cash Request</button>
-                    <button type="button" class="btn btn-print" id="printCashReqBtn">Print Cash Request ke Finance</button>
-                </div>
-            </div>
-
-            <!-- Tombol Aksi Utama Form -->
+            <!-- Tombol Aksi Utama -->
             <div class="btn-row">
-                <button type="submit" class="btn btn-primary" id="saveDraftBtn">Simpan Draft</button>
-                <button type="button" class="btn btn-submit" id="submitTaskBtn">Submit</button>
-                <button type="button" class="btn btn-approve" id="approveTaskBtn">Approve</button>
-                <button type="button" class="btn btn-reject" id="rejectTaskBtn">Reject</button>
+                <button type="submit" class="btn btn-primary" id="saveDraftBtn" data-i18n="btnSaveDraft">Simpan Draft</button>
+                <button type="button" class="btn btn-submit" id="submitTaskBtn" data-i18n="btnSubmit">Submit</button>
+                <button type="button" class="btn btn-revise" id="reviseTaskBtn" data-i18n="btnRevise">Revise</button>
+                <button type="button" class="btn btn-approve" id="approveTaskBtn" data-i18n="btnApprove">Approve</button>
+                <button type="button" class="btn btn-reject" id="rejectTaskBtn" data-i18n="btnReject">Reject</button>
+                <button type="button" class="btn btn-cash" id="openCashModalBtn" style="display: none;" data-i18n="btnCashRequest">Cash Request</button>
             </div>
         </form>
 
         <div class="feedback" id="formFeedback" role="status" aria-live="polite"></div>
     </section>
 
-    <!-- DAFTAR PEKERJAAN (TANPA TOMBOL HAPUS) -->
+    <!-- DAFTAR PEKERJAAN -->
     <section class="card" aria-labelledby="listTitle">
         <div class="card-header">
-            <h2 class="card-title" id="listTitle">Daftar Pekerjaan Kantor</h2>
-            <span class="page-subtitle">Klik item untuk membuka &amp; memproses di form</span>
+            <h2 class="card-title" id="listTitle" data-i18n="listTitle">Daftar Pekerjaan Kantor</h2>
+            <span class="page-subtitle" data-i18n="listSubtitle">Klik item untuk membuka &amp; memproses di form</span>
         </div>
 
         <div class="toolbar">
-            <input type="search" id="searchInput" placeholder="Cari judul, PIC, lokasi, atau kategori...">
+            <input type="search" id="searchInput" placeholder="Cari judul, PIC, lokasi, kategori...">
+            <select id="filterAreaType" aria-label="Filter Indoor / Outdoor">
+                <option value="" data-i18n="allArea">Semua Area</option>
+                <option value="Indoor" data-i18n="indoor">Indoor</option>
+                <option value="Outdoor" data-i18n="outdoor">Outdoor</option>
+            </select>
             <select id="filterKategori" aria-label="Filter Kategori">
-                <option value="">Semua Kategori</option>
-                <option value="Fasilitas & Gedung">Fasilitas &amp; Gedung</option>
-                <option value="Aset & Inventaris">Aset &amp; Inventaris</option>
-                <option value="Pengadaan & ATK">Pengadaan &amp; ATK</option>
-                <option value="Kendaraan & Operasional">Kendaraan &amp; Operasional</option>
-                <option value="Administrasi & Vendor">Administrasi &amp; Vendor</option>
+                <option value="" data-i18n="allCategory">Semua Kategori</option>
+                <option value="Fasilitas & Gedung" data-i18n="catFacility">Fasilitas &amp; Gedung</option>
+                <option value="Aset & Inventaris" data-i18n="catAsset">Aset &amp; Inventaris</option>
+                <option value="Pengadaan & ATK" data-i18n="catProcurement">Pengadaan &amp; ATK</option>
+                <option value="Kendaraan & Operasional" data-i18n="catOps">Kendaraan &amp; Operasional</option>
+                <option value="Administrasi & Vendor" data-i18n="catVendor">Administrasi &amp; Vendor</option>
             </select>
             <select id="filterStatus" aria-label="Filter Status">
-                <option value="">Semua Status</option>
-                <option value="draft">Draft</option>
-                <option value="submitted">Submitted</option>
-                <option value="approved">Approved</option>
-                <option value="rejected">Rejected</option>
+                <option value="" data-i18n="allStatus">Semua Status</option>
+                <option value="draft" data-i18n="statusDraft">Draft</option>
+                <option value="submitted" data-i18n="statusSubmitted">Submitted</option>
+                <option value="approved" data-i18n="statusApproved">Approved</option>
+                <option value="rejected" data-i18n="statusRejected">Rejected</option>
             </select>
         </div>
 
         <div class="task-list" id="taskList"></div>
     </section>
 
-    <!-- LEMBAR CETAK CASH REQUEST UNTUK FINANCE -->
+    <!-- POP-UP MODAL CASH REQUEST -->
+    <div class="modal-backdrop" id="cashModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="cashModalTitle">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div>
+                    <h3 class="modal-title" id="cashModalTitle" data-i18n="modalTitle">Cash Request Form</h3>
+                    <span class="page-subtitle" id="cashModalCode">CR-000000</span>
+                </div>
+                <button type="button" class="modal-close" id="closeCashModalBtn" aria-label="Close">✕</button>
+            </div>
+
+            <div class="modal-body">
+                <div class="modal-grid">
+                    <div class="field">
+                        <label for="crAccountNumberInput" data-i18n="crAccountNumber">Nomor Rekening</label>
+                        <input type="text" id="crAccountNumberInput" placeholder="Contoh: 1234567890">
+                    </div>
+
+                    <div class="field">
+                        <label for="crBankInput" data-i18n="crBank">Bank</label>
+                        <input type="text" id="crBankInput" placeholder="Contoh: BCA / Mandiri / ICBC">
+                    </div>
+
+                    <div class="field">
+                        <label for="crTransferAmountInput" data-i18n="crTransferAmount">Jumlah yang Ditransfer (Rp)</label>
+                        <input type="number" id="crTransferAmountInput" min="0" step="1000">
+                    </div>
+
+                    <div class="field">
+                        <label for="crDateInput" data-i18n="crDate">Tanggal (Mengikuti Tanggal Disetujui)</label>
+                        <input type="date" id="crDateInput">
+                    </div>
+
+                    <div class="field">
+                        <label for="crPayeeInput" data-i18n="crPayee">Penerima Dana (Payee)</label>
+                        <input type="text" id="crPayeeInput" placeholder="Nama penerima / vendor">
+                    </div>
+
+                    <div class="field">
+                        <label for="crNotesInput" data-i18n="crNotes">Catatan Tambahan</label>
+                        <input type="text" id="crNotesInput" placeholder="Referensi invoice / catatan transfer">
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-ghost" id="cancelCashModalBtn" data-i18n="btnClose">Tutup</button>
+                <button type="button" class="btn btn-primary" id="saveCashReqBtn" data-i18n="btnSaveCash">Simpan Cash Request</button>
+                <button type="button" class="btn btn-print" id="printCashReqBtn" data-i18n="btnPrintCash">Print Cash Request</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRINTABLE SHEET -->
     <section class="print-sheet" id="printSheet" aria-hidden="true"></section>
 </div>
 
 <script>
-const STORAGE_KEY = "ga_work_management_modern_v1";
+const STORAGE_KEY = "ga_work_management_v3";
+const LANG_KEY = "ga_work_management_lang_v1";
+
+const I18N = {
+    id: {
+        homeBadge: "Home",
+        appTitle: "Work Management Office (GA)",
+        appSubtitle: "Manajemen Pekerjaan Indoor & Outdoor, Approval & Cash Request",
+        newTask: "+ Pekerjaan Baru",
+        resetData: "Reset Data",
+        statTotal: "Total Pekerjaan",
+        statSubmitted: "Menunggu Approval",
+        statApproved: "Approved",
+        statApprovedBudget: "Total Approved Budget",
+        formTitle: "Form Pekerjaan & Approval GA",
+        modeNew: "Mode: Pekerjaan Baru (Draft)",
+        stepDraft: "1. Draft",
+        stepSubmitted: "2. Submitted",
+        stepApproved: "3. Approved",
+        stepRejected: "Rejected",
+        labelTitle: "Judul Pekerjaan *",
+        labelAreaType: "Tipe Area (Indoor / Outdoor)",
+        indoor: "Indoor",
+        outdoor: "Outdoor",
+        labelCategory: "Kategori GA",
+        catFacility: "Fasilitas & Gedung",
+        catAsset: "Aset & Inventaris",
+        catProcurement: "Pengadaan & ATK",
+        catOps: "Kendaraan & Operasional",
+        catVendor: "Administrasi & Vendor",
+        labelPriority: "Prioritas",
+        prioNormal: "Normal",
+        prioHigh: "Tinggi",
+        prioLow: "Rendah",
+        labelBudget: "Budget Diajukan (Rp)",
+        labelPic: "PIC / Vendor",
+        labelLocation: "Detail Lokasi / Area",
+        labelDeadline: "Target Selesai",
+        labelNotes: "Detail Kebutuhan / Catatan",
+        workflowTitle: "Proses Submit, Revise, Approval & Reject",
+        labelApprovedBudget: "Nominal Approved Budget (Rp)",
+        labelRejectNote: "Catatan Reject (Wajib diisi jika Reject)",
+        btnSaveDraft: "Simpan Draft",
+        btnSubmit: "Submit",
+        btnRevise: "Revise",
+        btnApprove: "Approve",
+        btnReject: "Reject",
+        btnCashRequest: "Cash Request",
+        listTitle: "Daftar Pekerjaan Kantor",
+        listSubtitle: "Klik item untuk membuka & memproses di form",
+        searchPlaceholder: "Cari judul, PIC, lokasi, kategori...",
+        allArea: "Semua Area",
+        allCategory: "Semua Kategori",
+        allStatus: "Semua Status",
+        statusDraft: "Draft",
+        statusSubmitted: "Submitted",
+        statusApproved: "Approved",
+        statusRejected: "Rejected",
+        modalTitle: "Cash Request Form",
+        crAccountNumber: "Nomor Rekening",
+        crBank: "Bank",
+        crTransferAmount: "Jumlah yang Ditransfer (Rp)",
+        crDate: "Tanggal (Mengikuti Tanggal Disetujui)",
+        crPayee: "Penerima Dana (Payee)",
+        crNotes: "Catatan Tambahan",
+        btnClose: "Tutup",
+        btnSaveCash: "Simpan Cash Request",
+        btnPrintCash: "Print Cash Request",
+        emptyList: "Belum ada pekerjaan GA yang sesuai filter.",
+        approvedInfo: (dateStr, amtStr) => `Disetujui pada: ${dateStr} • Nominal Approved: ${amtStr}`,
+        rejectPrefix: "Catatan Reject:",
+        errTitleReq: "Judul pekerjaan wajib diisi.",
+        draftSaved: "Pekerjaan tersimpan sebagai Draft.",
+        submittedMsg: "Pekerjaan telah di-Submit. Gunakan Revise untuk mengedit kembali atau proses Approve / Reject.",
+        revisedMsg: "Status dikembalikan ke Draft (Revise). Silakan edit kembali lalu Submit ulang.",
+        errOnlySubmitted: "Aksi ini hanya berlaku untuk status Submitted.",
+        errValidAmount: "Isi nominal Approved Budget yang valid sebelum Approve.",
+        approvedMsg: (amt) => `Pekerjaan di-Approve (${amt}). Klik tombol Cash Request untuk membuka pop-up.`,
+        errRejectNote: "Catatan Reject wajib diisi saat menolak pekerjaan.",
+        rejectedMsg: "Pekerjaan di-Reject dengan catatan.",
+        cashSaved: (cr) => `Cash Request ${cr} tersimpan.`,
+        confirmReset: "Hapus seluruh data pekerjaan GA?",
+        dataCleared: "Seluruh data berhasil dihapus."
+    },
+    en: {
+        homeBadge: "Home",
+        appTitle: "General Affair (GA) Work Management",
+        appSubtitle: "Indoor & Outdoor Work Orders, Approval Workflow & Cash Request",
+        newTask: "+ New Work Order",
+        resetData: "Reset Data",
+        statTotal: "Total Work Orders",
+        statSubmitted: "Pending Approval",
+        statApproved: "Approved",
+        statApprovedBudget: "Total Approved Budget",
+        formTitle: "GA Work Order & Approval Form",
+        modeNew: "Mode: New Work Order (Draft)",
+        stepDraft: "1. Draft",
+        stepSubmitted: "2. Submitted",
+        stepApproved: "3. Approved",
+        stepRejected: "Rejected",
+        labelTitle: "Work Title *",
+        labelAreaType: "Area Type (Indoor / Outdoor)",
+        indoor: "Indoor",
+        outdoor: "Outdoor",
+        labelCategory: "GA Category",
+        catFacility: "Facilities & Building",
+        catAsset: "Assets & Inventory",
+        catProcurement: "Procurement & Supplies",
+        catOps: "Vehicles & Operations",
+        catVendor: "Administration & Vendors",
+        labelPriority: "Priority",
+        prioNormal: "Normal",
+        prioHigh: "High",
+        prioLow: "Low",
+        labelBudget: "Requested Budget (IDR)",
+        labelPic: "PIC / Vendor",
+        labelLocation: "Location Details",
+        labelDeadline: "Target Completion",
+        labelNotes: "Scope / Notes",
+        workflowTitle: "Submit, Revise, Approval & Reject Workflow",
+        labelApprovedBudget: "Approved Budget Amount (IDR)",
+        labelRejectNote: "Reject Reason (Required when Rejecting)",
+        btnSaveDraft: "Save Draft",
+        btnSubmit: "Submit",
+        btnRevise: "Revise",
+        btnApprove: "Approve",
+        btnReject: "Reject",
+        btnCashRequest: "Cash Request",
+        listTitle: "Office Work Orders",
+        listSubtitle: "Click an item to open & process in the form",
+        searchPlaceholder: "Search title, PIC, location, category...",
+        allArea: "All Areas",
+        allCategory: "All Categories",
+        allStatus: "All Statuses",
+        statusDraft: "Draft",
+        statusSubmitted: "Submitted",
+        statusApproved: "Approved",
+        statusRejected: "Rejected",
+        modalTitle: "Cash Request Form",
+        crAccountNumber: "Account Number",
+        crBank: "Bank",
+        crTransferAmount: "Transfer Amount (IDR)",
+        crDate: "Date (Follows Approved Date)",
+        crPayee: "Payee",
+        crNotes: "Additional Notes",
+        btnClose: "Close",
+        btnSaveCash: "Save Cash Request",
+        btnPrintCash: "Print Cash Request",
+        emptyList: "No GA work orders match the current filter.",
+        approvedInfo: (dateStr, amtStr) => `Approved on: ${dateStr} • Approved Amount: ${amtStr}`,
+        rejectPrefix: "Reject Note:",
+        errTitleReq: "Work title is required.",
+        draftSaved: "Saved as Draft.",
+        submittedMsg: "Work order Submitted. Click Revise to edit again or proceed with Approve / Reject.",
+        revisedMsg: "Returned to Draft via Revise. You can now edit and resubmit.",
+        errOnlySubmitted: "This action is only available for Submitted items.",
+        errValidAmount: "Please enter a valid Approved Budget before approving.",
+        approvedMsg: (amt) => `Work order Approved (${amt}). Click Cash Request to open the pop-up.`,
+        errRejectNote: "Reject reason is required when rejecting.",
+        rejectedMsg: "Work order Rejected with note.",
+        cashSaved: (cr) => `Cash Request ${cr} saved.`,
+        confirmReset: "Delete all GA work order data?",
+        dataCleared: "All data has been cleared."
+    },
+    zh: {
+        homeBadge: "首页",
+        appTitle: "行政事务 (GA) 工作管理系统",
+        appSubtitle: "室内外工单、审批流程与现金申请",
+        newTask: "+ 新建工单",
+        resetData: "重置数据",
+        statTotal: "工单总数",
+        statSubmitted: "待审批",
+        statApproved: "已批准",
+        statApprovedBudget: "已批准预算总额",
+        formTitle: "GA 工单与审批表单",
+        modeNew: "模式：新建工单（草稿）",
+        stepDraft: "1. 草稿",
+        stepSubmitted: "2. 已提交",
+        stepApproved: "3. 已批准",
+        stepRejected: "已驳回",
+        labelTitle: "工单标题 *",
+        labelAreaType: "区域类型（室内 / 室外）",
+        indoor: "室内 (Indoor)",
+        outdoor: "室外 (Outdoor)",
+        labelCategory: "GA 类别",
+        catFacility: "设施与建筑",
+        catAsset: "资产与库存",
+        catProcurement: "采购与办公用品",
+        catOps: "车辆与运营",
+        catVendor: "行政与供应商",
+        labelPriority: "优先级",
+        prioNormal: "普通",
+        prioHigh: "高",
+        prioLow: "低",
+        labelBudget: "申请预算 (IDR)",
+        labelPic: "负责人 / 供应商",
+        labelLocation: "详细位置 / 区域",
+        labelDeadline: "计划完成日期",
+        labelNotes: "需求详情 / 备注",
+        workflowTitle: "提交、修订、批准与驳回流程",
+        labelApprovedBudget: "批准预算金额 (IDR)",
+        labelRejectNote: "驳回原因（驳回时必填）",
+        btnSaveDraft: "保存草稿",
+        btnSubmit: "提交 (Submit)",
+        btnRevise: "修订 (Revise)",
+        btnApprove: "批准 (Approve)",
+        btnReject: "驳回 (Reject)",
+        btnCashRequest: "现金申请 (Cash Request)",
+        listTitle: "办公室工单列表",
+        listSubtitle: "点击条目在表单中查看与处理",
+        searchPlaceholder: "搜索标题、负责人、位置、类别...",
+        allArea: "所有区域",
+        allCategory: "所有类别",
+        allStatus: "所有状态",
+        statusDraft: "草稿",
+        statusSubmitted: "已提交",
+        statusApproved: "已批准",
+        statusRejected: "已驳回",
+        modalTitle: "现金申请弹窗 (Cash Request)",
+        crAccountNumber: "银行账号",
+        crBank: "银行名称",
+        crTransferAmount: "转账金额 (IDR)",
+        crDate: "日期（默认跟随批准日期）",
+        crPayee: "收款人",
+        crNotes: "补充备注",
+        btnClose: "关闭",
+        btnSaveCash: "保存现金申请",
+        btnPrintCash: "打印现金申请",
+        emptyList: "没有符合筛选条件的工单。",
+        approvedInfo: (dateStr, amtStr) => `批准日期：${dateStr} • 批准金额：${amtStr}`,
+        rejectPrefix: "驳回备注：",
+        errTitleReq: "请填写工单标题。",
+        draftSaved: "已保存为草稿。",
+        submittedMsg: "工单已提交。如需修改请点击“修订 (Revise)”，或进行批准/驳回。",
+        revisedMsg: "已通过“修订 (Revise)”退回草稿，现在可以重新编辑并提交。",
+        errOnlySubmitted: "此操作仅适用于“已提交”状态的工单。",
+        errValidAmount: "批准前请输入有效的批准预算金额。",
+        approvedMsg: (amt) => `工单已批准（${amt}）。点击“现金申请”按钮打开弹窗。`,
+        errRejectNote: "驳回工单时必须填写驳回原因。",
+        rejectedMsg: "工单已驳回并记录原因。",
+        cashSaved: (cr) => `现金申请 ${cr} 已保存。`,
+        confirmReset: "确定删除所有 GA 工单数据吗？",
+        dataCleared: "所有数据已清除。"
+    }
+};
+
+let currentLang = localStorage.getItem(LANG_KEY) || "id";
 let tasks = [];
 let selectedTaskId = null;
 
 const el = id => document.getElementById(id);
+const t = key => (I18N[currentLang] && I18N[currentLang][key]) ?? I18N.id[key] ?? key;
 
 function formatRp(n) {
-    return "Rp " + (Number(n) || 0).toLocaleString("id-ID");
+    const locale = currentLang === "zh" ? "zh-CN" : currentLang === "en" ? "en-US" : "id-ID";
+    return "Rp " + (Number(n) || 0).toLocaleString(locale);
 }
 
 function escapeHtml(str) {
     const div = document.createElement("div");
     div.textContent = str || "";
     return div.innerHTML;
+}
+
+function toIsoDate(dateInput) {
+    const d = dateInput ? new Date(dateInput) : new Date();
+    if (isNaN(d.getTime())) return new Date().toISOString().slice(0, 10);
+    return d.toISOString().slice(0, 10);
+}
+
+function applyTranslations() {
+    document.documentElement.lang = currentLang === "zh" ? "zh-CN" : currentLang;
+    el("langSelect").value = currentLang;
+
+    document.querySelectorAll("[data-i18n]").forEach(node => {
+        const key = node.getAttribute("data-i18n");
+        const val = t(key);
+        if (typeof val === "string") node.textContent = val;
+    });
+
+    el("searchInput").placeholder = t("searchPlaceholder");
+    if (!selectedTaskId) {
+        el("activeDocCode").textContent = t("modeNew");
+    } else {
+        const task = getSelectedTask();
+        if (task) el("activeDocCode").textContent = `ID: ${task.id} • ${task.status.toUpperCase()}`;
+    }
+
+    renderAll();
+    const currentTask = getSelectedTask();
+    if (currentTask) syncFormWorkflowState(currentTask);
 }
 
 function loadTasks() {
@@ -765,7 +1008,7 @@ function saveTasks() {
 }
 
 function getSelectedTask() {
-    return tasks.find(t => t.id === selectedTaskId) || null;
+    return tasks.find(item => item.id === selectedTaskId) || null;
 }
 
 function setFeedback(msg, isError = false) {
@@ -778,7 +1021,8 @@ function resetFormToNew() {
     selectedTaskId = null;
     el("gaForm").reset();
     el("taskIdInput").value = "";
-    el("activeDocCode").textContent = "Mode: Pekerjaan Baru (Draft)";
+    el("areaTypeSelect").value = "Indoor";
+    el("activeDocCode").textContent = t("modeNew");
     syncFormWorkflowState(null);
     renderTasks();
 }
@@ -787,6 +1031,7 @@ function fillFormFromTask(task) {
     selectedTaskId = task.id;
     el("taskIdInput").value = task.id;
     el("judulInput").value = task.judul || "";
+    el("areaTypeSelect").value = task.areaType || "Indoor";
     el("kategoriSelect").value = task.kategori || "Fasilitas & Gedung";
     el("prioritasSelect").value = task.prioritas || "Normal";
     el("budgetInput").value = task.budget ?? "";
@@ -797,13 +1042,7 @@ function fillFormFromTask(task) {
     el("approvedBudgetInput").value = task.approvedBudget ?? "";
     el("rejectNoteInput").value = task.rejectNote || "";
 
-    const cr = task.cashRequest || {};
-    el("crPayeeInput").value = cr.payee || task.pic || "";
-    el("crMethodSelect").value = cr.method || "Cash / Kas Kecil";
-    el("crDateInput").value = cr.neededDate || "";
-    el("crNotesInput").value = cr.notes || "";
-
-    el("activeDocCode").textContent = `ID: ${task.id} • Status: ${task.status.toUpperCase()}`;
+    el("activeDocCode").textContent = `ID: ${task.id} • ${task.status.toUpperCase()}`;
     syncFormWorkflowState(task);
     renderTasks();
 }
@@ -811,59 +1050,57 @@ function fillFormFromTask(task) {
 function syncFormWorkflowState(task) {
     const status = task ? task.status : "new";
 
-    // Update stepper
     document.querySelectorAll("#statusStepper .step").forEach(stepEl => {
         const s = stepEl.dataset.step;
         stepEl.classList.remove("active", "draft", "submitted", "approved", "rejected");
-        if (s === status) {
-            stepEl.classList.add("active", status);
-        }
+        if (s === status) stepEl.classList.add("active", status);
     });
 
-    // Reject alert box
     const alertBox = el("rejectAlertBox");
     if (task && task.rejectNote) {
         alertBox.style.display = "block";
-        alertBox.innerHTML = `<strong>Catatan Reject:</strong> ${escapeHtml(task.rejectNote)}`;
+        alertBox.innerHTML = `<strong>${escapeHtml(t("rejectPrefix"))}</strong> ${escapeHtml(task.rejectNote)}`;
     } else {
         alertBox.style.display = "none";
         alertBox.textContent = "";
     }
 
-    // Aturan tombol sesuai permintaan:
-    // - Baru / Draft / Rejected: bisa Simpan Draft & Submit (Approve/Reject nonaktif)
-    // - Submitted: hanya Approve dan Reject yang aktif!
-    // - Approved: terkunci untuk edit/submit ulang, Cash Request aktif
+    const metaBox = el("approvedMetaBox");
+    if (task && task.status === "approved") {
+        const approvedDateStr = toIsoDate(task.approvedAt);
+        metaBox.style.display = "block";
+        metaBox.textContent = t("approvedInfo")(approvedDateStr, formatRp(task.approvedBudget));
+    } else {
+        metaBox.style.display = "none";
+        metaBox.textContent = "";
+    }
+
     const isSubmitted = status === "submitted";
     const isApproved = status === "approved";
-    const canEditDraft = status === "new" || status === "draft" || status === "rejected";
+    const canEdit = status === "new" || status === "draft" || status === "rejected";
 
-    ["judulInput", "kategoriSelect", "prioritasSelect", "budgetInput", "picInput", "lokasiInput", "deadlineInput", "catatanInput"]
-        .forEach(id => { el(id).disabled = !canEditDraft; });
+    [
+        "judulInput", "areaTypeSelect", "kategoriSelect", "prioritasSelect",
+        "budgetInput", "picInput", "lokasiInput", "deadlineInput", "catatanInput"
+    ].forEach(id => { el(id).disabled = !canEdit; });
 
-    el("saveDraftBtn").disabled = !canEditDraft;
-    el("submitTaskBtn").disabled = !task || !canEditDraft;
-
-    // Saat sudah submit, hanya ada approve dan reject
+    // Jika sudah di-submit: form terkunci, hanya bisa Revise (untuk edit kembali) atau Approve / Reject
+    el("saveDraftBtn").disabled = !canEdit;
+    el("submitTaskBtn").disabled = !task || !canEdit;
+    el("reviseTaskBtn").disabled = !isSubmitted;
     el("approveTaskBtn").disabled = !isSubmitted;
     el("rejectTaskBtn").disabled = !isSubmitted;
     el("approvedBudgetInput").disabled = !isSubmitted;
     el("rejectNoteInput").disabled = !isSubmitted;
 
-    // Cash request hanya muncul jika sudah approved
-    const cashPanel = el("cashRequestPanel");
-    if (isApproved) {
-        cashPanel.style.display = "block";
-        const crNum = (task.cashRequest && task.cashRequest.crNumber) || ("CR-" + task.id.slice(-6).toUpperCase());
-        el("crNumberLabel").textContent = `No. Cash Request: ${crNum} | Nominal: ${formatRp(task.approvedBudget)}`;
-    } else {
-        cashPanel.style.display = "none";
-    }
+    // Cash Request bukan di dalam tabel/form panel, melainkan tombol saja -> buka pop-up
+    el("openCashModalBtn").style.display = isApproved ? "inline-flex" : "none";
 }
 
 function collectFormFields() {
     return {
         judul: el("judulInput").value.trim(),
+        areaType: el("areaTypeSelect").value || "Indoor",
         kategori: el("kategoriSelect").value,
         prioritas: el("prioritasSelect").value,
         budget: Number(el("budgetInput").value) || 0,
@@ -874,10 +1111,10 @@ function collectFormFields() {
     };
 }
 
-function upsertDraft(targetStatus = "draft") {
+function upsertTask(targetStatus = "draft") {
     const fields = collectFormFields();
     if (!fields.judul) {
-        setFeedback("Judul pekerjaan wajib diisi.", true);
+        setFeedback(t("errTitleReq"), true);
         el("judulInput").focus();
         return null;
     }
@@ -889,6 +1126,7 @@ function upsertDraft(targetStatus = "draft") {
             ...fields,
             status: targetStatus,
             approvedBudget: null,
+            approvedAt: null,
             rejectNote: "",
             cashRequest: null,
             createdAt: new Date().toISOString()
@@ -897,9 +1135,7 @@ function upsertDraft(targetStatus = "draft") {
         selectedTaskId = task.id;
     } else {
         Object.assign(task, fields, { status: targetStatus });
-        if (targetStatus === "submitted") {
-            task.rejectNote = "";
-        }
+        if (targetStatus === "submitted") task.rejectNote = "";
     }
 
     saveTasks();
@@ -910,100 +1146,152 @@ function upsertDraft(targetStatus = "draft") {
 
 el("gaForm").addEventListener("submit", e => {
     e.preventDefault();
-    const task = upsertDraft("draft");
-    if (task) setFeedback("Pekerjaan tersimpan sebagai Draft.");
+    const task = upsertTask("draft");
+    if (task) setFeedback(t("draftSaved"));
 });
 
 el("submitTaskBtn").addEventListener("click", () => {
-    const task = upsertDraft("submitted");
-    if (task) {
-        setFeedback("Pekerjaan telah di-Submit. Silakan proses Approve atau Reject.");
+    const task = upsertTask("submitted");
+    if (task) setFeedback(t("submittedMsg"));
+});
+
+// Tombol Revise: mengubah status dari Submitted menjadi Draft agar bisa diedit kembali
+el("reviseTaskBtn").addEventListener("click", () => {
+    const task = getSelectedTask();
+    if (!task || task.status !== "submitted") {
+        setFeedback(t("errOnlySubmitted"), true);
+        return;
     }
+    task.status = "draft";
+    saveTasks();
+    renderAll();
+    fillFormFromTask(task);
+    setFeedback(t("revisedMsg"));
 });
 
 el("approveTaskBtn").addEventListener("click", () => {
     const task = getSelectedTask();
     if (!task || task.status !== "submitted") {
-        setFeedback("Approve hanya dapat dilakukan pada pekerjaan berstatus Submitted.", true);
+        setFeedback(t("errOnlySubmitted"), true);
         return;
     }
 
     const rawApproved = el("approvedBudgetInput").value.trim();
     const approvedAmount = Number(rawApproved);
     if (rawApproved === "" || isNaN(approvedAmount) || approvedAmount < 0) {
-        setFeedback("Isi nominal Approved Budget yang valid sebelum Approve.", true);
+        setFeedback(t("errValidAmount"), true);
         el("approvedBudgetInput").focus();
         return;
     }
 
+    const approvedIso = new Date().toISOString();
+    const approvedDateOnly = toIsoDate(approvedIso);
+
     task.status = "approved";
     task.approvedBudget = approvedAmount;
+    task.approvedAt = approvedIso;
     task.rejectNote = "";
-    task.approvedAt = new Date().toISOString();
-    task.cashRequest = task.cashRequest || {
-        crNumber: "CR-" + task.id.slice(-6).toUpperCase(),
-        payee: task.pic || "",
-        method: "Cash / Kas Kecil",
-        neededDate: task.deadline || "",
-        notes: ""
+
+    // Tanggal Cash Request otomatis mengikuti tanggal disetujui
+    task.cashRequest = {
+        crNumber: (task.cashRequest && task.cashRequest.crNumber) || ("CR-" + task.id.slice(-6).toUpperCase()),
+        accountNumber: (task.cashRequest && task.cashRequest.accountNumber) || "",
+        bank: (task.cashRequest && task.cashRequest.bank) || "",
+        transferAmount: approvedAmount,
+        requestDate: approvedDateOnly,
+        payee: (task.cashRequest && task.cashRequest.payee) || task.pic || "",
+        notes: (task.cashRequest && task.cashRequest.notes) || ""
     };
 
     saveTasks();
     renderAll();
     fillFormFromTask(task);
-    setFeedback(`Pekerjaan di-Approve (${formatRp(approvedAmount)}). Cash Request siap dibuat & dicetak.`);
+    setFeedback(t("approvedMsg")(formatRp(approvedAmount)));
 });
 
 el("rejectTaskBtn").addEventListener("click", () => {
     const task = getSelectedTask();
     if (!task || task.status !== "submitted") {
-        setFeedback("Reject hanya dapat dilakukan pada pekerjaan berstatus Submitted.", true);
+        setFeedback(t("errOnlySubmitted"), true);
         return;
     }
 
     const note = el("rejectNoteInput").value.trim();
     if (!note) {
-        setFeedback("Catatan Reject wajib diisi saat menolak pekerjaan.", true);
+        setFeedback(t("errRejectNote"), true);
         el("rejectNoteInput").focus();
         return;
     }
 
     task.status = "rejected";
     task.rejectNote = note;
-    task.rejectedAt = new Date().toISOString();
-
     saveTasks();
     renderAll();
     fillFormFromTask(task);
-    setFeedback("Pekerjaan di-Reject dengan catatan.", true);
+    setFeedback(t("rejectedMsg"), true);
 });
 
-function saveCashRequestData() {
+/* Pop-up Cash Request Logic */
+function openCashRequestModal() {
     const task = getSelectedTask();
-    if (!task || task.status !== "approved") {
-        setFeedback("Cash Request hanya tersedia untuk pekerjaan yang sudah Approved.", true);
-        return null;
-    }
+    if (!task || task.status !== "approved") return;
+
+    const approvedDateOnly = toIsoDate(task.approvedAt);
+    const cr = task.cashRequest || {};
+    const crNumber = cr.crNumber || ("CR-" + task.id.slice(-6).toUpperCase());
+
+    el("cashModalCode").textContent = `${crNumber} • ${task.judul}`;
+    el("crAccountNumberInput").value = cr.accountNumber || "";
+    el("crBankInput").value = cr.bank || "";
+    el("crTransferAmountInput").value = cr.transferAmount ?? task.approvedBudget ?? 0;
+    // Tanggal mengikuti tanggal disetujui
+    el("crDateInput").value = approvedDateOnly;
+    el("crPayeeInput").value = cr.payee || task.pic || "";
+    el("crNotesInput").value = cr.notes || "";
+
+    el("cashModalBackdrop").classList.add("open");
+}
+
+function closeCashRequestModal() {
+    el("cashModalBackdrop").classList.remove("open");
+}
+
+function saveCashRequestModalData() {
+    const task = getSelectedTask();
+    if (!task || task.status !== "approved") return null;
+
+    const approvedDateOnly = toIsoDate(task.approvedAt);
+    const crNumber = (task.cashRequest && task.cashRequest.crNumber) || ("CR-" + task.id.slice(-6).toUpperCase());
 
     task.cashRequest = {
-        crNumber: (task.cashRequest && task.cashRequest.crNumber) || ("CR-" + task.id.slice(-6).toUpperCase()),
+        crNumber,
+        accountNumber: el("crAccountNumberInput").value.trim(),
+        bank: el("crBankInput").value.trim(),
+        transferAmount: Number(el("crTransferAmountInput").value) || 0,
+        requestDate: el("crDateInput").value || approvedDateOnly,
         payee: el("crPayeeInput").value.trim() || task.pic || "-",
-        method: el("crMethodSelect").value,
-        neededDate: el("crDateInput").value || "-",
-        notes: el("crNotesInput").value.trim() || "-"
+        notes: el("crNotesInput").value.trim()
     };
 
     saveTasks();
-    setFeedback(`Cash Request ${task.cashRequest.crNumber} tersimpan.`);
+    setFeedback(t("cashSaved")(crNumber));
     return task;
 }
 
+el("openCashModalBtn").addEventListener("click", openCashRequestModal);
+el("closeCashModalBtn").addEventListener("click", closeCashRequestModal);
+el("cancelCashModalBtn").addEventListener("click", closeCashRequestModal);
+el("cashModalBackdrop").addEventListener("click", e => {
+    if (e.target === el("cashModalBackdrop")) closeCashRequestModal();
+});
+
 el("saveCashReqBtn").addEventListener("click", () => {
-    saveCashRequestData();
+    const saved = saveCashRequestModalData();
+    if (saved) closeCashRequestModal();
 });
 
 el("printCashReqBtn").addEventListener("click", () => {
-    const task = saveCashRequestData();
+    const task = saveCashRequestModalData();
     if (!task) return;
 
     const cr = task.cashRequest;
@@ -1011,40 +1299,30 @@ el("printCashReqBtn").addEventListener("click", () => {
         <div class="print-header">
             <div>
                 <h2>CASH REQUEST FORM — FINANCE</h2>
-                <div>Departemen Pengaju: General Affair (GA)</div>
+                <div>General Affair (GA) • ${escapeHtml(cr.crNumber)}</div>
             </div>
             <div style="text-align:right;">
                 <strong>${escapeHtml(cr.crNumber)}</strong><br>
-                Tanggal Cetak: ${new Date().toLocaleDateString("id-ID")}
+                ${escapeHtml(t("crDate"))}: ${escapeHtml(cr.requestDate)}
             </div>
         </div>
 
         <table class="print-table">
-            <tr><th>Judul Pekerjaan GA</th><td>${escapeHtml(task.judul)}</td></tr>
-            <tr><th>Kategori / Prioritas</th><td>${escapeHtml(task.kategori)} / ${escapeHtml(task.prioritas)}</td></tr>
-            <tr><th>Lokasi &amp; PIC</th><td>${escapeHtml(task.lokasi || "-")} / ${escapeHtml(task.pic || "-")}</td></tr>
-            <tr><th>Budget Diajukan</th><td>${formatRp(task.budget)}</td></tr>
-            <tr><th>Nominal Approved (Cash Request)</th><td><strong>${formatRp(task.approvedBudget)}</strong></td></tr>
-            <tr><th>Penerima Dana (Payee)</th><td>${escapeHtml(cr.payee)}</td></tr>
-            <tr><th>Metode Pencairan</th><td>${escapeHtml(cr.method)}</td></tr>
-            <tr><th>Tanggal Dibutuhkan</th><td>${escapeHtml(cr.neededDate)}</td></tr>
-            <tr><th>Detail Pekerjaan</th><td>${escapeHtml(task.catatan || "-")}</td></tr>
-            <tr><th>Catatan untuk Finance</th><td>${escapeHtml(cr.notes)}</td></tr>
+            <tr><th>${escapeHtml(t("labelTitle"))}</th><td>${escapeHtml(task.judul)}</td></tr>
+            <tr><th>${escapeHtml(t("labelAreaType"))}</th><td>${escapeHtml(task.areaType || "Indoor")} — ${escapeHtml(task.lokasi || "-")}</td></tr>
+            <tr><th>${escapeHtml(t("labelCategory"))} / ${escapeHtml(t("labelPriority"))}</th><td>${escapeHtml(task.kategori)} / ${escapeHtml(task.prioritas)}</td></tr>
+            <tr><th>${escapeHtml(t("crPayee"))} / ${escapeHtml(t("labelPic"))}</th><td>${escapeHtml(cr.payee)} / ${escapeHtml(task.pic || "-")}</td></tr>
+            <tr><th>${escapeHtml(t("crBank"))}</th><td>${escapeHtml(cr.bank || "-")}</td></tr>
+            <tr><th>${escapeHtml(t("crAccountNumber"))}</th><td>${escapeHtml(cr.accountNumber || "-")}</td></tr>
+            <tr><th>${escapeHtml(t("crTransferAmount"))}</th><td><strong>${formatRp(cr.transferAmount)}</strong></td></tr>
+            <tr><th>${escapeHtml(t("crDate"))}</th><td>${escapeHtml(cr.requestDate)}</td></tr>
+            <tr><th>${escapeHtml(t("crNotes"))}</th><td>${escapeHtml(cr.notes || "-")}</td></tr>
         </table>
 
         <div class="sign-grid">
-            <div>
-                <div>Diajukan Oleh (GA)</div>
-                <div class="sign-line">${escapeHtml(task.pic || "PIC GA")}</div>
-            </div>
-            <div>
-                <div>Disetujui Oleh (Approver)</div>
-                <div class="sign-line">Manager / Approver</div>
-            </div>
-            <div>
-                <div>Diterima Oleh (Finance)</div>
-                <div class="sign-line">Finance Staff</div>
-            </div>
+            <div><div>GA</div><div class="sign-line">${escapeHtml(task.pic || "PIC GA")}</div></div>
+            <div><div>Approver</div><div class="sign-line">Manager</div></div>
+            <div><div>Finance</div><div class="sign-line">Finance Staff</div></div>
         </div>
     `;
 
@@ -1053,38 +1331,46 @@ el("printCashReqBtn").addEventListener("click", () => {
 
 el("newTaskBtn").addEventListener("click", () => {
     resetFormToNew();
-    setFeedback("Form siap untuk membuat pekerjaan baru.");
+    setFeedback("");
 });
 
 el("clearStorageBtn").addEventListener("click", () => {
-    if (!window.confirm("Hapus seluruh data pekerjaan GA?")) return;
+    if (!window.confirm(t("confirmReset"))) return;
     localStorage.removeItem(STORAGE_KEY);
     tasks = [];
     resetFormToNew();
     renderAll();
-    setFeedback("Seluruh data berhasil dihapus.");
+    setFeedback(t("dataCleared"));
+});
+
+el("langSelect").addEventListener("change", e => {
+    currentLang = e.target.value;
+    localStorage.setItem(LANG_KEY, currentLang);
+    applyTranslations();
 });
 
 function renderStats() {
     el("statTotal").textContent = tasks.length;
-    el("statSubmitted").textContent = tasks.filter(t => t.status === "submitted").length;
-    el("statApproved").textContent = tasks.filter(t => t.status === "approved").length;
+    el("statSubmitted").textContent = tasks.filter(item => item.status === "submitted").length;
+    el("statApproved").textContent = tasks.filter(item => item.status === "approved").length;
     const totalApproved = tasks
-        .filter(t => t.status === "approved")
-        .reduce((acc, t) => acc + (Number(t.approvedBudget) || 0), 0);
+        .filter(item => item.status === "approved")
+        .reduce((acc, item) => acc + (Number(item.approvedBudget) || 0), 0);
     el("statApprovedBudget").textContent = formatRp(totalApproved);
 }
 
 function renderTasks() {
     const q = el("searchInput").value.trim().toLowerCase();
+    const areaFilter = el("filterAreaType").value;
     const kat = el("filterKategori").value;
     const st = el("filterStatus").value;
 
     const list = tasks.filter(item => {
+        if (areaFilter && (item.areaType || "Indoor") !== areaFilter) return false;
         if (kat && item.kategori !== kat) return false;
         if (st && item.status !== st) return false;
         if (q) {
-            const hay = `${item.judul} ${item.kategori} ${item.pic} ${item.lokasi} ${item.catatan}`.toLowerCase();
+            const hay = `${item.judul} ${item.areaType || ""} ${item.kategori} ${item.pic} ${item.lokasi} ${item.catatan}`.toLowerCase();
             if (!hay.includes(q)) return false;
         }
         return true;
@@ -1092,22 +1378,25 @@ function renderTasks() {
 
     const container = el("taskList");
     if (!list.length) {
-        container.innerHTML = `<div class="empty-state">Belum ada pekerjaan GA yang sesuai filter.</div>`;
+        container.innerHTML = `<div class="empty-state">${escapeHtml(t("emptyList"))}</div>`;
         return;
     }
 
     container.innerHTML = list.map(item => {
         const isSelected = item.id === selectedTaskId ? "selected" : "";
+        const areaVal = item.areaType || "Indoor";
+        const areaClass = areaVal === "Outdoor" ? "area-outdoor" : "area-indoor";
         const prioClass = item.prioritas === "Tinggi" ? "prio-tinggi" : "prio-normal";
         const budgetText = item.status === "approved"
-            ? `Approved: <strong>${formatRp(item.approvedBudget)}</strong> (Diajukan: ${formatRp(item.budget)})`
-            : `Diajukan: <strong>${formatRp(item.budget)}</strong>`;
+            ? `${t("statApproved")}: <strong>${formatRp(item.approvedBudget)}</strong> (${formatRp(item.budget)})`
+            : `${formatRp(item.budget)}`;
 
         return `
             <div class="task-row ${item.status} ${isSelected}" onclick="selectTaskById('${item.id}')">
                 <div class="task-top">
                     <div class="badges">
                         <span class="badge ${item.status}">${item.status.toUpperCase()}</span>
+                        <span class="badge ${areaClass}">${escapeHtml(areaVal)}</span>
                         <span class="badge ${prioClass}">${escapeHtml(item.prioritas)}</span>
                         <span class="badge draft">${escapeHtml(item.kategori)}</span>
                     </div>
@@ -1115,21 +1404,21 @@ function renderTasks() {
                 </div>
                 <div class="task-title">${escapeHtml(item.judul)}</div>
                 <div class="task-meta">
-                    ${item.pic ? `PIC: ${escapeHtml(item.pic)}` : "PIC: -"} •
-                    ${item.lokasi ? `Lokasi: ${escapeHtml(item.lokasi)}` : "Lokasi: -"} •
-                    ${item.deadline ? `Target: ${escapeHtml(item.deadline)}` : "Target: -"}
+                    ${item.pic ? `${escapeHtml(item.pic)}` : "-"} •
+                    ${item.lokasi ? `${escapeHtml(item.lokasi)}` : "-"} •
+                    ${item.deadline ? `${escapeHtml(item.deadline)}` : "-"}
                 </div>
-                ${item.rejectNote ? `<div class="task-reject-note">Catatan Reject: ${escapeHtml(item.rejectNote)}</div>` : ""}
+                ${item.rejectNote ? `<div class="task-reject-note">${escapeHtml(t("rejectPrefix"))} ${escapeHtml(item.rejectNote)}</div>` : ""}
             </div>
         `;
     }).join("");
 }
 
 window.selectTaskById = function (id) {
-    const found = tasks.find(t => t.id === id);
+    const found = tasks.find(item => item.id === id);
     if (found) {
         fillFormFromTask(found);
-        setFeedback(`Membuka "${found.judul}" di form.`);
+        setFeedback("");
     }
 };
 
@@ -1139,12 +1428,13 @@ function renderAll() {
 }
 
 el("searchInput").addEventListener("input", renderTasks);
+el("filterAreaType").addEventListener("change", renderTasks);
 el("filterKategori").addEventListener("change", renderTasks);
 el("filterStatus").addEventListener("change", renderTasks);
 
 loadTasks();
 syncFormWorkflowState(null);
-renderAll();
+applyTranslations();
 </script>
 </body>
 </html>
