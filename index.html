@@ -530,7 +530,7 @@
 
             <!-- GENERAL AFFAIR / WORK MANAGEMENT OFFICE -->
             <div class="nav-section" data-i18n="sec_ga">General Affair</div>
-            <button type="button" class="nav-link" data-mod="ga"> <span data-i18n="mod_wmo">Work Management Office</span></button>
+            <button type="button" class="nav-link" data-mod="ga"><span data-i18n="mod_ga">Work Management Office</span></button>
 
             <!-- AUDIT -->
             <div class="nav-section" data-i18n="sec_audit">Audit &amp; Konsultasi</div>
@@ -710,6 +710,7 @@ const translations = {
 
         sec_rnd: "Research & Development",
         sec_hr: "Human Resources",
+        sec_ga: "General Affair",
         sec_self: "Self Services",
         sec_audit: "Audit & Consultation",
         sec_proc: "Procurement & Asset",
@@ -755,6 +756,14 @@ const translations = {
         desc_kpi: "Key Performance Indicator.",
         mod_sp: "Warning Letter (SP)",
         desc_sp: "Employee warning letter submission.",
+        mod_ga: "Work Management Office",
+        desc_ga: "Office operations management covering facilities, meeting rooms, company vehicles, and general services.",
+        ga_points: [
+            "Work Management Office: Daily office task assignments, facility maintenance requests, and SLA tracking.",
+            "Meeting Room & Space Booking: Room scheduling, equipment setup, and visitor coordination.",
+            "Company Vehicles & Travel: Operational vehicle dispatch, fuel/service logs, and business trip requests.",
+            "General Services & Supplies: Office pantry, cleaning/security checklists, and operational stationery requests."
+        ],
         mod_self: "Self Services",
         desc_self: "Employee self service portal.",
         mod_ess: "ESS",
@@ -825,9 +834,6 @@ const translations = {
         desc_laplabrg: "Profit and loss reporting.",
         mod_cmo: "Operational Cost & Monitoring",
         desc_cmo: "Operational cost monitoring."
-        sec_ga: "General Affair",
-        mod_wmo: "Work Management Office",
-        desc_wmo: "Office operations management covering facilities, meeting rooms, company vehicles, and general services.",
     },
     id: {
         docTitle: "Dasbor Perusahaan",
@@ -869,6 +875,7 @@ const translations = {
 
         sec_rnd: "Riset & Pengembangan",
         sec_hr: "Sumber Daya Manusia",
+        sec_ga: "General Affair",
         sec_self: "Layanan Mandiri",
         sec_audit: "Audit & Konsultasi",
         sec_proc: "Pengadaan & Aset",
@@ -914,6 +921,14 @@ const translations = {
         desc_kpi: "Indikator Kinerja Utama.",
         mod_sp: "Pengajuan SP",
         desc_sp: "Pengajuan surat peringatan karyawan.",
+        mod_ga: "Work Management Office",
+        desc_ga: "Manajemen operasional kantor, fasilitas, ruang rapat, kendaraan operasional, dan layanan umum (GA).",
+        ga_points: [
+            "Work Management Office: Penugasan kerja harian kantor, tiket perbaikan fasilitas, dan pemantauan SLA.",
+            "Ruang Rapat & Fasilitas: Penjadwalan ruangan, kesiapan perangkat rapat, dan koordinasi tamu.",
+            "Kendaraan Operasional & Perjalanan: Penugasan kendaraan dinas, log BBM/servis, dan pengajuan perjalanan.",
+            "Layanan Umum & Kebutuhan Kantor: Pemantauan kebersihan/keamanan, pantri, dan permintaan perlengkapan kantor."
+        ],
         mod_self: "Layanan Mandiri",
         desc_self: "Portal layanan mandiri karyawan.",
         mod_ess: "ESS",
@@ -984,9 +999,6 @@ const translations = {
         desc_laplabrg: "Laporan laba dan rugi.",
         mod_cmo: "Biaya & Pemantauan Operasional",
         desc_cmo: "Pemantauan biaya operasional."
-        sec_ga: "General Affair",
-        mod_wmo: "Work Management Office",
-        desc_wmo: "Manajemen operasional kantor, fasilitas, ruang rapat, kendaraan operasional, dan layanan umum (GA).",
     },
     de: {
         docTitle: "Enterprise-Dashboard",
@@ -1028,6 +1040,7 @@ const translations = {
 
         sec_rnd: "Forschung & Entwicklung",
         sec_hr: "Personalwesen (HR)",
+        sec_ga: "General Affair",
         sec_self: "Self-Service",
         sec_audit: "Audit & Beratung",
         sec_proc: "Beschaffung & Anlagen",
@@ -1073,6 +1086,14 @@ const translations = {
         desc_kpi: "Leistungskennzahlen.",
         mod_sp: "Abmahnung (SP)",
         desc_sp: "Einreichung von Verwarnungen und Abmahnungen.",
+        mod_ga: "Work Management Office",
+        desc_ga: "Verwaltung des Bürobetriebs, Einrichtungen, Besprechungsräume, Firmenfahrzeuge und allgemeine Dienste.",
+        ga_points: [
+            "Work Management Office: Tägliche Büroaufgaben, Wartungsaufträge und SLA-Verfolgung.",
+            "Besprechungsräume & Einrichtungen: Raumplanung, Technikvorbereitung und Besucherkoordination.",
+            "Firmenfahrzeuge & Reisen: Fahrzeugdisposition, Kraftstoff-/Wartungsprotokolle und Reiseanträge.",
+            "Allgemeine Dienste: Reinigung, Sicherheit, Pantry und Büromaterialanforderungen."
+        ],
         mod_self: "Self-Service",
         desc_self: "Mitarbeiter-Self-Service-Portal.",
         mod_ess: "ESS",
@@ -1143,9 +1164,6 @@ const translations = {
         desc_laplabrg: "GuV-Berichterstattung.",
         mod_cmo: "Betriebskosten & Überwachung",
         desc_cmo: "Überwachung der Betriebskosten."
-        sec_ga: "General Affair",
-        mod_wmo: "Work Management Office",
-        desc_wmo: "Verwaltung des Bürobetriebs, Einrichtungen, Besprechungsräume, Firmenfahrzeuge und allgemeine Dienste.",
     },
     zh: {
         docTitle: "企业仪表盘",
@@ -1187,6 +1205,7 @@ const translations = {
 
         sec_rnd: "研发中心",
         sec_hr: "人力资源",
+        sec_ga: "行政总务",
         sec_self: "自助服务",
         sec_audit: "审计与咨询",
         sec_proc: "采购与资产",
@@ -1232,6 +1251,14 @@ const translations = {
         desc_kpi: "关键绩效指标管理。",
         mod_sp: "警告处分申请 (SP)",
         desc_sp: "员工警告信提报管理。",
+        mod_ga: "Work Management Office",
+        desc_ga: "办公运营管理，涵盖设施、会议室、公务车辆及常规行政服务。",
+        ga_points: [
+            "Work Management Office：日常办公任务分派、设施报修工单与 SLA 跟踪。",
+            "会议室与场地管理：会议室预订、会议设备准备与访客接待协调。",
+            "公务车辆与差旅：公车调度、油费/保养记录与出差申请。",
+            "常规行政服务：保洁与安保巡检、茶水间及办公用品申领。"
+        ],
         mod_self: "自助服务",
         desc_self: "员工自助服务门户。",
         mod_ess: "员工自助 (ESS)",
@@ -1302,9 +1329,6 @@ const translations = {
         desc_laplabrg: "利润与损益报表。",
         mod_cmo: "运营成本与监控",
         desc_cmo: "运营成本监控管理。"
-        sec_ga: "行政总务",
-        mod_wmo: "Work Management Office",
-        desc_wmo: "办公运营管理，涵盖设施、会议室、公务车辆及常规行政服务。"
     }
 };
 
@@ -1516,8 +1540,9 @@ function renderModuleContent(moduleName, lang = currentLang) {
     document.getElementById("pageTitle").textContent = title;
 
     let extraHtml = "";
-    if (moduleName === "hr" && Array.isArray(dict.hr_points)) {
-        const items = dict.hr_points.map(pt => `<li>${pt}</li>`).join("");
+    const pointsKey = `${moduleName}_points`;
+    if (Array.isArray(dict[pointsKey])) {
+        const items = dict[pointsKey].map(pt => `<li>${pt}</li>`).join("");
         extraHtml = `<ul class="hr-summary-list">${items}</ul>`;
     }
 
