@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ITOps Core — Project, Ticket & Network Change Hub</title>
+  <title>Management Project IT, Ticket & Network Change Hub</title>
   <style>
     :root {
       --bg: #0b1020;
@@ -49,6 +49,34 @@
       gap: 12px;
     }
 
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Security & UX: Link Home sederhana dengan kontras jelas */
+    .home-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .home-link:hover {
+      border-color: var(--accent);
+      background: #1e2c4f;
+    }
+
     .brand h1 {
       margin: 0;
       font-size: 1.1rem;
@@ -81,10 +109,15 @@
       cursor: pointer;
       font-weight: 600;
       font-size: 0.85rem;
-      transition: opacity 0.15s ease, background 0.15s ease;
+      transition: opacity 0.15s ease, background 0.15s ease, border-color 0.15s ease;
     }
 
-    button:hover { opacity: 0.92; }
+    button:hover:not(:disabled) { opacity: 0.92; }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
 
     .btn-primary {
       background: var(--accent);
@@ -173,9 +206,63 @@
       padding: 16px;
     }
 
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
     .panel h2 {
-      margin: 0 0 12px;
+      margin: 0;
       font-size: 1rem;
+    }
+
+    /* Pencarian minimalis & modern */
+    .search-box {
+      position: relative;
+      flex: 1 1 220px;
+      max-width: 300px;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 10px;
+      color: var(--muted);
+      font-size: 0.85rem;
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 7px 28px 7px 30px;
+      font-size: 0.83rem;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 6px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 2px 6px;
+      font-size: 0.8rem;
+    }
+
+    .search-clear:hover {
+      color: var(--text);
     }
 
     .form-grid {
@@ -252,6 +339,15 @@
       gap: 10px;
     }
 
+    .release-note {
+      background: rgba(16, 185, 129, 0.08);
+      border-left: 3px solid var(--accent-2);
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      color: #d1fae5;
+    }
+
     .item-actions {
       display: flex;
       flex-wrap: wrap;
@@ -267,15 +363,51 @@
       border-radius: 10px;
     }
 
+    /* Pagination modern */
+    .pagination {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .page-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .page-btn {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      border-radius: 7px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .page-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
     .hidden { display: none; }
   </style>
 </head>
 <body>
   <header>
     <div class="topbar">
-      <div class="brand">
-        <h1 id="t-app-title"></h1>
-        <p id="t-app-subtitle"></p>
+      <div class="brand-wrap">
+        <!-- Link Home menuju index.html -->
+        <a href="index.html" class="home-link" id="t-home-link">⌂ Home</a>
+        <div class="brand">
+          <h1 id="t-app-title"></h1>
+          <p id="t-app-subtitle"></p>
+        </div>
       </div>
       <div class="controls">
         <select id="lang-select" aria-label="Language" onchange="changeLanguage(this.value)">
@@ -304,7 +436,7 @@
         <div class="form-grid">
           <div class="field">
             <label id="t-proj-name-lbl" for="proj-name"></label>
-            <input type="text" id="proj-name" />
+            <input type="text" id="proj-name" maxlength="120" />
           </div>
           <div class="field">
             <label id="t-proj-role-lbl" for="proj-role"></label>
@@ -324,27 +456,39 @@
             </select>
           </div>
           <div class="field">
+            <label id="t-proj-release-note-lbl" for="proj-release-note"></label>
+            <input type="text" id="proj-release-note" maxlength="250" />
+          </div>
+          <div class="field">
             <label id="t-proj-collab-lbl" for="proj-collab"></label>
-            <textarea id="proj-collab"></textarea>
+            <textarea id="proj-collab" maxlength="500"></textarea>
           </div>
           <button type="button" class="btn-primary" id="t-proj-submit" onclick="addProjectItem()"></button>
         </div>
       </div>
 
       <div class="panel">
-        <h2 id="t-proj-list-title"></h2>
+        <div class="panel-header">
+          <h2 id="t-proj-list-title"></h2>
+          <div class="search-box">
+            <span class="search-icon">⌕</span>
+            <input type="search" id="search-projects" class="search-input" oninput="onSearchChange('projects', this.value)" />
+            <button type="button" class="search-clear" onclick="clearSearch('projects')" aria-label="Clear search">✕</button>
+          </div>
+        </div>
         <div class="list" id="projects-list"></div>
+        <div class="pagination" id="pagination-projects"></div>
       </div>
     </section>
 
-    <!-- 2. TICKETS: Helpdesk & Escalation (Separated from Projects) -->
+    <!-- 2. TICKETS: Helpdesk & Escalation -->
     <section id="section-tickets" class="grid-2 hidden">
       <div class="panel">
         <h2 id="t-tkt-form-title"></h2>
         <div class="form-grid">
           <div class="field">
             <label id="t-tkt-subject-lbl" for="tkt-subject"></label>
-            <input type="text" id="tkt-subject" />
+            <input type="text" id="tkt-subject" maxlength="140" />
           </div>
           <div class="field">
             <label id="t-tkt-sla-lbl" for="tkt-sla"></label>
@@ -365,15 +509,23 @@
           </div>
           <div class="field">
             <label id="t-tkt-note-lbl" for="tkt-note"></label>
-            <textarea id="tkt-note"></textarea>
+            <textarea id="tkt-note" maxlength="500"></textarea>
           </div>
           <button type="button" class="btn-primary" id="t-tkt-submit" onclick="addTicketItem()"></button>
         </div>
       </div>
 
       <div class="panel">
-        <h2 id="t-tkt-list-title"></h2>
+        <div class="panel-header">
+          <h2 id="t-tkt-list-title"></h2>
+          <div class="search-box">
+            <span class="search-icon">⌕</span>
+            <input type="search" id="search-tickets" class="search-input" oninput="onSearchChange('tickets', this.value)" />
+            <button type="button" class="search-clear" onclick="clearSearch('tickets')" aria-label="Clear search">✕</button>
+          </div>
+        </div>
         <div class="list" id="tickets-list"></div>
+        <div class="pagination" id="pagination-tickets"></div>
       </div>
     </section>
 
@@ -385,7 +537,7 @@
           <div class="form-grid">
             <div class="field">
               <label id="t-chg-device-lbl" for="chg-device"></label>
-              <input type="text" id="chg-device" />
+              <input type="text" id="chg-device" maxlength="120" />
             </div>
             <div class="field">
               <label id="t-chg-window-lbl" for="chg-window"></label>
@@ -393,7 +545,7 @@
             </div>
             <div class="field">
               <label id="t-chg-summary-lbl" for="chg-summary"></label>
-              <textarea id="chg-summary"></textarea>
+              <textarea id="chg-summary" maxlength="500"></textarea>
             </div>
             <button type="button" class="btn-warn" id="t-chg-submit" onclick="addNetworkChange()"></button>
           </div>
@@ -404,7 +556,7 @@
           <div class="form-grid">
             <div class="field">
               <label id="t-alert-source-lbl" for="alert-source"></label>
-              <input type="text" id="alert-source" />
+              <input type="text" id="alert-source" maxlength="120" />
             </div>
             <div class="field">
               <label id="t-alert-sev-lbl" for="alert-sev"></label>
@@ -416,7 +568,7 @@
             </div>
             <div class="field">
               <label id="t-alert-msg-lbl" for="alert-msg"></label>
-              <textarea id="alert-msg"></textarea>
+              <textarea id="alert-msg" maxlength="500"></textarea>
             </div>
             <button type="button" class="btn-success" id="t-alert-submit" onclick="ingestNetworkAlert()"></button>
           </div>
@@ -425,18 +577,37 @@
 
       <div class="form-grid" style="gap:16px;">
         <div class="panel">
-          <h2 id="t-chg-list-title"></h2>
+          <div class="panel-header">
+            <h2 id="t-chg-list-title"></h2>
+            <div class="search-box">
+              <span class="search-icon">⌕</span>
+              <input type="search" id="search-changes" class="search-input" oninput="onSearchChange('changes', this.value)" />
+              <button type="button" class="search-clear" onclick="clearSearch('changes')" aria-label="Clear search">✕</button>
+            </div>
+          </div>
           <div class="list" id="net-changes-list"></div>
+          <div class="pagination" id="pagination-changes"></div>
         </div>
+
         <div class="panel">
-          <h2 id="t-alert-list-title"></h2>
+          <div class="panel-header">
+            <h2 id="t-alert-list-title"></h2>
+            <div class="search-box">
+              <span class="search-icon">⌕</span>
+              <input type="search" id="search-alerts" class="search-input" oninput="onSearchChange('alerts', this.value)" />
+              <button type="button" class="search-clear" onclick="clearSearch('alerts')" aria-label="Clear search">✕</button>
+            </div>
+          </div>
           <div class="list" id="net-alerts-list"></div>
+          <div class="pagination" id="pagination-alerts"></div>
         </div>
       </div>
     </section>
   </main>
 
   <script>
+    const PAGE_SIZE = 5;
+
     const STORAGE_KEYS = {
       lang: "itops_lang_v1",
       projects: "itops_projects_v1",
@@ -445,8 +616,13 @@
       alerts: "itops_net_alerts_v1"
     };
 
+    const ALLOWED_ROLES = new Set(["PM", "Developer", "QA"]);
+    const ALLOWED_STAGES = new Set(["backlog", "dev", "qa", "released"]);
+    const ALLOWED_APPROVALS = new Set(["pending", "approved", "rejected"]);
+
     const I18N = {
       id: {
+        homeLink: "⌂ Home",
         appTitle: "ITOps Core — Manajemen Proyek IT, Tiket & Jaringan",
         appSubtitle: "Pemisahan Proyek & Tiket • Kolaborasi PM, Dev, QA, Helpdesk • Kontrol Perubahan & Alert Jaringan",
         clearBtn: "Hapus Storage",
@@ -462,11 +638,16 @@
         projNameLbl: "Nama Fitur / Task Proyek",
         projRoleLbl: "Peran Utama",
         projStageLbl: "Tahap Alur Kerja",
+        projReleaseNoteLbl: "Catatan Release (Wajib jika langsung Released)",
         projCollabLbl: "Catatan Kolaborasi (PM / Dev / QA)",
         projSubmit: "Simpan Item Proyek",
         projListTitle: "Daftar Proyek (Terpisah dari Tiket)",
+        releasePrompt: "Masukkan catatan release untuk proyek ini:",
+        releaseNoteRequired: "Catatan release wajib diisi saat proyek di-release.",
+        releaseNotePrefix: "Catatan Release",
+        releasedLocked: "Terkunci (Released)",
         tktFormTitle: "Catat Tiket Helpdesk / Eskalasi",
-        tktSubjectLbl: "Ringkasan Insiden / Permintaan Layanan",
+        tktSubjectLbl: "Ringasan Insiden / Permintaan Layanan",
         tktSlaLbl: "Target SLA",
         tktRouteLbl: "Eskalasi Tim",
         tktNoteLbl: "Catatan Kolaborasi & Diagnosa",
@@ -484,7 +665,8 @@
         alertMsgLbl: "Payload / Pesan Alert Otomatis",
         alertSubmit: "Kirim Alert Otomatis",
         alertListTitle: "Log Gangguan Jaringan dari Alert Otomatis",
-        empty: "Belum ada data tersimpan.",
+        searchPlaceholder: "Cari kata kunci...",
+        empty: "Belum ada data tersimpan atau tidak cocok dengan pencarian.",
         approveBtn: "Setujui Change",
         rejectBtn: "Tolak Change",
         resolveBtn: "Tandai Selesai",
@@ -494,9 +676,14 @@
         rejected: "Ditolak",
         open: "Terbuka",
         closed: "Selesai",
-        autoIngested: "Tercatat Otomatis via Alert"
+        autoIngested: "Tercatat Otomatis via Alert",
+        prevPage: "Sebelumnya",
+        nextPage: "Berikutnya",
+        pageInfo: (page, totalPages, totalItems) =>
+          `Halaman ${page} dari ${totalPages} (${totalItems} item)`
       },
       en: {
+        homeLink: "⌂ Home",
         appTitle: "ITOps Core — IT Project, Ticket & Network Hub",
         appSubtitle: "Separated Projects & Tickets • PM, Dev, QA, Helpdesk Collaboration • Network Change & Alert Control",
         clearBtn: "Clear Storage",
@@ -512,9 +699,14 @@
         projNameLbl: "Project Feature / Task Name",
         projRoleLbl: "Primary Role",
         projStageLbl: "Workflow Stage",
+        projReleaseNoteLbl: "Release Note (Required if Released)",
         projCollabLbl: "Collaboration Notes (PM / Dev / QA)",
         projSubmit: "Save Project Item",
         projListTitle: "Project Board (Separated from Tickets)",
+        releasePrompt: "Enter release note for this project:",
+        releaseNoteRequired: "A release note is required when releasing a project.",
+        releaseNotePrefix: "Release Note",
+        releasedLocked: "Locked (Released)",
         tktFormTitle: "Log Helpdesk Ticket / Escalation",
         tktSubjectLbl: "Incident / Service Request Summary",
         tktSlaLbl: "SLA Target",
@@ -534,7 +726,8 @@
         alertMsgLbl: "Automated Alert Payload / Message",
         alertSubmit: "Ingest Automated Alert",
         alertListTitle: "Network Incidents from Automated Alerts",
-        empty: "No stored records yet.",
+        searchPlaceholder: "Search keyword...",
+        empty: "No matching records found.",
         approveBtn: "Approve Change",
         rejectBtn: "Reject Change",
         resolveBtn: "Mark Resolved",
@@ -544,9 +737,14 @@
         rejected: "Rejected",
         open: "Open",
         closed: "Resolved",
-        autoIngested: "Auto-Logged via Alert"
+        autoIngested: "Auto-Logged via Alert",
+        prevPage: "Prev",
+        nextPage: "Next",
+        pageInfo: (page, totalPages, totalItems) =>
+          `Page ${page} of ${totalPages} (${totalItems} items)`
       },
       zh: {
+        homeLink: "⌂ Home",
         appTitle: "ITOps Core — IT 项目、工单与网络管理中心",
         appSubtitle: "项目与工单分离 • PM/开发/QA/客服协同 • 网络变更审批与自动告警接入",
         clearBtn: "清除存储",
@@ -562,9 +760,14 @@
         projNameLbl: "项目功能 / 任务名称",
         projRoleLbl: "主要角色",
         projStageLbl: "工作流阶段",
+        projReleaseNoteLbl: "发布说明（标记发布时必填）",
         projCollabLbl: "跨角色协同说明（PM / 开发 / QA）",
         projSubmit: "保存项目任务",
         projListTitle: "项目列表（与工单独立隔离）",
+        releasePrompt: "请输入该项目的发布说明：",
+        releaseNoteRequired: "发布项目时必须填写发布说明。",
+        releaseNotePrefix: "发布说明",
+        releasedLocked: "已锁定（已发布）",
         tktFormTitle: "登记服务台工单 / 升级处理",
         tktSubjectLbl: "故障 / 服务请求摘要",
         tktSlaLbl: "SLA 目标",
@@ -584,7 +787,8 @@
         alertMsgLbl: "自动告警报文 / 内容",
         alertSubmit: "写入自动告警",
         alertListTitle: "自动告警生成的网络故障记录",
-        empty: "暂无已保存数据。",
+        searchPlaceholder: "搜索关键词...",
+        empty: "暂无匹配记录。",
         approveBtn: "批准变更",
         rejectBtn: "驳回变更",
         resolveBtn: "标记已解决",
@@ -594,13 +798,25 @@
         rejected: "已驳回",
         open: "处理中",
         closed: "已解决",
-        autoIngested: "告警自动建单"
+        autoIngested: "告警自动建单",
+        prevPage: "上一页",
+        nextPage: "下一页",
+        pageInfo: (page, totalPages, totalItems) =>
+          `第 ${page} / ${totalPages} 页（共 ${totalItems} 条）`
       }
+    };
+
+    const tableState = {
+      projects: { query: "", page: 1 },
+      tickets: { query: "", page: 1 },
+      changes: { query: "", page: 1 },
+      alerts: { query: "", page: 1 }
     };
 
     let currentLang = localStorage.getItem(STORAGE_KEYS.lang) || "id";
     if (!I18N[currentLang]) currentLang = "id";
 
+    // Security: Safe JSON parsing dengan validasi array
     function loadList(key) {
       try {
         const raw = localStorage.getItem(key);
@@ -612,15 +828,29 @@
     }
 
     function saveList(key, data) {
-      localStorage.setItem(key, JSON.stringify(data));
+      try {
+        localStorage.setItem(key, JSON.stringify(data));
+      } catch (e) {
+        console.error("Failed saving to localStorage:", e);
+      }
     }
 
+    // Security: Escape seluruh karakter HTML & kutip untuk mencegah XSS
     function escapeHtml(str) {
-      return String(str || "")
+      return String(str ?? "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;")
+        .replace(/`/g, "&#96;");
+    }
+
+    function generateSafeId(prefix) {
+      if (window.crypto && typeof window.crypto.randomUUID === "function") {
+        return `${prefix}-${window.crypto.randomUUID().slice(0, 8)}`;
+      }
+      return `${prefix}-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
     }
 
     function t() {
@@ -639,6 +869,7 @@
     function applyTranslations() {
       const tr = t();
       document.getElementById("lang-select").value = currentLang;
+      document.getElementById("t-home-link").textContent = tr.homeLink;
       document.getElementById("t-app-title").textContent = tr.appTitle;
       document.getElementById("t-app-subtitle").textContent = tr.appSubtitle;
       document.getElementById("t-clear-btn").textContent = tr.clearBtn;
@@ -650,6 +881,7 @@
       document.getElementById("t-proj-name-lbl").textContent = tr.projNameLbl;
       document.getElementById("t-proj-role-lbl").textContent = tr.projRoleLbl;
       document.getElementById("t-proj-stage-lbl").textContent = tr.projStageLbl;
+      document.getElementById("t-proj-release-note-lbl").textContent = tr.projReleaseNoteLbl;
       document.getElementById("t-proj-collab-lbl").textContent = tr.projCollabLbl;
       document.getElementById("t-proj-submit").textContent = tr.projSubmit;
       document.getElementById("t-proj-list-title").textContent = tr.projListTitle;
@@ -675,9 +907,14 @@
       document.getElementById("t-alert-msg-lbl").textContent = tr.alertMsgLbl;
       document.getElementById("t-alert-submit").textContent = tr.alertSubmit;
       document.getElementById("t-alert-list-title").textContent = tr.alertListTitle;
+
+      document.querySelectorAll(".search-input").forEach(input => {
+        input.placeholder = tr.searchPlaceholder;
+      });
     }
 
     function switchTab(tabName) {
+      if (!["projects", "tickets", "network"].includes(tabName)) return;
       ["projects", "tickets", "network"].forEach(name => {
         document.getElementById("section-" + name).classList.toggle("hidden", name !== tabName);
         document.getElementById("tab-" + name).classList.toggle("active", name === tabName);
@@ -692,40 +929,169 @@
       renderAll();
     }
 
+    function onSearchChange(tableKey, value) {
+      if (!tableState[tableKey]) return;
+      tableState[tableKey].query = String(value || "").trim().toLowerCase();
+      tableState[tableKey].page = 1;
+      renderAll();
+    }
+
+    function clearSearch(tableKey) {
+      if (!tableState[tableKey]) return;
+      const input = document.getElementById(`search-${tableKey}`);
+      if (input) input.value = "";
+      tableState[tableKey].query = "";
+      tableState[tableKey].page = 1;
+      renderAll();
+    }
+
+    function setPage(tableKey, pageNum) {
+      if (!tableState[tableKey]) return;
+      tableState[tableKey].page = Math.max(1, Number(pageNum) || 1);
+      renderAll();
+    }
+
+    function paginateItems(items, tableKey, matcherFn) {
+      const state = tableState[tableKey];
+      const filtered = state.query
+        ? items.filter(item => matcherFn(item, state.query))
+        : items;
+
+      const totalItems = filtered.length;
+      const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
+      if (state.page > totalPages) state.page = totalPages;
+
+      const startIdx = (state.page - 1) * PAGE_SIZE;
+      const pageItems = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+
+      return { pageItems, page: state.page, totalPages, totalItems };
+    }
+
+    function renderPagination(containerId, tableKey, page, totalPages, totalItems) {
+      const tr = t();
+      const el = document.getElementById(containerId);
+      if (!el) return;
+
+      if (totalItems === 0) {
+        el.innerHTML = "";
+        return;
+      }
+
+      let pageButtons = "";
+      for (let i = 1; i <= totalPages; i++) {
+        pageButtons += `
+          <button
+            type="button"
+            class="page-btn ${i === page ? "active" : ""}"
+            onclick="setPage('${tableKey}', ${i})"
+          >${i}</button>
+        `;
+      }
+
+      el.innerHTML = `
+        <span>${escapeHtml(tr.pageInfo(page, totalPages, totalItems))}</span>
+        <div class="page-btns">
+          <button
+            type="button"
+            class="page-btn"
+            ${page <= 1 ? "disabled" : ""}
+            onclick="setPage('${tableKey}', ${page - 1})"
+          >${escapeHtml(tr.prevPage)}</button>
+          ${pageButtons}
+          <button
+            type="button"
+            class="page-btn"
+            ${page >= totalPages ? "disabled" : ""}
+            onclick="setPage('${tableKey}', ${page + 1})"
+          >${escapeHtml(tr.nextPage)}</button>
+        </div>
+      `;
+    }
+
     function addProjectItem() {
+      const tr = t();
       const name = document.getElementById("proj-name").value.trim();
       const role = document.getElementById("proj-role").value;
       const stage = document.getElementById("proj-stage").value;
+      const releaseNoteInput = document.getElementById("proj-release-note").value.trim();
       const collab = document.getElementById("proj-collab").value.trim();
-      if (!name) return;
+
+      if (!name || !ALLOWED_ROLES.has(role) || !ALLOWED_STAGES.has(stage)) return;
+
+      let releaseNote = "";
+      let releasedAt = "";
+      if (stage === "released") {
+        if (!releaseNoteInput) {
+          alert(tr.releaseNoteRequired);
+          return;
+        }
+        releaseNote = releaseNoteInput;
+        releasedAt = new Date().toISOString();
+      }
 
       const list = loadList(STORAGE_KEYS.projects);
       list.unshift({
-        id: "PRJ-" + Date.now(),
+        id: generateSafeId("PRJ"),
         name,
         role,
         stage,
+        releaseNote,
+        releasedAt,
         collab,
         createdAt: new Date().toISOString()
       });
       saveList(STORAGE_KEYS.projects, list);
+
       document.getElementById("proj-name").value = "";
+      document.getElementById("proj-release-note").value = "";
       document.getElementById("proj-collab").value = "";
+      tableState.projects.page = 1;
       renderAll();
     }
 
+    // Aturan bisnis: Jika proyek sudah 'released', tidak bisa diedit / diubah lagi
     function cycleProjectStage(id) {
+      const tr = t();
       const order = ["backlog", "dev", "qa", "released"];
-      const list = loadList(STORAGE_KEYS.projects).map(item => {
-        if (item.id !== id) return item;
-        const next = order[(order.indexOf(item.stage) + 1) % order.length];
-        return { ...item, stage: next };
-      });
+      const list = loadList(STORAGE_KEYS.projects);
+      const targetIndex = list.findIndex(item => item.id === id);
+      if (targetIndex === -1) return;
+
+      const currentItem = list[targetIndex];
+      if (currentItem.stage === "released") {
+        return;
+      }
+
+      const currentIdx = order.indexOf(currentItem.stage);
+      const nextStage = order[(currentIdx + 1) % order.length];
+
+      let releaseNote = currentItem.releaseNote || "";
+      let releasedAt = currentItem.releasedAt || "";
+
+      if (nextStage === "released") {
+        const note = prompt(tr.releasePrompt, releaseNote);
+        if (note === null || !note.trim()) {
+          alert(tr.releaseNoteRequired);
+          return;
+        }
+        releaseNote = note.trim().slice(0, 250);
+        releasedAt = new Date().toISOString();
+      }
+
+      list[targetIndex] = {
+        ...currentItem,
+        stage: nextStage,
+        releaseNote,
+        releasedAt
+      };
+
       saveList(STORAGE_KEYS.projects, list);
       renderAll();
     }
 
-    function deleteItem(storageKey, id) {
+    // Hapus hanya tersedia untuk non-project (Tickets, Changes, Alerts)
+    function deleteNonProjectItem(storageKey, id) {
+      if (storageKey === STORAGE_KEYS.projects) return;
       const list = loadList(storageKey).filter(item => item.id !== id);
       saveList(storageKey, list);
       renderAll();
@@ -740,7 +1106,7 @@
 
       const list = loadList(STORAGE_KEYS.tickets);
       list.unshift({
-        id: "TKT-" + Date.now(),
+        id: generateSafeId("TKT"),
         subject,
         sla,
         route,
@@ -749,8 +1115,10 @@
         createdAt: new Date().toISOString()
       });
       saveList(STORAGE_KEYS.tickets, list);
+
       document.getElementById("tkt-subject").value = "";
       document.getElementById("tkt-note").value = "";
+      tableState.tickets.page = 1;
       renderAll();
     }
 
@@ -771,7 +1139,7 @@
 
       const list = loadList(STORAGE_KEYS.changes);
       list.unshift({
-        id: "CHG-" + Date.now(),
+        id: generateSafeId("CHG"),
         device,
         windowTime,
         summary,
@@ -779,13 +1147,16 @@
         createdAt: new Date().toISOString()
       });
       saveList(STORAGE_KEYS.changes, list);
+
       document.getElementById("chg-device").value = "";
       document.getElementById("chg-window").value = "";
       document.getElementById("chg-summary").value = "";
+      tableState.changes.page = 1;
       renderAll();
     }
 
     function setChangeApproval(id, approval) {
+      if (!ALLOWED_APPROVALS.has(approval)) return;
       const list = loadList(STORAGE_KEYS.changes).map(item =>
         item.id === id ? { ...item, approval } : item
       );
@@ -800,9 +1171,8 @@
       if (!source || !message) return;
 
       const alerts = loadList(STORAGE_KEYS.alerts);
-      const alertId = "NET-INC-" + Date.now();
       alerts.unshift({
-        id: alertId,
+        id: generateSafeId("NET-INC"),
         source,
         severity,
         message,
@@ -813,6 +1183,7 @@
 
       document.getElementById("alert-source").value = "";
       document.getElementById("alert-msg").value = "";
+      tableState.alerts.page = 1;
       renderAll();
     }
 
@@ -838,37 +1209,72 @@
     function renderProjects(projects) {
       const tr = t();
       const el = document.getElementById("projects-list");
-      if (!projects.length) {
+      const { pageItems, page, totalPages, totalItems } = paginateItems(
+        projects,
+        "projects",
+        (p, q) =>
+          [p.id, p.name, p.role, p.stage, p.collab, p.releaseNote]
+            .some(v => String(v || "").toLowerCase().includes(q))
+      );
+
+      if (!pageItems.length) {
         el.innerHTML = `<div class="empty">${escapeHtml(tr.empty)}</div>`;
+        renderPagination("pagination-projects", "projects", page, totalPages, 0);
         return;
       }
-      el.innerHTML = projects.map(p => `
-        <div class="item">
-          <div class="item-head">
-            <span class="item-title">${escapeHtml(p.name)}</span>
-            <div class="badges">
-              <span class="badge">${escapeHtml(p.role)}</span>
-              <span class="badge ${p.stage === "released" ? "ok" : "warn"}">${escapeHtml(p.stage.toUpperCase())}</span>
+
+      el.innerHTML = pageItems.map(p => {
+        const isReleased = p.stage === "released";
+        return `
+          <div class="item">
+            <div class="item-head">
+              <span class="item-title">${escapeHtml(p.name)}</span>
+              <div class="badges">
+                <span class="badge">${escapeHtml(p.role)}</span>
+                <span class="badge ${isReleased ? "ok" : "warn"}">${escapeHtml(String(p.stage || "").toUpperCase())}</span>
+              </div>
+            </div>
+            ${p.collab ? `<div class="item-meta"><span>${escapeHtml(p.collab)}</span></div>` : ""}
+            ${isReleased ? `
+              <div class="release-note">
+                <strong>${escapeHtml(tr.releaseNotePrefix)}:</strong> ${escapeHtml(p.releaseNote || "-")}
+                ${p.releasedAt ? `<div class="item-meta" style="margin-top:4px;"><span>${escapeHtml(p.releasedAt)}</span></div>` : ""}
+              </div>
+            ` : ""}
+            <div class="item-meta"><span>${escapeHtml(p.id)}</span><span>${escapeHtml(p.createdAt)}</span></div>
+            <div class="item-actions">
+              <button
+                type="button"
+                class="btn-primary"
+                ${isReleased ? "disabled" : ""}
+                onclick="cycleProjectStage('${escapeHtml(p.id)}')"
+              >${escapeHtml(isReleased ? tr.releasedLocked : `${p.stage} →`)}</button>
             </div>
           </div>
-          ${p.collab ? `<div class="item-meta"><span>${escapeHtml(p.collab)}</span></div>` : ""}
-          <div class="item-meta"><span>${escapeHtml(p.id)}</span><span>${escapeHtml(p.createdAt)}</span></div>
-          <div class="item-actions">
-            <button type="button" class="btn-primary" onclick="cycleProjectStage('${escapeHtml(p.id)}')">${escapeHtml(p.stage)} →</button>
-            <button type="button" class="btn-danger" onclick="deleteItem('${STORAGE_KEYS.projects}', '${escapeHtml(p.id)}')">${escapeHtml(tr.deleteBtn)}</button>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
+
+      renderPagination("pagination-projects", "projects", page, totalPages, totalItems);
     }
 
     function renderTickets(tickets) {
       const tr = t();
       const el = document.getElementById("tickets-list");
-      if (!tickets.length) {
+      const { pageItems, page, totalPages, totalItems } = paginateItems(
+        tickets,
+        "tickets",
+        (tk, q) =>
+          [tk.id, tk.subject, tk.sla, tk.route, tk.note, tk.status]
+            .some(v => String(v || "").toLowerCase().includes(q))
+      );
+
+      if (!pageItems.length) {
         el.innerHTML = `<div class="empty">${escapeHtml(tr.empty)}</div>`;
+        renderPagination("pagination-tickets", "tickets", page, totalPages, 0);
         return;
       }
-      el.innerHTML = tickets.map(tk => `
+
+      el.innerHTML = pageItems.map(tk => `
         <div class="item">
           <div class="item-head">
             <span class="item-title">${escapeHtml(tk.subject)}</span>
@@ -882,25 +1288,38 @@
           <div class="item-meta"><span>${escapeHtml(tk.id)}</span><span>${escapeHtml(tk.createdAt)}</span></div>
           <div class="item-actions">
             <button type="button" class="btn-success" onclick="toggleTicketStatus('${escapeHtml(tk.id)}')">${escapeHtml(tk.status === "open" ? tr.resolveBtn : tr.open)}</button>
-            <button type="button" class="btn-danger" onclick="deleteItem('${STORAGE_KEYS.tickets}', '${escapeHtml(tk.id)}')">${escapeHtml(tr.deleteBtn)}</button>
+            <button type="button" class="btn-danger" onclick="deleteNonProjectItem('${STORAGE_KEYS.tickets}', '${escapeHtml(tk.id)}')">${escapeHtml(tr.deleteBtn)}</button>
           </div>
         </div>
       `).join("");
+
+      renderPagination("pagination-tickets", "tickets", page, totalPages, totalItems);
     }
 
     function renderChanges(changes) {
       const tr = t();
       const el = document.getElementById("net-changes-list");
-      if (!changes.length) {
+      const { pageItems, page, totalPages, totalItems } = paginateItems(
+        changes,
+        "changes",
+        (c, q) =>
+          [c.id, c.device, c.windowTime, c.summary, c.approval]
+            .some(v => String(v || "").toLowerCase().includes(q))
+      );
+
+      if (!pageItems.length) {
         el.innerHTML = `<div class="empty">${escapeHtml(tr.empty)}</div>`;
+        renderPagination("pagination-changes", "changes", page, totalPages, 0);
         return;
       }
+
       const badgeMap = {
         pending: ["warn", tr.pendingApproval],
         approved: ["ok", tr.approved],
         rejected: ["alert", tr.rejected]
       };
-      el.innerHTML = changes.map(c => {
+
+      el.innerHTML = pageItems.map(c => {
         const [cls, label] = badgeMap[c.approval] || badgeMap.pending;
         return `
           <div class="item">
@@ -913,21 +1332,33 @@
             <div class="item-actions">
               <button type="button" class="btn-success" onclick="setChangeApproval('${escapeHtml(c.id)}', 'approved')">${escapeHtml(tr.approveBtn)}</button>
               <button type="button" class="btn-danger" onclick="setChangeApproval('${escapeHtml(c.id)}', 'rejected')">${escapeHtml(tr.rejectBtn)}</button>
-              <button type="button" onclick="deleteItem('${STORAGE_KEYS.changes}', '${escapeHtml(c.id)}')">${escapeHtml(tr.deleteBtn)}</button>
+              <button type="button" onclick="deleteNonProjectItem('${STORAGE_KEYS.changes}', '${escapeHtml(c.id)}')">${escapeHtml(tr.deleteBtn)}</button>
             </div>
           </div>
         `;
       }).join("");
+
+      renderPagination("pagination-changes", "changes", page, totalPages, totalItems);
     }
 
     function renderAlerts(alerts) {
       const tr = t();
       const el = document.getElementById("net-alerts-list");
-      if (!alerts.length) {
+      const { pageItems, page, totalPages, totalItems } = paginateItems(
+        alerts,
+        "alerts",
+        (a, q) =>
+          [a.id, a.source, a.severity, a.message, a.status]
+            .some(v => String(v || "").toLowerCase().includes(q))
+      );
+
+      if (!pageItems.length) {
         el.innerHTML = `<div class="empty">${escapeHtml(tr.empty)}</div>`;
+        renderPagination("pagination-alerts", "alerts", page, totalPages, 0);
         return;
       }
-      el.innerHTML = alerts.map(a => `
+
+      el.innerHTML = pageItems.map(a => `
         <div class="item">
           <div class="item-head">
             <span class="item-title">${escapeHtml(a.source)}</span>
@@ -941,10 +1372,12 @@
           <div class="item-meta"><span>${escapeHtml(a.id)}</span><span>${escapeHtml(a.ingestedAt)}</span></div>
           <div class="item-actions">
             <button type="button" class="btn-success" onclick="toggleAlertStatus('${escapeHtml(a.id)}')">${escapeHtml(a.status === "open" ? tr.resolveBtn : tr.open)}</button>
-            <button type="button" class="btn-danger" onclick="deleteItem('${STORAGE_KEYS.alerts}', '${escapeHtml(a.id)}')">${escapeHtml(tr.deleteBtn)}</button>
+            <button type="button" class="btn-danger" onclick="deleteNonProjectItem('${STORAGE_KEYS.alerts}', '${escapeHtml(a.id)}')">${escapeHtml(tr.deleteBtn)}</button>
           </div>
         </div>
       `).join("");
+
+      renderPagination("pagination-alerts", "alerts", page, totalPages, totalItems);
     }
 
     function renderAll() {
