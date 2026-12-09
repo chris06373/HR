@@ -155,14 +155,14 @@ button:disabled{opacity:.4;cursor:not-allowed}
             <button type="button" @click="setLang('zh')" :class="lang==='zh' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'" class="px-2.5 py-1 rounded-lg transition">中文</button>
           </div>
 
-          <!-- Day / Night Mode Toggle (Declarative Alpine, tanpa listener) -->
+          <!-- Indoor / Outdoor Mode Toggle (Declarative Alpine, tanpa listener) -->
           <button type="button"
-                  @click="toggleTheme()"
-                  :aria-pressed="theme === 'dark'"
+                  @click="toggleEnvMode()"
+                  :aria-pressed="envMode === 'outdoor'"
                   class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition"
-                  :title="theme === 'dark' ? t('switchToDay') : t('switchToNight')">
-            <span x-text="theme === 'dark' ? '☀️' : '🌙'"></span>
-            <span class="hidden sm:inline" x-text="theme === 'dark' ? t('dayMode') : t('nightMode')"></span>
+                  :title="envMode === 'outdoor' ? t('switchToIndoor') : t('switchToOutdoor')">
+            <span x-text="envMode === 'outdoor' ? '🏢' : '🌤️'"></span>
+            <span class="hidden sm:inline" x-text="envMode === 'outdoor' ? t('indoorMode') : t('outdoorMode')"></span>
           </button>
 
           <button type="button" @click="openItemModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition" x-text="'+ ' + t('addEquipment')"></button>
@@ -502,8 +502,8 @@ button:disabled{opacity:.4;cursor:not-allowed}
           <p class="text-slate-600 dark:text-slate-300 mt-1">Kelola serial number, pesanan PO ke vendor, serta rekonsiliasi stok fisik pada tab Stock Opname.</p>
         </div>
         <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-          <p class="font-bold text-sky-600 dark:text-sky-400">5. Import / Export Excel & Penyimpanan</p>
-          <p class="text-slate-600 dark:text-slate-300 mt-1">Data disimpan secara lokal di browser perangkat ini dengan validasi keamanan.</p>
+          <p class="font-bold text-sky-600 dark:text-sky-400">5. Mode Indoor / Outdoor & Excel</p>
+          <p class="text-slate-600 dark:text-slate-300 mt-1">Gunakan tombol <b>Indoor / Outdoor</b> sesuai pencahayaan area kerja, dan simpan/impor data lewat Excel.</p>
         </div>
       </div>
 
@@ -653,7 +653,7 @@ const I18N = {
     gotIt: 'Siap, Mengerti', helperTitle: 'Baru pertama kali pakai? Tenang, alurnya gampang!',
     helperDesc: 'Mulai dari + Perlengkapan untuk input barang, lalu pakai Masuk / Keluar untuk mencatat barang datang atau dipakai staf.',
     openTutor: 'Baca Tutor', dismiss: 'Tutup', activeDivision: 'Divisi Aktif',
-    dayMode: 'Siang', nightMode: 'Malam', switchToDay: 'Beralih ke Mode Siang', switchToNight: 'Beralih ke Mode Malam',
+    indoorMode: 'Indoor', outdoorMode: 'Outdoor', switchToIndoor: 'Beralih ke Mode Indoor', switchToOutdoor: 'Beralih ke Mode Outdoor',
     addEquipment: 'Perlengkapan', stockIn: 'Masuk', stockOut: 'Keluar / Assign', importExcel: 'Import Excel',
     exportExcel: 'Export Excel', template: 'Template', kpiItems: 'Item Perlengkapan', kpiAvailable: 'Stok Tersedia',
     lowStock: 'Stok Menipis', kpiAssigned: 'Terpakai / Di-Assign', kpiAssignedSub: 'Staf · Ruang · Operasional',
@@ -708,7 +708,7 @@ const I18N = {
     gotIt: 'Got It', helperTitle: 'First time using this? No worries, it is easy!',
     helperDesc: 'Start with + Equipment to add items, then use Stock In / Stock Out when items arrive or are assigned.',
     openTutor: 'Open Guide', dismiss: 'Dismiss', activeDivision: 'Active Division',
-    dayMode: 'Day', nightMode: 'Night', switchToDay: 'Switch to Day Mode', switchToNight: 'Switch to Night Mode',
+    indoorMode: 'Indoor', outdoorMode: 'Outdoor', switchToIndoor: 'Switch to Indoor Mode', switchToOutdoor: 'Switch to Outdoor Mode',
     addEquipment: 'Equipment', stockIn: 'Stock In', stockOut: 'Stock Out / Assign', importExcel: 'Import Excel',
     exportExcel: 'Export Excel', template: 'Template', kpiItems: 'Equipment SKUs', kpiAvailable: 'Available Stock',
     lowStock: 'Low Stock', kpiAssigned: 'In Use / Assigned', kpiAssignedSub: 'Staff · Rooms · Operations',
@@ -763,7 +763,7 @@ const I18N = {
     gotIt: '明白了', helperTitle: '第一次使用？别担心，操作很简单！',
     helperDesc: '先点“新增物资”录入物品，再通过“入库”或“出库 / 分配”记录物品进出。',
     openTutor: '查看指南', dismiss: '关闭', activeDivision: '当前部门',
-    dayMode: '日间', nightMode: '夜间', switchToDay: '切换至日间模式', switchToNight: '切换至夜间模式',
+    indoorMode: '室内', outdoorMode: '室外', switchToIndoor: '切换至室内模式', switchToOutdoor: '切换至室外模式',
     addEquipment: '新增物资', stockIn: '入库', stockOut: '出库 / 分配', importExcel: '导入 Excel',
     exportExcel: '导出 Excel', template: '模板', kpiItems: '物资品类数', kpiAvailable: '可用库存',
     lowStock: '低库存预警', kpiAssigned: '已领用 / 已分配', kpiAssignedSub: '员工 · 场地 · 运营',
@@ -846,9 +846,10 @@ function safeParseArray(key) {
 }
 
 function divisionErpApp() {
+  const savedEnv = localStorage.getItem('erp_div_env_mode');
   return {
     lang: ['id', 'en', 'zh'].includes(localStorage.getItem('erp_div_lang')) ? localStorage.getItem('erp_div_lang') : 'id',
-    theme: localStorage.getItem('erp_div_theme') === 'dark' ? 'dark' : 'light',
+    envMode: savedEnv === 'outdoor' ? 'outdoor' : 'indoor',
     sidebarOpen: false,
     showGuideModal: false,
     showHelperBanner: true,
@@ -873,7 +874,7 @@ function divisionErpApp() {
     orderForm: { itemId: null, vendor: '', qty: 1 },
 
     init() {
-      this.applyTheme();
+      this.applyEnvMode();
       this.applyLangAttr();
       this.persist();
     },
@@ -889,17 +890,18 @@ function divisionErpApp() {
     applyLangAttr() {
       document.documentElement.lang = this.lang === 'zh' ? 'zh-CN' : this.lang;
     },
-    toggleTheme() {
-      this.theme = this.theme === 'dark' ? 'light' : 'dark';
-      localStorage.setItem('erp_div_theme', this.theme);
-      this.applyTheme();
+    toggleEnvMode() {
+      this.envMode = this.envMode === 'outdoor' ? 'indoor' : 'outdoor';
+      localStorage.setItem('erp_div_env_mode', this.envMode);
+      this.applyEnvMode();
     },
-    applyTheme() {
-      const isDark = this.theme === 'dark';
-      document.documentElement.classList.toggle('dark', isDark);
+    applyEnvMode() {
+      const isOutdoor = this.envMode === 'outdoor';
+      document.documentElement.classList.toggle('dark', isOutdoor);
+      document.documentElement.dataset.envMode = this.envMode;
       const metaTheme = document.querySelector('meta[name="theme-color"]');
       if (metaTheme) {
-        metaTheme.setAttribute('content', isDark ? '#020617' : '#4f46e5');
+        metaTheme.setAttribute('content', isOutdoor ? '#020617' : '#4f46e5');
       }
     },
     divisionLabel(div) {
