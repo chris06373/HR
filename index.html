@@ -530,7 +530,7 @@
 
             <!-- SELF SERVICES -->
             <div class="nav-section" data-i18n="sec_self">General Affair</div>
-            <button type="button" class="nav-link" data-mod="self"><span data-i18n="mod_self">Work Management Office</span></button>
+            <button type="button" class="nav-link" data-mod="ga"><span data-i18n="mod_self">Work Management Office</span></button>
 
             <!-- AUDIT -->
             <div class="nav-section" data-i18n="sec_audit">Audit &amp; Konsultasi</div>
@@ -1311,7 +1311,8 @@ const redirectMap = {
     aset: "assetmanage.html",
     fifo: "pengadaan.html",
     white: "b2b.html",
-    stock: "stockintern.html"
+    stock: "stockintern.html",
+    ga: "ga.html"
 };
 
 let currentLang = localStorage.getItem(STORAGE_KEYS.lang) || "id";
