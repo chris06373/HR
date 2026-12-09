@@ -4,9 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#4f46e5">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; img-src 'self' data: blob:; connect-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self';">
 <title>Stock Gudang Internal</title>
 <script>
-  tailwind.config = {
+  window.tailwind = window.tailwind || {};
+  window.tailwind.config = {
     darkMode: 'class'
   };
 </script>
@@ -41,7 +44,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
     <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
            class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 shrink-0 bg-slate-900 dark:bg-slate-900 text-slate-100 flex flex-col justify-between transition-transform duration-200 ease-out border-r border-slate-800">
       <div class="p-4 space-y-5 overflow-y-auto">
-        <!-- Brand Logo CJ Tech ERP (tanpa "Perlengkapan Divisi") + Close -->
+        <!-- Brand Logo CJ Tech ERP -->
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-sky-500 to-cyan-400 flex items-center justify-center shadow-md shadow-indigo-950/60 shrink-0">
@@ -57,12 +60,12 @@ button:disabled{opacity:.4;cursor:not-allowed}
               <p class="text-[11px] text-sky-300/90">Inventory System</p>
             </div>
           </div>
-          <button @click="sidebarOpen=false" class="lg:hidden text-slate-400 hover:text-white text-xl px-2">×</button>
+          <button type="button" @click="sidebarOpen=false" class="lg:hidden text-slate-400 hover:text-white text-xl px-2">×</button>
         </div>
 
-        <!-- SINGLE HOME LINK (Label "Home", tanpa teks/badge index.html, langsung ke index.html) -->
+        <!-- SINGLE HOME LINK -->
         <div>
-          <a href="index.html"
+          <a href="index.html" rel="noopener noreferrer"
              class="flex items-center gap-3 w-full px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm shadow-sm transition">
             <span>🏠</span>
             <span x-text="t('home')"></span>
@@ -72,19 +75,19 @@ button:disabled{opacity:.4;cursor:not-allowed}
         <!-- DIVISION FILTER -->
         <div class="space-y-1.5">
           <p class="px-2 text-[11px] font-bold uppercase tracking-wider text-slate-400" x-text="t('divisionFilter')"></p>
-          <button @click="selectDivision('ALL')" :class="divBtnClass('ALL')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition">
+          <button type="button" @click="selectDivision('ALL')" :class="divBtnClass('ALL')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition">
             <span class="flex items-center gap-2.5"><span>🌐</span><span x-text="t('allDivisions')"></span></span>
             <span class="text-xs px-2 py-0.5 rounded-full bg-slate-800" x-text="items.length"></span>
           </button>
-          <button @click="selectDivision('HR')" :class="divBtnClass('HR')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition">
+          <button type="button" @click="selectDivision('HR')" :class="divBtnClass('HR')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition">
             <span class="flex items-center gap-2.5"><span>👥</span><span x-text="t('divHR')"></span></span>
             <span class="text-xs px-2 py-0.5 rounded-full bg-slate-800" x-text="countByDiv('HR')"></span>
           </button>
-          <button @click="selectDivision('IT')" :class="divBtnClass('IT')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition">
+          <button type="button" @click="selectDivision('IT')" :class="divBtnClass('IT')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition">
             <span class="flex items-center gap-2.5"><span>💻</span><span x-text="t('divIT')"></span></span>
             <span class="text-xs px-2 py-0.5 rounded-full bg-slate-800" x-text="countByDiv('IT')"></span>
           </button>
-          <button @click="selectDivision('GA')" :class="divBtnClass('GA')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition">
+          <button type="button" @click="selectDivision('GA')" :class="divBtnClass('GA')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition">
             <span class="flex items-center gap-2.5"><span>🏢</span><span x-text="t('divGA')"></span></span>
             <span class="text-xs px-2 py-0.5 rounded-full bg-slate-800" x-text="countByDiv('GA')"></span>
           </button>
@@ -93,22 +96,22 @@ button:disabled{opacity:.4;cursor:not-allowed}
         <!-- OPERATIONAL MENU -->
         <div class="space-y-1.5">
           <p class="px-2 text-[11px] font-bold uppercase tracking-wider text-slate-400" x-text="t('opsMenu')"></p>
-          <button @click="activeTab='equipment'; sidebarOpen=false" :class="navClass('equipment')" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition">
+          <button type="button" @click="activeTab='equipment'; sidebarOpen=false" :class="navClass('equipment')" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition">
             <span>📦</span><span x-text="t('tabEquipment')"></span>
           </button>
-          <button @click="activeTab='movements'; sidebarOpen=false" :class="navClass('movements')" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition">
+          <button type="button" @click="activeTab='movements'; sidebarOpen=false" :class="navClass('movements')" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition">
             <span>🔄</span><span x-text="t('tabMovements')"></span>
           </button>
-          <button @click="activeTab='serials'; sidebarOpen=false" :class="navClass('serials')" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition">
+          <button type="button" @click="activeTab='serials'; sidebarOpen=false" :class="navClass('serials')" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition">
             <span>🏷️</span><span x-text="t('tabSerials')"></span>
           </button>
-          <button @click="activeTab='orders'; sidebarOpen=false" :class="navClass('orders')" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition">
+          <button type="button" @click="activeTab='orders'; sidebarOpen=false" :class="navClass('orders')" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition">
             <span>🛒</span><span x-text="t('tabOrders')"></span>
           </button>
-          <button @click="activeTab='opname'; sidebarOpen=false" :class="navClass('opname')" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition">
+          <button type="button" @click="activeTab='opname'; sidebarOpen=false" :class="navClass('opname')" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition">
             <span>📋</span><span x-text="t('tabOpname')"></span>
           </button>
-          <button @click="showGuideModal=true; sidebarOpen=false" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-sky-300 hover:bg-slate-800/80 hover:text-sky-200 transition">
+          <button type="button" @click="showGuideModal=true; sidebarOpen=false" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-sky-300 hover:bg-slate-800/80 hover:text-sky-200 transition">
             <span>💡</span><span x-text="t('quickGuide')"></span>
           </button>
         </div>
@@ -128,7 +131,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
       <!-- Top Header -->
       <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2.5">
-          <button @click="sidebarOpen=true" class="lg:hidden p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800" :aria-label="t('openMenu')">
+          <button type="button" @click="sidebarOpen=true" class="lg:hidden p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800" :aria-label="t('openMenu')">
             ☰
           </button>
           <div>
@@ -139,7 +142,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 
         <div class="flex flex-wrap items-center gap-2">
           <!-- Tombol Tutor / Panduan Singkat -->
-          <button @click="showGuideModal=true"
+          <button type="button" @click="showGuideModal=true"
                   class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-sky-200 dark:border-sky-800 bg-sky-50 dark:bg-sky-950/60 hover:bg-sky-100 dark:hover:bg-sky-900/60 text-xs font-semibold text-sky-700 dark:text-sky-300 transition">
             <span>💡</span>
             <span x-text="t('guideBtn')"></span>
@@ -147,35 +150,37 @@ button:disabled{opacity:.4;cursor:not-allowed}
 
           <!-- Language Selector -->
           <div class="inline-flex rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 p-0.5 text-xs font-semibold">
-            <button @click="setLang('id')" :class="lang==='id' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'" class="px-2.5 py-1 rounded-lg transition">ID</button>
-            <button @click="setLang('en')" :class="lang==='en' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'" class="px-2.5 py-1 rounded-lg transition">EN</button>
-            <button @click="setLang('zh')" :class="lang==='zh' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'" class="px-2.5 py-1 rounded-lg transition">中文</button>
+            <button type="button" @click="setLang('id')" :class="lang==='id' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'" class="px-2.5 py-1 rounded-lg transition">ID</button>
+            <button type="button" @click="setLang('en')" :class="lang==='en' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'" class="px-2.5 py-1 rounded-lg transition">EN</button>
+            <button type="button" @click="setLang('zh')" :class="lang==='zh' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'" class="px-2.5 py-1 rounded-lg transition">中文</button>
           </div>
 
-          <!-- Day / Night Mode Toggle -->
-          <button @click="toggleTheme()"
+          <!-- Day / Night Mode Toggle (Declarative Alpine, tanpa listener) -->
+          <button type="button"
+                  @click="toggleTheme()"
+                  :aria-pressed="theme === 'dark'"
                   class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition"
                   :title="theme === 'dark' ? t('switchToDay') : t('switchToNight')">
             <span x-text="theme === 'dark' ? '☀️' : '🌙'"></span>
             <span class="hidden sm:inline" x-text="theme === 'dark' ? t('dayMode') : t('nightMode')"></span>
           </button>
 
-          <button @click="openItemModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition" x-text="'+ ' + t('addEquipment')"></button>
-          <button @click="openMovementModal('IN')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition" x-text="'↓ ' + t('stockIn')"></button>
-          <button @click="openMovementModal('OUT')" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition" x-text="'↑ ' + t('stockOut')"></button>
+          <button type="button" @click="openItemModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition" x-text="'+ ' + t('addEquipment')"></button>
+          <button type="button" @click="openMovementModal('IN')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition" x-text="'↓ ' + t('stockIn')"></button>
+          <button type="button" @click="openMovementModal('OUT')" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition" x-text="'↑ ' + t('stockOut')"></button>
         </div>
       </header>
 
       <main class="p-3 sm:p-5 md:p-6 max-w-7xl w-full mx-auto space-y-5">
-        <!-- Banner Ramah Pemula (Bisa ditutup) -->
+        <!-- Banner Ramah Pemula -->
         <div x-show="showHelperBanner" class="bg-indigo-50/90 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/70 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 space-y-0.5">
             <p class="font-bold text-indigo-800 dark:text-indigo-300" x-text="t('helperTitle')"></p>
             <p class="text-xs text-slate-600 dark:text-slate-300" x-text="t('helperDesc')"></p>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <button @click="showGuideModal=true" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-xl text-xs font-semibold transition" x-text="t('openTutor')"></button>
-            <button @click="showHelperBanner=false" class="text-xs text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white px-2 py-1" x-text="t('dismiss')"></button>
+            <button type="button" @click="showGuideModal=true" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-xl text-xs font-semibold transition" x-text="t('openTutor')"></button>
+            <button type="button" @click="showHelperBanner=false" class="text-xs text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white px-2 py-1" x-text="t('dismiss')"></button>
           </div>
         </div>
 
@@ -183,7 +188,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
         <div class="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
           <div class="flex flex-wrap gap-1.5">
             <template x-for="d in ['ALL','HR','IT','GA']" :key="d">
-              <button @click="selectDivision(d)"
+              <button type="button" @click="selectDivision(d)"
                       :class="selectedDivision===d ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'"
                       class="px-3 py-1.5 rounded-xl text-xs font-semibold transition">
                 <span x-text="divisionLabel(d)"></span>
@@ -191,9 +196,9 @@ button:disabled{opacity:.4;cursor:not-allowed}
             </template>
           </div>
           <div class="flex flex-wrap items-center gap-2 text-xs">
-            <button @click="$refs.excelInput.click()" class="bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 px-3 py-1.5 rounded-lg font-semibold transition" x-text="'⬆ ' + t('importExcel')"></button>
-            <button @click="exportDivisionExcel()" class="bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 px-3 py-1.5 rounded-lg font-semibold transition" x-text="'⬇ ' + t('exportExcel')"></button>
-            <button @click="downloadTemplate()" class="text-slate-600 dark:text-slate-300 hover:underline font-semibold" x-text="t('template')"></button>
+            <button type="button" @click="$refs.excelInput.click()" class="bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 px-3 py-1.5 rounded-lg font-semibold transition" x-text="'⬆ ' + t('importExcel')"></button>
+            <button type="button" @click="exportDivisionExcel()" class="bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 px-3 py-1.5 rounded-lg font-semibold transition" x-text="'⬇ ' + t('exportExcel')"></button>
+            <button type="button" @click="downloadTemplate()" class="text-slate-600 dark:text-slate-300 hover:underline font-semibold" x-text="t('template')"></button>
           </div>
         </div>
 
@@ -223,9 +228,9 @@ button:disabled{opacity:.4;cursor:not-allowed}
 
         <!-- Search & Reset -->
         <div class="bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row gap-2 sm:items-center justify-between">
-          <input x-model="search" type="search" :placeholder="t('searchPlaceholder')"
+          <input x-model="search" type="search" maxlength="120" :placeholder="t('searchPlaceholder')"
                  class="w-full sm:max-w-md px-3.5 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-xl text-sm focus:outline-none focus:border-indigo-500">
-          <button @click="clearAllStorage()" class="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 px-3 py-2 rounded-xl border border-rose-200 dark:border-rose-900 self-end sm:self-auto transition" x-text="t('resetStorage')"></button>
+          <button type="button" @click="clearAllStorage()" class="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 px-3 py-2 rounded-xl border border-rose-200 dark:border-rose-900 self-end sm:self-auto transition" x-text="t('resetStorage')"></button>
         </div>
 
         <!-- TAB 1: EQUIPMENT & STOCK -->
@@ -262,9 +267,9 @@ button:disabled{opacity:.4;cursor:not-allowed}
                     <td class="p-4 font-bold text-amber-600 dark:text-amber-400" x-text="item.terpakai + ' ' + t('unit')"></td>
                     <td class="p-4 text-xs" x-text="item.minStok + ' ' + t('unit')"></td>
                     <td class="p-4 flex gap-2">
-                      <button @click="openMovementModal('OUT', item.id)" class="bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/60 px-2.5 py-1.5 rounded-lg text-xs font-semibold" x-text="t('assign')"></button>
-                      <button @click="editItem(item)" class="border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 rounded-lg text-xs font-semibold" x-text="t('edit')"></button>
-                      <button @click="deleteItem(item.id)" class="text-rose-600 dark:text-rose-400 hover:underline text-xs font-semibold" x-text="t('delete')"></button>
+                      <button type="button" @click="openMovementModal('OUT', item.id)" class="bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/60 px-2.5 py-1.5 rounded-lg text-xs font-semibold" x-text="t('assign')"></button>
+                      <button type="button" @click="editItem(item)" class="border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 rounded-lg text-xs font-semibold" x-text="t('edit')"></button>
+                      <button type="button" @click="deleteItem(item.id)" class="text-rose-600 dark:text-rose-400 hover:underline text-xs font-semibold" x-text="t('delete')"></button>
                     </td>
                   </tr>
                 </template>
@@ -288,9 +293,9 @@ button:disabled{opacity:.4;cursor:not-allowed}
                   <span><span x-text="t('colMinStock')"></span>: <b x-text="item.minStok"></b></span>
                 </div>
                 <div class="flex gap-2">
-                  <button @click="openMovementModal('OUT', item.id)" class="flex-1 bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 py-2 rounded-lg text-xs font-semibold" x-text="t('assign')"></button>
-                  <button @click="editItem(item)" class="px-3 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 py-2 rounded-lg text-xs font-semibold" x-text="t('edit')"></button>
-                  <button @click="deleteItem(item.id)" class="px-3 border border-rose-200 dark:border-rose-900 text-rose-600 dark:text-rose-400 bg-white dark:bg-slate-900 py-2 rounded-lg text-xs font-semibold" x-text="t('delete')"></button>
+                  <button type="button" @click="openMovementModal('OUT', item.id)" class="flex-1 bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 py-2 rounded-lg text-xs font-semibold" x-text="t('assign')"></button>
+                  <button type="button" @click="editItem(item)" class="px-3 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 py-2 rounded-lg text-xs font-semibold" x-text="t('edit')"></button>
+                  <button type="button" @click="deleteItem(item.id)" class="px-3 border border-rose-200 dark:border-rose-900 text-rose-600 dark:text-rose-400 bg-white dark:bg-slate-900 py-2 rounded-lg text-xs font-semibold" x-text="t('delete')"></button>
                 </div>
               </div>
             </template>
@@ -349,7 +354,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
               <h2 class="font-bold text-base sm:text-lg" x-text="t('snTitle')"></h2>
               <p class="text-xs text-slate-500 dark:text-slate-400" x-text="t('snSubtitle')"></p>
             </div>
-            <button @click="openSerialModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-xl text-xs font-semibold transition" x-text="'+ ' + t('addSerial')"></button>
+            <button type="button" @click="openSerialModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-xl text-xs font-semibold transition" x-text="'+ ' + t('addSerial')"></button>
           </div>
           <div class="table-wrap desktop-table">
             <table class="w-full text-sm text-left">
@@ -394,7 +399,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
               <h2 class="font-bold text-base sm:text-lg" x-text="t('poTitle')"></h2>
               <p class="text-xs text-slate-500 dark:text-slate-400" x-text="t('poSubtitle')"></p>
             </div>
-            <button @click="openOrderModal()" class="bg-slate-900 dark:bg-indigo-600 hover:opacity-90 text-white px-3.5 py-2 rounded-xl text-xs font-semibold transition" x-text="'+ ' + t('createPO')"></button>
+            <button type="button" @click="openOrderModal()" class="bg-slate-900 dark:bg-indigo-600 hover:opacity-90 text-white px-3.5 py-2 rounded-xl text-xs font-semibold transition" x-text="'+ ' + t('createPO')"></button>
           </div>
           <div class="table-wrap desktop-table">
             <table class="w-full text-sm text-left">
@@ -418,7 +423,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
                     <td class="p-4 text-xs" x-text="o.vendor"></td>
                     <td class="p-4 font-bold" x-text="o.qty + ' ' + t('unit')"></td>
                     <td class="p-4"><span class="px-2 py-1 rounded-full text-xs font-semibold" :class="o.status==='Diterima'?'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300':'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300'" x-text="poStatusLabel(o.status)"></span></td>
-                    <td class="p-4"><button x-show="o.status!=='Diterima'" @click="receiveOrder(o.id)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold" x-text="t('receive')"></button></td>
+                    <td class="p-4"><button type="button" x-show="o.status!=='Diterima'" @click="receiveOrder(o.id)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold" x-text="t('receive')"></button></td>
                   </tr>
                 </template>
               </tbody>
@@ -434,7 +439,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
               <h2 class="font-bold text-base sm:text-lg" x-text="t('opTitle')"></h2>
               <p class="text-xs text-slate-500 dark:text-slate-400" x-text="t('opSubtitle')"></p>
             </div>
-            <button @click="saveOpname()" class="bg-slate-900 dark:bg-indigo-600 hover:opacity-90 text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition" x-text="'💾 ' + t('saveOpname')"></button>
+            <button type="button" @click="saveOpname()" class="bg-slate-900 dark:bg-indigo-600 hover:opacity-90 text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition" x-text="'💾 ' + t('saveOpname')"></button>
           </div>
           <div class="table-wrap desktop-table">
             <table class="w-full text-sm text-left">
@@ -455,7 +460,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
                     <td class="p-4"><span class="px-2.5 py-1 rounded-full text-xs font-bold" :class="divBadge(item.divisi)" x-text="item.divisi"></span></td>
                     <td class="p-4 font-semibold" x-text="item.nama"></td>
                     <td class="p-4" x-text="item.tersedia"></td>
-                    <td class="p-4"><input type="number" min="0" x-model.number="item.fisik" class="w-24 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg px-2 py-1.5 text-sm"></td>
+                    <td class="p-4"><input type="number" min="0" max="999999" x-model.number="item.fisik" class="w-24 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg px-2 py-1.5 text-sm"></td>
                     <td class="p-4 font-bold" :class="(item.fisik-item.tersedia)<0?'text-rose-600 dark:text-rose-400':((item.fisik-item.tersedia)>0?'text-blue-600 dark:text-blue-400':'text-emerald-600 dark:text-emerald-400')" x-text="((item.fisik-item.tersedia)>0?'+':'') + (item.fisik-item.tersedia)"></td>
                   </tr>
                 </template>
@@ -476,7 +481,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
           <h3 class="font-bold text-lg text-slate-900 dark:text-white" x-text="t('guideModalTitle')"></h3>
           <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5" x-text="t('guideModalSub')"></p>
         </div>
-        <button @click="showGuideModal=false" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-xl px-2">×</button>
+        <button type="button" @click="showGuideModal=false" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-xl px-2">×</button>
       </div>
 
       <div class="space-y-2.5 text-xs sm:text-sm">
@@ -484,34 +489,26 @@ button:disabled{opacity:.4;cursor:not-allowed}
           <p class="font-bold text-indigo-600 dark:text-indigo-400">1. Filter Divisi (HR, IT, GA)</p>
           <p class="text-slate-600 dark:text-slate-300 mt-1">Klik nama divisi untuk melihat barang khusus divisi tersebut, atau pilih <b>Semua Divisi</b> untuk melihat semuanya sekaligus.</p>
         </div>
-
         <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
           <p class="font-bold text-indigo-600 dark:text-indigo-400">2. Tambah Perlengkapan & Stok</p>
-          <p class="text-slate-600 dark:text-slate-300 mt-1">Gunakan tombol <b>+ Perlengkapan</b> untuk mendaftarkan barang baru (misalnya laptop, mouse, kursi, atau ATK). Isi jumlah stok tersedia dan batas stok minimum.</p>
+          <p class="text-slate-600 dark:text-slate-300 mt-1">Gunakan tombol <b>+ Perlengkapan</b> untuk mendaftarkan barang baru. Isi jumlah stok tersedia dan batas stok minimum.</p>
         </div>
-
         <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
           <p class="font-bold text-emerald-600 dark:text-emerald-400">3. Masuk & Keluar / Assign</p>
-          <p class="text-slate-600 dark:text-slate-300 mt-1">Klik <b>↓ Masuk</b> saat ada barang baru datang ke gudang (stok bertambah). Klik <b>↑ Keluar / Assign</b> atau <b>Assign</b> saat barang diberikan ke staf/ruangan (stok tersedia berkurang, stok terpakai bertambah).</p>
+          <p class="text-slate-600 dark:text-slate-300 mt-1">Klik <b>↓ Masuk</b> saat ada barang baru datang ke gudang. Klik <b>↑ Keluar / Assign</b> atau <b>Assign</b> saat barang diberikan ke staf/ruangan.</p>
         </div>
-
         <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
           <p class="font-bold text-amber-600 dark:text-amber-400">4. Serial Number, PO & Stock Opname</p>
-          <p class="text-slate-600 dark:text-slate-300 mt-1">
-            • <b>Serial Number</b>: catat nomor seri unik per unit barang & siapa pemegangnya.<br>
-            • <b>Pengadaan / PO</b>: buat pesanan ke vendor, lalu klik <b>Terima</b> saat barang tiba agar stok otomatis masuk.<br>
-            • <b>Stock Opname</b>: masukkan hasil hitung fisik barang di gudang, lalu klik <b>Simpan Opname</b> agar angka sistem sesuai kondisi nyata.
-          </p>
+          <p class="text-slate-600 dark:text-slate-300 mt-1">Kelola serial number, pesanan PO ke vendor, serta rekonsiliasi stok fisik pada tab Stock Opname.</p>
         </div>
-
         <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
           <p class="font-bold text-sky-600 dark:text-sky-400">5. Import / Export Excel & Penyimpanan</p>
-          <p class="text-slate-600 dark:text-slate-300 mt-1">Klik <b>Template</b> untuk mengunduh contoh format Excel, <b>Import Excel</b> untuk memasukkan banyak data sekaligus, dan <b>Export Excel</b> untuk menyimpannya ke komputer. Data tersimpan otomatis di browser perangkat ini.</p>
+          <p class="text-slate-600 dark:text-slate-300 mt-1">Data disimpan secara lokal di browser perangkat ini dengan validasi keamanan.</p>
         </div>
       </div>
 
       <div class="flex justify-end pt-2">
-        <button @click="showGuideModal=false" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-sm font-semibold transition" x-text="t('gotIt')"></button>
+        <button type="button" @click="showGuideModal=false" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-sm font-semibold transition" x-text="t('gotIt')"></button>
       </div>
     </div>
   </div>
@@ -530,24 +527,24 @@ button:disabled{opacity:.4;cursor:not-allowed}
             </select>
           </label>
           <label class="text-xs font-semibold"><span x-text="t('colCode')"></span>
-            <input required x-model.trim="itemForm.kode" :placeholder="t('phCode')" class="mt-1 w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-xl p-2.5 text-sm">
+            <input required maxlength="60" x-model.trim="itemForm.kode" :placeholder="t('phCode')" class="mt-1 w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-xl p-2.5 text-sm">
           </label>
         </div>
         <label class="block text-xs font-semibold"><span x-text="t('colEquipment')"></span>
-          <input required x-model.trim="itemForm.nama" :placeholder="t('phEquipment')" class="mt-1 w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-xl p-2.5 text-sm">
+          <input required maxlength="140" x-model.trim="itemForm.nama" :placeholder="t('phEquipment')" class="mt-1 w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-xl p-2.5 text-sm">
         </label>
         <label class="block text-xs font-semibold"><span x-text="t('colCategory')"></span>
-          <input required x-model.trim="itemForm.kategori" :placeholder="t('phCategory')" class="mt-1 w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-xl p-2.5 text-sm">
+          <input required maxlength="100" x-model.trim="itemForm.kategori" :placeholder="t('phCategory')" class="mt-1 w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-xl p-2.5 text-sm">
         </label>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          <label class="text-xs font-semibold"><span x-text="t('colAvailable')"></span><input type="number" min="0" required x-model.number="itemForm.tersedia" class="mt-1 w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-xl p-2 text-sm"></label>
-          <label class="text-xs font-semibold"><span x-text="t('colAssigned')"></span><input type="number" min="0" required x-model.number="itemForm.terpakai" class="mt-1 w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-xl p-2 text-sm"></label>
-          <label class="text-xs font-semibold"><span x-text="t('colPhysicalStock')"></span><input type="number" min="0" required x-model.number="itemForm.fisik" class="mt-1 w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-xl p-2 text-sm"></label>
-          <label class="text-xs font-semibold"><span x-text="t('colMinStock')"></span><input type="number" min="0" required x-model.number="itemForm.minStok" class="mt-1 w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-xl p-2 text-sm"></label>
+          <label class="text-xs font-semibold"><span x-text="t('colAvailable')"></span><input type="number" min="0" max="999999" required x-model.number="itemForm.tersedia" class="mt-1 w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-xl p-2 text-sm"></label>
+          <label class="text-xs font-semibold"><span x-text="t('colAssigned')"></span><input type="number" min="0" max="999999" required x-model.number="itemForm.terpakai" class="mt-1 w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-xl p-2 text-sm"></label>
+          <label class="text-xs font-semibold"><span x-text="t('colPhysicalStock')"></span><input type="number" min="0" max="999999" required x-model.number="itemForm.fisik" class="mt-1 w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-xl p-2 text-sm"></label>
+          <label class="text-xs font-semibold"><span x-text="t('colMinStock')"></span><input type="number" min="0" max="999999" required x-model.number="itemForm.minStok" class="mt-1 w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-xl p-2 text-sm"></label>
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" @click="showItemModal=false" class="border border-slate-200 dark:border-slate-700 px-4 py-2 rounded-xl text-sm" x-text="t('cancel')"></button>
-          <button class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-sm font-semibold" x-text="t('save')"></button>
+          <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-sm font-semibold" x-text="t('save')"></button>
         </div>
       </form>
     </div>
@@ -566,20 +563,20 @@ button:disabled{opacity:.4;cursor:not-allowed}
           </select>
         </label>
         <label class="block text-xs font-semibold"><span x-text="t('colQty') + ' (' + t('unit') + ')'"></span>
-          <input type="number" min="1" required x-model.number="movementForm.qty" class="mt-1 w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-xl p-2.5 text-sm">
+          <input type="number" min="1" max="999999" required x-model.number="movementForm.qty" class="mt-1 w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-xl p-2.5 text-sm">
         </label>
         <label class="block text-xs font-semibold"><span x-text="t('lblRecipient')"></span>
-          <input x-model.trim="movementForm.penerima" :placeholder="t('phRecipient')" class="mt-1 w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-xl p-2.5 text-sm">
+          <input maxlength="120" x-model.trim="movementForm.penerima" :placeholder="t('phRecipient')" class="mt-1 w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-xl p-2.5 text-sm">
         </label>
         <label class="block text-xs font-semibold"><span x-text="t('lblSerialOptional')"></span>
-          <input x-model="movementForm.serialsText" placeholder="SN-001, SN-002" class="mt-1 w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-xl p-2.5 text-sm font-mono">
+          <input maxlength="300" x-model="movementForm.serialsText" placeholder="SN-001, SN-002" class="mt-1 w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-xl p-2.5 text-sm font-mono">
         </label>
         <label class="block text-xs font-semibold"><span x-text="t('lblNotes')"></span>
-          <input x-model.trim="movementForm.catatan" class="mt-1 w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-xl p-2.5 text-sm">
+          <input maxlength="200" x-model.trim="movementForm.catatan" class="mt-1 w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-xl p-2.5 text-sm">
         </label>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" @click="showMovementModal=false" class="border border-slate-200 dark:border-slate-700 px-4 py-2 rounded-xl text-sm" x-text="t('cancel')"></button>
-          <button class="bg-slate-900 dark:bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm font-semibold" x-text="t('save')"></button>
+          <button type="submit" class="bg-slate-900 dark:bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm font-semibold" x-text="t('save')"></button>
         </div>
       </form>
     </div>
@@ -598,7 +595,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
           </select>
         </label>
         <label class="block text-xs font-semibold"><span x-text="t('colSerial')"></span>
-          <input required x-model.trim="serialForm.sn" :placeholder="t('phSerial')" class="mt-1 w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-xl p-2.5 text-sm font-mono">
+          <input required maxlength="100" x-model.trim="serialForm.sn" :placeholder="t('phSerial')" class="mt-1 w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-xl p-2.5 text-sm font-mono">
         </label>
         <label class="block text-xs font-semibold"><span x-text="t('colStatus')"></span>
           <select x-model="serialForm.status" class="mt-1 w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-xl p-2.5 text-sm">
@@ -608,11 +605,11 @@ button:disabled{opacity:.4;cursor:not-allowed}
           </select>
         </label>
         <label class="block text-xs font-semibold"><span x-text="t('colHolder')"></span>
-          <input x-model.trim="serialForm.pemegang" :placeholder="t('phHolder')" class="mt-1 w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-xl p-2.5 text-sm">
+          <input maxlength="120" x-model.trim="serialForm.pemegang" :placeholder="t('phHolder')" class="mt-1 w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-xl p-2.5 text-sm">
         </label>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" @click="showSerialModal=false" class="border border-slate-200 dark:border-slate-700 px-4 py-2 rounded-xl text-sm" x-text="t('cancel')"></button>
-          <button class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-sm font-semibold" x-text="t('save')"></button>
+          <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-sm font-semibold" x-text="t('save')"></button>
         </div>
       </form>
     </div>
@@ -631,14 +628,14 @@ button:disabled{opacity:.4;cursor:not-allowed}
           </select>
         </label>
         <label class="block text-xs font-semibold"><span x-text="t('colVendor')"></span>
-          <input required x-model.trim="orderForm.vendor" class="mt-1 w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-xl p-2.5 text-sm">
+          <input required maxlength="120" x-model.trim="orderForm.vendor" class="mt-1 w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-xl p-2.5 text-sm">
         </label>
         <label class="block text-xs font-semibold"><span x-text="t('colQty')"></span>
-          <input type="number" min="1" required x-model.number="orderForm.qty" class="mt-1 w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-xl p-2.5 text-sm">
+          <input type="number" min="1" max="999999" required x-model.number="orderForm.qty" class="mt-1 w-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-xl p-2.5 text-sm">
         </label>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" @click="showOrderModal=false" class="border border-slate-200 dark:border-slate-700 px-4 py-2 rounded-xl text-sm" x-text="t('cancel')"></button>
-          <button class="bg-slate-900 dark:bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm font-semibold" x-text="t('savePO')"></button>
+          <button type="submit" class="bg-slate-900 dark:bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm font-semibold" x-text="t('savePO')"></button>
         </div>
       </form>
     </div>
@@ -647,116 +644,44 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <script>
 const I18N = {
   id: {
-    home: 'Home',
-    openMenu: 'Buka Menu',
-    divisionFilter: 'Filter Divisi',
-    allDivisions: 'Semua Divisi',
-    allShort: 'Semua (HR, IT, GA)',
-    divHR: 'Divisi HR',
-    divIT: 'Divisi IT',
-    divGA: 'Divisi GA',
-    opsMenu: 'Menu Operasional',
-    tabEquipment: 'Perlengkapan & Stok',
-    tabMovements: 'Mutasi Masuk / Keluar',
-    tabSerials: 'Serial Number & Aset',
-    tabOrders: 'Pengadaan / PO',
-    tabOpname: 'Stock Opname & Laporan',
-    quickGuide: 'Tutor Singkat Tools',
-    guideBtn: 'Panduan',
-    guideModalTitle: 'Panduan Singkat Tools (Ramah Pemula)',
+    home: 'Home', openMenu: 'Buka Menu', divisionFilter: 'Filter Divisi', allDivisions: 'Semua Divisi',
+    allShort: 'Semua (HR, IT, GA)', divHR: 'Divisi HR', divIT: 'Divisi IT', divGA: 'Divisi GA',
+    opsMenu: 'Menu Operasional', tabEquipment: 'Perlengkapan & Stok', tabMovements: 'Mutasi Masuk / Keluar',
+    tabSerials: 'Serial Number & Aset', tabOrders: 'Pengadaan / PO', tabOpname: 'Stock Opname & Laporan',
+    quickGuide: 'Tutor Singkat Tools', guideBtn: 'Panduan', guideModalTitle: 'Panduan Singkat Tools (Ramah Pemula)',
     guideModalSub: 'Penjelasan sederhana fungsi tiap menu dan tombol tanpa istilah yang bikin bingung.',
-    gotIt: 'Siap, Mengerti',
-    helperTitle: 'Baru pertama kali pakai? Tenang, alurnya gampang!',
+    gotIt: 'Siap, Mengerti', helperTitle: 'Baru pertama kali pakai? Tenang, alurnya gampang!',
     helperDesc: 'Mulai dari + Perlengkapan untuk input barang, lalu pakai Masuk / Keluar untuk mencatat barang datang atau dipakai staf.',
-    openTutor: 'Baca Tutor',
-    dismiss: 'Tutup',
-    activeDivision: 'Divisi Aktif',
-    dayMode: 'Siang',
-    nightMode: 'Malam',
-    switchToDay: 'Beralih ke Mode Siang',
-    switchToNight: 'Beralih ke Mode Malam',
-    addEquipment: 'Perlengkapan',
-    stockIn: 'Masuk',
-    stockOut: 'Keluar / Assign',
-    importExcel: 'Import Excel',
-    exportExcel: 'Export Excel',
-    template: 'Template',
-    kpiItems: 'Item Perlengkapan',
-    kpiAvailable: 'Stok Tersedia',
-    lowStock: 'Stok Menipis',
-    kpiAssigned: 'Terpakai / Di-Assign',
-    kpiAssignedSub: 'Staf · Ruang · Operasional',
-    kpiSerials: 'Serial Number',
-    kpiSerialsSub: 'Tercatat pada divisi',
-    unit: 'unit',
-    searchPlaceholder: 'Cari kode, nama perlengkapan, kategori, atau pemegang...',
-    resetStorage: 'Reset Penyimpanan',
-    eqTitle: 'Daftar Perlengkapan Divisi',
-    eqSubtitle: 'Kelola perlengkapan dan stok operasional HR, IT, dan GA.',
-    colCode: 'Kode',
-    colDivision: 'Divisi',
-    colEquipment: 'Perlengkapan',
-    colCategory: 'Kategori',
-    colAvailable: 'Tersedia',
-    colAssigned: 'Terpakai',
-    colMinStock: 'Stok Minimum',
-    colAction: 'Aksi',
-    assign: 'Assign',
-    edit: 'Ubah',
-    delete: 'Hapus',
-    emptyEquipment: 'Belum ada data perlengkapan untuk filter ini.',
-    movTitle: 'Riwayat Mutasi Masuk & Keluar / Assign',
-    movSubtitle: 'Pencatatan penerimaan stok dan distribusi perlengkapan.',
-    colTime: 'Waktu',
-    colType: 'Jenis',
-    colQty: 'Jumlah',
-    colRecipientNotes: 'Penerima / Keterangan',
-    typeIn: 'Masuk',
-    typeOut: 'Keluar',
-    emptyMovements: 'Belum ada riwayat mutasi tercatat.',
-    snTitle: 'Pelacakan Serial Number & Aset Divisi',
-    snSubtitle: 'Pantau status dan lokasi unit perlengkapan per divisi.',
-    addSerial: 'Serial',
-    colSerial: 'Serial Number',
-    colStatus: 'Status',
-    colHolder: 'Pemegang / Lokasi',
-    statusAvailable: 'Tersedia',
-    statusAssigned: 'Terpakai',
-    statusMaintenance: 'Pemeliharaan',
-    emptySerials: 'Belum ada serial number tercatat.',
-    poTitle: 'Pengadaan / Purchase Order (PO)',
-    poSubtitle: 'Penerimaan PO akan menambah stok tersedia sesuai divisi.',
-    createPO: 'Buat PO',
-    colPO: 'No. PO',
-    colVendor: 'Vendor',
-    poPending: 'Menunggu',
-    poReceived: 'Diterima',
-    receive: 'Terima',
-    emptyOrders: 'Belum ada Purchase Order untuk divisi ini.',
-    opTitle: 'Stock Opname & Rekonsiliasi Stok',
-    opSubtitle: 'Sesuaikan stok fisik dan simpan sesi opname per divisi.',
-    saveOpname: 'Simpan Opname',
-    colSystemStock: 'Sistem',
-    colPhysicalStock: 'Fisik',
-    colVariance: 'Selisih',
-    modalAddEq: 'Tambah Perlengkapan Divisi',
-    modalEditEq: 'Ubah Perlengkapan',
-    phCode: 'Contoh: IT-LAP-01',
-    phEquipment: 'Nama perlengkapan',
-    phCategory: 'Contoh: Perangkat Komputasi / ATK / Fasilitas',
-    cancel: 'Batal',
-    save: 'Simpan',
-    modalMovIn: 'Catat Barang Masuk',
-    modalMovOut: 'Catat Barang Keluar / Assign',
-    lblRecipient: 'Penerima / Staf / Ruangan',
-    phRecipient: 'Contoh: Budi (IT) / Ruang Rapat Lt. 2',
-    lblSerialOptional: 'Serial Number (opsional, pisahkan koma)',
-    lblNotes: 'Catatan',
-    modalAddSerial: 'Daftarkan Serial Number Aset',
-    phSerial: 'Contoh: SN-HR-2026-01',
-    phHolder: 'Nama karyawan atau lokasi',
-    modalCreatePO: 'Buat Order Pengadaan (PO)',
-    savePO: 'Simpan PO',
+    openTutor: 'Baca Tutor', dismiss: 'Tutup', activeDivision: 'Divisi Aktif',
+    dayMode: 'Siang', nightMode: 'Malam', switchToDay: 'Beralih ke Mode Siang', switchToNight: 'Beralih ke Mode Malam',
+    addEquipment: 'Perlengkapan', stockIn: 'Masuk', stockOut: 'Keluar / Assign', importExcel: 'Import Excel',
+    exportExcel: 'Export Excel', template: 'Template', kpiItems: 'Item Perlengkapan', kpiAvailable: 'Stok Tersedia',
+    lowStock: 'Stok Menipis', kpiAssigned: 'Terpakai / Di-Assign', kpiAssignedSub: 'Staf · Ruang · Operasional',
+    kpiSerials: 'Serial Number', kpiSerialsSub: 'Tercatat pada divisi', unit: 'unit',
+    searchPlaceholder: 'Cari kode, nama perlengkapan, kategori, atau pemegang...', resetStorage: 'Reset Penyimpanan',
+    eqTitle: 'Daftar Perlengkapan Divisi', eqSubtitle: 'Kelola perlengkapan dan stok operasional HR, IT, dan GA.',
+    colCode: 'Kode', colDivision: 'Divisi', colEquipment: 'Perlengkapan', colCategory: 'Kategori',
+    colAvailable: 'Tersedia', colAssigned: 'Terpakai', colMinStock: 'Stok Minimum', colAction: 'Aksi',
+    assign: 'Assign', edit: 'Ubah', delete: 'Hapus', emptyEquipment: 'Belum ada data perlengkapan untuk filter ini.',
+    movTitle: 'Riwayat Mutasi Masuk & Keluar / Assign', movSubtitle: 'Pencatatan penerimaan stok dan distribusi perlengkapan.',
+    colTime: 'Waktu', colType: 'Jenis', colQty: 'Jumlah', colRecipientNotes: 'Penerima / Keterangan',
+    typeIn: 'Masuk', typeOut: 'Keluar', emptyMovements: 'Belum ada riwayat mutasi tercatat.',
+    snTitle: 'Pelacakan Serial Number & Aset Divisi', snSubtitle: 'Pantau status dan lokasi unit perlengkapan per divisi.',
+    addSerial: 'Serial', colSerial: 'Serial Number', colStatus: 'Status', colHolder: 'Pemegang / Lokasi',
+    statusAvailable: 'Tersedia', statusAssigned: 'Terpakai', statusMaintenance: 'Pemeliharaan',
+    emptySerials: 'Belum ada serial number tercatat.', poTitle: 'Pengadaan / Purchase Order (PO)',
+    poSubtitle: 'Penerimaan PO akan menambah stok tersedia sesuai divisi.', createPO: 'Buat PO',
+    colPO: 'No. PO', colVendor: 'Vendor', poPending: 'Menunggu', poReceived: 'Diterima', receive: 'Terima',
+    emptyOrders: 'Belum ada Purchase Order untuk divisi ini.', opTitle: 'Stock Opname & Rekonsiliasi Stok',
+    opSubtitle: 'Sesuaikan stok fisik dan simpan sesi opname per divisi.', saveOpname: 'Simpan Opname',
+    colSystemStock: 'Sistem', colPhysicalStock: 'Fisik', colVariance: 'Selisih',
+    modalAddEq: 'Tambah Perlengkapan Divisi', modalEditEq: 'Ubah Perlengkapan', phCode: 'Contoh: IT-LAP-01',
+    phEquipment: 'Nama perlengkapan', phCategory: 'Contoh: Perangkat Komputasi / ATK / Fasilitas',
+    cancel: 'Batal', save: 'Simpan', modalMovIn: 'Catat Barang Masuk', modalMovOut: 'Catat Barang Keluar / Assign',
+    lblRecipient: 'Penerima / Staf / Ruangan', phRecipient: 'Contoh: Budi (IT) / Ruang Rapat Lt. 2',
+    lblSerialOptional: 'Serial Number (opsional, pisahkan koma)', lblNotes: 'Catatan',
+    modalAddSerial: 'Daftarkan Serial Number Aset', phSerial: 'Contoh: SN-HR-2026-01', phHolder: 'Nama karyawan atau lokasi',
+    modalCreatePO: 'Buat Order Pengadaan (PO)', savePO: 'Simpan PO',
     pageTitles: {
       equipment: 'Perlengkapan & Stok Divisi',
       movements: 'Mutasi Masuk & Keluar',
@@ -774,116 +699,44 @@ const I18N = {
     alertImportDone: 'Impor Excel perlengkapan divisi berhasil.'
   },
   en: {
-    home: 'Home',
-    openMenu: 'Open Menu',
-    divisionFilter: 'Division Filter',
-    allDivisions: 'All Divisions',
-    allShort: 'All (HR, IT, GA)',
-    divHR: 'HR Division',
-    divIT: 'IT Division',
-    divGA: 'GA Division',
-    opsMenu: 'Operations Menu',
-    tabEquipment: 'Equipment & Inventory',
-    tabMovements: 'Stock In / Out Movements',
-    tabSerials: 'Serial Numbers & Assets',
-    tabOrders: 'Procurement / PO',
-    tabOpname: 'Stock Opname & Reports',
-    quickGuide: 'Quick Tools Guide',
-    guideBtn: 'Guide',
-    guideModalTitle: 'Quick Tools Guide (Beginner Friendly)',
+    home: 'Home', openMenu: 'Open Menu', divisionFilter: 'Division Filter', allDivisions: 'All Divisions',
+    allShort: 'All (HR, IT, GA)', divHR: 'HR Division', divIT: 'IT Division', divGA: 'GA Division',
+    opsMenu: 'Operations Menu', tabEquipment: 'Equipment & Inventory', tabMovements: 'Stock In / Out Movements',
+    tabSerials: 'Serial Numbers & Assets', tabOrders: 'Procurement / PO', tabOpname: 'Stock Opname & Reports',
+    quickGuide: 'Quick Tools Guide', guideBtn: 'Guide', guideModalTitle: 'Quick Tools Guide (Beginner Friendly)',
     guideModalSub: 'Simple explanations for every menu and button in plain language.',
-    gotIt: 'Got It',
-    helperTitle: 'First time using this? No worries, it is easy!',
+    gotIt: 'Got It', helperTitle: 'First time using this? No worries, it is easy!',
     helperDesc: 'Start with + Equipment to add items, then use Stock In / Stock Out when items arrive or are assigned.',
-    openTutor: 'Open Guide',
-    dismiss: 'Dismiss',
-    activeDivision: 'Active Division',
-    dayMode: 'Day',
-    nightMode: 'Night',
-    switchToDay: 'Switch to Day Mode',
-    switchToNight: 'Switch to Night Mode',
-    addEquipment: 'Equipment',
-    stockIn: 'Stock In',
-    stockOut: 'Stock Out / Assign',
-    importExcel: 'Import Excel',
-    exportExcel: 'Export Excel',
-    template: 'Template',
-    kpiItems: 'Equipment SKUs',
-    kpiAvailable: 'Available Stock',
-    lowStock: 'Low Stock',
-    kpiAssigned: 'In Use / Assigned',
-    kpiAssignedSub: 'Staff · Rooms · Operations',
-    kpiSerials: 'Serial Numbers',
-    kpiSerialsSub: 'Registered in division',
-    unit: 'units',
-    searchPlaceholder: 'Search code, equipment name, category, or holder...',
-    resetStorage: 'Reset Storage',
-    eqTitle: 'Division Equipment Directory',
-    eqSubtitle: 'Manage operational equipment and stock for HR, IT, and GA.',
-    colCode: 'Code',
-    colDivision: 'Division',
-    colEquipment: 'Equipment',
-    colCategory: 'Category',
-    colAvailable: 'Available',
-    colAssigned: 'Assigned',
-    colMinStock: 'Min. Stock',
-    colAction: 'Actions',
-    assign: 'Assign',
-    edit: 'Edit',
-    delete: 'Delete',
-    emptyEquipment: 'No equipment records match the current filter.',
-    movTitle: 'Stock In & Out / Assignment Log',
-    movSubtitle: 'Track stock receipts and equipment assignments.',
-    colTime: 'Timestamp',
-    colType: 'Type',
-    colQty: 'Quantity',
-    colRecipientNotes: 'Recipient / Notes',
-    typeIn: 'Stock In',
-    typeOut: 'Stock Out',
-    emptyMovements: 'No movement records found.',
-    snTitle: 'Serial Number & Asset Tracking',
-    snSubtitle: 'Monitor equipment unit status and location by division.',
-    addSerial: 'Serial',
-    colSerial: 'Serial Number',
-    colStatus: 'Status',
-    colHolder: 'Holder / Location',
-    statusAvailable: 'Available',
-    statusAssigned: 'Assigned',
-    statusMaintenance: 'Maintenance',
-    emptySerials: 'No serial numbers registered yet.',
-    poTitle: 'Procurement / Purchase Orders (PO)',
-    poSubtitle: 'Receiving a PO increases available stock for the division.',
-    createPO: 'Create PO',
-    colPO: 'PO Number',
-    colVendor: 'Vendor',
-    poPending: 'Pending',
-    poReceived: 'Received',
-    receive: 'Receive',
-    emptyOrders: 'No purchase orders for this division.',
-    opTitle: 'Stock Opname & Reconciliation',
-    opSubtitle: 'Enter physical counts and record opname sessions by division.',
-    saveOpname: 'Save Opname',
-    colSystemStock: 'System',
-    colPhysicalStock: 'Physical',
-    colVariance: 'Variance',
-    modalAddEq: 'Add Division Equipment',
-    modalEditEq: 'Edit Equipment',
-    phCode: 'e.g. IT-LAP-01',
-    phEquipment: 'Equipment name',
-    phCategory: 'e.g. Computing Hardware / Stationery / Facilities',
-    cancel: 'Cancel',
-    save: 'Save',
-    modalMovIn: 'Record Stock In',
-    modalMovOut: 'Record Stock Out / Assignment',
-    lblRecipient: 'Recipient / Staff / Location',
-    phRecipient: 'e.g. Alex (IT) / Meeting Room 2F',
-    lblSerialOptional: 'Serial Numbers (optional, comma-separated)',
-    lblNotes: 'Notes',
-    modalAddSerial: 'Register Asset Serial Number',
-    phSerial: 'e.g. SN-HR-2026-01',
-    phHolder: 'Employee name or location',
-    modalCreatePO: 'Create Purchase Order (PO)',
-    savePO: 'Save PO',
+    openTutor: 'Open Guide', dismiss: 'Dismiss', activeDivision: 'Active Division',
+    dayMode: 'Day', nightMode: 'Night', switchToDay: 'Switch to Day Mode', switchToNight: 'Switch to Night Mode',
+    addEquipment: 'Equipment', stockIn: 'Stock In', stockOut: 'Stock Out / Assign', importExcel: 'Import Excel',
+    exportExcel: 'Export Excel', template: 'Template', kpiItems: 'Equipment SKUs', kpiAvailable: 'Available Stock',
+    lowStock: 'Low Stock', kpiAssigned: 'In Use / Assigned', kpiAssignedSub: 'Staff · Rooms · Operations',
+    kpiSerials: 'Serial Numbers', kpiSerialsSub: 'Registered in division', unit: 'units',
+    searchPlaceholder: 'Search code, equipment name, category, or holder...', resetStorage: 'Reset Storage',
+    eqTitle: 'Division Equipment Directory', eqSubtitle: 'Manage operational equipment and stock for HR, IT, and GA.',
+    colCode: 'Code', colDivision: 'Division', colEquipment: 'Equipment', colCategory: 'Category',
+    colAvailable: 'Available', colAssigned: 'Assigned', colMinStock: 'Min. Stock', colAction: 'Actions',
+    assign: 'Assign', edit: 'Edit', delete: 'Delete', emptyEquipment: 'No equipment records match the current filter.',
+    movTitle: 'Stock In & Out / Assignment Log', movSubtitle: 'Track stock receipts and equipment assignments.',
+    colTime: 'Timestamp', colType: 'Type', colQty: 'Quantity', colRecipientNotes: 'Recipient / Notes',
+    typeIn: 'Stock In', typeOut: 'Stock Out', emptyMovements: 'No movement records found.',
+    snTitle: 'Serial Number & Asset Tracking', snSubtitle: 'Monitor equipment unit status and location by division.',
+    addSerial: 'Serial', colSerial: 'Serial Number', colStatus: 'Status', colHolder: 'Holder / Location',
+    statusAvailable: 'Available', statusAssigned: 'Assigned', statusMaintenance: 'Maintenance',
+    emptySerials: 'No serial numbers registered yet.', poTitle: 'Procurement / Purchase Orders (PO)',
+    poSubtitle: 'Receiving a PO increases available stock for the division.', createPO: 'Create PO',
+    colPO: 'PO Number', colVendor: 'Vendor', poPending: 'Pending', poReceived: 'Received', receive: 'Receive',
+    emptyOrders: 'No purchase orders for this division.', opTitle: 'Stock Opname & Reconciliation',
+    opSubtitle: 'Enter physical counts and record opname sessions by division.', saveOpname: 'Save Opname',
+    colSystemStock: 'System', colPhysicalStock: 'Physical', colVariance: 'Variance',
+    modalAddEq: 'Add Division Equipment', modalEditEq: 'Edit Equipment', phCode: 'e.g. IT-LAP-01',
+    phEquipment: 'Equipment name', phCategory: 'e.g. Computing Hardware / Stationery / Facilities',
+    cancel: 'Cancel', save: 'Save', modalMovIn: 'Record Stock In', modalMovOut: 'Record Stock Out / Assignment',
+    lblRecipient: 'Recipient / Staff / Location', phRecipient: 'e.g. Alex (IT) / Meeting Room 2F',
+    lblSerialOptional: 'Serial Numbers (optional, comma-separated)', lblNotes: 'Notes',
+    modalAddSerial: 'Register Asset Serial Number', phSerial: 'e.g. SN-HR-2026-01', phHolder: 'Employee name or location',
+    modalCreatePO: 'Create Purchase Order (PO)', savePO: 'Save PO',
     pageTitles: {
       equipment: 'Equipment & Inventory',
       movements: 'Stock In & Out Movements',
@@ -901,116 +754,44 @@ const I18N = {
     alertImportDone: 'Division equipment Excel import completed.'
   },
   zh: {
-    home: 'Home',
-    openMenu: '打开菜单',
-    divisionFilter: '部门筛选',
-    allDivisions: '全部部门',
-    allShort: '全部（HR、IT、GA）',
-    divHR: '人力资源部 (HR)',
-    divIT: '信息技术部 (IT)',
-    divGA: '行政事务部 (GA)',
-    opsMenu: '业务菜单',
-    tabEquipment: '物资与库存',
-    tabMovements: '出入库与领用记录',
-    tabSerials: '序列号与资产追踪',
-    tabOrders: '采购订单 (PO)',
-    tabOpname: '库存盘点与报表',
-    quickGuide: '工具简明指南',
-    guideBtn: '指南',
-    guideModalTitle: '工具简明指南（新手友好）',
+    home: 'Home', openMenu: '打开菜单', divisionFilter: '部门筛选', allDivisions: '全部部门',
+    allShort: '全部（HR、IT、GA）', divHR: '人力资源部 (HR)', divIT: '信息技术部 (IT)', divGA: '行政事务部 (GA)',
+    opsMenu: '业务菜单', tabEquipment: '物资与库存', tabMovements: '出入库与领用记录',
+    tabSerials: '序列号与资产追踪', tabOrders: '采购订单 (PO)', tabOpname: '库存盘点与报表',
+    quickGuide: '工具简明指南', guideBtn: '指南', guideModalTitle: '工具简明指南（新手友好）',
     guideModalSub: '用简单易懂的方式说明各个按钮和功能的用途。',
-    gotIt: '明白了',
-    helperTitle: '第一次使用？别担心，操作很简单！',
+    gotIt: '明白了', helperTitle: '第一次使用？别担心，操作很简单！',
     helperDesc: '先点“新增物资”录入物品，再通过“入库”或“出库 / 分配”记录物品进出。',
-    openTutor: '查看指南',
-    dismiss: '关闭',
-    activeDivision: '当前部门',
-    dayMode: '日间',
-    nightMode: '夜间',
-    switchToDay: '切换至日间模式',
-    switchToNight: '切换至夜间模式',
-    addEquipment: '新增物资',
-    stockIn: '入库',
-    stockOut: '出库 / 分配',
-    importExcel: '导入 Excel',
-    exportExcel: '导出 Excel',
-    template: '模板',
-    kpiItems: '物资品类数',
-    kpiAvailable: '可用库存',
-    lowStock: '低库存预警',
-    kpiAssigned: '已领用 / 已分配',
-    kpiAssignedSub: '员工 · 场地 · 运营',
-    kpiSerials: '资产序列号',
-    kpiSerialsSub: '当前部门已登记',
-    unit: '件',
-    searchPlaceholder: '搜索编号、物资名称、类别或保管人...',
-    resetStorage: '清空本地存储',
-    eqTitle: '部门物资清单',
-    eqSubtitle: '管理 HR、IT 与 GA 部门的日常办公与运营物资库存。',
-    colCode: '物资编号',
-    colDivision: '部门',
-    colEquipment: '物资名称',
-    colCategory: '类别',
-    colAvailable: '可用库存',
-    colAssigned: '已领用',
-    colMinStock: '最低库存',
-    colAction: '操作',
-    assign: '分配',
-    edit: '编辑',
-    delete: '删除',
-    emptyEquipment: '当前筛选条件下暂无物资数据。',
-    movTitle: '出入库与分配流水',
-    movSubtitle: '记录物资入库验收及员工/部门领用分配。',
-    colTime: '时间',
-    colType: '类型',
-    colQty: '数量',
-    colRecipientNotes: '领用人 / 备注',
-    typeIn: '入库',
-    typeOut: '出库',
-    emptyMovements: '暂无出入库记录。',
-    snTitle: '序列号与固定资产追踪',
-    snSubtitle: '按部门追踪单件资产状态与存放位置。',
-    addSerial: '登记序列号',
-    colSerial: '序列号 (S/N)',
-    colStatus: '状态',
-    colHolder: '保管人 / 位置',
-    statusAvailable: '可用',
-    statusAssigned: '已领用',
-    statusMaintenance: '维护中',
-    emptySerials: '暂无序列号登记记录。',
-    poTitle: '采购管理 / 采购订单 (PO)',
-    poSubtitle: '采购单收货后将自动增加对应部门的可用库存。',
-    createPO: '新建采购单',
-    colPO: '采购单号',
-    colVendor: '供应商',
-    poPending: '待收货',
-    poReceived: '已入库',
-    receive: '确认收货',
-    emptyOrders: '当前部门暂无采购订单。',
-    opTitle: '库存盘点与账实核对',
-    opSubtitle: '录入实际盘点数量并保存各部门盘点记录。',
-    saveOpname: '保存盘点',
-    colSystemStock: '账面库存',
-    colPhysicalStock: '实盘库存',
-    colVariance: '盈亏差异',
-    modalAddEq: '新增部门物资',
-    modalEditEq: '编辑物资信息',
-    phCode: '例如：IT-LAP-01',
-    phEquipment: '请输入物资名称',
-    phCategory: '例如：计算设备 / 办公耗材 / 行政设施',
-    cancel: '取消',
-    save: '保存',
-    modalMovIn: '登记物资入库',
-    modalMovOut: '登记物资出库 / 分配',
-    lblRecipient: '领用人 / 员工 / 场地',
-    phRecipient: '例如：张伟 (IT) / 二楼会议室',
-    lblSerialOptional: '序列号（选填，多个请用逗号分隔）',
-    lblNotes: '备注',
-    modalAddSerial: '登记资产序列号',
-    phSerial: '例如：SN-HR-2026-01',
-    phHolder: '员工姓名或存放位置',
-    modalCreatePO: '新建采购订单 (PO)',
-    savePO: '提交采购单',
+    openTutor: '查看指南', dismiss: '关闭', activeDivision: '当前部门',
+    dayMode: '日间', nightMode: '夜间', switchToDay: '切换至日间模式', switchToNight: '切换至夜间模式',
+    addEquipment: '新增物资', stockIn: '入库', stockOut: '出库 / 分配', importExcel: '导入 Excel',
+    exportExcel: '导出 Excel', template: '模板', kpiItems: '物资品类数', kpiAvailable: '可用库存',
+    lowStock: '低库存预警', kpiAssigned: '已领用 / 已分配', kpiAssignedSub: '员工 · 场地 · 运营',
+    kpiSerials: '资产序列号', kpiSerialsSub: '当前部门已登记', unit: '件',
+    searchPlaceholder: '搜索编号、物资名称、类别或保管人...', resetStorage: '清空本地存储',
+    eqTitle: '部门物资清单', eqSubtitle: '管理 HR、IT 与 GA 部门的日常办公与运营物资库存。',
+    colCode: '物资编号', colDivision: '部门', colEquipment: '物资名称', colCategory: '类别',
+    colAvailable: '可用库存', colAssigned: '已领用', colMinStock: '最低库存', colAction: '操作',
+    assign: '分配', edit: '编辑', delete: '删除', emptyEquipment: '当前筛选条件下暂无物资数据。',
+    movTitle: '出入库与分配流水', movSubtitle: '记录物资入库验收及员工/部门领用分配。',
+    colTime: '时间', colType: '类型', colQty: '数量', colRecipientNotes: '领用人 / 备注',
+    typeIn: '入库', typeOut: '出库', emptyMovements: '暂无出入库记录。',
+    snTitle: '序列号与固定资产追踪', snSubtitle: '按部门追踪单件资产状态与存放位置。',
+    addSerial: '登记序列号', colSerial: '序列号 (S/N)', colStatus: '状态', colHolder: '保管人 / 位置',
+    statusAvailable: '可用', statusAssigned: '已领用', statusMaintenance: '维护中',
+    emptySerials: '暂无序列号登记记录。', poTitle: '采购管理 / 采购订单 (PO)',
+    poSubtitle: '采购单收货后将自动增加对应部门的可用库存。', createPO: '新建采购单',
+    colPO: '采购单号', colVendor: '供应商', poPending: '待收货', poReceived: '已入库', receive: '确认收货',
+    emptyOrders: '当前部门暂无采购订单。', opTitle: '库存盘点与账实核对',
+    opSubtitle: '录入实际盘点数量并保存各部门盘点记录。', saveOpname: '保存盘点',
+    colSystemStock: '账面库存', colPhysicalStock: '实盘库存', colVariance: '盈亏差异',
+    modalAddEq: '新增部门物资', modalEditEq: '编辑物资信息', phCode: '例如：IT-LAP-01',
+    phEquipment: '请输入物资名称', phCategory: '例如：计算设备 / 办公耗材 / 行政设施',
+    cancel: '取消', save: '保存', modalMovIn: '登记物资入库', modalMovOut: '登记物资出库 / 分配',
+    lblRecipient: '领用人 / 员工 / 场地', phRecipient: '例如：张伟 (IT) / 二楼会议室',
+    lblSerialOptional: '序列号（选填，多个请用逗号分隔）', lblNotes: '备注',
+    modalAddSerial: '登记资产序列号', phSerial: '例如：SN-HR-2026-01', phHolder: '员工姓名或存放位置',
+    modalCreatePO: '新建采购订单 (PO)', savePO: '提交采购单',
     pageTitles: {
       equipment: '物资与库存管理',
       movements: '出入库与领用记录',
@@ -1029,26 +810,56 @@ const I18N = {
   }
 };
 
-function divisionErpApp() {
-  const read = (key, fallback) => {
-    try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
-    catch { return fallback; }
-  };
+const VALID_DIVISIONS = ['HR', 'IT', 'GA'];
+const VALID_SERIAL_STATUS = ['Tersedia', 'Terpakai', 'Maintenance'];
 
+function sanitizeText(val, maxLen = 140) {
+  return String(val ?? '')
+    .replace(/[\u0000-\u001F\u007F]/g, '')
+    .trim()
+    .slice(0, maxLen);
+}
+
+function sanitizeNumber(val, min = 0, max = 999999, fallback = 0) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, Math.trunc(n)));
+}
+
+function neutralizeSheetCell(val) {
+  const str = sanitizeText(val, 200);
+  if (/^[=+\-@\t\r]/.test(str)) {
+    return `'${str}`;
+  }
+  return str;
+}
+
+function safeParseArray(key) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v));
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function divisionErpApp() {
   return {
-    lang: localStorage.getItem('erp_div_lang') || 'id',
-    theme: localStorage.getItem('erp_div_theme') || 'light',
+    lang: ['id', 'en', 'zh'].includes(localStorage.getItem('erp_div_lang')) ? localStorage.getItem('erp_div_lang') : 'id',
+    theme: localStorage.getItem('erp_div_theme') === 'dark' ? 'dark' : 'light',
     sidebarOpen: false,
     showGuideModal: false,
     showHelperBanner: true,
     selectedDivision: 'ALL',
     activeTab: 'equipment',
     search: '',
-    items: read('erp_div_items', []),
-    movements: read('erp_div_movements', []),
-    serials: read('erp_div_serials', []),
-    orders: read('erp_div_orders', []),
-    opnames: read('erp_div_opnames', []),
+    items: safeParseArray('erp_div_items'),
+    movements: safeParseArray('erp_div_movements'),
+    serials: safeParseArray('erp_div_serials'),
+    orders: safeParseArray('erp_div_orders'),
+    opnames: safeParseArray('erp_div_opnames'),
 
     showItemModal: false,
     showMovementModal: false,
@@ -1067,10 +878,10 @@ function divisionErpApp() {
       this.persist();
     },
     t(key) {
-      return I18N[this.lang]?.[key] ?? I18N.id[key] ?? key;
+      return Object.hasOwn(I18N[this.lang] || {}, key) ? I18N[this.lang][key] : (I18N.id[key] ?? key);
     },
     setLang(nextLang) {
-      if (!I18N[nextLang]) return;
+      if (!Object.hasOwn(I18N, nextLang)) return;
       this.lang = nextLang;
       localStorage.setItem('erp_div_lang', nextLang);
       this.applyLangAttr();
@@ -1084,20 +895,25 @@ function divisionErpApp() {
       this.applyTheme();
     },
     applyTheme() {
-      document.documentElement.classList.toggle('dark', this.theme === 'dark');
+      const isDark = this.theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) {
+        metaTheme.setAttribute('content', isDark ? '#020617' : '#4f46e5');
+      }
     },
     divisionLabel(div) {
       if (div === 'ALL') return this.t('allDivisions');
       if (div === 'HR') return this.t('divHR');
       if (div === 'IT') return this.t('divIT');
       if (div === 'GA') return this.t('divGA');
-      return div;
+      return sanitizeText(div, 20);
     },
     statusLabel(st) {
       if (st === 'Tersedia') return this.t('statusAvailable');
       if (st === 'Terpakai') return this.t('statusAssigned');
       if (st === 'Maintenance') return this.t('statusMaintenance');
-      return st;
+      return sanitizeText(st, 30);
     },
     poStatusLabel(st) {
       return st === 'Diterima' ? this.t('poReceived') : this.t('poPending');
@@ -1111,12 +927,16 @@ function divisionErpApp() {
     },
     clearAllStorage() {
       if (!confirm(this.t('confirmClear'))) return;
-      ['erp_div_items','erp_div_movements','erp_div_serials','erp_div_orders','erp_div_opnames'].forEach(k => localStorage.removeItem(k));
-      this.items = []; this.movements = []; this.serials = []; this.orders = []; this.opnames = [];
+      ['erp_div_items', 'erp_div_movements', 'erp_div_serials', 'erp_div_orders', 'erp_div_opnames'].forEach(k => localStorage.removeItem(k));
+      this.items = [];
+      this.movements = [];
+      this.serials = [];
+      this.orders = [];
+      this.opnames = [];
     },
 
     selectDivision(div) {
-      this.selectedDivision = div;
+      this.selectedDivision = (div === 'ALL' || VALID_DIVISIONS.includes(div)) ? div : 'ALL';
       this.sidebarOpen = false;
     },
     countByDiv(div) {
@@ -1137,7 +957,7 @@ function divisionErpApp() {
 
     get pageTitle() {
       const titles = I18N[this.lang]?.pageTitles || I18N.id.pageTitles;
-      return titles[this.activeTab] || 'ERP';
+      return Object.hasOwn(titles, this.activeTab) ? titles[this.activeTab] : 'ERP';
     },
     get divisionSubtitle() {
       if (this.selectedDivision === 'ALL') return this.t('subAll');
@@ -1148,19 +968,19 @@ function divisionErpApp() {
       return this.selectedDivision === 'ALL' ? this.items : this.items.filter(i => i.divisi === this.selectedDivision);
     },
     get filteredItems() {
-      const q = this.search.trim().toLowerCase();
+      const q = sanitizeText(this.search, 120).toLowerCase();
       if (!q) return this.scopedItems;
       return this.scopedItems.filter(i => [i.kode, i.nama, i.kategori, i.divisi].some(f => String(f || '').toLowerCase().includes(q)));
     },
     get scopedMovements() {
       const base = this.selectedDivision === 'ALL' ? this.movements : this.movements.filter(m => m.divisi === this.selectedDivision);
-      const q = this.search.trim().toLowerCase();
+      const q = sanitizeText(this.search, 120).toLowerCase();
       if (!q) return base;
       return base.filter(m => [m.namaItem, m.penerima, m.catatan, m.divisi].some(f => String(f || '').toLowerCase().includes(q)));
     },
     get scopedSerials() {
       const base = this.selectedDivision === 'ALL' ? this.serials : this.serials.filter(s => s.divisi === this.selectedDivision);
-      const q = this.search.trim().toLowerCase();
+      const q = sanitizeText(this.search, 120).toLowerCase();
       if (!q) return base;
       return base.filter(s => [s.sn, s.namaItem, s.pemegang, s.divisi].some(f => String(f || '').toLowerCase().includes(q)));
     },
@@ -1168,9 +988,9 @@ function divisionErpApp() {
       return this.selectedDivision === 'ALL' ? this.orders : this.orders.filter(o => o.divisi === this.selectedDivision);
     },
 
-    get totalAvailable() { return this.scopedItems.reduce((s, i) => s + Number(i.tersedia || 0), 0); },
-    get totalAssigned() { return this.scopedItems.reduce((s, i) => s + Number(i.terpakai || 0), 0); },
-    get lowStockItems() { return this.scopedItems.filter(i => Number(i.tersedia) <= Number(i.minStok)); },
+    get totalAvailable() { return this.scopedItems.reduce((s, i) => s + sanitizeNumber(i.tersedia, 0, 999999, 0), 0); },
+    get totalAssigned() { return this.scopedItems.reduce((s, i) => s + sanitizeNumber(i.terpakai, 0, 999999, 0), 0); },
+    get lowStockItems() { return this.scopedItems.filter(i => sanitizeNumber(i.tersedia) <= sanitizeNumber(i.minStok)); },
 
     defaultDivisionForForm() {
       return this.selectedDivision === 'ALL' ? 'IT' : this.selectedDivision;
@@ -1183,17 +1003,38 @@ function divisionErpApp() {
     },
     editItem(item) {
       this.isEdit = true;
-      this.itemForm = { ...item };
+      this.itemForm = {
+        id: item.id,
+        divisi: VALID_DIVISIONS.includes(item.divisi) ? item.divisi : 'IT',
+        kode: sanitizeText(item.kode, 60),
+        nama: sanitizeText(item.nama, 140),
+        kategori: sanitizeText(item.kategori, 100),
+        tersedia: sanitizeNumber(item.tersedia),
+        terpakai: sanitizeNumber(item.terpakai),
+        fisik: sanitizeNumber(item.fisik),
+        minStok: sanitizeNumber(item.minStok)
+      };
       this.showItemModal = true;
     },
     saveItem() {
+      const divisi = VALID_DIVISIONS.includes(this.itemForm.divisi) ? this.itemForm.divisi : 'IT';
+      const kode = sanitizeText(this.itemForm.kode, 60);
+      const nama = sanitizeText(this.itemForm.nama, 140);
+      const kategori = sanitizeText(this.itemForm.kategori, 100);
+      if (!kode || !nama || !kategori) return;
+
       const payload = {
-        ...this.itemForm,
-        tersedia: Number(this.itemForm.tersedia || 0),
-        terpakai: Number(this.itemForm.terpakai || 0),
-        fisik: Number(this.itemForm.fisik || 0),
-        minStok: Number(this.itemForm.minStok || 0)
+        id: this.itemForm.id,
+        divisi,
+        kode,
+        nama,
+        kategori,
+        tersedia: sanitizeNumber(this.itemForm.tersedia),
+        terpakai: sanitizeNumber(this.itemForm.terpakai),
+        fisik: sanitizeNumber(this.itemForm.fisik),
+        minStok: sanitizeNumber(this.itemForm.minStok)
       };
+
       if (this.isEdit) {
         const idx = this.items.findIndex(x => x.id === payload.id);
         if (idx >= 0) this.items.splice(idx, 1, payload);
@@ -1210,32 +1051,42 @@ function divisionErpApp() {
 
     openMovementModal(tipe = 'OUT', itemId = null) {
       if (!this.scopedItems.length) { alert(this.t('alertNoItem')); return; }
-      this.movementForm = { tipe, itemId: itemId ?? this.scopedItems[0].id, qty: 1, penerima: '', serialsText: '', catatan: '' };
+      const validTipe = tipe === 'IN' ? 'IN' : 'OUT';
+      this.movementForm = { tipe: validTipe, itemId: itemId ?? this.scopedItems[0].id, qty: 1, penerima: '', serialsText: '', catatan: '' };
       this.showMovementModal = true;
     },
     saveMovement() {
       const item = this.items.find(x => x.id === Number(this.movementForm.itemId));
       if (!item) return;
-      const qty = Number(this.movementForm.qty || 0);
+      const qty = sanitizeNumber(this.movementForm.qty, 1, 999999, 0);
       if (qty <= 0) return;
 
-      if (this.movementForm.tipe === 'IN') {
-        item.tersedia += qty;
-        item.fisik += qty;
+      const tipe = this.movementForm.tipe === 'IN' ? 'IN' : 'OUT';
+      if (tipe === 'IN') {
+        item.tersedia = sanitizeNumber(item.tersedia + qty);
+        item.fisik = sanitizeNumber(item.fisik + qty);
       } else {
-        if (item.tersedia < qty) { alert(this.t('alertInsufficient')); return; }
-        item.tersedia -= qty;
-        item.terpakai += qty;
+        if (sanitizeNumber(item.tersedia) < qty) { alert(this.t('alertInsufficient')); return; }
+        item.tersedia = sanitizeNumber(item.tersedia - qty);
+        item.terpakai = sanitizeNumber(item.terpakai + qty);
         item.fisik = item.tersedia;
       }
 
-      const snList = String(this.movementForm.serialsText || '').split(/[\n,;]+/).map(s => s.trim()).filter(Boolean);
+      const penerima = sanitizeText(this.movementForm.penerima, 120);
+      const catatan = sanitizeText(this.movementForm.catatan, 200);
+      const snList = sanitizeText(this.movementForm.serialsText, 300)
+        .split(/[\n,;]+/)
+        .map(s => sanitizeText(s, 100))
+        .filter(Boolean);
+
       snList.forEach(sn => {
-        const existing = this.serials.find(s => s.sn.toLowerCase() === sn.toLowerCase());
-        const status = this.movementForm.tipe === 'IN' ? 'Tersedia' : 'Terpakai';
-        const pemegang = this.movementForm.tipe === 'IN' ? item.divisi : (this.movementForm.penerima || item.divisi);
+        const existing = this.serials.find(s => String(s.sn).toLowerCase() === sn.toLowerCase());
+        const status = tipe === 'IN' ? 'Tersedia' : 'Terpakai';
+        const pemegang = tipe === 'IN' ? item.divisi : (penerima || item.divisi);
         if (existing) {
-          existing.status = status; existing.pemegang = pemegang; existing.divisi = item.divisi;
+          existing.status = status;
+          existing.pemegang = pemegang;
+          existing.divisi = item.divisi;
         } else {
           this.serials.unshift({ sn, divisi: item.divisi, itemId: item.id, namaItem: item.nama, status, pemegang });
         }
@@ -1246,12 +1097,12 @@ function divisionErpApp() {
         id: Date.now(),
         waktu: new Date().toLocaleString(localeMap[this.lang] || 'id-ID'),
         divisi: item.divisi,
-        tipe: this.movementForm.tipe,
+        tipe,
         itemId: item.id,
         namaItem: item.nama,
         qty,
-        penerima: this.movementForm.penerima,
-        catatan: this.movementForm.catatan
+        penerima,
+        catatan
       });
       this.showMovementModal = false;
       this.persist();
@@ -1264,14 +1115,16 @@ function divisionErpApp() {
     },
     saveSerial() {
       const item = this.items.find(x => x.id === Number(this.serialForm.itemId));
-      if (!item || !this.serialForm.sn) return;
+      const sn = sanitizeText(this.serialForm.sn, 100);
+      if (!item || !sn) return;
+      const status = VALID_SERIAL_STATUS.includes(this.serialForm.status) ? this.serialForm.status : 'Tersedia';
       this.serials.unshift({
-        sn: this.serialForm.sn,
+        sn,
         divisi: item.divisi,
         itemId: item.id,
         namaItem: item.nama,
-        status: this.serialForm.status,
-        pemegang: this.serialForm.pemegang
+        status,
+        pemegang: sanitizeText(this.serialForm.pemegang, 120)
       });
       this.showSerialModal = false;
       this.persist();
@@ -1284,7 +1137,10 @@ function divisionErpApp() {
     },
     createOrder() {
       const item = this.items.find(x => x.id === Number(this.orderForm.itemId));
-      if (!item) return;
+      const vendor = sanitizeText(this.orderForm.vendor, 120);
+      const qty = sanitizeNumber(this.orderForm.qty, 1, 999999, 0);
+      if (!item || !vendor || qty <= 0) return;
+
       const num = this.orders.length + 1;
       this.orders.unshift({
         id: Date.now(),
@@ -1292,8 +1148,8 @@ function divisionErpApp() {
         divisi: item.divisi,
         itemId: item.id,
         namaItem: item.nama,
-        vendor: this.orderForm.vendor,
-        qty: Number(this.orderForm.qty),
+        vendor,
+        qty,
         status: 'Menunggu'
       });
       this.showOrderModal = false;
@@ -1303,9 +1159,10 @@ function divisionErpApp() {
       const o = this.orders.find(x => x.id === id);
       if (!o || o.status === 'Diterima') return;
       const item = this.items.find(x => x.id === o.itemId);
+      const qty = sanitizeNumber(o.qty, 0, 999999, 0);
       if (item) {
-        item.tersedia += Number(o.qty);
-        item.fisik += Number(o.qty);
+        item.tersedia = sanitizeNumber(item.tersedia + qty);
+        item.fisik = sanitizeNumber(item.fisik + qty);
       }
       o.status = 'Diterima';
       this.persist();
@@ -1319,60 +1176,71 @@ function divisionErpApp() {
         divisi: this.selectedDivision,
         total: this.scopedItems.length
       });
-      this.scopedItems.forEach(i => { i.tersedia = Number(i.fisik); });
+      this.scopedItems.forEach(i => {
+        i.fisik = sanitizeNumber(i.fisik);
+        i.tersedia = i.fisik;
+      });
       this.persist();
       alert(this.t('alertOpnameSaved'));
     },
 
     downloadTemplate() {
       if (!window.XLSX) return alert(this.t('alertXlsxMissing'));
-      const headers = [{ divisi: '', kode: '', nama: '', kategori: '', tersedia: 0, terpakai: 0, fisik: 0, minStok: 0 }];
+      const headers = [{ divisi: 'IT', kode: 'IT-001', nama: 'Contoh Barang', kategori: 'Perangkat', tersedia: 0, terpakai: 0, fisik: 0, minStok: 0 }];
       const ws = XLSX.utils.json_to_sheet(headers);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'Template');
       XLSX.writeFile(wb, 'Template_Perlengkapan_HR_IT_GA.xlsx');
     },
     handleExcelUpload(e) {
-      const file = e.target.files[0];
+      const file = e.target.files?.[0];
       e.target.value = '';
       if (!file || !window.XLSX) return;
       const reader = new FileReader();
       reader.onload = (ev) => {
-        const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
-        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
-        rows.forEach((r, idx) => {
-          const div = ['HR','IT','GA'].includes(String(r.divisi || '').toUpperCase().trim()) ? String(r.divisi).toUpperCase().trim() : 'GA';
-          const kode = String(r.kode || `${div}-${Date.now()+idx}`).trim();
-          const nama = String(r.nama || '').trim();
-          if (!nama) return;
-          const tersedia = Number(r.tersedia ?? r.stok ?? 0) || 0;
-          const terpakai = Number(r.terpakai ?? 0) || 0;
-          const fisik = Number(r.fisik ?? tersedia) || 0;
-          const minStok = Number(r.minStok ?? r.min_stok ?? 0) || 0;
-          const kategori = String(r.kategori || div).trim();
-          const existing = this.items.find(x => x.kode.toLowerCase() === kode.toLowerCase());
-          if (existing) {
-            Object.assign(existing, { divisi: div, nama, kategori, tersedia, terpakai, fisik, minStok });
-          } else {
-            this.items.push({ id: Date.now() + idx, divisi: div, kode, nama, kategori, tersedia, terpakai, fisik, minStok });
-          }
-        });
-        this.persist();
-        alert(this.t('alertImportDone'));
+        try {
+          const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+          const sheetName = wb.SheetNames?.[0];
+          if (!sheetName) return;
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: '' });
+          rows.slice(0, 2000).forEach((r, idx) => {
+            if (!r || typeof r !== 'object') return;
+            const rawDiv = sanitizeText(r.divisi, 10).toUpperCase();
+            const div = VALID_DIVISIONS.includes(rawDiv) ? rawDiv : 'GA';
+            const kode = sanitizeText(r.kode || `${div}-${Date.now() + idx}`, 60);
+            const nama = sanitizeText(r.nama, 140);
+            if (!nama) return;
+            const tersedia = sanitizeNumber(r.tersedia ?? r.stok ?? 0);
+            const terpakai = sanitizeNumber(r.terpakai ?? 0);
+            const fisik = sanitizeNumber(r.fisik ?? tersedia);
+            const minStok = sanitizeNumber(r.minStok ?? r.min_stok ?? 0);
+            const kategori = sanitizeText(r.kategori || div, 100);
+            const existing = this.items.find(x => String(x.kode).toLowerCase() === kode.toLowerCase());
+            if (existing) {
+              Object.assign(existing, { divisi: div, kode, nama, kategori, tersedia, terpakai, fisik, minStok });
+            } else {
+              this.items.push({ id: Date.now() + idx, divisi: div, kode, nama, kategori, tersedia, terpakai, fisik, minStok });
+            }
+          });
+          this.persist();
+          alert(this.t('alertImportDone'));
+        } catch {
+          alert(this.t('alertXlsxMissing'));
+        }
       };
       reader.readAsArrayBuffer(file);
     },
     exportDivisionExcel() {
       if (!window.XLSX) return alert(this.t('alertXlsxMissing'));
       const rows = this.scopedItems.map(i => ({
-        Divisi: i.divisi,
-        Kode: i.kode,
-        Perlengkapan: i.nama,
-        Kategori: i.kategori,
-        Tersedia: i.tersedia,
-        Terpakai: i.terpakai,
-        Fisik: i.fisik,
-        Min_Stok: i.minStok
+        Divisi: neutralizeSheetCell(i.divisi),
+        Kode: neutralizeSheetCell(i.kode),
+        Perlengkapan: neutralizeSheetCell(i.nama),
+        Kategori: neutralizeSheetCell(i.kategori),
+        Tersedia: sanitizeNumber(i.tersedia),
+        Terpakai: sanitizeNumber(i.terpakai),
+        Fisik: sanitizeNumber(i.fisik),
+        Min_Stok: sanitizeNumber(i.minStok)
       }));
       const ws = XLSX.utils.json_to_sheet(rows);
       const wb = XLSX.utils.book_new();
