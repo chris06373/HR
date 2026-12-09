@@ -24,6 +24,8 @@
             --danger-soft: #fee2e2;
             --indigo: #4338ca;
             --indigo-soft: #e0e7ff;
+            --teal: #0f766e;
+            --teal-soft: #ccfbf1;
             --radius: 14px;
             --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.04);
         }
@@ -47,7 +49,7 @@
         }
 
         button:disabled, input:disabled, select:disabled, textarea:disabled {
-            opacity: 0.5;
+            opacity: 0.55;
             cursor: not-allowed;
         }
 
@@ -228,6 +230,17 @@
             font-weight: 600;
         }
 
+        .cr-locked-banner {
+            margin-top: 10px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: var(--teal-soft);
+            border: 1px solid #5eead4;
+            color: var(--teal);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
         /* Buttons */
         .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 
@@ -263,7 +276,7 @@
         .btn-ghost { background: #fff; color: var(--text-primary); border-color: var(--border-strong); }
         .btn-ghost:hover:not(:disabled) { background: var(--bg-subtle); }
 
-        .btn-cash { background: #0f766e; color: #fff; }
+        .btn-cash { background: var(--teal); color: #fff; }
         .btn-cash:hover:not(:disabled) { background: #115e59; }
 
         .btn-print { background: #0f172a; color: #fff; }
@@ -317,7 +330,7 @@
             margin-bottom: 6px;
         }
 
-        .badges { display: flex; gap: 6px; flex-wrap: wrap; }
+        .badges { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 
         .badge { padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
         .badge.draft { background: #e2e8f0; color: #334155; }
@@ -328,9 +341,63 @@
         .badge.area-outdoor { background: #fef3c7; color: #92400e; }
         .badge.prio-tinggi { background: var(--danger-soft); color: var(--danger); }
         .badge.prio-normal, .badge.prio-rendah { background: #f1f5f9; color: #334155; }
+        .badge.cr-badge {
+            background: var(--teal-soft);
+            color: var(--teal);
+            border: 1px solid #5eead4;
+            cursor: pointer;
+        }
+        .badge.cr-badge:hover { background: #99f6e4; }
 
         .task-title { font-size: 16px; font-weight: 700; }
         .task-meta { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+
+        /* Cash Request Summary Box inside List Item */
+        .cr-summary-box {
+            margin-top: 10px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: #ffffff;
+            border: 1px solid #99f6e4;
+            border-left: 4px solid var(--teal);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            cursor: pointer;
+            transition: background 0.12s, border-color 0.12s;
+        }
+
+        .cr-summary-box:hover {
+            background: #f0fdfa;
+            border-color: var(--teal);
+        }
+
+        .cr-summary-main {
+            font-size: 13px;
+            color: var(--text-primary);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .cr-summary-code {
+            font-weight: 700;
+            color: var(--teal);
+            background: var(--teal-soft);
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+        }
+
+        .cr-summary-action {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--teal);
+            text-decoration: underline;
+        }
 
         .task-reject-note {
             margin-top: 8px;
@@ -407,6 +474,16 @@
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 14px;
+        }
+
+        .modal-notice {
+            margin-top: 14px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 12.5px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
         }
 
         .modal-footer {
@@ -591,6 +668,7 @@
                 </div>
 
                 <div id="approvedMetaBox" class="approved-meta" style="display: none;"></div>
+                <div id="crLockedBanner" class="cr-locked-banner" style="display: none;"></div>
                 <div id="rejectAlertBox" class="reject-alert" style="display: none;"></div>
             </div>
 
@@ -612,11 +690,11 @@
     <section class="card" aria-labelledby="listTitle">
         <div class="card-header">
             <h2 class="card-title" id="listTitle" data-i18n="listTitle">Daftar Pekerjaan Kantor</h2>
-            <span class="page-subtitle" data-i18n="listSubtitle">Klik item untuk membuka &amp; memproses di form</span>
+            <span class="page-subtitle" data-i18n="listSubtitle">Klik item untuk membuka &amp; memproses di form • Klik ringkasan Cash Request untuk lihat/edit</span>
         </div>
 
         <div class="toolbar">
-            <input type="search" id="searchInput" placeholder="Cari judul, PIC, lokasi, kategori...">
+            <input type="search" id="searchInput" placeholder="Cari judul, PIC, lokasi, kategori, no. CR...">
             <select id="filterAreaType" aria-label="Filter Indoor / Outdoor">
                 <option value="" data-i18n="allArea">Semua Area</option>
                 <option value="Indoor" data-i18n="indoor">Indoor</option>
@@ -685,6 +763,8 @@
                         <input type="text" id="crNotesInput" placeholder="Referensi invoice / catatan transfer">
                     </div>
                 </div>
+
+                <div class="modal-notice" id="cashModalNotice"></div>
             </div>
 
             <div class="modal-footer">
@@ -700,7 +780,7 @@
 </div>
 
 <script>
-const STORAGE_KEY = "ga_work_management_v3";
+const STORAGE_KEY = "ga_work_management_v4";
 const LANG_KEY = "ga_work_management_lang_v1";
 
 const I18N = {
@@ -748,9 +828,10 @@ const I18N = {
         btnApprove: "Approve",
         btnReject: "Reject",
         btnCashRequest: "Cash Request",
+        btnCashEdit: "Lihat / Edit Cash Request",
         listTitle: "Daftar Pekerjaan Kantor",
-        listSubtitle: "Klik item untuk membuka & memproses di form",
-        searchPlaceholder: "Cari judul, PIC, lokasi, kategori...",
+        listSubtitle: "Klik item untuk membuka & memproses di form • Klik ringkasan Cash Request untuk lihat/edit",
+        searchPlaceholder: "Cari judul, PIC, lokasi, kategori, no. CR...",
         allArea: "Semua Area",
         allCategory: "Semua Kategori",
         allStatus: "Semua Status",
@@ -767,9 +848,14 @@ const I18N = {
         crNotes: "Catatan Tambahan",
         btnClose: "Tutup",
         btnSaveCash: "Simpan Cash Request",
+        btnUpdateCash: "Simpan Perubahan Cash Request",
         btnPrintCash: "Print Cash Request",
         emptyList: "Belum ada pekerjaan GA yang sesuai filter.",
         approvedInfo: (dateStr, amtStr) => `Disetujui pada: ${dateStr} • Nominal Approved: ${amtStr}`,
+        crLockedInfo: (crNum, amtStr) => `Cash Request (${crNum}) sudah diinput sebesar ${amtStr} — input Cash Request baru terkunci. Klik ringkasan di daftar untuk melihat atau mengedit.`,
+        crNoticeNew: "Cash Request belum pernah disimpan. Setelah disimpan, input Cash Request baru untuk pekerjaan ini akan dikunci (data tetap bisa dilihat & diedit).",
+        crNoticeSubmitted: "Cash Request sudah tersimpan. Anda tidak dapat menginput Cash Request baru lagi, namun dapat melihat dan mengedit rinciannya di sini.",
+        crClickHint: "Klik untuk Lihat / Edit",
         rejectPrefix: "Catatan Reject:",
         errTitleReq: "Judul pekerjaan wajib diisi.",
         draftSaved: "Pekerjaan tersimpan sebagai Draft.",
@@ -777,10 +863,11 @@ const I18N = {
         revisedMsg: "Status dikembalikan ke Draft (Revise). Silakan edit kembali lalu Submit ulang.",
         errOnlySubmitted: "Aksi ini hanya berlaku untuk status Submitted.",
         errValidAmount: "Isi nominal Approved Budget yang valid sebelum Approve.",
-        approvedMsg: (amt) => `Pekerjaan di-Approve (${amt}). Klik tombol Cash Request untuk membuka pop-up.`,
+        approvedMsg: (amt) => `Pekerjaan di-Approve (${amt}). Klik tombol Cash Request untuk menginput data transfer.`,
         errRejectNote: "Catatan Reject wajib diisi saat menolak pekerjaan.",
         rejectedMsg: "Pekerjaan di-Reject dengan catatan.",
-        cashSaved: (cr) => `Cash Request ${cr} tersimpan.`,
+        cashSaved: (cr) => `Cash Request ${cr} berhasil disimpan. Input Cash Request baru untuk item ini kini dikunci.`,
+        cashUpdated: (cr) => `Perubahan Cash Request ${cr} berhasil disimpan.`,
         confirmReset: "Hapus seluruh data pekerjaan GA?",
         dataCleared: "Seluruh data berhasil dihapus."
     },
@@ -828,9 +915,10 @@ const I18N = {
         btnApprove: "Approve",
         btnReject: "Reject",
         btnCashRequest: "Cash Request",
+        btnCashEdit: "View / Edit Cash Request",
         listTitle: "Office Work Orders",
-        listSubtitle: "Click an item to open & process in the form",
-        searchPlaceholder: "Search title, PIC, location, category...",
+        listSubtitle: "Click an item to open & process in the form • Click Cash Request summary to view/edit",
+        searchPlaceholder: "Search title, PIC, location, category, CR no...",
         allArea: "All Areas",
         allCategory: "All Categories",
         allStatus: "All Statuses",
@@ -847,9 +935,14 @@ const I18N = {
         crNotes: "Additional Notes",
         btnClose: "Close",
         btnSaveCash: "Save Cash Request",
+        btnUpdateCash: "Update Cash Request",
         btnPrintCash: "Print Cash Request",
         emptyList: "No GA work orders match the current filter.",
         approvedInfo: (dateStr, amtStr) => `Approved on: ${dateStr} • Approved Amount: ${amtStr}`,
+        crLockedInfo: (crNum, amtStr) => `Cash Request (${crNum}) already submitted for ${amtStr} — new Cash Request input is locked. Click the summary in the list to view or edit.`,
+        crNoticeNew: "Cash Request has not been submitted yet. Once saved, creating a new Cash Request for this work order will be locked (existing details can still be viewed & edited).",
+        crNoticeSubmitted: "Cash Request has already been submitted. You cannot submit a new Cash Request again, but you can view and edit its details here.",
+        crClickHint: "Click to View / Edit",
         rejectPrefix: "Reject Note:",
         errTitleReq: "Work title is required.",
         draftSaved: "Saved as Draft.",
@@ -857,10 +950,11 @@ const I18N = {
         revisedMsg: "Returned to Draft via Revise. You can now edit and resubmit.",
         errOnlySubmitted: "This action is only available for Submitted items.",
         errValidAmount: "Please enter a valid Approved Budget before approving.",
-        approvedMsg: (amt) => `Work order Approved (${amt}). Click Cash Request to open the pop-up.`,
+        approvedMsg: (amt) => `Work order Approved (${amt}). Click Cash Request to enter transfer details.`,
         errRejectNote: "Reject reason is required when rejecting.",
         rejectedMsg: "Work order Rejected with note.",
-        cashSaved: (cr) => `Cash Request ${cr} saved.`,
+        cashSaved: (cr) => `Cash Request ${cr} saved. New Cash Request input for this item is now locked.`,
+        cashUpdated: (cr) => `Cash Request ${cr} updated.`,
         confirmReset: "Delete all GA work order data?",
         dataCleared: "All data has been cleared."
     },
@@ -908,9 +1002,10 @@ const I18N = {
         btnApprove: "批准 (Approve)",
         btnReject: "驳回 (Reject)",
         btnCashRequest: "现金申请 (Cash Request)",
+        btnCashEdit: "查看 / 编辑现金申请",
         listTitle: "办公室工单列表",
-        listSubtitle: "点击条目在表单中查看与处理",
-        searchPlaceholder: "搜索标题、负责人、位置、类别...",
+        listSubtitle: "点击条目在表单中处理 • 点击现金申请摘要查看/编辑",
+        searchPlaceholder: "搜索标题、负责人、位置、类别、单号...",
         allArea: "所有区域",
         allCategory: "所有类别",
         allStatus: "所有状态",
@@ -927,9 +1022,14 @@ const I18N = {
         crNotes: "补充备注",
         btnClose: "关闭",
         btnSaveCash: "保存现金申请",
+        btnUpdateCash: "保存修改",
         btnPrintCash: "打印现金申请",
         emptyList: "没有符合筛选条件的工单。",
         approvedInfo: (dateStr, amtStr) => `批准日期：${dateStr} • 批准金额：${amtStr}`,
+        crLockedInfo: (crNum, amtStr) => `已提交现金申请（${crNum}），金额 ${amtStr} —— 无法再次新建现金申请。点击列表摘要可查看或编辑。`,
+        crNoticeNew: "尚未提交现金申请。保存后将锁定新增现金申请（已保存内容仍可随时查看与修改）。",
+        crNoticeSubmitted: "该工单已提交现金申请，不能再次新建现金申请，但可在此查看和修改详情。",
+        crClickHint: "点击查看 / 编辑",
         rejectPrefix: "驳回备注：",
         errTitleReq: "请填写工单标题。",
         draftSaved: "已保存为草稿。",
@@ -937,10 +1037,11 @@ const I18N = {
         revisedMsg: "已通过“修订 (Revise)”退回草稿，现在可以重新编辑并提交。",
         errOnlySubmitted: "此操作仅适用于“已提交”状态的工单。",
         errValidAmount: "批准前请输入有效的批准预算金额。",
-        approvedMsg: (amt) => `工单已批准（${amt}）。点击“现金申请”按钮打开弹窗。`,
+        approvedMsg: (amt) => `工单已批准（${amt}）。点击“现金申请”按钮录入转账信息。`,
         errRejectNote: "驳回工单时必须填写驳回原因。",
         rejectedMsg: "工单已驳回并记录原因。",
-        cashSaved: (cr) => `现金申请 ${cr} 已保存。`,
+        cashSaved: (cr) => `现金申请 ${cr} 已保存，该工单的新增现金申请已锁定。`,
+        cashUpdated: (cr) => `现金申请 ${cr} 修改已保存。`,
         confirmReset: "确定删除所有 GA 工单数据吗？",
         dataCleared: "所有数据已清除。"
     }
@@ -949,6 +1050,7 @@ const I18N = {
 let currentLang = localStorage.getItem(LANG_KEY) || "id";
 let tasks = [];
 let selectedTaskId = null;
+let modalTargetTaskId = null;
 
 const el = id => document.getElementById(id);
 const t = key => (I18N[currentLang] && I18N[currentLang][key]) ?? I18N.id[key] ?? key;
@@ -968,6 +1070,10 @@ function toIsoDate(dateInput) {
     const d = dateInput ? new Date(dateInput) : new Date();
     if (isNaN(d.getTime())) return new Date().toISOString().slice(0, 10);
     return d.toISOString().slice(0, 10);
+}
+
+function hasSubmittedCashRequest(task) {
+    return Boolean(task && task.cashRequest && task.cashRequest.submitted === true);
 }
 
 function applyTranslations() {
@@ -1075,6 +1181,19 @@ function syncFormWorkflowState(task) {
         metaBox.textContent = "";
     }
 
+    const crBanner = el("crLockedBanner");
+    const crSubmitted = hasSubmittedCashRequest(task);
+    if (task && task.status === "approved" && crSubmitted) {
+        crBanner.style.display = "block";
+        crBanner.textContent = t("crLockedInfo")(
+            task.cashRequest.crNumber,
+            formatRp(task.cashRequest.transferAmount)
+        );
+    } else {
+        crBanner.style.display = "none";
+        crBanner.textContent = "";
+    }
+
     const isSubmitted = status === "submitted";
     const isApproved = status === "approved";
     const canEdit = status === "new" || status === "draft" || status === "rejected";
@@ -1084,7 +1203,6 @@ function syncFormWorkflowState(task) {
         "budgetInput", "picInput", "lokasiInput", "deadlineInput", "catatanInput"
     ].forEach(id => { el(id).disabled = !canEdit; });
 
-    // Jika sudah di-submit: form terkunci, hanya bisa Revise (untuk edit kembali) atau Approve / Reject
     el("saveDraftBtn").disabled = !canEdit;
     el("submitTaskBtn").disabled = !task || !canEdit;
     el("reviseTaskBtn").disabled = !isSubmitted;
@@ -1093,8 +1211,16 @@ function syncFormWorkflowState(task) {
     el("approvedBudgetInput").disabled = !isSubmitted;
     el("rejectNoteInput").disabled = !isSubmitted;
 
-    // Cash Request bukan di dalam tabel/form panel, melainkan tombol saja -> buka pop-up
-    el("openCashModalBtn").style.display = isApproved ? "inline-flex" : "none";
+    // Tombol input Cash Request baru hanya muncul saat Approved & belum pernah submit Cash Request
+    const cashBtn = el("openCashModalBtn");
+    if (isApproved && !crSubmitted) {
+        cashBtn.style.display = "inline-flex";
+        cashBtn.disabled = false;
+        cashBtn.textContent = t("btnCashRequest");
+    } else {
+        cashBtn.style.display = "none";
+        cashBtn.disabled = true;
+    }
 }
 
 function collectFormFields() {
@@ -1155,7 +1281,6 @@ el("submitTaskBtn").addEventListener("click", () => {
     if (task) setFeedback(t("submittedMsg"));
 });
 
-// Tombol Revise: mengubah status dari Submitted menjadi Draft agar bisa diedit kembali
 el("reviseTaskBtn").addEventListener("click", () => {
     const task = getSelectedTask();
     if (!task || task.status !== "submitted") {
@@ -1192,16 +1317,24 @@ el("approveTaskBtn").addEventListener("click", () => {
     task.approvedAt = approvedIso;
     task.rejectNote = "";
 
-    // Tanggal Cash Request otomatis mengikuti tanggal disetujui
-    task.cashRequest = {
-        crNumber: (task.cashRequest && task.cashRequest.crNumber) || ("CR-" + task.id.slice(-6).toUpperCase()),
-        accountNumber: (task.cashRequest && task.cashRequest.accountNumber) || "",
-        bank: (task.cashRequest && task.cashRequest.bank) || "",
-        transferAmount: approvedAmount,
-        requestDate: approvedDateOnly,
-        payee: (task.cashRequest && task.cashRequest.payee) || task.pic || "",
-        notes: (task.cashRequest && task.cashRequest.notes) || ""
-    };
+    // Inisialisasi draft awal CR (belum submitted = true sampai disimpan di pop-up Cash Request)
+    if (!task.cashRequest) {
+        task.cashRequest = {
+            submitted: false,
+            crNumber: "CR-" + task.id.slice(-6).toUpperCase(),
+            accountNumber: "",
+            bank: "",
+            transferAmount: approvedAmount,
+            requestDate: approvedDateOnly,
+            payee: task.pic || "",
+            notes: ""
+        };
+    } else {
+        task.cashRequest.requestDate = approvedDateOnly;
+        if (!task.cashRequest.submitted) {
+            task.cashRequest.transferAmount = approvedAmount;
+        }
+    }
 
     saveTasks();
     renderAll();
@@ -1232,10 +1365,14 @@ el("rejectTaskBtn").addEventListener("click", () => {
 });
 
 /* Pop-up Cash Request Logic */
-function openCashRequestModal() {
-    const task = getSelectedTask();
-    if (!task || task.status !== "approved") return;
+function openCashRequestModalForTask(task, allowNewIfNotSubmitted = true) {
+    if (!task) return;
+    const isAlreadySubmitted = hasSubmittedCashRequest(task);
+    if (!isAlreadySubmitted && (!allowNewIfNotSubmitted || task.status !== "approved")) {
+        return;
+    }
 
+    modalTargetTaskId = task.id;
     const approvedDateOnly = toIsoDate(task.approvedAt);
     const cr = task.cashRequest || {};
     const crNumber = cr.crNumber || ("CR-" + task.id.slice(-6).toUpperCase());
@@ -1244,41 +1381,67 @@ function openCashRequestModal() {
     el("crAccountNumberInput").value = cr.accountNumber || "";
     el("crBankInput").value = cr.bank || "";
     el("crTransferAmountInput").value = cr.transferAmount ?? task.approvedBudget ?? 0;
-    // Tanggal mengikuti tanggal disetujui
-    el("crDateInput").value = approvedDateOnly;
+    el("crDateInput").value = cr.requestDate || approvedDateOnly;
     el("crPayeeInput").value = cr.payee || task.pic || "";
     el("crNotesInput").value = cr.notes || "";
+
+    if (isAlreadySubmitted) {
+        el("saveCashReqBtn").textContent = t("btnUpdateCash");
+        el("cashModalNotice").textContent = t("crNoticeSubmitted");
+    } else {
+        el("saveCashReqBtn").textContent = t("btnSaveCash");
+        el("cashModalNotice").textContent = t("crNoticeNew");
+    }
 
     el("cashModalBackdrop").classList.add("open");
 }
 
 function closeCashRequestModal() {
     el("cashModalBackdrop").classList.remove("open");
+    modalTargetTaskId = null;
 }
 
 function saveCashRequestModalData() {
-    const task = getSelectedTask();
-    if (!task || task.status !== "approved") return null;
+    const targetId = modalTargetTaskId || selectedTaskId;
+    const task = tasks.find(item => item.id === targetId);
+    if (!task) return null;
 
+    const wasSubmitted = hasSubmittedCashRequest(task);
     const approvedDateOnly = toIsoDate(task.approvedAt);
     const crNumber = (task.cashRequest && task.cashRequest.crNumber) || ("CR-" + task.id.slice(-6).toUpperCase());
 
     task.cashRequest = {
+        submitted: true,
         crNumber,
         accountNumber: el("crAccountNumberInput").value.trim(),
         bank: el("crBankInput").value.trim(),
         transferAmount: Number(el("crTransferAmountInput").value) || 0,
         requestDate: el("crDateInput").value || approvedDateOnly,
         payee: el("crPayeeInput").value.trim() || task.pic || "-",
-        notes: el("crNotesInput").value.trim()
+        notes: el("crNotesInput").value.trim(),
+        updatedAt: new Date().toISOString()
     };
 
     saveTasks();
-    setFeedback(t("cashSaved")(crNumber));
+    renderAll();
+    if (selectedTaskId === task.id) {
+        syncFormWorkflowState(task);
+    }
+
+    setFeedback(wasSubmitted ? t("cashUpdated")(crNumber) : t("cashSaved")(crNumber));
     return task;
 }
 
-el("openCashModalBtn").addEventListener("click", openCashRequestModal);
+el("openCashModalBtn").addEventListener("click", () => {
+    const task = getSelectedTask();
+    if (!task || task.status !== "approved") return;
+    if (hasSubmittedCashRequest(task)) {
+        setFeedback(t("crLockedInfo")(task.cashRequest.crNumber, formatRp(task.cashRequest.transferAmount)), true);
+        return;
+    }
+    openCashRequestModalForTask(task, true);
+});
+
 el("closeCashModalBtn").addEventListener("click", closeCashRequestModal);
 el("cancelCashModalBtn").addEventListener("click", closeCashRequestModal);
 el("cashModalBackdrop").addEventListener("click", e => {
@@ -1359,6 +1522,27 @@ function renderStats() {
     el("statApprovedBudget").textContent = formatRp(totalApproved);
 }
 
+function renderCashSummaryHtml(item) {
+    if (!hasSubmittedCashRequest(item)) return "";
+    const cr = item.cashRequest;
+    const bankInfo = [cr.bank, cr.accountNumber].filter(Boolean).join(" • ") || "-";
+    const payeeInfo = cr.payee || item.pic || "-";
+    const dateInfo = cr.requestDate || "-";
+
+    return `
+        <div class="cr-summary-box" onclick="openCashRequestByTaskId(event, '${item.id}')" title="${escapeHtml(t("crClickHint"))}">
+            <div class="cr-summary-main">
+                <span class="cr-summary-code">${escapeHtml(cr.crNumber)}</span>
+                <strong>${formatRp(cr.transferAmount)}</strong>
+                <span>• ${escapeHtml(payeeInfo)}</span>
+                <span>• ${escapeHtml(bankInfo)}</span>
+                <span>• ${escapeHtml(dateInfo)}</span>
+            </div>
+            <span class="cr-summary-action">${escapeHtml(t("crClickHint"))}</span>
+        </div>
+    `;
+}
+
 function renderTasks() {
     const q = el("searchInput").value.trim().toLowerCase();
     const areaFilter = el("filterAreaType").value;
@@ -1370,7 +1554,10 @@ function renderTasks() {
         if (kat && item.kategori !== kat) return false;
         if (st && item.status !== st) return false;
         if (q) {
-            const hay = `${item.judul} ${item.areaType || ""} ${item.kategori} ${item.pic} ${item.lokasi} ${item.catatan}`.toLowerCase();
+            const crStr = item.cashRequest
+                ? `${item.cashRequest.crNumber || ""} ${item.cashRequest.payee || ""} ${item.cashRequest.bank || ""} ${item.cashRequest.accountNumber || ""}`
+                : "";
+            const hay = `${item.judul} ${item.areaType || ""} ${item.kategori} ${item.pic} ${item.lokasi} ${item.catatan} ${crStr}`.toLowerCase();
             if (!hay.includes(q)) return false;
         }
         return true;
@@ -1391,6 +1578,10 @@ function renderTasks() {
             ? `${t("statApproved")}: <strong>${formatRp(item.approvedBudget)}</strong> (${formatRp(item.budget)})`
             : `${formatRp(item.budget)}`;
 
+        const crBadgeHtml = hasSubmittedCashRequest(item)
+            ? `<span class="badge cr-badge" onclick="openCashRequestByTaskId(event, '${item.id}')">${escapeHtml(item.cashRequest.crNumber)}</span>`
+            : "";
+
         return `
             <div class="task-row ${item.status} ${isSelected}" onclick="selectTaskById('${item.id}')">
                 <div class="task-top">
@@ -1399,6 +1590,7 @@ function renderTasks() {
                         <span class="badge ${areaClass}">${escapeHtml(areaVal)}</span>
                         <span class="badge ${prioClass}">${escapeHtml(item.prioritas)}</span>
                         <span class="badge draft">${escapeHtml(item.kategori)}</span>
+                        ${crBadgeHtml}
                     </div>
                     <div style="font-size: 13px;">${budgetText}</div>
                 </div>
@@ -1408,6 +1600,7 @@ function renderTasks() {
                     ${item.lokasi ? `${escapeHtml(item.lokasi)}` : "-"} •
                     ${item.deadline ? `${escapeHtml(item.deadline)}` : "-"}
                 </div>
+                ${renderCashSummaryHtml(item)}
                 ${item.rejectNote ? `<div class="task-reject-note">${escapeHtml(t("rejectPrefix"))} ${escapeHtml(item.rejectNote)}</div>` : ""}
             </div>
         `;
@@ -1420,6 +1613,14 @@ window.selectTaskById = function (id) {
         fillFormFromTask(found);
         setFeedback("");
     }
+};
+
+window.openCashRequestByTaskId = function (event, id) {
+    if (event) event.stopPropagation();
+    const found = tasks.find(item => item.id === id);
+    if (!found) return;
+    fillFormFromTask(found);
+    openCashRequestModalForTask(found, false);
 };
 
 function renderAll() {
