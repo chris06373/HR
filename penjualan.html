@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Web Penjualan, Multi-Warehouse, Tiered Pricing, AR & e-Faktur Draft</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0f172a;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* Top Navigation Bar — Tablet, Laptop & Desktop */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-badge {
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    select, input, textarea, button {
+      font: inherit;
+    }
+
+    select, input, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    select:focus, input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover { background: var(--surface-alt); }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-danger {
+      background: var(--danger-bg);
+      border-color: #fecaca;
+      color: var(--danger);
+    }
+    .btn-danger:hover { background: #fecaca; }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+
+    .lang-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--surface-alt);
+    }
+
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      padding: 7px 11px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .lang-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* Main Layout Container */
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      gap: 20px;
+    }
+
+    /* KPI / AR Summary Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    .kpi-title {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-value {
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin-top: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Quick Tutor Banner */
+    .tutor-card {
+      background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+      border: 1px solid #bfdbfe;
+    }
+
+    .tutor-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .tutor-steps {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .tutor-step {
+      background: var(--surface);
+      border: 1px solid #dbeafe;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.85rem;
+    }
+
+    .step-num {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    /* Workspace Grid: Left = Setup & Input, Right = AR, e-Faktur & Shipping */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.05fr 1.35fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .stack { display: grid; gap: 20px; }
+
+    .section-title {
+      margin: 0 0 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .full { grid-column: 1 / -1; }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      min-width: 720px;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      color: var(--muted);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+    }
+
+    .pill-paid { background: var(--success-bg); color: var(--success); }
+    .pill-partial { background: var(--warn-bg); color: var(--warn); }
+    .pill-unpaid { background: var(--danger-bg); color: var(--danger); }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .shipping-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px dashed #cbd5e1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* Printable Bulk Label & e-Faktur Modal/Drawer */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius);
+      max-width: 900px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .label-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .resi-card {
+      border: 1.5px solid #0f172a;
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 0.82rem;
+      background: #fff;
+    }
+
+    /* Responsive Breakpoints: Tablet & Laptop/Desktop */
+    @media (max-width: 1120px) {
+      .workspace { grid-template-columns: 1fr; }
+      .kpi-grid, .tutor-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 640px) {
+      .kpi-grid, .tutor-steps, .form-grid-2, .form-grid-3, .label-grid {
+        grid-template-columns: 1fr;
+      }
+      .container { padding: 14px; }
+    }
+
+    @media print {
+      header, .container { display: none !important; }
+      .modal-backdrop {
+        position: static;
+        display: block !important;
+        background: none;
+        padding: 0;
+      }
+      .modal {
+        box-shadow: none;
+        max-height: none;
+        padding: 0;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="topbar">
+      <div class="brand">
+        <span data-i18n="brandTitle">SalesOps Pro</span>
+        <span class="brand-badge" data-i18n="draftBadge">DRAFT v1.0</span>
+      </div>
+      <div class="controls">
+        <div class="lang-group" role="group" aria-label="Language Selector">
+          <button type="button" class="lang-btn active" data-lang="id">ID</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="zh">中文</button>
+        </div>
+        <button type="button" class="btn btn-sm" id="btnToggleTutor" data-i18n="toggleTutor">Panduan Singkat</button>
+        <button type="button" class="btn btn-danger btn-sm" id="btnClearStorage" data-i18n="clearStorage">Clear Storage</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Quick Tutor -->
+    <section class="card tutor-card" id="tutorSection">
+      <div class="tutor-header">
+        <div>
+          <strong data-i18n="tutorTitle">Panduan Cepat Penggunaan Web (4 Langkah)</strong>
+          <div style="font-size:0.82rem;color:var(--muted)" data-i18n="tutorSubtitle">
+            Aplikasi ini mulai kosong tanpa data dummy dan menyimpan data otomatis di browser (LocalStorage).
+          </div>
+        </div>
+        <button type="button" class="btn btn-sm" id="btnHideTutor" data-i18n="hide">Sembunyikan</button>
+      </div>
+      <div class="tutor-steps">
+        <div class="tutor-step">
+          <span class="step-num" data-i18n="step1Tag">LANGKAH 1</span>
+          <div data-i18n="step1Desc">Daftarkan gudang dan produk beserta harga eceran, grosir, dan stok awal per gudang.</div>
+        </div>
+        <div class="tutor-step">
+          <span class="step-num" data-i18n="step2Tag">LANGKAH 2</span>
+          <div data-i18n="step2Desc">Input transaksi penjualan, pilih gudang & tier harga, atur pembayaran/piutang, dan terbitkan draf e-Faktur.</div>
+        </div>
+        <div class="tutor-step">
+          <span class="step-num" data-i18n="step3Tag">LANGKAH 3</span>
+          <div data-i18n="step3Desc">Pantau status piutang (AR), catat pelunasan bertahap, atau ekspor draf e-Faktur.</div>
+        </div>
+        <div class="tutor-step">
+          <span class="step-num" data-i18n="step4Tag">LANGKAH 4</span>
+          <div data-i18n="step4Desc">Hitung estimasi ongkir, pilih transaksi, dan cetak resi massal. Gunakan Clear Storage untuk mereset data.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI / AR Summary -->
+    <section class="kpi-grid">
+      <div class="card">
+        <div class="kpi-title" data-i18n="kpiSales">Total Penjualan</div>
+        <div class="kpi-value" id="kpiTotalSales">Rp 0</div>
+      </div>
+      <div class="card">
+        <div class="kpi-title" data-i18n="kpiPaid">Pembayaran Diterima</div>
+        <div class="kpi-value" id="kpiTotalPaid" style="color:var(--success)">Rp 0</div>
+      </div>
+      <div class="card">
+        <div class="kpi-title" data-i18n="kpiAR">Total Piutang (AR)</div>
+        <div class="kpi-value" id="kpiTotalAR" style="color:var(--danger)">Rp 0</div>
+      </div>
+      <div class="card">
+        <div class="kpi-title" data-i18n="kpiEfaktur">e-Faktur Terbit</div>
+        <div class="kpi-value" id="kpiEfakturCount">0</div>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <!-- Left Column: Warehouse, Product Pricing & Sales Input -->
+      <div class="stack">
+        <!-- 1. Multi-Warehouse & Multi-Price Product Setup -->
+        <section class="card">
+          <h2 class="section-title" data-i18n="prodSetupTitle">1. Gudang & Produk (Multi-Harga)</h2>
+          <form id="productForm" class="form-grid-2">
+            <div>
+              <label data-i18n="lblWarehouse">Nama Gudang</label>
+              <input type="text" id="prodWarehouse" placeholder="Gudang Pusat / Cabang" required />
+            </div>
+            <div>
+              <label data-i18n="lblSku">Kode SKU</label>
+              <input type="text" id="prodSku" placeholder="SKU-001" required />
+            </div>
+            <div class="full">
+              <label data-i18n="lblProdName">Nama Produk</label>
+              <input type="text" id="prodName" placeholder="Nama barang" required />
+            </div>
+            <div>
+              <label data-i18n="lblRetailPrice">Harga Eceran</label>
+              <input type="number" id="prodRetail" min="0" step="100" placeholder="0" required />
+            </div>
+            <div>
+              <label data-i18n="lblWholesalePrice">Harga Grosir</label>
+              <input type="number" id="prodWholesale" min="0" step="100" placeholder="0" required />
+            </div>
+            <div>
+              <label data-i18n="lblStock">Stok Awal</label>
+              <input type="number" id="prodStock" min="0" step="1" placeholder="0" required />
+            </div>
+            <div>
+              <label data-i18n="lblWeight">Berat (gram)</label>
+              <input type="number" id="prodWeight" min="1" step="1" placeholder="1000" required />
+            </div>
+            <div class="full">
+              <button type="submit" class="btn btn-primary" data-i18n="btnSaveProduct">Simpan Produk & Stok Gudang</button>
+            </div>
+          </form>
+
+          <div style="margin-top:16px" class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="thProduct">Produk / SKU</th>
+                  <th data-i18n="thWarehouse">Gudang</th>
+                  <th class="num" data-i18n="thRetail">Eceran</th>
+                  <th class="num" data-i18n="thWholesale">Grosir</th>
+                  <th class="num" data-i18n="thStock">Stok</th>
+                </tr>
+              </thead>
+              <tbody id="productTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 2. Sales Transaction, AR & e-Faktur Input -->
+        <section class="card">
+          <h2 class="section-title" data-i18n="salesInputTitle">2. Input Transaksi, Piutang & e-Faktur</h2>
+          <form id="salesForm" class="form-grid-2">
+            <div>
+              <label data-i18n="lblCustomer">Nama Pelanggan</label>
+              <input type="text" id="saleCustomer" placeholder="PT / Toko / Pembeli" required />
+            </div>
+            <div>
+              <label data-i18n="lblNpwp">NPWP / NIK Pembeli (e-Faktur)</label>
+              <input type="text" id="saleTaxId" placeholder="16 digit / NPWP" />
+            </div>
+            <div class="full">
+              <label data-i18n="lblAddress">Alamat Tujuan Pengiriman</label>
+              <input type="text" id="saleAddress" placeholder="Jalan, Kecamatan, Kota, Kode Pos" required />
+            </div>
+            <div class="full">
+              <label data-i18n="lblSelectProd">Pilih Produk & Gudang</label>
+              <select id="saleProductSelect" required></select>
+            </div>
+            <div>
+              <label data-i18n="lblPriceTier">Tipe Harga</label>
+              <select id="salePriceTier">
+                <option value="retail" data-i18n="tierRetail">Eceran (Retail)</option>
+                <option value="wholesale" data-i18n="tierWholesale">Grosir (Wholesale)</option>
+              </select>
+            </div>
+            <div>
+              <label data-i18n="lblQty">Kuantitas (Qty)</label>
+              <input type="number" id="saleQty" min="1" step="1" value="1" required />
+            </div>
+            <div>
+              <label data-i18n="lblPaidNow">Pembayaran Awal (DP / Lunas)</label>
+              <input type="number" id="salePaid" min="0" step="100" value="0" required />
+            </div>
+            <div>
+              <label data-i18n="lblDueDate">Jatuh Tempo Piutang</label>
+              <input type="date" id="saleDueDate" />
+            </div>
+            <div>
+              <label data-i18n="lblCourier">Kurir / Ekspedisi</label>
+              <select id="saleCourier">
+                <option value="JNE REG">JNE REG</option>
+                <option value="J&T Express">J&T Express</option>
+                <option value="SiCepat HALU">SiCepat HALU</option>
+                <option value="Cargo / Trucking">Cargo / Trucking</option>
+              </select>
+            </div>
+            <div>
+              <label data-i18n="lblShippingFee">Ongkos Kirim</label>
+              <input type="number" id="saleShipping" min="0" step="100" value="0" />
+            </div>
+            <div class="full" style="display:flex;align-items:center;gap:8px">
+              <input type="checkbox" id="saleIssueEfaktur" style="width:auto" checked />
+              <label for="saleIssueEfaktur" style="margin:0;color:var(--text)" data-i18n="lblIssueEfaktur">
+                Terbitkan Nomor Draf Faktur Pajak (e-Faktur + PPN 11%)
+              </label>
+            </div>
+            <div class="full">
+              <button type="submit" class="btn btn-primary" data-i18n="btnCreateSale">Simpan Transaksi Penjualan</button>
+            </div>
+          </form>
+        </section>
+      </div>
+
+      <!-- Right Column: AR Ledger, e-Faktur Drafts, Shipping Calculator & Bulk Resi -->
+      <div class="stack">
+        <!-- 3. Shipping Cost Estimator & Bulk Resi Print -->
+        <section class="card">
+          <h2 class="section-title" data-i18n="shippingTitle">3. Cek Ongkir & Cetak Resi Massal</h2>
+          <div class="form-grid-3">
+            <div>
+              <label data-i18n="lblOriginZone">Asal Gudang / Zona</label>
+              <select id="shipOrigin">
+                <option value="1">Jawa / Jabodetabek (Zona 1)</option>
+                <option value="1.5">Sumatera / Bali (Zona 2)</option>
+                <option value="2.2">Kalimantan / Sulawesi (Zona 3)</option>
+                <option value="3">Indonesia Timur (Zona 4)</option>
+              </select>
+            </div>
+            <div>
+              <label data-i18n="lblEstWeight">Berat Paket (gram)</label>
+              <input type="number" id="shipWeight" min="100" step="100" value="1000" />
+            </div>
+            <div>
+              <label data-i18n="lblBaseRate">Tarif Dasar / kg</label>
+              <input type="number" id="shipBaseRate" min="1000" step="500" value="12000" />
+            </div>
+          </div>
+
+          <div class="shipping-box">
+            <div>
+              <div style="font-size:0.8rem;color:var(--muted)" data-i18n="estCostLabel">Estimasi Biaya Kirim</div>
+              <div style="font-size:1.15rem;font-weight:700" id="estShippingResult">Rp 12.000</div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <button type="button" class="btn btn-sm" id="btnCalcShipping" data-i18n="btnCalcShipping">Hitung Ongkir</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btnBulkPrint" data-i18n="btnBulkPrint">Cetak Resi Massal</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Accounts Receivable (AR), Payment Status & e-Faktur Table -->
+        <section class="card">
+          <h2 class="section-title">
+            <span data-i18n="arTableTitle">4. Piutang (AR), Status Bayar & e-Faktur</span>
+            <button type="button" class="btn btn-sm" id="btnExportEfaktur" data-i18n="btnExportEfaktur">Unduh CSV e-Faktur</button>
+          </h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th><input type="checkbox" id="selectAllOrders" /></th>
+                  <th data-i18n="thInvoice">Invoice / e-Faktur</th>
+                  <th data-i18n="thCustomer">Pelanggan & Gudang</th>
+                  <th class="num" data-i18n="thTotal">Total</th>
+                  <th class="num" data-i18n="thAr">Piutang</th>
+                  <th data-i18n="thStatus">Status</th>
+                  <th data-i18n="thAction">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="ordersTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Printable Bulk Resi & e-Faktur Preview Modal -->
+  <div class="modal-backdrop" id="printModal">
+    <div class="modal">
+      <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px">
+        <strong data-i18n="modalTitle">Pratinjau Resi Massal & Draf Faktur</strong>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="btn btn-primary btn-sm" onclick="window.print()" data-i18n="btnPrintNow">Cetak / Simpan PDF</button>
+          <button type="button" class="btn btn-sm" id="btnCloseModal" data-i18n="btnClose">Tutup</button>
+        </div>
+      </div>
+      <div id="printableContent" class="label-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "salesops_pro_draft_v1";
+
+    const I18N = {
+      id: {
+        brandTitle: "SalesOps Pro",
+        draftBadge: "DRAF v1.0",
+        toggleTutor: "Panduan Singkat",
+        clearStorage: "Clear Storage",
+        tutorTitle: "Panduan Cepat Penggunaan Web (4 Langkah)",
+        tutorSubtitle: "Aplikasi mulai kosong tanpa data dummy dan menyimpan data otomatis di browser (LocalStorage).",
+        hide: "Sembunyikan",
+        step1Tag: "LANGKAH 1",
+        step1Desc: "Input gudang, SKU, harga eceran, harga grosir, stok, dan berat produk.",
+        step2Tag: "LANGKAH 2",
+        step2Desc: "Catat transaksi penjualan, pilih gudang & tier harga, atur piutang, dan terbitkan draf e-Faktur.",
+        step3Tag: "LANGKAH 3",
+        step3Desc: "Pantau status pembayaran (AR), catat pelunasan cicilan, atau unduh CSV draf e-Faktur.",
+        step4Tag: "LANGKAH 4",
+        step4Desc: "Hitung estimasi ongkir, centang pesanan, dan cetak resi massal. Gunakan Clear Storage untuk reset.",
+        kpiSales: "Total Penjualan",
+        kpiPaid: "Pembayaran Diterima",
+        kpiAR: "Total Piutang (AR)",
+        kpiEfaktur: "e-Faktur Terbit",
+        prodSetupTitle: "1. Gudang & Produk (Multi-Harga)",
+        lblWarehouse: "Nama Gudang",
+        lblSku: "Kode SKU",
+        lblProdName: "Nama Produk",
+        lblRetailPrice: "Harga Eceran",
+        lblWholesalePrice: "Harga Grosir",
+        lblStock: "Stok Awal",
+        lblWeight: "Berat (gram)",
+        btnSaveProduct: "Simpan Produk & Stok Gudang",
+        thProduct: "Produk / SKU",
+        thWarehouse: "Gudang",
+        thRetail: "Eceran",
+        thWholesale: "Grosir",
+        thStock: "Stok",
+        salesInputTitle: "2. Input Transaksi, Piutang & e-Faktur",
+        lblCustomer: "Nama Pelanggan",
+        lblNpwp: "NPWP / NIK Pembeli (e-Faktur)",
+        lblAddress: "Alamat Tujuan Pengiriman",
+        lblSelectProd: "Pilih Produk & Gudang",
+        lblPriceTier: "Tipe Harga",
+        tierRetail: "Eceran (Retail)",
+        tierWholesale: "Grosir (Wholesale)",
+        lblQty: "Kuantitas (Qty)",
+        lblPaidNow: "Pembayaran Awal (DP / Lunas)",
+        lblDueDate: "Jatuh Tempo Piutang",
+        lblCourier: "Kurir / Ekspedisi",
+        lblShippingFee: "Ongkos Kirim",
+        lblIssueEfaktur: "Terbitkan Nomor Draf Faktur Pajak (e-Faktur + PPN 11%)",
+        btnCreateSale: "Simpan Transaksi Penjualan",
+        shippingTitle: "3. Cek Ongkir & Cetak Resi Massal",
+        lblOriginZone: "Asal Gudang / Zona",
+        lblEstWeight: "Berat Paket (gram)",
+        lblBaseRate: "Tarif Dasar / kg",
+        estCostLabel: "Estimasi Biaya Kirim",
+        btnCalcShipping: "Hitung Ongkir",
+        btnBulkPrint: "Cetak Resi Massal",
+        arTableTitle: "4. Piutang (AR), Status Bayar & e-Faktur",
+        btnExportEfaktur: "Unduh CSV e-Faktur",
+        thInvoice: "Invoice / e-Faktur",
+        thCustomer: "Pelanggan & Gudang",
+        thTotal: "Total",
+        thAr: "Piutang",
+        thStatus: "Status",
+        thAction: "Aksi",
+        modalTitle: "Pratinjau Resi Massal & Draf Faktur",
+        btnPrintNow: "Cetak / Simpan PDF",
+        btnClose: "Tutup",
+        emptyProducts: "Belum ada produk. Tambahkan produk dan stok gudang di atas.",
+        emptyOrders: "Belum ada transaksi penjualan.",
+        statusPaid: "LUNAS",
+        statusPartial: "SEBAGIAN",
+        statusUnpaid: "BELUM BAYAR",
+        payBtn: "Bayar",
+        confirmClear: "Hapus semua data di LocalStorage dan mulai ulang dari kosong?",
+        insufficientStock: "Stok di gudang tidak mencukupi.",
+        noProductAlert: "Tambahkan produk terlebih dahulu.",
+        selectOrderAlert: "Pilih minimal satu transaksi pada tabel untuk mencetak resi massal.",
+        payPrompt: "Masukkan nominal pembayaran tambahan:"
+      },
+      en: {
+        brandTitle: "SalesOps Pro",
+        draftBadge: "DRAFT v1.0",
+        toggleTutor: "Quick Guide",
+        clearStorage: "Clear Storage",
+        tutorTitle: "Quick Web Guide (4 Steps)",
+        tutorSubtitle: "Starts empty with no dummy data and auto-saves in your browser (LocalStorage).",
+        hide: "Hide",
+        step1Tag: "STEP 1",
+        step1Desc: "Add warehouse, SKU, retail price, wholesale price, stock, and item weight.",
+        step2Tag: "STEP 2",
+        step2Desc: "Record a sale, pick warehouse & price tier, set AR terms, and generate a draft e-Tax Invoice.",
+        step3Tag: "STEP 3",
+        step3Desc: "Track Accounts Receivable (AR), record partial payments, or export e-Faktur CSV.",
+        step4Tag: "STEP 4",
+        step4Desc: "Estimate shipping cost, select orders, and print bulk shipping labels. Use Clear Storage to reset.",
+        kpiSales: "Total Sales",
+        kpiPaid: "Payments Received",
+        kpiAR: "Total Receivables (AR)",
+        kpiEfaktur: "e-Faktur Issued",
+        prodSetupTitle: "1. Warehouses & Products (Multi-Pricing)",
+        lblWarehouse: "Warehouse Name",
+        lblSku: "SKU Code",
+        lblProdName: "Product Name",
+        lblRetailPrice: "Retail Price",
+        lblWholesalePrice: "Wholesale Price",
+        lblStock: "Initial Stock",
+        lblWeight: "Weight (grams)",
+        btnSaveProduct: "Save Product & Warehouse Stock",
+        thProduct: "Product / SKU",
+        thWarehouse: "Warehouse",
+        thRetail: "Retail",
+        thWholesale: "Wholesale",
+        thStock: "Stock",
+        salesInputTitle: "2. Sales Input, AR & e-Faktur",
+        lblCustomer: "Customer Name",
+        lblNpwp: "Buyer Tax ID / NPWP (e-Faktur)",
+        lblAddress: "Shipping Destination Address",
+        lblSelectProd: "Select Product & Warehouse",
+        lblPriceTier: "Price Tier",
+        tierRetail: "Retail",
+        tierWholesale: "Wholesale",
+        lblQty: "Quantity (Qty)",
+        lblPaidNow: "Initial Payment (DP / Paid)",
+        lblDueDate: "AR Due Date",
+        lblCourier: "Courier / Carrier",
+        lblShippingFee: "Shipping Fee",
+        lblIssueEfaktur: "Generate Draft Tax Invoice Number (e-Faktur + 11% VAT)",
+        btnCreateSale: "Save Sales Transaction",
+        shippingTitle: "3. Shipping Rate & Bulk Label Print",
+        lblOriginZone: "Origin Warehouse / Zone",
+        lblEstWeight: "Parcel Weight (grams)",
+        lblBaseRate: "Base Rate / kg",
+        estCostLabel: "Estimated Shipping Cost",
+        btnCalcShipping: "Calculate Rate",
+        btnBulkPrint: "Print Bulk Labels",
+        arTableTitle: "4. Receivables (AR), Payment Status & e-Faktur",
+        btnExportEfaktur: "Export e-Faktur CSV",
+        thInvoice: "Invoice / e-Faktur",
+        thCustomer: "Customer & Warehouse",
+        thTotal: "Total",
+        thAr: "Receivable",
+        thStatus: "Status",
+        thAction: "Action",
+        modalTitle: "Bulk Shipping Labels & Invoice Draft Preview",
+        btnPrintNow: "Print / Save PDF",
+        btnClose: "Close",
+        emptyProducts: "No products yet. Add a product and warehouse stock above.",
+        emptyOrders: "No sales transactions recorded yet.",
+        statusPaid: "PAID",
+        statusPartial: "PARTIAL",
+        statusUnpaid: "UNPAID",
+        payBtn: "Pay",
+        confirmClear: "Delete all LocalStorage data and start fresh?",
+        insufficientStock: "Insufficient stock in selected warehouse.",
+        noProductAlert: "Please add a product first.",
+        selectOrderAlert: "Select at least one order in the table to print bulk labels.",
+        payPrompt: "Enter additional payment amount:"
+      },
+      zh: {
+        brandTitle: "SalesOps Pro",
+        draftBadge: "草稿 v1.0",
+        toggleTutor: "使用指南",
+        clearStorage: "清除存储",
+        tutorTitle: "网页快速使用指南（4步）",
+        tutorSubtitle: "初始无虚拟数据，所有记录自动保存在浏览器本地存储（LocalStorage）中。",
+        hide: "隐藏",
+        step1Tag: "第 1 步",
+        step1Desc: "录入仓库、SKU、零售价、批发价、库存与商品重量。",
+        step2Tag: "第 2 步",
+        step2Desc: "录入销售订单，选择仓库与价格档位，设置应收账款并生成电子发票草稿。",
+        step3Tag: "第 3 步",
+        step3Desc: "跟踪应收账款（AR）与收款状态，记录分期回款，或导出发票 CSV。",
+        step4Tag: "第 4 步",
+        step4Desc: "估算运费、勾选订单并批量打印面单；需要清空时点击“清除存储”。",
+        kpiSales: "销售总额",
+        kpiPaid: "已收款项",
+        kpiAR: "应收账款总额 (AR)",
+        kpiEfaktur: "已开具发票草稿",
+        prodSetupTitle: "1. 多仓库与多价格商品",
+        lblWarehouse: "仓库名称",
+        lblSku: "SKU 编码",
+        lblProdName: "商品名称",
+        lblRetailPrice: "零售价",
+        lblWholesalePrice: "批发价",
+        lblStock: "初始库存",
+        lblWeight: "重量（克）",
+        btnSaveProduct: "保存商品与仓库库存",
+        thProduct: "商品 / SKU",
+        thWarehouse: "仓库",
+        thRetail: "零售价",
+        thWholesale: "批发价",
+        thStock: "库存",
+        salesInputTitle: "2. 销售录入、应收账款与发票",
+        lblCustomer: "客户名称",
+        lblNpwp: "客户税号 / NPWP",
+        lblAddress: "收货地址",
+        lblSelectProd: "选择商品与仓库",
+        lblPriceTier: "价格类型",
+        tierRetail: "零售价",
+        tierWholesale: "批发价",
+        lblQty: "数量",
+        lblPaidNow: "已付金额（定金/全款）",
+        lblDueDate: "应收到期日",
+        lblCourier: "快递 / 物流",
+        lblShippingFee: "运费",
+        lblIssueEfaktur: "生成电子发票草稿编号（含 11% 税费）",
+        btnCreateSale: "保存销售交易",
+        shippingTitle: "3. 运费估算与批量打印面单",
+        lblOriginZone: "发货仓库 / 区域",
+        lblEstWeight: "包裹重量（克）",
+        lblBaseRate: "首重/公斤单价",
+        estCostLabel: "预估运费",
+        btnCalcShipping: "计算运费",
+        btnBulkPrint: "批量打印面单",
+        arTableTitle: "4. 应收账款 (AR)、付款状态与发票",
+        btnExportEfaktur: "导出发票 CSV",
+        thInvoice: "单号 / 发票号",
+        thCustomer: "客户与仓库",
+        thTotal: "合计",
+        thAr: "应收余额",
+        thStatus: "状态",
+        thAction: "操作",
+        modalTitle: "批量面单与发票草稿预览",
+        btnPrintNow: "打印 / 存为 PDF",
+        btnClose: "关闭",
+        emptyProducts: "暂无商品，请在上方录入商品与仓库库存。",
+        emptyOrders: "暂无销售交易记录。",
+        statusPaid: "已结清",
+        statusPartial: "部分付款",
+        statusUnpaid: "未付款",
+        payBtn: "收款",
+        confirmClear: "确定清除所有本地存储数据并重新开始吗？",
+        insufficientStock: "所选仓库库存不足。",
+        noProductAlert: "请先添加商品。",
+        selectOrderAlert: "请先在列表中勾选至少一笔订单再批量打印面单。",
+        payPrompt: "请输入本次收款金额："
+      }
+    };
+
+    const emptyState = () => ({
+      lang: "id",
+      products: [],
+      orders: [],
+      efakturCounter: 1
+    });
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return emptyState();
+        return { ...emptyState(), ...JSON.parse(raw) };
+      } catch {
+        return emptyState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function t(key) {
+      return (I18N[state.lang] && I18N[state.lang][key]) || I18N.id[key] || key;
+    }
+
+    function formatMoney(amount) {
+      const n = Number(amount) || 0;
+      const locale = state.lang === "zh" ? "zh-CN" : state.lang === "en" ? "en-US" : "id-ID";
+      const currency = state.lang === "en" ? "USD" : state.lang === "zh" ? "CNY" : "IDR";
+      return new Intl.NumberFormat(locale, {
+        style: "currency",
+        currency,
+        maximumFractionDigits: state.lang === "id" ? 0 : 2
+      }).format(n);
+    }
+
+    function applyTranslations() {
+      document.documentElement.lang = state.lang === "zh" ? "zh-CN" : state.lang;
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        el.textContent = t(key);
+      });
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.lang === state.lang);
+      });
+      renderAll();
+    }
+
+    function renderAll() {
+      renderProductOptions();
+      renderProductsTable();
+      renderOrdersTable();
+      renderKPIs();
+      calcShipping();
+    }
+
+    function renderProductOptions() {
+      const sel = document.getElementById("saleProductSelect");
+      sel.innerHTML = "";
+      if (state.products.length === 0) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = t("noProductAlert");
+        sel.appendChild(opt);
+        return;
+      }
+      state.products.forEach((p) => {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = `[${p.warehouse}] ${p.sku} - ${p.name} (Stok: ${p.stock})`;
+        sel.appendChild(opt);
+      });
+    }
+
+    function renderProductsTable() {
+      const tbody = document.getElementById("productTableBody");
+      if (state.products.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="empty-state">${t("emptyProducts")}</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.products
+        .map(
+          (p) => `
+          <tr>
+            <td><strong>${escapeHtml(p.name)}</strong><br><span style="color:var(--muted);font-size:0.76rem">${escapeHtml(p.sku)}</span></td>
+            <td>${escapeHtml(p.warehouse)}</td>
+            <td class="num">${formatMoney(p.retailPrice)}</td>
+            <td class="num">${formatMoney(p.wholesalePrice)}</td>
+            <td class="num"><strong>${p.stock}</strong></td>
+          </tr>`
+        )
+        .join("");
+    }
+
+    function renderOrdersTable() {
+      const tbody = document.getElementById("ordersTableBody");
+      if (state.orders.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="empty-state">${t("emptyOrders")}</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.orders
+        .map((o) => {
+          const ar = Math.max(0, o.total - o.paid);
+          let pillClass = "pill-unpaid";
+          let statusLabel = t("statusUnpaid");
+          if (ar === 0) {
+            pillClass = "pill-paid";
+            statusLabel = t("statusPaid");
+          } else if (o.paid > 0) {
+            pillClass = "pill-partial";
+            statusLabel = t("statusPartial");
+          }
+          return `
+            <tr>
+              <td><input type="checkbox" class="order-check" value="${o.id}" /></td>
+              <td>
+                <strong>${escapeHtml(o.invoiceNo)}</strong>
+                ${o.efakturNo ? `<br><span style="font-size:0.74rem;color:var(--accent)">e-Faktur: ${escapeHtml(o.efakturNo)}</span>` : ""}
+              </td>
+              <td>
+                <strong>${escapeHtml(o.customer)}</strong>
+                <br><span style="font-size:0.76rem;color:var(--muted)">${escapeHtml(o.warehouse)} · ${escapeHtml(o.courier)}</span>
+              </td>
+              <td class="num"><strong>${formatMoney(o.total)}</strong></td>
+              <td class="num" style="color:${ar > 0 ? "var(--danger)" : "var(--muted)"}">${formatMoney(ar)}</td>
+              <td><span class="pill ${pillClass}">${statusLabel}</span></td>
+              <td>
+                ${ar > 0 ? `<button type="button" class="btn btn-sm" onclick="recordPayment('${o.id}')">${t("payBtn")}</button>` : "—"}
+              </td>
+            </tr>`;
+        })
+        .join("");
+    }
+
+    function renderKPIs() {
+      const totalSales = state.orders.reduce((acc, o) => acc + o.total, 0);
+      const totalPaid = state.orders.reduce((acc, o) => acc + Math.min(o.paid, o.total), 0);
+      const totalAR = state.orders.reduce((acc, o) => acc + Math.max(0, o.total - o.paid), 0);
+      const efakturCount = state.orders.filter((o) => Boolean(o.efakturNo)).length;
+
+      document.getElementById("kpiTotalSales").textContent = formatMoney(totalSales);
+      document.getElementById("kpiTotalPaid").textContent = formatMoney(totalPaid);
+      document.getElementById("kpiTotalAR").textContent = formatMoney(totalAR);
+      document.getElementById("kpiEfakturCount").textContent = String(efakturCount);
+    }
+
+    function calcShipping() {
+      const zoneMult = Number(document.getElementById("shipOrigin").value) || 1;
+      const weightGrams = Math.max(100, Number(document.getElementById("shipWeight").value) || 1000);
+      const baseRate = Math.max(0, Number(document.getElementById("shipBaseRate").value) || 0);
+      const billableKg = Math.ceil(weightGrams / 1000);
+      const est = Math.round(billableKg * baseRate * zoneMult);
+      document.getElementById("estShippingResult").textContent = formatMoney(est);
+      return est;
+    }
+
+    window.recordPayment = function (orderId) {
+      const order = state.orders.find((o) => o.id === orderId);
+      if (!order) return;
+      const remaining = Math.max(0, order.total - order.paid);
+      const input = prompt(`${t("payPrompt")} (${formatMoney(remaining)})`, String(remaining));
+      if (input === null) return;
+      const amt = Number(input);
+      if (!Number.isFinite(amt) || amt <= 0) return;
+      order.paid = Math.min(order.total, order.paid + amt);
+      saveState();
+      renderOrdersTable();
+      renderKPIs();
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Event Listeners
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.lang = btn.dataset.lang;
+        saveState();
+        applyTranslations();
+      });
+    });
+
+    document.getElementById("btnToggleTutor").addEventListener("click", () => {
+      const sec = document.getElementById("tutorSection");
+      sec.style.display = sec.style.display === "none" ? "block" : "none";
+    });
+
+    document.getElementById("btnHideTutor").addEventListener("click", () => {
+      document.getElementById("tutorSection").style.display = "none";
+    });
+
+    document.getElementById("btnClearStorage").addEventListener("click", () => {
+      if (!confirm(t("confirmClear"))) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = emptyState();
+      applyTranslations();
+    });
+
+    document.getElementById("productForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const prod = {
+        id: "PRD-" + Date.now(),
+        warehouse: document.getElementById("prodWarehouse").value.trim(),
+        sku: document.getElementById("prodSku").value.trim(),
+        name: document.getElementById("prodName").value.trim(),
+        retailPrice: Number(document.getElementById("prodRetail").value) || 0,
+        wholesalePrice: Number(document.getElementById("prodWholesale").value) || 0,
+        stock: Math.max(0, Number(document.getElementById("prodStock").value) || 0),
+        weight: Math.max(1, Number(document.getElementById("prodWeight").value) || 1000)
+      };
+      state.products.push(prod);
+      saveState();
+      e.target.reset();
+      renderAll();
+    });
+
+    document.getElementById("salesForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const prodId = document.getElementById("saleProductSelect").value;
+      const prod = state.products.find((p) => p.id === prodId);
+      if (!prod) {
+        alert(t("noProductAlert"));
+        return;
+      }
+      const qty = Math.max(1, Number(document.getElementById("saleQty").value) || 1);
+      if (prod.stock < qty) {
+        alert(t("insufficientStock"));
+        return;
+      }
+
+      const tier = document.getElementById("salePriceTier").value;
+      const unitPrice = tier === "wholesale" ? prod.wholesalePrice : prod.retailPrice;
+      const shipping = Math.max(0, Number(document.getElementById("saleShipping").value) || 0);
+      const issueEfaktur = document.getElementById("saleIssueEfaktur").checked;
+      const subtotal = unitPrice * qty;
+      const tax = issueEfaktur ? Math.round(subtotal * 0.11) : 0;
+      const total = subtotal + tax + shipping;
+      const paid = Math.max(0, Number(document.getElementById("salePaid").value) || 0);
+
+      prod.stock -= qty;
+
+      const seq = String(state.efakturCounter).padStart(8, "0");
+      const efakturNo = issueEfaktur ? `010.${new Date().getFullYear().toString().slice(-2)}.${seq}` : "";
+      if (issueEfaktur) state.efakturCounter += 1;
+
+      const order = {
+        id: "ORD-" + Date.now(),
+        invoiceNo: "INV-" + String(state.orders.length + 1).padStart(4, "0"),
+        efakturNo,
+        customer: document.getElementById("saleCustomer").value.trim(),
+        taxId: document.getElementById("saleTaxId").value.trim(),
+        address: document.getElementById("saleAddress").value.trim(),
+        warehouse: prod.warehouse,
+        productName: prod.name,
+        qty,
+        tier,
+        subtotal,
+        tax,
+        shipping,
+        total,
+        paid,
+        dueDate: document.getElementById("saleDueDate").value,
+        courier: document.getElementById("saleCourier").value,
+        weight: prod.weight * qty,
+        createdAt: new Date().toISOString().slice(0, 10)
+      };
+
+      state.orders.unshift(order);
+      saveState();
+      e.target.reset();
+      document.getElementById("saleQty").value = "1";
+      document.getElementById("salePaid").value = "0";
+      document.getElementById("saleShipping").value = "0";
+      document.getElementById("saleIssueEfaktur").checked = true;
+      renderAll();
+    });
+
+    document.getElementById("btnCalcShipping").addEventListener("click", calcShipping);
+    document.getElementById("shipOrigin").addEventListener("change", calcShipping);
+    document.getElementById("shipWeight").addEventListener("input", calcShipping);
+    document.getElementById("shipBaseRate").addEventListener("input", calcShipping);
+
+    document.getElementById("selectAllOrders").addEventListener("change", (e) => {
+      document.querySelectorAll(".order-check").forEach((cb) => {
+        cb.checked = e.target.checked;
+      });
+    });
+
+    document.getElementById("btnBulkPrint").addEventListener("click", () => {
+      const checkedIds = [...document.querySelectorAll(".order-check:checked")].map((cb) => cb.value);
+      if (checkedIds.length === 0) {
+        alert(t("selectOrderAlert"));
+        return;
+      }
+      const selected = state.orders.filter((o) => checkedIds.includes(o.id));
+      const container = document.getElementById("printableContent");
+      container.innerHTML = selected
+        .map(
+          (o) => `
+          <div class="resi-card">
+            <div style="display:flex;justify-content:space-between;border-bottom:1px solid #cbd5e1;padding-bottom:6px;margin-bottom:8px">
+              <strong>${escapeHtml(o.courier)}</strong>
+              <strong>${escapeHtml(o.invoiceNo)}</strong>
+            </div>
+            <div><strong>TO:</strong> ${escapeHtml(o.customer)}</div>
+            <div style="margin:4px 0">${escapeHtml(o.address)}</div>
+            <div style="font-size:0.78rem;color:#475569">
+              ${escapeHtml(o.productName)} (x${o.qty}) · ${o.weight}g · ${escapeHtml(o.warehouse)}
+            </div>
+            ${o.efakturNo ? `<div style="margin-top:6px;font-size:0.75rem">e-Faktur: ${escapeHtml(o.efakturNo)}</div>` : ""}
+          </div>`
+        )
+        .join("");
+      document.getElementById("printModal").classList.add("open");
+    });
+
+    document.getElementById("btnCloseModal").addEventListener("click", () => {
+      document.getElementById("printModal").classList.remove("open");
+    });
+
+    document.getElementById("btnExportEfaktur").addEventListener("click", () => {
+      const headers = ["Invoice", "eFaktur_No", "Date", "Customer", "Tax_ID", "Warehouse", "Subtotal", "VAT_11", "Shipping", "Total", "Paid", "AR"];
+      const rows = state.orders.map((o) => {
+        const ar = Math.max(0, o.total - o.paid);
+        return [o.invoiceNo, o.efakturNo, o.createdAt, o.customer, o.taxId, o.warehouse, o.subtotal, o.tax, o.shipping, o.total, o.paid, ar];
+      });
+      const csv = [headers, ...rows]
+        .map((r) => r.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","))
+        .join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "efaktur-ar-draft.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    applyTranslations();
+  </script>
+</body>
+</html>
