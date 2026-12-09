@@ -3,29 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Work Management Office (GA)</title>
+    <title>Work Management Office (GA) — Modern Workflow</title>
     <style>
         :root {
-            --bg-app: #eef2f6;
+            --bg-app: #f1f5f9;
             --bg-surface: #ffffff;
             --bg-subtle: #f8fafc;
-            --bg-sidebar: #0f172a;
-            --border-light: #94a3b8;
+            --border: #e2e8f0;
+            --border-strong: #cbd5e1;
             --text-primary: #0f172a;
-            --text-secondary: #334155;
-            --accent: #1d4ed8;
-            --accent-hover: #1e40af;
-            --accent-text: #ffffff;
-            --success-bg: #dcfce7;
-            --success-text: #14532d;
-            --info-bg: #dbeafe;
-            --info-text: #1e3a8a;
-            --warn-bg: #fef3c7;
-            --warn-text: #78350f;
-            --danger-bg: #fee2e2;
-            --danger-text: #7f1d1d;
-            --danger-border: #b91c1c;
-            --focus-ring: #f59e0b;
+            --text-secondary: #475569;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-soft: #eff6ff;
+            --success: #15803d;
+            --success-soft: #dcfce7;
+            --warn: #b45309;
+            --warn-soft: #fef3c7;
+            --danger: #b91c1c;
+            --danger-soft: #fee2e2;
+            --radius: 14px;
+            --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 4px 10px -6px rgba(15, 23, 42, 0.04);
         }
 
         * {
@@ -35,246 +33,346 @@
         }
 
         body {
-            font-family: Arial, Helvetica, sans-serif;
-            font-size: 16px;
-            line-height: 1.6;
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 15px;
+            line-height: 1.55;
             background: var(--bg-app);
             color: var(--text-primary);
-            padding: 20px;
+            padding: 24px;
         }
 
-        button,
-        input,
-        select,
-        textarea {
+        button, input, select, textarea {
             font-family: inherit;
-            font-size: 15px;
+            font-size: 14px;
         }
 
-        button:focus-visible,
-        input:focus-visible,
-        select:focus-visible,
-        textarea:focus-visible,
-        a:focus-visible {
-            outline: 3px solid var(--focus-ring);
+        button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+            outline: 3px solid #93c5fd;
             outline-offset: 2px;
         }
 
-        button:disabled,
-        input:disabled {
-            opacity: 0.55;
+        button:disabled, input:disabled, select:disabled, textarea:disabled {
+            opacity: 0.5;
             cursor: not-allowed;
         }
 
         .container {
-            max-width: 1160px;
+            max-width: 1180px;
             margin: 0 auto;
         }
 
+        /* Topbar */
         .topbar {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px 22px;
+            box-shadow: var(--shadow);
             display: flex;
-            align-items: center;
             justify-content: space-between;
+            align-items: center;
             flex-wrap: wrap;
             gap: 14px;
-            background: var(--bg-surface);
-            padding: 16px 20px;
-            border-radius: 12px;
-            border: 1px solid #cbd5e1;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
-            margin-bottom: 18px;
+            margin-bottom: 20px;
         }
 
-        .topbar-left {
+        .brand-wrap {
             display: flex;
             align-items: center;
-            flex-wrap: wrap;
             gap: 12px;
         }
 
+        .brand-badge {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #2563eb, #1e40af);
+            color: #fff;
+            font-weight: 700;
+            display: grid;
+            place-items: center;
+            font-size: 15px;
+        }
+
         .page-title {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .page-subtitle {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .topbar-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px 18px;
+            box-shadow: var(--shadow);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-secondary);
+        }
+
+        .stat-value {
             font-size: 22px;
             font-weight: 700;
-            color: var(--text-primary);
+            margin-top: 4px;
         }
 
-        .topbar-right {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
-        .lang-select {
-            min-height: 42px;
-            padding: 8px 12px;
-            border-radius: 8px;
-            border: 1.5px solid #475569;
-            background: var(--bg-subtle);
-            color: var(--text-primary);
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .home-link,
-        .action-btn,
-        .clear-btn,
-        .small-btn {
-            min-height: 42px;
-            padding: 9px 14px;
-            border-radius: 8px;
-            font-weight: 700;
-            cursor: pointer;
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .home-link {
-            background: var(--bg-subtle);
-            color: var(--text-primary);
-            border: 1.5px solid #475569;
-        }
-
-        .home-link:hover {
-            background: #e2e8f0;
-        }
-
-        .action-btn {
-            background: var(--accent);
-            color: var(--accent-text);
-            border: 1.5px solid var(--accent);
-        }
-
-        .action-btn:hover {
-            background: var(--accent-hover);
-        }
-
-        .clear-btn {
-            background: var(--danger-bg);
-            color: var(--danger-text);
-            border: 1.5px solid var(--danger-border);
-        }
-
-        .clear-btn:hover {
-            background: #fecaca;
-        }
-
+        /* Cards */
         .card {
             background: var(--bg-surface);
-            border-radius: 12px;
-            padding: 22px;
-            border: 1px solid #cbd5e1;
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
             margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border);
         }
 
         .card-title {
             font-size: 18px;
             font-weight: 700;
-            margin-bottom: 14px;
-            color: var(--text-primary);
         }
 
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-            gap: 14px;
-            margin-bottom: 18px;
+        /* Stepper */
+        .stepper {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
         }
 
-        .stat-box {
-            background: var(--bg-surface);
-            border: 1px solid #cbd5e1;
-            border-radius: 12px;
-            padding: 16px 18px;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
-        }
-
-        .stat-label {
-            font-size: 13px;
+        .step {
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12px;
             font-weight: 700;
+            background: var(--bg-subtle);
             color: var(--text-secondary);
-            text-transform: uppercase;
-            letter-spacing: 0.4px;
+            border: 1px solid var(--border);
         }
 
-        .stat-value {
-            font-size: 24px;
-            font-weight: 700;
-            color: var(--text-primary);
-            margin-top: 4px;
-        }
+        .step.active.draft { background: #e2e8f0; color: #0f172a; border-color: #94a3b8; }
+        .step.active.submitted { background: var(--warn-soft); color: var(--warn); border-color: #fcd34d; }
+        .step.active.approved { background: var(--success-soft); color: var(--success); border-color: #86efac; }
+        .step.active.rejected { background: var(--danger-soft); color: var(--danger); border-color: #fca5a5; }
 
-        .work-form {
+        /* Modern Form */
+        .form-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-            gap: 14px;
-            align-items: end;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
         }
 
-        .form-field {
+        .field {
             display: flex;
             flex-direction: column;
             gap: 6px;
         }
 
-        .form-field.full-span {
-            grid-column: 1 / -1;
-        }
+        .field.span-2 { grid-column: span 2; }
+        .field.span-3 { grid-column: 1 / -1; }
 
-        .form-field label {
-            font-size: 14px;
-            font-weight: 700;
+        .field label {
+            font-size: 13px;
+            font-weight: 600;
             color: var(--text-primary);
         }
 
-        .form-field input,
-        .form-field select,
-        .form-field textarea {
-            min-height: 44px;
+        .field input,
+        .field select,
+        .field textarea {
+            width: 100%;
             padding: 10px 12px;
-            border: 1.5px solid #475569;
-            border-radius: 8px;
-            background: var(--bg-surface);
+            border-radius: 10px;
+            border: 1px solid var(--border-strong);
+            background: var(--bg-subtle);
             color: var(--text-primary);
+            transition: border-color 0.15s, background 0.15s;
         }
 
-        .form-field textarea {
-            min-height: 76px;
+        .field input:focus,
+        .field select:focus,
+        .field textarea:focus {
+            background: #fff;
+            border-color: var(--primary);
+        }
+
+        .field textarea {
+            min-height: 78px;
             resize: vertical;
         }
 
-        .toolbar {
+        .workflow-box {
+            margin-top: 20px;
+            padding: 18px;
+            border-radius: 12px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+        }
+
+        .workflow-title {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .reject-alert {
+            margin-top: 12px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            background: var(--danger-soft);
+            border: 1px solid #fca5a5;
+            color: var(--danger);
+            font-size: 13px;
+        }
+
+        /* Cash Request Panel */
+        .cash-panel {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 12px;
+            background: #f0fdf4;
+            border: 1px solid #86efac;
+        }
+
+        .cash-panel-header {
             display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
             justify-content: space-between;
             align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
             margin-bottom: 14px;
         }
 
-        .filters {
+        .cash-panel-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--success);
+        }
+
+        /* Buttons */
+        .btn-row {
             display: flex;
             flex-wrap: wrap;
             gap: 10px;
-            flex: 1;
+            margin-top: 20px;
         }
 
-        .filters input,
-        .filters select {
-            min-height: 42px;
-            padding: 8px 12px;
-            border: 1.5px solid #475569;
-            border-radius: 8px;
-            background: var(--bg-surface);
+        .btn {
+            height: 40px;
+            padding: 0 16px;
+            border-radius: 10px;
+            font-weight: 600;
+            border: 1px solid transparent;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.15s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+        }
+        .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+
+        .btn-submit {
+            background: var(--warn-soft);
+            color: var(--warn);
+            border-color: #fcd34d;
+        }
+        .btn-submit:hover:not(:disabled) { background: #fde68a; }
+
+        .btn-approve {
+            background: var(--success);
+            color: #fff;
+        }
+        .btn-approve:hover:not(:disabled) { background: #166534; }
+
+        .btn-reject {
+            background: var(--danger-soft);
+            color: var(--danger);
+            border-color: #fca5a5;
+        }
+        .btn-reject:hover:not(:disabled) { background: #fecaca; }
+
+        .btn-ghost {
+            background: #fff;
             color: var(--text-primary);
+            border-color: var(--border-strong);
+        }
+        .btn-ghost:hover:not(:disabled) { background: var(--bg-subtle); }
+
+        .btn-print {
+            background: #0f172a;
+            color: #fff;
+        }
+        .btn-print:hover:not(:disabled) { background: #1e293b; }
+
+        .feedback {
+            margin-top: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--primary);
+            min-height: 20px;
         }
 
-        .filters input {
-            min-width: 220px;
+        /* List */
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .toolbar input,
+        .toolbar select {
+            height: 40px;
+            padding: 0 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border-strong);
+            background: var(--bg-subtle);
+        }
+
+        .toolbar input {
             flex: 1;
+            min-width: 220px;
         }
 
         .task-list {
@@ -283,196 +381,148 @@
             gap: 12px;
         }
 
-        .task-item {
-            border: 1px solid #cbd5e1;
-            border-left: 4px solid var(--accent);
-            border-radius: 10px;
+        .task-row {
+            border: 1px solid var(--border);
+            border-left: 4px solid #94a3b8;
+            border-radius: 12px;
             padding: 16px;
             background: var(--bg-subtle);
+            cursor: pointer;
+            transition: transform 0.12s, box-shadow 0.12s, border-color 0.12s;
+        }
+
+        .task-row:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+        }
+
+        .task-row.selected {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+        }
+
+        .task-row.submitted { border-left-color: #d97706; }
+        .task-row.approved { border-left-color: #16a34a; }
+        .task-row.rejected { border-left-color: #dc2626; }
+
+        .task-top {
             display: flex;
             justify-content: space-between;
-            align-items: flex-start;
-            gap: 14px;
-            flex-wrap: wrap;
-        }
-
-        .task-item.submitted {
-            border-left-color: #d97706;
-            background: #fffbeb;
-        }
-
-        .task-item.approved {
-            border-left-color: #15803d;
-            background: #f0fdf4;
-        }
-
-        .task-main {
-            flex: 1;
-            min-width: 260px;
-        }
-
-        .task-meta {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
             align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
             margin-bottom: 6px;
         }
 
+        .badges {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
         .badge {
-            display: inline-block;
-            padding: 2px 9px;
+            padding: 2px 10px;
             border-radius: 999px;
             font-size: 12px;
             font-weight: 700;
-            background: var(--info-bg);
-            color: var(--info-text);
-            border: 1px solid #93c5fd;
         }
 
-        .badge.submitted {
-            background: var(--warn-bg);
-            color: var(--warn-text);
-            border-color: #fcd34d;
-        }
-
-        .badge.approved {
-            background: var(--success-bg);
-            color: var(--success-text);
-            border-color: #86efac;
-        }
-
-        .badge.tinggi {
-            background: var(--danger-bg);
-            color: var(--danger-text);
-            border-color: #fca5a5;
-        }
+        .badge.draft { background: #e2e8f0; color: #334155; }
+        .badge.submitted { background: var(--warn-soft); color: var(--warn); }
+        .badge.approved { background: var(--success-soft); color: var(--success); }
+        .badge.rejected { background: var(--danger-soft); color: var(--danger); }
+        .badge.prio-tinggi { background: var(--danger-soft); color: var(--danger); }
+        .badge.prio-normal, .badge.prio-rendah { background: #e0f2fe; color: #0369a1; }
 
         .task-title {
-            font-size: 17px;
+            font-size: 16px;
             font-weight: 700;
-            color: var(--text-primary);
         }
 
-        .task-desc {
-            font-size: 14px;
+        .task-meta {
+            font-size: 13px;
             color: var(--text-secondary);
             margin-top: 4px;
-            white-space: pre-line;
         }
 
-        .task-sub {
-            font-size: 13px;
-            color: var(--text-secondary);
+        .task-reject-note {
             margin-top: 8px;
-        }
-
-        .budget-box {
-            margin-top: 10px;
-            padding: 10px 12px;
-            border-radius: 8px;
-            background: var(--bg-surface);
-            border: 1px solid #cbd5e1;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            align-items: center;
             font-size: 13px;
-        }
-
-        .approval-control {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            align-items: center;
-        }
-
-        .approval-control input {
-            width: 175px;
-            min-height: 36px;
-            padding: 5px 10px;
-            border: 1.5px solid #475569;
-            border-radius: 6px;
-            background: var(--bg-surface);
-            color: var(--text-primary);
-        }
-
-        .task-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .small-btn {
-            min-height: 38px;
-            padding: 6px 12px;
-            font-size: 14px;
-            border: 1.5px solid #475569;
-            background: var(--bg-surface);
-            color: var(--text-primary);
-        }
-
-        .small-btn:hover:not(:disabled) {
-            background: #e2e8f0;
-        }
-
-        .small-btn.submit-btn {
-            background: var(--info-bg);
-            color: var(--info-text);
-            border-color: #1d4ed8;
-        }
-
-        .small-btn.approve-btn {
-            background: var(--success-bg);
-            color: var(--success-text);
-            border-color: #15803d;
-        }
-
-        .small-btn.del-btn {
-            background: var(--danger-bg);
-            color: var(--danger-text);
-            border-color: var(--danger-border);
+            color: var(--danger);
+            background: var(--danger-soft);
+            padding: 6px 10px;
+            border-radius: 8px;
         }
 
         .empty-state {
             text-align: center;
-            padding: 28px 16px;
+            padding: 32px 16px;
             color: var(--text-secondary);
-            border: 1px dashed #94a3b8;
-            border-radius: 10px;
-            background: var(--bg-subtle);
+            border: 1px dashed var(--border-strong);
+            border-radius: 12px;
         }
 
-        .feedback {
-            margin-top: 10px;
-            font-size: 14px;
-            font-weight: 700;
-            color: var(--info-text);
-            min-height: 22px;
+        /* Printable Cash Request Sheet */
+        .print-sheet {
+            display: none;
         }
 
-        @media (max-width: 768px) {
+        @media (max-width: 820px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .field.span-2, .field.span-3 {
+                grid-column: auto;
+            }
+        }
+
+        @media print {
             body {
-                padding: 12px;
+                background: #fff;
+                padding: 0;
             }
-
-            .topbar,
-            .card {
-                padding: 16px;
+            .container > :not(.print-sheet) {
+                display: none !important;
             }
-
-            .page-title {
-                font-size: 19px;
+            .print-sheet {
+                display: block !important;
+                padding: 20px;
+                color: #000;
             }
-
-            .topbar-right,
-            .task-actions {
+            .print-header {
+                border-bottom: 2px solid #000;
+                padding-bottom: 12px;
+                margin-bottom: 18px;
+                display: flex;
+                justify-content: space-between;
+            }
+            .print-table {
                 width: 100%;
+                border-collapse: collapse;
+                margin-bottom: 24px;
             }
-
-            .topbar-right > *,
-            .task-actions > * {
-                flex: 1;
+            .print-table th, .print-table td {
+                border: 1px solid #333;
+                padding: 9px 12px;
+                text-align: left;
+                font-size: 13px;
+            }
+            .print-table th {
+                background: #f1f5f9;
+                width: 210px;
+            }
+            .sign-grid {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 24px;
+                margin-top: 36px;
+                text-align: center;
+                font-size: 13px;
+            }
+            .sign-line {
+                margin-top: 64px;
+                border-top: 1px solid #000;
+                padding-top: 6px;
             }
         }
     </style>
@@ -480,617 +530,621 @@
 <body>
 <div class="container">
     <header class="topbar">
-        <div class="topbar-left">
-            <a href="index.html" class="home-link" data-i18n="homeLink">Home</a>
-            <h1 class="page-title" data-i18n="pageTitle">Work Management Office</h1>
+        <div class="brand-wrap">
+            <div class="brand-badge">GA</div>
+            <div>
+                <h1 class="page-title">Work Management Office</h1>
+                <p class="page-subtitle">Approval terpusat di form & Cash Request Finance</p>
+            </div>
         </div>
-        <div class="topbar-right">
-            <select id="langSelect" class="lang-select" aria-label="Language / Bahasa / 语言">
-                <option value="id">🇮🇩 Bahasa Indonesia</option>
-                <option value="en">🇺🇸 English</option>
-                <option value="zh">🇨🇳 中文 (Mandarin)</option>
-            </select>
-            <button type="button" class="clear-btn" id="clearStorageBtn" data-i18n="clearStorage">Clear Storage</button>
+        <div class="topbar-actions">
+            <button type="button" class="btn btn-ghost" id="newTaskBtn">+ Pekerjaan Baru</button>
+            <button type="button" class="btn btn-reject" id="clearStorageBtn">Reset Data</button>
         </div>
     </header>
 
-    <section class="stats-grid" aria-label="Ringkasan Pekerjaan GA">
-        <div class="stat-box">
-            <div class="stat-label" data-i18n="statTotal">Total Pekerjaan</div>
+    <section class="stats-grid" aria-label="Ringkasan">
+        <div class="stat-card">
+            <div class="stat-label">Total Pekerjaan</div>
             <div class="stat-value" id="statTotal">0</div>
         </div>
-        <div class="stat-box">
-            <div class="stat-label" data-i18n="statDraftSubmitted">Draft &amp; Submitted</div>
-            <div class="stat-value" id="statActive">0</div>
+        <div class="stat-card">
+            <div class="stat-label">Menunggu Approval</div>
+            <div class="stat-value" id="statSubmitted">0</div>
         </div>
-        <div class="stat-box">
-            <div class="stat-label" data-i18n="statApproved">Approved</div>
+        <div class="stat-card">
+            <div class="stat-label">Approved</div>
             <div class="stat-value" id="statApproved">0</div>
         </div>
-        <div class="stat-box">
-            <div class="stat-label" data-i18n="statApprovedBudget">Total Approved Budget</div>
-            <div class="stat-value" id="statBudget">Rp 0</div>
+        <div class="stat-card">
+            <div class="stat-label">Total Approved Budget</div>
+            <div class="stat-value" id="statApprovedBudget">Rp 0</div>
         </div>
     </section>
 
-    <section class="card" aria-labelledby="formHeading">
-        <h2 class="card-title" id="formHeading" data-i18n="formTitle">Tambah Pekerjaan / Permintaan GA</h2>
-        <form class="work-form" id="gaForm">
-            <div class="form-field">
-                <label for="judulInput" data-i18n="labelJudul">Judul Pekerjaan</label>
-                <input type="text" id="judulInput" required data-i18n-placeholder="phJudul" placeholder="Contoh: Servis AC Ruang Meeting">
+    <!-- FORM UTAMA (SIMPAN, SUBMIT, APPROVE, REJECT, CASH REQUEST) -->
+    <section class="card" aria-labelledby="formTitle">
+        <div class="card-header">
+            <div>
+                <h2 class="card-title" id="formTitle">Form Pekerjaan &amp; Approval GA</h2>
+                <span class="page-subtitle" id="activeDocCode">Mode: Pekerjaan Baru (Draft)</span>
+            </div>
+            <div class="stepper" id="statusStepper">
+                <span class="step draft" data-step="draft">1. Draft</span>
+                <span class="step submitted" data-step="submitted">2. Submitted</span>
+                <span class="step approved" data-step="approved">3. Approved</span>
+                <span class="step rejected" data-step="rejected">Rejected</span>
+            </div>
+        </div>
+
+        <form id="gaForm">
+            <input type="hidden" id="taskIdInput">
+
+            <div class="form-grid">
+                <div class="field">
+                    <label for="judulInput">Judul Pekerjaan *</label>
+                    <input type="text" id="judulInput" required placeholder="Contoh: Perbaikan Pintu Kaca Lantai 2">
+                </div>
+
+                <div class="field">
+                    <label for="kategoriSelect">Kategori GA</label>
+                    <select id="kategoriSelect">
+                        <option value="Fasilitas & Gedung">Fasilitas &amp; Gedung</option>
+                        <option value="Aset & Inventaris">Aset &amp; Inventaris</option>
+                        <option value="Pengadaan & ATK">Pengadaan &amp; ATK</option>
+                        <option value="Kendaraan & Operasional">Kendaraan &amp; Operasional</option>
+                        <option value="Administrasi & Vendor">Administrasi &amp; Vendor</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="prioritasSelect">Prioritas</label>
+                    <select id="prioritasSelect">
+                        <option value="Normal">Normal</option>
+                        <option value="Tinggi">Tinggi</option>
+                        <option value="Rendah">Rendah</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="budgetInput">Budget Diajukan (Rp)</label>
+                    <input type="number" id="budgetInput" min="0" step="1000" placeholder="Contoh: 1500000">
+                </div>
+
+                <div class="field">
+                    <label for="picInput">PIC / Vendor</label>
+                    <input type="text" id="picInput" placeholder="Nama PIC atau vendor">
+                </div>
+
+                <div class="field">
+                    <label for="lokasiInput">Lokasi / Area</label>
+                    <input type="text" id="lokasiInput" placeholder="Lantai, ruang, atau cabang">
+                </div>
+
+                <div class="field">
+                    <label for="deadlineInput">Target Selesai</label>
+                    <input type="date" id="deadlineInput">
+                </div>
+
+                <div class="field span-2">
+                    <label for="catatanInput">Detail Kebutuhan / Catatan</label>
+                    <textarea id="catatanInput" placeholder="Rincian pekerjaan, spesifikasi, atau nomor aset..."></textarea>
+                </div>
             </div>
 
-            <div class="form-field">
-                <label for="kategoriSelect" data-i18n="labelKategori">Kategori GA</label>
-                <select id="kategoriSelect">
-                    <option value="Fasilitas & Gedung" data-i18n="catFacility">Fasilitas &amp; Gedung</option>
-                    <option value="Aset & Inventaris" data-i18n="catAsset">Aset &amp; Inventaris</option>
-                    <option value="Pengadaan & ATK" data-i18n="catProcurement">Pengadaan &amp; ATK</option>
-                    <option value="Kendaraan & Operasional" data-i18n="catVehicle">Kendaraan &amp; Operasional</option>
-                    <option value="Administrasi & Vendor" data-i18n="catAdmin">Administrasi &amp; Vendor</option>
-                </select>
+            <!-- Panel Approval & Reject di dalam Form -->
+            <div class="workflow-box">
+                <div class="workflow-title">Proses Submit, Approval &amp; Reject</div>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="approvedBudgetInput">Nominal Approved Budget (Rp)</label>
+                        <input type="number" id="approvedBudgetInput" min="0" step="1000" placeholder="Diisi saat Approve">
+                    </div>
+
+                    <div class="field span-2">
+                        <label for="rejectNoteInput">Catatan Reject (Wajib diisi jika Reject)</label>
+                        <input type="text" id="rejectNoteInput" placeholder="Tuliskan alasan penolakan / revisi yang diperlukan...">
+                    </div>
+                </div>
+
+                <div id="rejectAlertBox" class="reject-alert" style="display: none;"></div>
             </div>
 
-            <div class="form-field">
-                <label for="prioritasSelect" data-i18n="labelPrioritas">Prioritas</label>
-                <select id="prioritasSelect">
-                    <option value="Normal" data-i18n="prioNormal">Normal</option>
-                    <option value="Tinggi" data-i18n="prioHigh">Tinggi</option>
-                    <option value="Rendah" data-i18n="prioLow">Rendah</option>
-                </select>
+            <!-- Panel Cash Request (Aktif hanya setelah Approved) -->
+            <div class="cash-panel" id="cashRequestPanel" style="display: none;">
+                <div class="cash-panel-header">
+                    <div class="cash-panel-title">Cash Request untuk Finance (Status: Approved)</div>
+                    <span id="crNumberLabel" style="font-size: 13px; font-weight: 700;"></span>
+                </div>
+
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="crPayeeInput">Penerima Dana (Payee)</label>
+                        <input type="text" id="crPayeeInput" placeholder="Nama staf GA / vendor">
+                    </div>
+
+                    <div class="field">
+                        <label for="crMethodSelect">Metode Pencairan</label>
+                        <select id="crMethodSelect">
+                            <option value="Cash / Kas Kecil">Cash / Kas Kecil</option>
+                            <option value="Transfer Bank">Transfer Bank</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="crDateInput">Tanggal Dibutuhkan</label>
+                        <input type="date" id="crDateInput">
+                    </div>
+
+                    <div class="field span-3">
+                        <label for="crNotesInput">Catatan Tambahan untuk Finance</label>
+                        <input type="text" id="crNotesInput" placeholder="No. rekening, lampiran invoice/quotation, atau instruksi pencairan...">
+                    </div>
+                </div>
+
+                <div class="btn-row" style="margin-top: 14px;">
+                    <button type="button" class="btn btn-ghost" id="saveCashReqBtn">Simpan Cash Request</button>
+                    <button type="button" class="btn btn-print" id="printCashReqBtn">Print Cash Request ke Finance</button>
+                </div>
             </div>
 
-            <div class="form-field">
-                <label for="budgetInput" data-i18n="labelBudget">Budget Diajukan (Rp)</label>
-                <input type="number" id="budgetInput" min="0" step="1000" data-i18n-placeholder="phBudget" placeholder="Contoh: 1500000">
-            </div>
-
-            <div class="form-field">
-                <label for="picInput" data-i18n="labelPic">PIC / Penanggung Jawab</label>
-                <input type="text" id="picInput" data-i18n-placeholder="phPic" placeholder="Nama PIC atau vendor">
-            </div>
-
-            <div class="form-field">
-                <label for="lokasiInput" data-i18n="labelLokasi">Lokasi / Area</label>
-                <input type="text" id="lokasiInput" data-i18n-placeholder="phLokasi" placeholder="Lantai, ruang, atau cabang">
-            </div>
-
-            <div class="form-field">
-                <label for="deadlineInput" data-i18n="labelDeadline">Target Selesai</label>
-                <input type="date" id="deadlineInput">
-            </div>
-
-            <div class="form-field full-span">
-                <label for="catatanInput" data-i18n="labelCatatan">Detail / Catatan</label>
-                <textarea id="catatanInput" data-i18n-placeholder="phCatatan" placeholder="Rincian kebutuhan, nomor aset, atau instruksi kerja..."></textarea>
-            </div>
-
-            <div class="form-field full-span">
-                <button type="submit" class="action-btn" data-i18n="btnSave">Simpan Pekerjaan</button>
+            <!-- Tombol Aksi Utama Form -->
+            <div class="btn-row">
+                <button type="submit" class="btn btn-primary" id="saveDraftBtn">Simpan Draft</button>
+                <button type="button" class="btn btn-submit" id="submitTaskBtn">Submit</button>
+                <button type="button" class="btn btn-approve" id="approveTaskBtn">Approve</button>
+                <button type="button" class="btn btn-reject" id="rejectTaskBtn">Reject</button>
             </div>
         </form>
+
         <div class="feedback" id="formFeedback" role="status" aria-live="polite"></div>
     </section>
 
-    <section class="card" aria-labelledby="listHeading">
-        <h2 class="card-title" id="listHeading" data-i18n="listTitle">Daftar Pekerjaan Kantor</h2>
-
-        <div class="toolbar">
-            <div class="filters">
-                <input type="search" id="searchInput" data-i18n-placeholder="phSearch" placeholder="Cari judul, PIC, lokasi, atau kategori...">
-                <select id="filterKategori" aria-label="Filter Kategori">
-                    <option value="" data-i18n="allCategories">Semua Kategori</option>
-                    <option value="Fasilitas & Gedung" data-i18n="catFacility">Fasilitas &amp; Gedung</option>
-                    <option value="Aset & Inventaris" data-i18n="catAsset">Aset &amp; Inventaris</option>
-                    <option value="Pengadaan & ATK" data-i18n="catProcurement">Pengadaan &amp; ATK</option>
-                    <option value="Kendaraan & Operasional" data-i18n="catVehicle">Kendaraan &amp; Operasional</option>
-                    <option value="Administrasi & Vendor" data-i18n="catAdmin">Administrasi &amp; Vendor</option>
-                </select>
-                <select id="filterStatus" aria-label="Filter Status">
-                    <option value="" data-i18n="allStatus">Semua Status</option>
-                    <option value="draft" data-i18n="statusDraft">Draft</option>
-                    <option value="submitted" data-i18n="statusSubmitted">Submitted</option>
-                    <option value="approved" data-i18n="statusApproved">Approved</option>
-                </select>
-            </div>
+    <!-- DAFTAR PEKERJAAN (TANPA TOMBOL HAPUS) -->
+    <section class="card" aria-labelledby="listTitle">
+        <div class="card-header">
+            <h2 class="card-title" id="listTitle">Daftar Pekerjaan Kantor</h2>
+            <span class="page-subtitle">Klik item untuk membuka &amp; memproses di form</span>
         </div>
 
-        <div class="task-list" id="taskList" aria-live="polite"></div>
+        <div class="toolbar">
+            <input type="search" id="searchInput" placeholder="Cari judul, PIC, lokasi, atau kategori...">
+            <select id="filterKategori" aria-label="Filter Kategori">
+                <option value="">Semua Kategori</option>
+                <option value="Fasilitas & Gedung">Fasilitas &amp; Gedung</option>
+                <option value="Aset & Inventaris">Aset &amp; Inventaris</option>
+                <option value="Pengadaan & ATK">Pengadaan &amp; ATK</option>
+                <option value="Kendaraan & Operasional">Kendaraan &amp; Operasional</option>
+                <option value="Administrasi & Vendor">Administrasi &amp; Vendor</option>
+            </select>
+            <select id="filterStatus" aria-label="Filter Status">
+                <option value="">Semua Status</option>
+                <option value="draft">Draft</option>
+                <option value="submitted">Submitted</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+            </select>
+        </div>
+
+        <div class="task-list" id="taskList"></div>
     </section>
+
+    <!-- LEMBAR CETAK CASH REQUEST UNTUK FINANCE -->
+    <section class="print-sheet" id="printSheet" aria-hidden="true"></section>
 </div>
 
 <script>
-const STORAGE_KEY = "ga_work_management_v2";
-const LANG_KEY = "ga_work_management_lang";
-
-const I18N = {
-    id: {
-        homeLink: "Home",
-        pageTitle: "Work Management Office — General Affair",
-        clearStorage: "Clear Storage",
-        statTotal: "Total Pekerjaan",
-        statDraftSubmitted: "Draft & Submitted",
-        statApproved: "Approved",
-        statApprovedBudget: "Total Approved Budget",
-        formTitle: "Tambah Pekerjaan / Permintaan GA",
-        labelJudul: "Judul Pekerjaan",
-        phJudul: "Contoh: Servis AC Ruang Meeting",
-        labelKategori: "Kategori GA",
-        catFacility: "Fasilitas & Gedung",
-        catAsset: "Aset & Inventaris",
-        catProcurement: "Pengadaan & ATK",
-        catVehicle: "Kendaraan & Operasional",
-        catAdmin: "Administrasi & Vendor",
-        labelPrioritas: "Prioritas",
-        prioNormal: "Normal",
-        prioHigh: "Tinggi",
-        prioLow: "Rendah",
-        labelBudget: "Budget Diajukan (Rp)",
-        phBudget: "Contoh: 1500000",
-        labelPic: "PIC / Penanggung Jawab",
-        phPic: "Nama PIC atau vendor",
-        labelLokasi: "Lokasi / Area",
-        phLokasi: "Lantai, ruang, atau cabang",
-        labelDeadline: "Target Selesai",
-        labelCatatan: "Detail / Catatan",
-        phCatatan: "Rincian kebutuhan, nomor aset, atau instruksi kerja...",
-        btnSave: "Simpan Pekerjaan",
-        listTitle: "Daftar Pekerjaan Kantor",
-        phSearch: "Cari judul, PIC, lokasi, atau kategori...",
-        allCategories: "Semua Kategori",
-        allStatus: "Semua Status",
-        statusDraft: "Draft",
-        statusSubmitted: "Submitted",
-        statusApproved: "Approved",
-        priorityPrefix: "Prioritas",
-        categoryPrefix: "Kategori",
-        picPrefix: "PIC",
-        locationPrefix: "Lokasi",
-        deadlinePrefix: "Target",
-        proposedBudget: "Budget Diajukan",
-        approvedBudget: "Budget Disetujui",
-        lockedAfterSubmit: "Approved budget hanya bisa diisi setelah di-submit",
-        phApprovedBudget: "Nominal disetujui",
-        btnSubmit: "Submit",
-        btnApprove: "Approve",
-        btnReopenDraft: "Kembalikan ke Draft",
-        btnDelete: "Hapus",
-        emptyList: "Belum ada data pekerjaan GA yang ditampilkan. Tambahkan pekerjaan baru di formulir di atas.",
-        savedMsg: "Pekerjaan GA tersimpan sebagai Draft.",
-        submittedMsg: "Pekerjaan di-submit. Approved budget kini dapat diisi.",
-        approvedMsg: "Budget telah di-approve.",
-        needApprovedBudget: "Isi nominal Approved Budget terlebih dahulu sebelum Approve.",
-        needSubmitFirst: "Pekerjaan harus di-submit terlebih dahulu sebelum mengisi Approved Budget.",
-        confirmClear: "Hapus seluruh data pekerjaan GA di penyimpanan lokal?",
-        clearedMsg: "Penyimpanan lokal GA berhasil dibersihkan."
-    },
-    en: {
-        homeLink: "Home",
-        pageTitle: "Work Management Office — General Affair",
-        clearStorage: "Clear Storage",
-        statTotal: "Total Tasks",
-        statDraftSubmitted: "Draft & Submitted",
-        statApproved: "Approved",
-        statApprovedBudget: "Total Approved Budget",
-        formTitle: "Add GA Task / Request",
-        labelJudul: "Task Title",
-        phJudul: "Example: Meeting Room AC Service",
-        labelKategori: "GA Category",
-        catFacility: "Facility & Building",
-        catAsset: "Asset & Inventory",
-        catProcurement: "Procurement & Stationery",
-        catVehicle: "Vehicle & Operations",
-        catAdmin: "Admin & Vendor",
-        labelPrioritas: "Priority",
-        prioNormal: "Normal",
-        prioHigh: "High",
-        prioLow: "Low",
-        labelBudget: "Proposed Budget (Rp)",
-        phBudget: "Example: 1500000",
-        labelPic: "PIC / Person in Charge",
-        phPic: "PIC or vendor name",
-        labelLokasi: "Location / Area",
-        phLokasi: "Floor, room, or branch",
-        labelDeadline: "Target Date",
-        labelCatatan: "Details / Notes",
-        phCatatan: "Requirement details, asset number, or work instructions...",
-        btnSave: "Save Task",
-        listTitle: "Office Task List",
-        phSearch: "Search title, PIC, location, or category...",
-        allCategories: "All Categories",
-        allStatus: "All Statuses",
-        statusDraft: "Draft",
-        statusSubmitted: "Submitted",
-        statusApproved: "Approved",
-        priorityPrefix: "Priority",
-        categoryPrefix: "Category",
-        picPrefix: "PIC",
-        locationPrefix: "Location",
-        deadlinePrefix: "Target",
-        proposedBudget: "Proposed Budget",
-        approvedBudget: "Approved Budget",
-        lockedAfterSubmit: "Approved budget can only be entered after submission",
-        phApprovedBudget: "Approved amount",
-        btnSubmit: "Submit",
-        btnApprove: "Approve",
-        btnReopenDraft: "Back to Draft",
-        btnDelete: "Delete",
-        emptyList: "No GA tasks to display yet. Add a new task using the form above.",
-        savedMsg: "GA task saved as Draft.",
-        submittedMsg: "Task submitted. Approved budget can now be filled in.",
-        approvedMsg: "Budget approved.",
-        needApprovedBudget: "Please enter the Approved Budget amount before approving.",
-        needSubmitFirst: "Task must be submitted first before entering Approved Budget.",
-        confirmClear: "Delete all GA task data from local storage?",
-        clearedMsg: "GA local storage cleared."
-    },
-    zh: {
-        homeLink: "主页",
-        pageTitle: "行政事务工作管理 — General Affair",
-        clearStorage: "清除存储",
-        statTotal: "任务总数",
-        statDraftSubmitted: "草稿与已提交",
-        statApproved: "已批准",
-        statApprovedBudget: "已批准预算总额",
-        formTitle: "新增行政任务 / 申请",
-        labelJudul: "任务标题",
-        phJudul: "例如：会议室空调保养",
-        labelKategori: "行政类别",
-        catFacility: "设施与大楼",
-        catAsset: "资产与库存",
-        catProcurement: "采购与办公用品",
-        catVehicle: "车辆与运营",
-        catAdmin: "行政与供应商",
-        labelPrioritas: "优先级",
-        prioNormal: "普通",
-        prioHigh: "高",
-        prioLow: "低",
-        labelBudget: "申请预算 (Rp)",
-        phBudget: "例如：1500000",
-        labelPic: "负责人 / 供应商",
-        phPic: "负责人或供应商名称",
-        labelLokasi: "位置 / 区域",
-        phLokasi: "楼层、房间或分部",
-        labelDeadline: "预计完成日期",
-        labelCatatan: "详情 / 备注",
-        phCatatan: "需求说明、资产编号或工作指引...",
-        btnSave: "保存任务",
-        listTitle: "办公室任务列表",
-        phSearch: "搜索标题、负责人、位置或类别...",
-        allCategories: "所有类别",
-        allStatus: "所有状态",
-        statusDraft: "草稿",
-        statusSubmitted: "已提交",
-        statusApproved: "已批准",
-        priorityPrefix: "优先级",
-        categoryPrefix: "类别",
-        picPrefix: "负责人",
-        locationPrefix: "位置",
-        deadlinePrefix: "目标",
-        proposedBudget: "申请预算",
-        approvedBudget: "批准预算",
-        lockedAfterSubmit: "仅在提交后方可填写批准预算",
-        phApprovedBudget: "批准金额",
-        btnSubmit: "提交",
-        btnApprove: "批准",
-        btnReopenDraft: "退回草稿",
-        btnDelete: "删除",
-        emptyList: "暂无行政任务数据。请在上方表单中添加新任务。",
-        savedMsg: "行政任务已保存为草稿。",
-        submittedMsg: "任务已提交，现在可以填写批准预算。",
-        approvedMsg: "预算已批准。",
-        needApprovedBudget: "批准前请先填写批准预算金额。",
-        needSubmitFirst: "必须先提交任务，才能填写批准预算。",
-        confirmClear: "确定要删除本地存储中的所有行政任务数据吗？",
-        clearedMsg: "本地存储已清除。"
-    }
-};
-
-let currentLang = localStorage.getItem(LANG_KEY) || "id";
-if (!I18N[currentLang]) currentLang = "id";
-
+const STORAGE_KEY = "ga_work_management_modern_v1";
 let tasks = [];
+let selectedTaskId = null;
 
-function t(key) {
-    return (I18N[currentLang] && I18N[currentLang][key]) || I18N.id[key] || key;
+const el = id => document.getElementById(id);
+
+function formatRp(n) {
+    return "Rp " + (Number(n) || 0).toLocaleString("id-ID");
 }
 
-function formatRupiah(num) {
-    const val = Number(num) || 0;
-    return "Rp " + val.toLocaleString("id-ID");
-}
-
-function applyLanguage() {
-    document.documentElement.lang = currentLang === "zh" ? "zh-CN" : currentLang;
-    document.getElementById("langSelect").value = currentLang;
-
-    document.querySelectorAll("[data-i18n]").forEach(el => {
-        const key = el.getAttribute("data-i18n");
-        el.textContent = t(key);
-    });
-
-    document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
-        const key = el.getAttribute("data-i18n-placeholder");
-        el.placeholder = t(key);
-    });
-
-    renderTasks();
+function escapeHtml(str) {
+    const div = document.createElement("div");
+    div.textContent = str || "";
+    return div.innerHTML;
 }
 
 function loadTasks() {
     try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        tasks = Array.isArray(parsed) ? parsed : [];
+        tasks = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(tasks)) tasks = [];
     } catch {
         tasks = [];
     }
 }
 
 function saveTasks() {
-    try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-    } catch (err) {
-        console.error("Gagal menyimpan ke localStorage:", err);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+}
+
+function getSelectedTask() {
+    return tasks.find(t => t.id === selectedTaskId) || null;
+}
+
+function setFeedback(msg, isError = false) {
+    const fb = el("formFeedback");
+    fb.textContent = msg;
+    fb.style.color = isError ? "var(--danger)" : "var(--primary)";
+}
+
+function resetFormToNew() {
+    selectedTaskId = null;
+    el("gaForm").reset();
+    el("taskIdInput").value = "";
+    el("activeDocCode").textContent = "Mode: Pekerjaan Baru (Draft)";
+    syncFormWorkflowState(null);
+    renderTasks();
+}
+
+function fillFormFromTask(task) {
+    selectedTaskId = task.id;
+    el("taskIdInput").value = task.id;
+    el("judulInput").value = task.judul || "";
+    el("kategoriSelect").value = task.kategori || "Fasilitas & Gedung";
+    el("prioritasSelect").value = task.prioritas || "Normal";
+    el("budgetInput").value = task.budget ?? "";
+    el("picInput").value = task.pic || "";
+    el("lokasiInput").value = task.lokasi || "";
+    el("deadlineInput").value = task.deadline || "";
+    el("catatanInput").value = task.catatan || "";
+    el("approvedBudgetInput").value = task.approvedBudget ?? "";
+    el("rejectNoteInput").value = task.rejectNote || "";
+
+    const cr = task.cashRequest || {};
+    el("crPayeeInput").value = cr.payee || task.pic || "";
+    el("crMethodSelect").value = cr.method || "Cash / Kas Kecil";
+    el("crDateInput").value = cr.neededDate || "";
+    el("crNotesInput").value = cr.notes || "";
+
+    el("activeDocCode").textContent = `ID: ${task.id} • Status: ${task.status.toUpperCase()}`;
+    syncFormWorkflowState(task);
+    renderTasks();
+}
+
+function syncFormWorkflowState(task) {
+    const status = task ? task.status : "new";
+
+    // Update stepper
+    document.querySelectorAll("#statusStepper .step").forEach(stepEl => {
+        const s = stepEl.dataset.step;
+        stepEl.classList.remove("active", "draft", "submitted", "approved", "rejected");
+        if (s === status) {
+            stepEl.classList.add("active", status);
+        }
+    });
+
+    // Reject alert box
+    const alertBox = el("rejectAlertBox");
+    if (task && task.rejectNote) {
+        alertBox.style.display = "block";
+        alertBox.innerHTML = `<strong>Catatan Reject:</strong> ${escapeHtml(task.rejectNote)}`;
+    } else {
+        alertBox.style.display = "none";
+        alertBox.textContent = "";
+    }
+
+    // Aturan tombol sesuai permintaan:
+    // - Baru / Draft / Rejected: bisa Simpan Draft & Submit (Approve/Reject nonaktif)
+    // - Submitted: hanya Approve dan Reject yang aktif!
+    // - Approved: terkunci untuk edit/submit ulang, Cash Request aktif
+    const isSubmitted = status === "submitted";
+    const isApproved = status === "approved";
+    const canEditDraft = status === "new" || status === "draft" || status === "rejected";
+
+    ["judulInput", "kategoriSelect", "prioritasSelect", "budgetInput", "picInput", "lokasiInput", "deadlineInput", "catatanInput"]
+        .forEach(id => { el(id).disabled = !canEditDraft; });
+
+    el("saveDraftBtn").disabled = !canEditDraft;
+    el("submitTaskBtn").disabled = !task || !canEditDraft;
+
+    // Saat sudah submit, hanya ada approve dan reject
+    el("approveTaskBtn").disabled = !isSubmitted;
+    el("rejectTaskBtn").disabled = !isSubmitted;
+    el("approvedBudgetInput").disabled = !isSubmitted;
+    el("rejectNoteInput").disabled = !isSubmitted;
+
+    // Cash request hanya muncul jika sudah approved
+    const cashPanel = el("cashRequestPanel");
+    if (isApproved) {
+        cashPanel.style.display = "block";
+        const crNum = (task.cashRequest && task.cashRequest.crNumber) || ("CR-" + task.id.slice(-6).toUpperCase());
+        el("crNumberLabel").textContent = `No. Cash Request: ${crNum} | Nominal: ${formatRp(task.approvedBudget)}`;
+    } else {
+        cashPanel.style.display = "none";
     }
 }
 
-function escapeHtml(text) {
-    const div = document.createElement("div");
-    div.textContent = text || "";
-    return div.innerHTML;
-}
-
-function updateStats() {
-    const total = tasks.length;
-    const approved = tasks.filter(item => item.status === "approved").length;
-    const active = total - approved;
-    const totalApprovedBudget = tasks
-        .filter(item => item.status === "approved")
-        .reduce((sum, item) => sum + (Number(item.approvedBudget) || 0), 0);
-
-    document.getElementById("statTotal").textContent = total;
-    document.getElementById("statActive").textContent = active;
-    document.getElementById("statApproved").textContent = approved;
-    document.getElementById("statBudget").textContent = formatRupiah(totalApprovedBudget);
-}
-
-function getStatusLabel(status) {
-    if (status === "approved") return t("statusApproved");
-    if (status === "submitted") return t("statusSubmitted");
-    return t("statusDraft");
-}
-
-function getPriorityLabel(prio) {
-    if (prio === "Tinggi") return t("prioHigh");
-    if (prio === "Rendah") return t("prioLow");
-    return t("prioNormal");
-}
-
-function getCategoryLabel(cat) {
-    const map = {
-        "Fasilitas & Gedung": t("catFacility"),
-        "Aset & Inventaris": t("catAsset"),
-        "Pengadaan & ATK": t("catProcurement"),
-        "Kendaraan & Operasional": t("catVehicle"),
-        "Administrasi & Vendor": t("catAdmin")
+function collectFormFields() {
+    return {
+        judul: el("judulInput").value.trim(),
+        kategori: el("kategoriSelect").value,
+        prioritas: el("prioritasSelect").value,
+        budget: Number(el("budgetInput").value) || 0,
+        pic: el("picInput").value.trim(),
+        lokasi: el("lokasiInput").value.trim(),
+        deadline: el("deadlineInput").value,
+        catatan: el("catatanInput").value.trim()
     };
-    return map[cat] || cat;
 }
 
-function renderTasks() {
-    updateStats();
+function upsertDraft(targetStatus = "draft") {
+    const fields = collectFormFields();
+    if (!fields.judul) {
+        setFeedback("Judul pekerjaan wajib diisi.", true);
+        el("judulInput").focus();
+        return null;
+    }
 
-    const keyword = document.getElementById("searchInput").value.toLowerCase().trim();
-    const kategoriFilter = document.getElementById("filterKategori").value;
-    const statusFilter = document.getElementById("filterStatus").value;
+    let task = getSelectedTask();
+    if (!task) {
+        task = {
+            id: "ga_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+            ...fields,
+            status: targetStatus,
+            approvedBudget: null,
+            rejectNote: "",
+            cashRequest: null,
+            createdAt: new Date().toISOString()
+        };
+        tasks.unshift(task);
+        selectedTaskId = task.id;
+    } else {
+        Object.assign(task, fields, { status: targetStatus });
+        if (targetStatus === "submitted") {
+            task.rejectNote = "";
+        }
+    }
 
-    const filtered = tasks.filter(item => {
-        const matchStatus = !statusFilter || item.status === statusFilter;
-        const matchKategori = !kategoriFilter || item.kategori === kategoriFilter;
-        const haystack = [
-            item.judul,
-            item.kategori,
-            getCategoryLabel(item.kategori),
-            item.pic,
-            item.lokasi,
-            item.catatan
-        ].join(" ").toLowerCase();
-        const matchSearch = !keyword || haystack.includes(keyword);
-        return matchStatus && matchKategori && matchSearch;
-    });
+    saveTasks();
+    renderAll();
+    fillFormFromTask(task);
+    return task;
+}
 
-    const listEl = document.getElementById("taskList");
+el("gaForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const task = upsertDraft("draft");
+    if (task) setFeedback("Pekerjaan tersimpan sebagai Draft.");
+});
 
-    if (!filtered.length) {
-        listEl.innerHTML = `<div class="empty-state">${escapeHtml(t("emptyList"))}</div>`;
+el("submitTaskBtn").addEventListener("click", () => {
+    const task = upsertDraft("submitted");
+    if (task) {
+        setFeedback("Pekerjaan telah di-Submit. Silakan proses Approve atau Reject.");
+    }
+});
+
+el("approveTaskBtn").addEventListener("click", () => {
+    const task = getSelectedTask();
+    if (!task || task.status !== "submitted") {
+        setFeedback("Approve hanya dapat dilakukan pada pekerjaan berstatus Submitted.", true);
         return;
     }
 
-    listEl.innerHTML = filtered.map(item => {
-        const status = item.status || "draft";
-        const isDraft = status === "draft";
-        const isSubmitted = status === "submitted";
-        const isApproved = status === "approved";
-        const canFillApprovedBudget = isSubmitted || isApproved;
-        const prioClass = item.prioritas === "Tinggi" ? "tinggi" : "";
+    const rawApproved = el("approvedBudgetInput").value.trim();
+    const approvedAmount = Number(rawApproved);
+    if (rawApproved === "" || isNaN(approvedAmount) || approvedAmount < 0) {
+        setFeedback("Isi nominal Approved Budget yang valid sebelum Approve.", true);
+        el("approvedBudgetInput").focus();
+        return;
+    }
 
-        const metaParts = [
-            item.kategori ? `${t("categoryPrefix")}: ${escapeHtml(getCategoryLabel(item.kategori))}` : "",
-            item.pic ? `${t("picPrefix")}: ${escapeHtml(item.pic)}` : "",
-            item.lokasi ? `${t("locationPrefix")}: ${escapeHtml(item.lokasi)}` : "",
-            item.deadline ? `${t("deadlinePrefix")}: ${escapeHtml(item.deadline)}` : ""
-        ].filter(Boolean);
+    task.status = "approved";
+    task.approvedBudget = approvedAmount;
+    task.rejectNote = "";
+    task.approvedAt = new Date().toISOString();
+    task.cashRequest = task.cashRequest || {
+        crNumber: "CR-" + task.id.slice(-6).toUpperCase(),
+        payee: task.pic || "",
+        method: "Cash / Kas Kecil",
+        neededDate: task.deadline || "",
+        notes: ""
+    };
 
-        const approvedBudgetVal = item.approvedBudget !== null && item.approvedBudget !== undefined
-            ? item.approvedBudget
-            : "";
+    saveTasks();
+    renderAll();
+    fillFormFromTask(task);
+    setFeedback(`Pekerjaan di-Approve (${formatRp(approvedAmount)}). Cash Request siap dibuat & dicetak.`);
+});
+
+el("rejectTaskBtn").addEventListener("click", () => {
+    const task = getSelectedTask();
+    if (!task || task.status !== "submitted") {
+        setFeedback("Reject hanya dapat dilakukan pada pekerjaan berstatus Submitted.", true);
+        return;
+    }
+
+    const note = el("rejectNoteInput").value.trim();
+    if (!note) {
+        setFeedback("Catatan Reject wajib diisi saat menolak pekerjaan.", true);
+        el("rejectNoteInput").focus();
+        return;
+    }
+
+    task.status = "rejected";
+    task.rejectNote = note;
+    task.rejectedAt = new Date().toISOString();
+
+    saveTasks();
+    renderAll();
+    fillFormFromTask(task);
+    setFeedback("Pekerjaan di-Reject dengan catatan.", true);
+});
+
+function saveCashRequestData() {
+    const task = getSelectedTask();
+    if (!task || task.status !== "approved") {
+        setFeedback("Cash Request hanya tersedia untuk pekerjaan yang sudah Approved.", true);
+        return null;
+    }
+
+    task.cashRequest = {
+        crNumber: (task.cashRequest && task.cashRequest.crNumber) || ("CR-" + task.id.slice(-6).toUpperCase()),
+        payee: el("crPayeeInput").value.trim() || task.pic || "-",
+        method: el("crMethodSelect").value,
+        neededDate: el("crDateInput").value || "-",
+        notes: el("crNotesInput").value.trim() || "-"
+    };
+
+    saveTasks();
+    setFeedback(`Cash Request ${task.cashRequest.crNumber} tersimpan.`);
+    return task;
+}
+
+el("saveCashReqBtn").addEventListener("click", () => {
+    saveCashRequestData();
+});
+
+el("printCashReqBtn").addEventListener("click", () => {
+    const task = saveCashRequestData();
+    if (!task) return;
+
+    const cr = task.cashRequest;
+    el("printSheet").innerHTML = `
+        <div class="print-header">
+            <div>
+                <h2>CASH REQUEST FORM — FINANCE</h2>
+                <div>Departemen Pengaju: General Affair (GA)</div>
+            </div>
+            <div style="text-align:right;">
+                <strong>${escapeHtml(cr.crNumber)}</strong><br>
+                Tanggal Cetak: ${new Date().toLocaleDateString("id-ID")}
+            </div>
+        </div>
+
+        <table class="print-table">
+            <tr><th>Judul Pekerjaan GA</th><td>${escapeHtml(task.judul)}</td></tr>
+            <tr><th>Kategori / Prioritas</th><td>${escapeHtml(task.kategori)} / ${escapeHtml(task.prioritas)}</td></tr>
+            <tr><th>Lokasi &amp; PIC</th><td>${escapeHtml(task.lokasi || "-")} / ${escapeHtml(task.pic || "-")}</td></tr>
+            <tr><th>Budget Diajukan</th><td>${formatRp(task.budget)}</td></tr>
+            <tr><th>Nominal Approved (Cash Request)</th><td><strong>${formatRp(task.approvedBudget)}</strong></td></tr>
+            <tr><th>Penerima Dana (Payee)</th><td>${escapeHtml(cr.payee)}</td></tr>
+            <tr><th>Metode Pencairan</th><td>${escapeHtml(cr.method)}</td></tr>
+            <tr><th>Tanggal Dibutuhkan</th><td>${escapeHtml(cr.neededDate)}</td></tr>
+            <tr><th>Detail Pekerjaan</th><td>${escapeHtml(task.catatan || "-")}</td></tr>
+            <tr><th>Catatan untuk Finance</th><td>${escapeHtml(cr.notes)}</td></tr>
+        </table>
+
+        <div class="sign-grid">
+            <div>
+                <div>Diajukan Oleh (GA)</div>
+                <div class="sign-line">${escapeHtml(task.pic || "PIC GA")}</div>
+            </div>
+            <div>
+                <div>Disetujui Oleh (Approver)</div>
+                <div class="sign-line">Manager / Approver</div>
+            </div>
+            <div>
+                <div>Diterima Oleh (Finance)</div>
+                <div class="sign-line">Finance Staff</div>
+            </div>
+        </div>
+    `;
+
+    window.print();
+});
+
+el("newTaskBtn").addEventListener("click", () => {
+    resetFormToNew();
+    setFeedback("Form siap untuk membuat pekerjaan baru.");
+});
+
+el("clearStorageBtn").addEventListener("click", () => {
+    if (!window.confirm("Hapus seluruh data pekerjaan GA?")) return;
+    localStorage.removeItem(STORAGE_KEY);
+    tasks = [];
+    resetFormToNew();
+    renderAll();
+    setFeedback("Seluruh data berhasil dihapus.");
+});
+
+function renderStats() {
+    el("statTotal").textContent = tasks.length;
+    el("statSubmitted").textContent = tasks.filter(t => t.status === "submitted").length;
+    el("statApproved").textContent = tasks.filter(t => t.status === "approved").length;
+    const totalApproved = tasks
+        .filter(t => t.status === "approved")
+        .reduce((acc, t) => acc + (Number(t.approvedBudget) || 0), 0);
+    el("statApprovedBudget").textContent = formatRp(totalApproved);
+}
+
+function renderTasks() {
+    const q = el("searchInput").value.trim().toLowerCase();
+    const kat = el("filterKategori").value;
+    const st = el("filterStatus").value;
+
+    const list = tasks.filter(item => {
+        if (kat && item.kategori !== kat) return false;
+        if (st && item.status !== st) return false;
+        if (q) {
+            const hay = `${item.judul} ${item.kategori} ${item.pic} ${item.lokasi} ${item.catatan}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+        }
+        return true;
+    });
+
+    const container = el("taskList");
+    if (!list.length) {
+        container.innerHTML = `<div class="empty-state">Belum ada pekerjaan GA yang sesuai filter.</div>`;
+        return;
+    }
+
+    container.innerHTML = list.map(item => {
+        const isSelected = item.id === selectedTaskId ? "selected" : "";
+        const prioClass = item.prioritas === "Tinggi" ? "prio-tinggi" : "prio-normal";
+        const budgetText = item.status === "approved"
+            ? `Approved: <strong>${formatRp(item.approvedBudget)}</strong> (Diajukan: ${formatRp(item.budget)})`
+            : `Diajukan: <strong>${formatRp(item.budget)}</strong>`;
 
         return `
-            <article class="task-item ${status}">
-                <div class="task-main">
-                    <div class="task-meta">
-                        <span class="badge ${status}">${escapeHtml(getStatusLabel(status))}</span>
-                        <span class="badge ${prioClass}">${escapeHtml(t("priorityPrefix"))}: ${escapeHtml(getPriorityLabel(item.prioritas))}</span>
+            <div class="task-row ${item.status} ${isSelected}" onclick="selectTaskById('${item.id}')">
+                <div class="task-top">
+                    <div class="badges">
+                        <span class="badge ${item.status}">${item.status.toUpperCase()}</span>
+                        <span class="badge ${prioClass}">${escapeHtml(item.prioritas)}</span>
+                        <span class="badge draft">${escapeHtml(item.kategori)}</span>
                     </div>
-                    <div class="task-title">${escapeHtml(item.judul)}</div>
-                    ${item.catatan ? `<div class="task-desc">${escapeHtml(item.catatan)}</div>` : ""}
-                    ${metaParts.length ? `<div class="task-sub">${metaParts.join(" · ")}</div>` : ""}
-
-                    <div class="budget-box">
-                        <div>
-                            <strong>${escapeHtml(t("proposedBudget"))}:</strong> ${escapeHtml(formatRupiah(item.budget))}
-                        </div>
-                        <div>
-                            <strong>${escapeHtml(t("approvedBudget"))}:</strong>
-                            ${isApproved ? escapeHtml(formatRupiah(item.approvedBudget)) : "-"}
-                        </div>
-                        <div class="approval-control">
-                            <input
-                                type="number"
-                                id="approvedInput_${item.id}"
-                                min="0"
-                                step="1000"
-                                value="${escapeHtml(String(approvedBudgetVal))}"
-                                placeholder="${escapeHtml(t("phApprovedBudget"))}"
-                                title="${escapeHtml(canFillApprovedBudget ? t("approvedBudget") : t("lockedAfterSubmit"))}"
-                                ${canFillApprovedBudget ? "" : "disabled"}
-                            >
-                            <button
-                                type="button"
-                                class="small-btn approve-btn"
-                                onclick="approveTask('${item.id}')"
-                                ${canFillApprovedBudget ? "" : "disabled"}
-                            >
-                                ${escapeHtml(t("btnApprove"))}
-                            </button>
-                        </div>
-                        ${!canFillApprovedBudget ? `<span class="task-sub" style="margin-top:0;">(${escapeHtml(t("lockedAfterSubmit"))})</span>` : ""}
-                    </div>
+                    <div style="font-size: 13px;">${budgetText}</div>
                 </div>
-
-                <div class="task-actions">
-                    ${isDraft ? `
-                        <button type="button" class="small-btn submit-btn" onclick="submitTask('${item.id}')">
-                            ${escapeHtml(t("btnSubmit"))}
-                        </button>
-                    ` : `
-                        <button type="button" class="small-btn" onclick="backToDraft('${item.id}')">
-                            ${escapeHtml(t("btnReopenDraft"))}
-                        </button>
-                    `}
-                    <button type="button" class="small-btn del-btn" onclick="deleteTask('${item.id}')">
-                        ${escapeHtml(t("btnDelete"))}
-                    </button>
+                <div class="task-title">${escapeHtml(item.judul)}</div>
+                <div class="task-meta">
+                    ${item.pic ? `PIC: ${escapeHtml(item.pic)}` : "PIC: -"} •
+                    ${item.lokasi ? `Lokasi: ${escapeHtml(item.lokasi)}` : "Lokasi: -"} •
+                    ${item.deadline ? `Target: ${escapeHtml(item.deadline)}` : "Target: -"}
                 </div>
-            </article>
+                ${item.rejectNote ? `<div class="task-reject-note">Catatan Reject: ${escapeHtml(item.rejectNote)}</div>` : ""}
+            </div>
         `;
     }).join("");
 }
 
-function submitTask(id) {
-    tasks = tasks.map(item =>
-        item.id === id ? { ...item, status: "submitted" } : item
-    );
-    saveTasks();
-    renderTasks();
-    document.getElementById("formFeedback").textContent = t("submittedMsg");
-}
-
-function backToDraft(id) {
-    tasks = tasks.map(item =>
-        item.id === id
-            ? { ...item, status: "draft", approvedBudget: null }
-            : item
-    );
-    saveTasks();
-    renderTasks();
-}
-
-function approveTask(id) {
-    const target = tasks.find(item => item.id === id);
-    if (!target) return;
-
-    if (target.status !== "submitted" && target.status !== "approved") {
-        document.getElementById("formFeedback").textContent = t("needSubmitFirst");
-        return;
+window.selectTaskById = function (id) {
+    const found = tasks.find(t => t.id === id);
+    if (found) {
+        fillFormFromTask(found);
+        setFeedback(`Membuka "${found.judul}" di form.`);
     }
+};
 
-    const inputEl = document.getElementById("approvedInput_" + id);
-    const rawVal = inputEl ? inputEl.value.trim() : "";
-    if (rawVal === "" || Number(rawVal) < 0) {
-        document.getElementById("formFeedback").textContent = t("needApprovedBudget");
-        return;
-    }
-
-    const approvedAmount = Number(rawVal);
-    tasks = tasks.map(item =>
-        item.id === id
-            ? { ...item, status: "approved", approvedBudget: approvedAmount }
-            : item
-    );
-    saveTasks();
-    renderTasks();
-    document.getElementById("formFeedback").textContent = `${t("approvedMsg")} (${formatRupiah(approvedAmount)})`;
-}
-
-function deleteTask(id) {
-    tasks = tasks.filter(item => item.id !== id);
-    saveTasks();
+function renderAll() {
+    renderStats();
     renderTasks();
 }
 
-document.getElementById("langSelect").addEventListener("change", function () {
-    currentLang = this.value;
-    localStorage.setItem(LANG_KEY, currentLang);
-    applyLanguage();
-});
-
-document.getElementById("gaForm").addEventListener("submit", function (e) {
-    e.preventDefault();
-
-    const judul = document.getElementById("judulInput").value.trim();
-    if (!judul) return;
-
-    const newTask = {
-        id: "ga_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-        judul,
-        kategori: document.getElementById("kategoriSelect").value,
-        prioritas: document.getElementById("prioritasSelect").value,
-        budget: Number(document.getElementById("budgetInput").value) || 0,
-        approvedBudget: null,
-        pic: document.getElementById("picInput").value.trim(),
-        lokasi: document.getElementById("lokasiInput").value.trim(),
-        deadline: document.getElementById("deadlineInput").value,
-        catatan: document.getElementById("catatanInput").value.trim(),
-        status: "draft",
-        createdAt: new Date().toISOString()
-    };
-
-    tasks.unshift(newTask);
-    saveTasks();
-    renderTasks();
-    this.reset();
-    document.getElementById("formFeedback").textContent = t("savedMsg");
-});
-
-document.getElementById("searchInput").addEventListener("input", renderTasks);
-document.getElementById("filterKategori").addEventListener("change", renderTasks);
-document.getElementById("filterStatus").addEventListener("change", renderTasks);
-
-document.getElementById("clearStorageBtn").addEventListener("click", function () {
-    const ok = window.confirm(t("confirmClear"));
-    if (!ok) return;
-
-    localStorage.removeItem(STORAGE_KEY);
-    tasks = [];
-    renderTasks();
-    document.getElementById("formFeedback").textContent = t("clearedMsg");
-});
+el("searchInput").addEventListener("input", renderTasks);
+el("filterKategori").addEventListener("change", renderTasks);
+el("filterStatus").addEventListener("change", renderTasks);
 
 loadTasks();
-applyLanguage();
+syncFormWorkflowState(null);
+renderAll();
 </script>
 </body>
 </html>
