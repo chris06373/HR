@@ -93,6 +93,12 @@
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
+    input:disabled, select:disabled {
+      background: var(--surface-alt);
+      color: var(--muted);
+      cursor: not-allowed;
+    }
+
     select:focus, input:focus, textarea:focus {
       outline: none;
       border-color: var(--accent);
@@ -419,8 +425,76 @@
 
     .cart-item:last-child { border-bottom: 0; }
 
+    /* Live Shopping Total Summary Box */
+    .order-summary-box {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border: 1px solid #bfdbfe;
+      display: grid;
+      gap: 6px;
+      font-size: 0.84rem;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .summary-grand {
+      padding-top: 6px;
+      margin-top: 2px;
+      border-top: 1px solid #93c5fd;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .pay-mode-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .pay-mode-btn {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .pay-mode-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .dp-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .field-hint {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .field-hint.error {
+      color: var(--danger);
+      font-weight: 600;
+    }
+
     .credit-alert {
-      margin-top: 8px;
+      margin-top: 4px;
       padding: 8px 12px;
       border-radius: 8px;
       font-size: 0.8rem;
@@ -899,25 +973,80 @@
               <input type="number" id="saleCreditLimit" min="0" step="1000" value="0" />
             </div>
             <div>
-              <label data-i18n="lblNpwp">NPWP / NIK Pembeli (e-Faktur)</label>
-              <input type="text" id="saleTaxId" placeholder="16 digit / NPWP" />
-            </div>
-            <div>
-              <label data-i18n="lblDueDate">Jatuh Tempo Piutang</label>
-              <input type="date" id="saleDueDate" />
-            </div>
-            <div class="full">
-              <label data-i18n="lblAddress">Alamat Tujuan Pengiriman</label>
-              <input type="text" id="saleAddress" placeholder="Jalan, Kecamatan, Kota, Kode Pos" required />
-            </div>
-            <div>
-              <label data-i18n="lblPaidNow">Pembayaran Awal (DP / Lunas)</label>
-              <input type="number" id="salePaid" min="0" step="100" value="0" required />
+              <label data-i18n="lblNpwp">NPWP Pembeli (16 Digit)</label>
+              <input
+                type="text"
+                id="saleTaxId"
+                inputmode="numeric"
+                maxlength="16"
+                pattern="\d{16}"
+                placeholder="16 digit NPWP (contoh: 0012345678901234)"
+                required
+              />
+              <div id="npwpHint" class="field-hint" data-i18n="npwpHint">Wajib 16 digit angka (0/16)</div>
             </div>
             <div>
               <label data-i18n="lblShippingFee">Ongkos Kirim</label>
               <input type="number" id="saleShipping" min="0" step="100" value="0" />
             </div>
+            <div class="full">
+              <label data-i18n="lblAddress">Alamat Tujuan Pengiriman</label>
+              <input type="text" id="saleAddress" placeholder="Jalan, Kecamatan, Kota, Kode Pos" required />
+            </div>
+
+            <!-- Total Belanja Terlihat Jelas -->
+            <div class="full order-summary-box">
+              <div class="summary-row">
+                <span data-i18n="sumSubtotal">Subtotal Barang</span>
+                <strong id="sumSubtotalVal">Rp 0</strong>
+              </div>
+              <div class="summary-row">
+                <span data-i18n="sumTax">PPN 11%</span>
+                <strong id="sumTaxVal">Rp 0</strong>
+              </div>
+              <div class="summary-row">
+                <span data-i18n="sumShipping">Ongkos Kirim</span>
+                <strong id="sumShippingVal">Rp 0</strong>
+              </div>
+              <div class="summary-row summary-grand">
+                <span data-i18n="sumTotal">Total Belanja</span>
+                <span id="sumTotalVal" style="color:var(--accent)">Rp 0</span>
+              </div>
+              <div class="summary-row">
+                <span data-i18n="sumPaid">Pembayaran (DP / Lunas)</span>
+                <strong id="sumPaidVal" style="color:var(--success)">Rp 0</strong>
+              </div>
+              <div class="summary-row">
+                <span data-i18n="sumRemaining">Sisa Piutang (AR)</span>
+                <strong id="sumArVal" style="color:var(--danger)">Rp 0</strong>
+              </div>
+            </div>
+
+            <!-- Pilih DP atau Lunas Langsung dari Total -->
+            <div class="full">
+              <label data-i18n="lblPayType">Jenis Pembayaran</label>
+              <div class="pay-mode-group" role="group" aria-label="Tipe Pembayaran">
+                <button type="button" class="pay-mode-btn active" id="btnModePaidFull" data-mode="lunas" data-i18n="modeLunas">Lunas (Otomatis dari Total)</button>
+                <button type="button" class="pay-mode-btn" id="btnModeDP" data-mode="dp" data-i18n="modeDp">DP / Cicil</button>
+              </div>
+            </div>
+
+            <div>
+              <label data-i18n="lblPaidNow">Nominal Pembayaran (DP / Lunas)</label>
+              <input type="number" id="salePaid" min="0" step="100" value="0" readonly />
+              <div class="dp-presets" id="dpPresetsBox" style="display:none">
+                <button type="button" class="btn btn-sm" data-dp-pct="20">DP 20%</button>
+                <button type="button" class="btn btn-sm" data-dp-pct="30">DP 30%</button>
+                <button type="button" class="btn btn-sm" data-dp-pct="50">DP 50%</button>
+              </div>
+            </div>
+
+            <div>
+              <label data-i18n="lblDueDate">Jatuh Tempo Piutang</label>
+              <input type="date" id="saleDueDate" disabled />
+              <div id="dueDateHint" class="field-hint" data-i18n="dueDateNotNeeded">Tidak perlu diisi jika pembayaran Lunas</div>
+            </div>
+
             <div class="full">
               <label data-i18n="lblCourier">Kurir / Ekspedisi</label>
               <select id="saleCourier">
@@ -1110,10 +1239,25 @@
         emptyCart: "Belum ada item. Tambahkan produk di atas.",
         lblCustomer: "Nama Pelanggan",
         lblCreditLimit: "Batas Kredit Pelanggan (0 = Tanpa Batas)",
-        lblNpwp: "NPWP / NIK Pembeli (e-Faktur)",
+        lblNpwp: "NPWP Pembeli (16 Digit)",
+        npwpHint: "Wajib 16 digit angka ({len}/16)",
+        npwpInvalidAlert: "NPWP harus tepat 16 digit angka.",
+        sumSubtotal: "Subtotal Barang",
+        sumTax: "PPN 11%",
+        sumShipping: "Ongkos Kirim",
+        sumTotal: "Total Belanja",
+        sumPaid: "Pembayaran (DP / Lunas)",
+        sumRemaining: "Sisa Piutang (AR)",
+        lblPayType: "Jenis Pembayaran",
+        modeLunas: "Lunas (Otomatis dari Total)",
+        modeDp: "DP / Cicil",
         lblDueDate: "Jatuh Tempo Piutang",
+        dueDateNotNeeded: "Tidak perlu diisi jika pembayaran Lunas",
+        dueDateRequiredHint: "Wajib diisi untuk DP/piutang, minimal hari ini ({min})",
+        dueDatePastAlert: "Tanggal jatuh tempo tidak boleh mundur (minimal {min}).",
+        dueDateMissingAlert: "Silakan isi tanggal jatuh tempo untuk pembayaran DP / piutang.",
         lblAddress: "Alamat Tujuan Pengiriman",
-        lblPaidNow: "Pembayaran Awal (DP / Lunas)",
+        lblPaidNow: "Nominal Pembayaran (DP / Lunas)",
         lblShippingFee: "Ongkos Kirim",
         lblCourier: "Kurir / Ekspedisi",
         lblIssueEfaktur: "Terbitkan Nomor Draf Faktur Pajak (e-Faktur + PPN 11%)",
@@ -1220,10 +1364,25 @@
         emptyCart: "No items added yet.",
         lblCustomer: "Customer Name",
         lblCreditLimit: "Customer Credit Limit (0 = Unlimited)",
-        lblNpwp: "Buyer Tax ID / NPWP (e-Faktur)",
+        lblNpwp: "Buyer NPWP (16 Digits)",
+        npwpHint: "Must be 16 digits ({len}/16)",
+        npwpInvalidAlert: "NPWP must be exactly 16 digits.",
+        sumSubtotal: "Items Subtotal",
+        sumTax: "VAT 11%",
+        sumShipping: "Shipping Fee",
+        sumTotal: "Order Total",
+        sumPaid: "Payment (DP / Paid)",
+        sumRemaining: "Remaining AR",
+        lblPayType: "Payment Type",
+        modeLunas: "Paid in Full (Auto from Total)",
+        modeDp: "DP / Installment",
         lblDueDate: "AR Due Date",
+        dueDateNotNeeded: "Not required when Paid in Full",
+        dueDateRequiredHint: "Required for DP/AR, earliest {min}",
+        dueDatePastAlert: "Due date cannot be in the past (minimum {min}).",
+        dueDateMissingAlert: "Please enter a due date for DP / receivable orders.",
         lblAddress: "Shipping Destination Address",
-        lblPaidNow: "Initial Payment (DP / Paid)",
+        lblPaidNow: "Payment Amount (DP / Paid)",
         lblShippingFee: "Shipping Fee",
         lblCourier: "Courier / Carrier",
         lblIssueEfaktur: "Generate Draft Tax Invoice Number (e-Faktur + 11% VAT)",
@@ -1330,10 +1489,25 @@
         emptyCart: "尚未添加明细，请在上方添加商品。",
         lblCustomer: "客户名称",
         lblCreditLimit: "客户信用额度（0 = 不限）",
-        lblNpwp: "客户税号 / NPWP",
+        lblNpwp: "客户 NPWP（16 位数字）",
+        npwpHint: "必须为 16 位数字（{len}/16）",
+        npwpInvalidAlert: "NPWP 必须为 16 位数字。",
+        sumSubtotal: "商品小计",
+        sumTax: "税费 11%",
+        sumShipping: "运费",
+        sumTotal: "订单合计",
+        sumPaid: "已付金额（定金/全款）",
+        sumRemaining: "应收余额 (AR)",
+        lblPayType: "付款方式",
+        modeLunas: "全额付清（自动按合计）",
+        modeDp: "定金 / 分期",
         lblDueDate: "应收到期日",
+        dueDateNotNeeded: "全额付清时无需填写",
+        dueDateRequiredHint: "定金/应收必填，最早为 {min}",
+        dueDatePastAlert: "到期日不能早于今天（最早 {min}）。",
+        dueDateMissingAlert: "定金或存在应收余额时请填写到期日。",
         lblAddress: "收货地址",
-        lblPaidNow: "已付金额（定金/全款）",
+        lblPaidNow: "付款金额（定金/全款）",
         lblShippingFee: "运费",
         lblCourier: "快递 / 物流",
         lblIssueEfaktur: "生成电子发票草稿编号（含 11% 税费）",
@@ -1392,11 +1566,25 @@
       products: [],
       transfers: [],
       orders: [],
-      efakturCounter: 1
+      efakturCounter: 1,
+      cartItems: [],
+      saleDraft: {
+        customer: "",
+        creditLimit: "0",
+        taxId: "",
+        shipping: "0",
+        address: "",
+        paymentMode: "lunas",
+        paid: "0",
+        dueDate: "",
+        courier: "JNE REG",
+        issueEfaktur: true
+      }
     });
 
     let state = loadState();
-    let cartItems = [];
+    let cartItems = Array.isArray(state.cartItems) ? state.cartItems : [];
+    let paymentMode = state.saleDraft?.paymentMode === "dp" ? "dp" : "lunas";
     let productQuery = "";
     let orderQuery = "";
     let productPage = 1;
@@ -1409,14 +1597,50 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return emptyState();
-        return { ...emptyState(), ...JSON.parse(raw) };
+        const parsed = JSON.parse(raw);
+        const base = emptyState();
+        return {
+          ...base,
+          ...parsed,
+          saleDraft: { ...base.saleDraft, ...(parsed.saleDraft || {}) }
+        };
       } catch {
         return emptyState();
       }
     }
 
+    function persistDraftInputs() {
+      state.cartItems = cartItems;
+      state.saleDraft = {
+        customer: document.getElementById("saleCustomer").value,
+        creditLimit: document.getElementById("saleCreditLimit").value,
+        taxId: document.getElementById("saleTaxId").value,
+        shipping: document.getElementById("saleShipping").value,
+        address: document.getElementById("saleAddress").value,
+        paymentMode,
+        paid: document.getElementById("salePaid").value,
+        dueDate: document.getElementById("saleDueDate").value,
+        courier: document.getElementById("saleCourier").value,
+        issueEfaktur: document.getElementById("saleIssueEfaktur").checked
+      };
+    }
+
     function saveState() {
+      persistDraftInputs();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function restoreDraftInputs() {
+      const d = state.saleDraft || emptyState().saleDraft;
+      document.getElementById("saleCustomer").value = d.customer || "";
+      document.getElementById("saleCreditLimit").value = d.creditLimit ?? "0";
+      document.getElementById("saleTaxId").value = (d.taxId || "").replace(/\D/g, "").slice(0, 16);
+      document.getElementById("saleShipping").value = d.shipping ?? "0";
+      document.getElementById("saleAddress").value = d.address || "";
+      document.getElementById("saleCourier").value = d.courier || "JNE REG";
+      document.getElementById("saleIssueEfaktur").checked = d.issueEfaktur !== false;
+      paymentMode = d.paymentMode === "dp" ? "dp" : "lunas";
+      setPaymentMode(paymentMode, d.paid, d.dueDate, false);
     }
 
     function t(key) {
@@ -1435,7 +1659,11 @@
     }
 
     function todayStr() {
-      return new Date().toISOString().slice(0, 10);
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
     }
 
     function daysUntil(dateStr) {
@@ -1568,6 +1796,7 @@
     function applyTranslations() {
       document.documentElement.lang = state.lang === "zh" ? "zh-CN" : state.lang;
       document.querySelectorAll("[data-i18n]").forEach((el) => {
+        if (el.id === "npwpHint" || el.id === "dueDateHint") return;
         el.textContent = t(el.getAttribute("data-i18n"));
       });
       document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
@@ -1585,11 +1814,130 @@
       renderProductsTable();
       renderTransferHistory();
       renderCart();
+      syncOrderSummaryAndDueDate();
+      updateNpwpHint();
       renderOrdersTable();
       renderKPIs();
       renderNotifications();
       validateCreditLimit();
       calcShipping();
+    }
+
+    function updateNpwpHint() {
+      const val = (document.getElementById("saleTaxId").value || "").replace(/\D/g, "");
+      const hint = document.getElementById("npwpHint");
+      hint.textContent = t("npwpHint").replace("{len}", String(val.length));
+      hint.classList.toggle("error", val.length > 0 && val.length !== 16);
+    }
+
+    function setPaymentMode(mode, presetPaid = null, presetDueDate = null, shouldSave = true) {
+      paymentMode = mode === "dp" ? "dp" : "lunas";
+      const btnFull = document.getElementById("btnModePaidFull");
+      const btnDp = document.getElementById("btnModeDP");
+      const paidInput = document.getElementById("salePaid");
+      const presetsBox = document.getElementById("dpPresetsBox");
+      const dueDateInput = document.getElementById("saleDueDate");
+      const minDate = todayStr();
+
+      dueDateInput.min = minDate;
+      btnFull.classList.toggle("active", paymentMode === "lunas");
+      btnDp.classList.toggle("active", paymentMode === "dp");
+
+      const { total } = computeBaseTotals();
+
+      if (paymentMode === "lunas") {
+        paidInput.readOnly = true;
+        paidInput.value = String(total);
+        presetsBox.style.display = "none";
+        dueDateInput.disabled = true;
+        dueDateInput.required = false;
+        dueDateInput.value = "";
+      } else {
+        paidInput.readOnly = false;
+        presetsBox.style.display = "flex";
+        if (presetPaid !== null && presetPaid !== undefined) {
+          const num = Math.min(total, Math.max(0, Number(presetPaid) || 0));
+          paidInput.value = String(num);
+        } else if (Number(paidInput.value) >= total) {
+          paidInput.value = String(Math.round(total * 0.3));
+        }
+        dueDateInput.disabled = false;
+        dueDateInput.required = true;
+        if (presetDueDate !== null && presetDueDate !== undefined) {
+          dueDateInput.value = presetDueDate >= minDate ? presetDueDate : "";
+        } else if (dueDateInput.value && dueDateInput.value < minDate) {
+          dueDateInput.value = "";
+        }
+      }
+
+      syncOrderSummaryAndDueDate();
+      validateCreditLimit();
+      if (shouldSave) saveState();
+    }
+
+    function computeBaseTotals() {
+      const subtotal = cartItems.reduce((sum, it) => sum + it.unitPrice * it.qty, 0);
+      const totalWeight = cartItems.reduce((sum, it) => sum + it.weight * it.qty, 0);
+      const shipping = Math.max(0, Number(document.getElementById("saleShipping").value) || 0);
+      const issueEfaktur = document.getElementById("saleIssueEfaktur").checked;
+      const tax = issueEfaktur ? Math.round(subtotal * 0.11) : 0;
+      const total = subtotal + tax + shipping;
+      return { subtotal, totalWeight, shipping, tax, total };
+    }
+
+    function computeOrderDraftTotals() {
+      const { subtotal, totalWeight, shipping, tax, total } = computeBaseTotals();
+      const paidInput = document.getElementById("salePaid");
+      let paid = paymentMode === "lunas" ? total : Math.max(0, Number(paidInput.value) || 0);
+      if (paid > total) {
+        paid = total;
+      }
+      const newAR = Math.max(0, total - paid);
+      return { subtotal, totalWeight, shipping, tax, total, paid, newAR };
+    }
+
+    function syncOrderSummaryAndDueDate() {
+      const { subtotal, shipping, tax, total, paid, newAR } = computeOrderDraftTotals();
+      const paidInput = document.getElementById("salePaid");
+      const dueDateInput = document.getElementById("saleDueDate");
+      const dueHint = document.getElementById("dueDateHint");
+      const minDate = todayStr();
+
+      dueDateInput.min = minDate;
+
+      if (paymentMode === "lunas") {
+        paidInput.readOnly = true;
+        paidInput.value = String(total);
+        dueDateInput.disabled = true;
+        dueDateInput.required = false;
+        dueDateInput.value = "";
+        dueHint.textContent = t("dueDateNotNeeded");
+        dueHint.classList.remove("error");
+      } else {
+        paidInput.readOnly = false;
+        if (Number(paidInput.value) > total) {
+          paidInput.value = String(total);
+        }
+        const hasReceivable = newAR > 0;
+        dueDateInput.disabled = !hasReceivable;
+        dueDateInput.required = hasReceivable;
+        if (!hasReceivable) {
+          dueDateInput.value = "";
+          dueHint.textContent = t("dueDateNotNeeded");
+          dueHint.classList.remove("error");
+        } else {
+          dueHint.textContent = t("dueDateRequiredHint").replace("{min}", minDate);
+          dueHint.classList.toggle("error", Boolean(dueDateInput.value && dueDateInput.value < minDate));
+        }
+      }
+
+      const finalTotals = computeOrderDraftTotals();
+      document.getElementById("sumSubtotalVal").textContent = formatMoney(subtotal);
+      document.getElementById("sumTaxVal").textContent = formatMoney(tax);
+      document.getElementById("sumShippingVal").textContent = formatMoney(shipping);
+      document.getElementById("sumTotalVal").textContent = formatMoney(total);
+      document.getElementById("sumPaidVal").textContent = formatMoney(finalTotals.paid);
+      document.getElementById("sumArVal").textContent = formatMoney(finalTotals.newAR);
     }
 
     function renderProductSelects() {
@@ -1697,20 +2045,10 @@
     window.removeCartItem = function (idx) {
       cartItems.splice(idx, 1);
       renderCart();
+      syncOrderSummaryAndDueDate();
       validateCreditLimit();
+      saveState();
     };
-
-    function computeOrderDraftTotals() {
-      const subtotal = cartItems.reduce((sum, it) => sum + it.unitPrice * it.qty, 0);
-      const totalWeight = cartItems.reduce((sum, it) => sum + it.weight * it.qty, 0);
-      const shipping = Math.max(0, Number(document.getElementById("saleShipping").value) || 0);
-      const issueEfaktur = document.getElementById("saleIssueEfaktur").checked;
-      const tax = issueEfaktur ? Math.round(subtotal * 0.11) : 0;
-      const total = subtotal + tax + shipping;
-      const paid = Math.max(0, Number(document.getElementById("salePaid").value) || 0);
-      const newAR = Math.max(0, total - paid);
-      return { subtotal, totalWeight, shipping, tax, total, paid, newAR };
-    }
 
     function getCustomerCurrentAR(customerName) {
       const name = String(customerName || "").trim().toLowerCase();
@@ -1903,6 +2241,9 @@
       if (!Number.isFinite(amt) || amt <= 0) return;
       const applied = Math.min(remaining, amt);
       order.paid += applied;
+      if (Math.max(0, order.total - order.paid) === 0) {
+        order.dueDate = "";
+      }
       order.payments = order.payments || [];
       order.payments.push({
         id: "PAY-" + Date.now(),
@@ -2013,6 +2354,7 @@
       localStorage.removeItem(STORAGE_KEY);
       state = emptyState();
       cartItems = [];
+      paymentMode = "lunas";
       productQuery = "";
       orderQuery = "";
       productPage = 1;
@@ -2021,6 +2363,7 @@
       document.getElementById("orderSearch").value = "";
       document.getElementById("clearProductSearch").classList.remove("visible");
       document.getElementById("clearOrderSearch").classList.remove("visible");
+      restoreDraftInputs();
       applyTranslations();
     });
 
@@ -2199,12 +2542,57 @@
 
       document.getElementById("saleQty").value = "1";
       renderCart();
+      syncOrderSummaryAndDueDate();
       validateCreditLimit();
+      saveState();
     });
 
-    ["saleCustomer", "saleCreditLimit", "salePaid", "saleShipping", "saleIssueEfaktur"].forEach((id) => {
-      document.getElementById(id).addEventListener("input", validateCreditLimit);
-      document.getElementById(id).addEventListener("change", validateCreditLimit);
+    /* NPWP 16-digit enforcement */
+    const npwpInput = document.getElementById("saleTaxId");
+    npwpInput.addEventListener("input", () => {
+      const digitsOnly = npwpInput.value.replace(/\D/g, "").slice(0, 16);
+      if (npwpInput.value !== digitsOnly) {
+        npwpInput.value = digitsOnly;
+      }
+      updateNpwpHint();
+      saveState();
+    });
+
+    /* Payment mode: Lunas vs DP */
+    document.getElementById("btnModePaidFull").addEventListener("click", () => {
+      setPaymentMode("lunas");
+    });
+    document.getElementById("btnModeDP").addEventListener("click", () => {
+      setPaymentMode("dp");
+    });
+
+    document.querySelectorAll("[data-dp-pct]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const pct = Number(btn.dataset.dpPct) || 0;
+        const { total } = computeBaseTotals();
+        const dpAmt = Math.min(total, Math.round((total * pct) / 100));
+        setPaymentMode("dp", dpAmt);
+      });
+    });
+
+    document.getElementById("saleDueDate").addEventListener("input", () => {
+      syncOrderSummaryAndDueDate();
+      saveState();
+    });
+    document.getElementById("saleDueDate").addEventListener("change", () => {
+      syncOrderSummaryAndDueDate();
+      saveState();
+    });
+
+    ["saleCustomer", "saleCreditLimit", "salePaid", "saleShipping", "saleIssueEfaktur", "saleAddress", "saleCourier"].forEach((id) => {
+      const el = document.getElementById(id);
+      const handler = () => {
+        syncOrderSummaryAndDueDate();
+        validateCreditLimit();
+        saveState();
+      };
+      el.addEventListener("input", handler);
+      el.addEventListener("change", handler);
     });
 
     /* Save Multi-Item Sales Transaction */
@@ -2212,6 +2600,13 @@
       e.preventDefault();
       if (cartItems.length === 0) {
         alert(t("emptyCartAlert"));
+        return;
+      }
+
+      const npwpDigits = (document.getElementById("saleTaxId").value || "").replace(/\D/g, "");
+      if (npwpDigits.length !== 16) {
+        alert(t("npwpInvalidAlert"));
+        document.getElementById("saleTaxId").focus();
         return;
       }
 
@@ -2223,12 +2618,29 @@
         }
       }
 
+      const { subtotal, totalWeight, shipping, tax, total, paid, newAR } = computeOrderDraftTotals();
+      const dueDateInput = document.getElementById("saleDueDate");
+      const minDate = todayStr();
+      const dueDateVal = newAR > 0 ? dueDateInput.value : "";
+
+      if (newAR > 0) {
+        if (!dueDateVal) {
+          alert(t("dueDateMissingAlert"));
+          dueDateInput.focus();
+          return;
+        }
+        if (dueDateVal < minDate) {
+          alert(t("dueDatePastAlert").replace("{min}", minDate));
+          dueDateInput.focus();
+          return;
+        }
+      }
+
       if (!validateCreditLimit()) {
         alert(t("creditExceededAlert"));
         return;
       }
 
-      const { subtotal, totalWeight, shipping, tax, total, paid } = computeOrderDraftTotals();
       const issueEfaktur = document.getElementById("saleIssueEfaktur").checked;
 
       cartItems.forEach((item) => {
@@ -2241,7 +2653,7 @@
       if (issueEfaktur) state.efakturCounter += 1;
 
       const orderDate = todayStr();
-      const payments = paid > 0 ? [{ id: "PAY-" + Date.now(), date: orderDate, amount: Math.min(total, paid), note: "DP / Awal" }] : [];
+      const payments = paid > 0 ? [{ id: "PAY-" + Date.now(), date: orderDate, amount: paid, note: newAR === 0 ? "Lunas" : "DP / Awal" }] : [];
 
       const order = {
         id: "ORD-" + Date.now(),
@@ -2249,16 +2661,16 @@
         efakturNo,
         customer: document.getElementById("saleCustomer").value.trim(),
         creditLimit: Math.max(0, Number(document.getElementById("saleCreditLimit").value) || 0),
-        taxId: document.getElementById("saleTaxId").value.trim(),
+        taxId: npwpDigits,
         address: document.getElementById("saleAddress").value.trim(),
         items: cartItems.map((c) => ({ ...c })),
         subtotal,
         tax,
         shipping,
         total,
-        paid: Math.min(total, paid),
+        paid,
         payments,
-        dueDate: document.getElementById("saleDueDate").value,
+        dueDate: dueDateVal,
         courier: document.getElementById("saleCourier").value,
         weight: totalWeight,
         createdAt: orderDate
@@ -2266,14 +2678,12 @@
 
       state.orders.unshift(order);
       cartItems = [];
+      paymentMode = "lunas";
       orderPage = 1;
-      saveState();
       e.target.reset();
-      document.getElementById("saleQty").value = "1";
-      document.getElementById("saleCreditLimit").value = "0";
-      document.getElementById("salePaid").value = "0";
-      document.getElementById("saleShipping").value = "0";
-      document.getElementById("saleIssueEfaktur").checked = true;
+      state.saleDraft = emptyState().saleDraft;
+      restoreDraftInputs();
+      saveState();
       renderAll();
     });
 
@@ -2358,7 +2768,7 @@
                   </div>
                   <div style="text-align:right">
                     <div><strong>${escapeHtml(o.customer)}</strong></div>
-                    ${o.taxId ? `<div style="font-size:0.78rem;color:var(--muted)">NPWP/NIK: ${escapeHtml(o.taxId)}</div>` : ""}
+                    ${o.taxId ? `<div style="font-size:0.78rem;color:var(--muted)">NPWP: ${escapeHtml(o.taxId)}</div>` : ""}
                     <div style="font-size:0.78rem;color:var(--muted)">${escapeHtml(o.address)}</div>
                   </div>
                 </div>
@@ -2393,7 +2803,7 @@
       document.getElementById("printModal").classList.add("open");
     }
 
-    document.getElementById("btnPrintInvoice").addEventListener("click", () => {
+    document.getElementById("btnPrintInvoiceMode").addEventListener("click", () => {
       currentPrintMode = "invoice";
       renderPrintModalContent();
     });
@@ -2441,6 +2851,7 @@
       URL.revokeObjectURL(url);
     });
 
+    restoreDraftInputs();
     applyTranslations();
   </script>
 </body>
