@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>Local Attendance System</title>
 
     <!-- Bootstrap -->
@@ -10,6 +12,9 @@
 
     <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+    <!-- SheetJS (XLSX Export) -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.19.3/package/dist/xlsx.full.min.js" defer></script>
 
     <style>
         * {
@@ -47,7 +52,6 @@
 
         .search-container {
             position: relative;
-            margin-bottom: 15px;
         }
 
         .search-input {
@@ -56,10 +60,12 @@
             border-radius: 20px;
             border: 1px solid #ddd;
             outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
 
         .search-input:focus {
             border-color: #0d6efd;
+            box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.12);
         }
 
         .search-icon {
@@ -78,6 +84,87 @@
 
         .btn-attendance {
             border-radius: 8px;
+        }
+
+        /* Modern Excel Export Button */
+        .btn-excel-export {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: #fff;
+            border: none;
+            border-radius: 999px;
+            padding: 7px 16px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+            transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+        }
+
+        .btn-excel-export:hover:not(:disabled) {
+            color: #fff;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35);
+        }
+
+        .btn-excel-export:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn-excel-export:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* Modern Pagination */
+        .pagination-modern {
+            gap: 6px;
+        }
+
+        .pagination-modern .page-item .page-link {
+            border: 1px solid #e2e8f0;
+            border-radius: 10px !important;
+            color: #334155;
+            font-weight: 600;
+            min-width: 34px;
+            height: 34px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 10px;
+            background-color: #fff;
+            transition: all 0.15s ease;
+        }
+
+        .pagination-modern .page-item:not(.disabled):not(.active) .page-link:hover {
+            background-color: #eff6ff;
+            border-color: #93c5fd;
+            color: #0d6efd;
+            transform: translateY(-1px);
+        }
+
+        .pagination-modern .page-item.active .page-link {
+            background: linear-gradient(135deg, #0d6efd 0%, #2563eb 100%);
+            border-color: #0d6efd;
+            color: #fff;
+            box-shadow: 0 3px 10px rgba(13, 110, 253, 0.28);
+        }
+
+        .pagination-modern .page-item.disabled .page-link {
+            background-color: #f8fafc;
+            color: #94a3b8;
+            border-color: #e2e8f0;
+        }
+
+        .page-size-select {
+            width: auto;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #475569;
+            border-color: #e2e8f0;
         }
 
         .schedule-hint {
@@ -166,20 +253,22 @@
                 </p>
 
                 <!-- NOTIFICATION -->
-                <div id="notifContainer"></div>
+                <div id="notifContainer" aria-live="polite"></div>
 
-                <form id="formAbsensi">
+                <form id="formAbsensi" novalidate>
 
                     <!-- NAMA KARYAWAN -->
                     <div class="text-start mb-3">
 
-                        <label class="form-label small fw-bold text-secondary" id="labelName">
+                        <label for="namaKaryawan" class="form-label small fw-bold text-secondary" id="labelName">
                             Employee Name
                         </label>
 
                         <input
                             type="text"
                             id="namaKaryawan"
+                            maxlength="80"
+                            autocomplete="off"
                             class="form-control form-control-lg border-0 bg-light"
                             placeholder="Type name..."
                             required
@@ -210,7 +299,7 @@
 
                         <!-- PILIHAN SHIFT (MUNCUL SAAT MODE SHIFT) -->
                         <div id="shiftSelectorBox" class="d-none mb-2">
-                            <label class="form-label small fw-bold text-secondary" id="labelSelectShift">
+                            <label for="shiftSelect" class="form-label small fw-bold text-secondary" id="labelSelectShift">
                                 Select Shift
                             </label>
                             <select id="shiftSelect" class="form-select bg-light border-0">
@@ -293,19 +382,33 @@
 
             <div class="card card-custom p-4 h-100 bg-white d-flex flex-column">
 
-                <h6 class="fw-bold mb-3">
-                    <i class="bi bi-journal-text me-2 text-primary"></i>
-                    <span id="labelLog">Today's Attendance Log</span>
-                </h6>
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <h6 class="fw-bold mb-0">
+                        <i class="bi bi-journal-text me-2 text-primary"></i>
+                        <span id="labelLog">Today's Attendance Log</span>
+                    </h6>
+
+                    <!-- MODERN EXCEL DOWNLOAD BUTTON -->
+                    <button
+                        type="button"
+                        id="btnExportExcel"
+                        class="btn-excel-export"
+                        onclick="exportAttendanceToExcel()"
+                    >
+                        <i class="bi bi-file-earmark-spreadsheet-fill"></i>
+                        <span id="labelExportExcel">Download Excel</span>
+                    </button>
+                </div>
 
                 <!-- SEARCH -->
-                <div class="search-container">
+                <div class="search-container mb-3">
 
                     <i class="bi bi-search search-icon"></i>
 
                     <input
                         type="text"
                         id="fuzzySearch"
+                        maxlength="100"
                         class="search-input"
                         placeholder="Search name, shift, IP, or status..."
                     >
@@ -339,11 +442,18 @@
 
                 </div>
 
-                <!-- PAGINATION -->
-                <div id="paginationContainer" class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 pt-2 border-top small">
-                    <div id="paginationInfo" class="text-muted"></div>
+                <!-- MODERN PAGINATION -->
+                <div id="paginationContainer" class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 pt-3 border-top small">
+                    <div class="d-flex align-items-center gap-2">
+                        <span id="paginationInfo" class="text-muted fw-medium"></span>
+                        <select id="pageSizeSelect" class="form-select form-select-sm page-size-select" aria-label="Rows per page">
+                            <option value="5" selected>5 / page</option>
+                            <option value="10">10 / page</option>
+                            <option value="20">20 / page</option>
+                        </select>
+                    </div>
                     <nav aria-label="Attendance pagination">
-                        <ul id="paginationList" class="pagination pagination-sm mb-0"></ul>
+                        <ul id="paginationList" class="pagination pagination-modern mb-0"></ul>
                     </nav>
                 </div>
 
@@ -355,10 +465,18 @@
 
 
 <script>
+'use strict';
 
 // ========================================
 // SCHEDULE & TIME CONFIGURATION (WIB)
 // ========================================
+
+const STORAGE_KEY = 'absensi_data';
+const MAX_STORED_RECORDS = 500;
+const ALLOWED_LANGS = ['id', 'en', 'zh'];
+const ALLOWED_MODES = ['daily', 'shift'];
+const ALLOWED_TYPES = ['in', 'out'];
+const ALLOWED_PAGE_SIZES = [5, 10, 20];
 
 const DAILY_SCHEDULE = {
     startHour: 8,
@@ -409,7 +527,7 @@ const SHIFT_CONFIG = {
     }
 };
 
-const PAGE_SIZE = 5;
+let pageSize = 5;
 
 
 // ========================================
@@ -460,7 +578,11 @@ const translations = {
         name_selected: 'Nama dimuat ke form karyawan',
         prev_page: 'Sebelumnya',
         next_page: 'Berikutnya',
-        page_info: 'Menampilkan {start}-{end} dari {total} data'
+        page_info: '{start}–{end} dari {total}',
+        export_excel: 'Download Excel',
+        export_empty: 'Tidak ada data untuk diekspor ke Excel',
+        export_success: 'File Excel berhasil diunduh',
+        export_csv_fallback: 'Pustaka XLSX tidak aktif, diunduh sebagai CSV kompatibel Excel'
     },
 
     en: {
@@ -505,7 +627,11 @@ const translations = {
         name_selected: 'Name loaded into employee field',
         prev_page: 'Previous',
         next_page: 'Next',
-        page_info: 'Showing {start}-{end} of {total} records'
+        page_info: '{start}–{end} of {total}',
+        export_excel: 'Download Excel',
+        export_empty: 'No records available to export to Excel',
+        export_success: 'Excel file downloaded successfully',
+        export_csv_fallback: 'XLSX library unavailable, downloaded as Excel-compatible CSV'
     },
 
     zh: {
@@ -550,10 +676,126 @@ const translations = {
         name_selected: '已将姓名填入员工输入框',
         prev_page: '上一页',
         next_page: '下一页',
-        page_info: '显示第 {start}-{end} 条，共 {total} 条'
+        page_info: '{start}–{end} / {total}',
+        export_excel: '导出 Excel',
+        export_empty: '没有可导出到 Excel 的考勤数据',
+        export_success: 'Excel 文件已成功下载',
+        export_csv_fallback: 'XLSX 库不可用，已导出为兼容 Excel 的 CSV'
     }
 
 };
+
+
+// ========================================
+// SECURITY & VALIDATION UTILITIES
+// ========================================
+
+function sanitizeText(value, maxLength = 120) {
+    if (typeof value !== 'string') return '';
+    return value
+        .replace(/[\u0000-\u001F\u007F]/g, ' ')
+        .trim()
+        .slice(0, maxLength);
+}
+
+function isValidIpAddress(ip) {
+    if (typeof ip !== 'string') return false;
+    const trimmed = ip.trim();
+    const ipv4 = /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/;
+    const ipv6 = /^([0-9a-fA-F]{0,4}:){2,7}[0-9a-fA-F]{0,4}$/;
+    return ipv4.test(trimmed) || ipv6.test(trimmed);
+}
+
+function isValidCoordinate(lat, lng) {
+    return (
+        typeof lat === 'number' &&
+        typeof lng === 'number' &&
+        Number.isFinite(lat) &&
+        Number.isFinite(lng) &&
+        lat >= -90 &&
+        lat <= 90 &&
+        lng >= -180 &&
+        lng <= 180
+    );
+}
+
+function isValidPhotoDataUri(uri) {
+    if (typeof uri !== 'string') return false;
+    return /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(uri) && uri.length < 2_500_000;
+}
+
+function sanitizeRecord(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+
+    const nama = sanitizeText(raw.nama_karyawan, 80);
+    const tipeKode = ALLOWED_TYPES.includes(raw.tipe_kode) ? raw.tipe_kode : 'in';
+    const workMode = ALLOWED_MODES.includes(raw.work_mode) ? raw.work_mode : 'daily';
+    const shiftId = workMode === 'shift' && Object.prototype.hasOwnProperty.call(SHIFT_CONFIG, raw.shift_id)
+        ? raw.shift_id
+        : null;
+
+    const parsedDate = new Date(raw.waktu);
+    const isoTime = Number.isNaN(parsedDate.getTime())
+        ? new Date().toISOString()
+        : parsedDate.toISOString();
+
+    const lat = Number(raw.lat);
+    const lng = Number(raw.lng);
+    const validCoords = isValidCoordinate(lat, lng);
+
+    const ipRaw = sanitizeText(raw.ip_address, 64);
+    const ipAddress = isValidIpAddress(ipRaw) ? ipRaw : '';
+
+    return {
+        nama_karyawan: nama,
+        tipe_kode: tipeKode,
+        tipe_absen: sanitizeText(raw.tipe_absen, 30),
+        work_mode: workMode,
+        shift_id: shiftId,
+        mode_label: sanitizeText(raw.mode_label, 40),
+        punctuality_label: sanitizeText(raw.punctuality_label, 40),
+        period_key: sanitizeText(raw.period_key, 60),
+        ip_address: ipAddress,
+        waktu: isoTime,
+        lat: validCoords ? lat : null,
+        lng: validCoords ? lng : null,
+        foto: isValidPhotoDataUri(raw.foto) ? raw.foto : ''
+    };
+}
+
+function loadAttendanceRecords() {
+    try {
+        const rawJson = localStorage.getItem(STORAGE_KEY);
+        if (!rawJson) return [];
+        const parsed = JSON.parse(rawJson);
+        if (!Array.isArray(parsed)) return [];
+        return parsed
+            .map(sanitizeRecord)
+            .filter(item => item && item.nama_karyawan.length > 0)
+            .slice(0, MAX_STORED_RECORDS);
+    } catch (err) {
+        console.warn('Invalid storage payload recovered safely:', err);
+        return [];
+    }
+}
+
+function saveAttendanceRecords(records) {
+    const safeList = Array.isArray(records)
+        ? records.map(sanitizeRecord).filter(Boolean).slice(0, MAX_STORED_RECORDS)
+        : [];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(safeList));
+}
+
+/**
+ * Mitigasi Spreadsheet Formula Injection (CWE-1236)
+ */
+function neutralizeSpreadsheetCell(value) {
+    const str = String(value ?? '');
+    if (/^[=+\-@\t\r]/.test(str)) {
+        return `'${str}`;
+    }
+    return str;
+}
 
 
 // ========================================
@@ -561,40 +803,26 @@ const translations = {
 // ========================================
 
 const urlParams = new URLSearchParams(window.location.search);
-
-let currentLang = urlParams.get('lang') || 'id';
-
-if (!translations[currentLang]) {
-    currentLang = 'id';
-}
-
+const paramLang = urlParams.get('lang');
+let currentLang = ALLOWED_LANGS.includes(paramLang) ? paramLang : 'id';
 let uiLabels = translations[currentLang];
 
-
 function changeLanguage(lang) {
-
-    if (!translations[lang]) return;
+    if (!ALLOWED_LANGS.includes(lang) || !translations[lang]) return;
 
     currentLang = lang;
-
     uiLabels = translations[lang];
 
     const url = new URL(window.location.href);
-
     url.searchParams.set('lang', lang);
-
     window.history.replaceState({}, '', url);
 
     applyTranslations();
-
     renderTable(document.getElementById('fuzzySearch').value, currentPage);
 }
 
-
 function applyTranslations() {
-
     document.documentElement.lang = currentLang;
-
     document.title = uiLabels.title;
 
     document.getElementById('terminalTitle').textContent = uiLabels.terminal;
@@ -608,6 +836,7 @@ function applyTranslations() {
     document.getElementById('btnMasuk').textContent = uiLabels.in;
     document.getElementById('btnPulang').textContent = uiLabels.out;
     document.getElementById('labelLog').textContent = uiLabels.log_attendance;
+    document.getElementById('labelExportExcel').textContent = uiLabels.export_excel;
     document.getElementById('labelStaff').textContent = uiLabels.staff;
     document.getElementById('labelTime').textContent = uiLabels.time;
     document.getElementById('labelIpCol').textContent = uiLabels.ip_col;
@@ -623,28 +852,16 @@ function applyTranslations() {
     checkReady();
 
     document.querySelectorAll('.lang-btn').forEach(btn => {
-
-        btn.classList.toggle(
-            'btn-primary',
-            btn.dataset.lang === currentLang
-        );
-
-        btn.classList.toggle(
-            'btn-outline-primary',
-            btn.dataset.lang !== currentLang
-        );
-
+        const active = btn.dataset.lang === currentLang;
+        btn.classList.toggle('btn-primary', active);
+        btn.classList.toggle('btn-outline-primary', !active);
     });
-
 }
 
-
 document.querySelectorAll('.lang-btn').forEach(btn => {
-
     btn.addEventListener('click', () => {
         changeLanguage(btn.dataset.lang);
     });
-
 });
 
 
@@ -653,15 +870,9 @@ document.querySelectorAll('.lang-btn').forEach(btn => {
 // ========================================
 
 let selfieBase64 = null;
-
-let userCoords = {
-    lat: null,
-    lng: null
-};
-
+let userCoords = { lat: null, lng: null };
 let clientIpAddress = null;
 let ipLookupFailed = false;
-
 let userManuallySelectedShift = false;
 let lastAutoShift = null;
 let currentPage = 1;
@@ -700,13 +911,13 @@ async function fetchClientIpAddress() {
 
             if (!res.ok) continue;
             const ip = await ep.parse(res);
-            if (ip && typeof ip === 'string' && ip.trim()) {
+            if (isValidIpAddress(ip)) {
                 clientIpAddress = ip.trim();
                 ipLookupFailed = false;
                 updateIpDisplay();
                 return clientIpAddress;
             }
-        } catch (err) {
+        } catch (_err) {
             // Coba endpoint berikutnya
         }
     }
@@ -761,7 +972,7 @@ function shiftDateKey(dateKey, deltaDays) {
 
 function getWorkMode() {
     const checked = document.querySelector('input[name="workMode"]:checked');
-    return checked ? checked.value : 'daily';
+    return checked && ALLOWED_MODES.includes(checked.value) ? checked.value : 'daily';
 }
 
 function detectRecommendedShift(jakartaParts) {
@@ -794,11 +1005,10 @@ function evaluatePunctuality(tipe, workMode, shiftId, jakartaParts) {
 
         if (tipe === 'in') {
             return currentMins <= startMins ? uiLabels.on_time : uiLabels.late;
-        } else {
-            if (currentMins < endMins) return uiLabels.early_out;
-            if (currentMins > endMins + 15) return uiLabels.overtime;
-            return uiLabels.on_time;
         }
+        if (currentMins < endMins) return uiLabels.early_out;
+        if (currentMins > endMins + 15) return uiLabels.overtime;
+        return uiLabels.on_time;
     }
 
     const shift = SHIFT_CONFIG[shiftId] || SHIFT_CONFIG.morning;
@@ -815,11 +1025,10 @@ function evaluatePunctuality(tipe, workMode, shiftId, jakartaParts) {
 
     if (tipe === 'in') {
         return adjustedCurrent <= startMins ? uiLabels.on_time : uiLabels.late;
-    } else {
-        if (adjustedCurrent < endMins) return uiLabels.early_out;
-        if (adjustedCurrent > endMins + 15) return uiLabels.overtime;
-        return uiLabels.on_time;
     }
+    if (adjustedCurrent < endMins) return uiLabels.early_out;
+    if (adjustedCurrent > endMins + 15) return uiLabels.overtime;
+    return uiLabels.on_time;
 }
 
 function updateShiftOptionLabels() {
@@ -827,8 +1036,9 @@ function updateShiftOptionLabels() {
     Array.from(select.options).forEach(opt => {
         const cfg = SHIFT_CONFIG[opt.value];
         if (!cfg) return;
-        const rangeText = cfg.overnight ? '22:00 - 06:00' :
-            `${String(cfg.startHour).padStart(2, '0')}:00 - ${String(cfg.endHour).padStart(2, '0')}:00`;
+        const rangeText = cfg.overnight
+            ? '22:00 - 06:00'
+            : `${String(cfg.startHour).padStart(2, '0')}:00 - ${String(cfg.endHour).padStart(2, '0')}:00`;
         opt.textContent = `${cfg.labels[currentLang]} (${rangeText})`;
     });
 }
@@ -853,14 +1063,24 @@ function updateScheduleInfo() {
     const recommended = detectRecommendedShift(parts);
     const recLabel = SHIFT_CONFIG[recommended].labels[currentLang];
 
+    box.textContent = '';
+    const icon = document.createElement('i');
+    icon.className = `bi ${workMode === 'daily' ? 'bi-clock' : 'bi-calendar2-check'} me-1`;
+    box.appendChild(icon);
+
     if (workMode === 'daily') {
-        box.innerHTML = `<i class="bi bi-clock me-1"></i> ${uiLabels.daily_desc}`;
+        box.appendChild(document.createTextNode(uiLabels.daily_desc));
     } else {
-        const currentShiftLabel = SHIFT_CONFIG[shiftId].labels[currentLang];
-        box.innerHTML = `
-            <i class="bi bi-calendar2-check me-1"></i>
-            <strong>${currentShiftLabel}</strong> — ${uiLabels.shift_auto_hint}: <strong>${recLabel}</strong>
-        `;
+        const currentShiftLabel = (SHIFT_CONFIG[shiftId] || SHIFT_CONFIG.morning).labels[currentLang];
+        const strongCurrent = document.createElement('strong');
+        strongCurrent.textContent = currentShiftLabel;
+
+        const strongRec = document.createElement('strong');
+        strongRec.textContent = recLabel;
+
+        box.appendChild(strongCurrent);
+        box.appendChild(document.createTextNode(` — ${uiLabels.shift_auto_hint}: `));
+        box.appendChild(strongRec);
     }
 }
 
@@ -870,16 +1090,15 @@ function updateScheduleInfo() {
 // ========================================
 
 function updateClock() {
-
     const now = new Date();
 
-    document.getElementById('clock').innerText =
+    document.getElementById('clock').textContent =
         now.toLocaleTimeString('id-ID', {
             hour12: false,
             timeZone: 'Asia/Jakarta'
         });
 
-    document.getElementById('currentDate').innerText =
+    document.getElementById('currentDate').textContent =
         now.toLocaleDateString(
             currentLang === 'zh' ? 'zh-CN' :
             currentLang === 'en' ? 'en-US' : 'id-ID',
@@ -897,7 +1116,6 @@ function updateClock() {
 }
 
 updateClock();
-
 setInterval(updateClock, 1000);
 
 
@@ -931,44 +1149,41 @@ document.getElementById('shiftSelect').addEventListener('change', () => {
 // ========================================
 
 if (navigator.geolocation) {
-
     navigator.geolocation.getCurrentPosition(
-
         (pos) => {
+            const lat = Number(pos.coords.latitude);
+            const lng = Number(pos.coords.longitude);
+            if (!isValidCoordinate(lat, lng)) return;
 
-            userCoords.lat = pos.coords.latitude;
+            userCoords.lat = lat;
+            userCoords.lng = lng;
 
-            userCoords.lng = pos.coords.longitude;
-
-            document.getElementById('statusInfo').innerHTML = `
-                <span class="text-success">
-                    <i class="bi bi-check-circle-fill"></i>
-                    ${uiLabels.gps_active}
-                </span>
-            `;
+            const statusEl = document.getElementById('statusInfo');
+            statusEl.textContent = '';
+            const span = document.createElement('span');
+            span.className = 'text-success';
+            const icon = document.createElement('i');
+            icon.className = 'bi bi-check-circle-fill me-1';
+            span.appendChild(icon);
+            span.appendChild(document.createTextNode(uiLabels.gps_active));
+            statusEl.appendChild(span);
 
             checkReady();
-
         },
-
-        (err) => {
-
-            document.getElementById('statusInfo').innerHTML = `
-                <span class="text-danger">
-                    ${uiLabels.gps_denied}
-                </span>
-            `;
-
+        () => {
+            const statusEl = document.getElementById('statusInfo');
+            statusEl.textContent = '';
+            const span = document.createElement('span');
+            span.className = 'text-danger';
+            span.textContent = uiLabels.gps_denied;
+            statusEl.appendChild(span);
         },
-
         {
             enableHighAccuracy: true,
             timeout: 15000,
             maximumAge: 0
         }
-
     );
-
 }
 
 
@@ -976,29 +1191,19 @@ if (navigator.geolocation) {
 // CAMERA
 // ========================================
 
-navigator.mediaDevices.getUserMedia({
-
-    video: {
-        facingMode: 'user'
-    },
-
-    audio: false
-
-})
-
-.then(stream => {
-
-    video.srcObject = stream;
-
-})
-
-.catch(err => {
-
-    console.error('Camera Error:', err);
-
-    showNotif('Camera access failed!', 'danger');
-
-});
+if (navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function') {
+    navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'user' },
+        audio: false
+    })
+    .then(stream => {
+        video.srcObject = stream;
+    })
+    .catch(err => {
+        console.error('Camera Error:', err);
+        showNotif('Camera access failed!', 'danger');
+    });
+}
 
 
 // ========================================
@@ -1006,41 +1211,29 @@ navigator.mediaDevices.getUserMedia({
 // ========================================
 
 function takeSnapshot() {
-
     if (!video.srcObject || video.readyState < 2) {
-
         showNotif('Camera is not ready!', 'danger');
-
         return;
-
     }
 
     const canvas = document.getElementById('canvas');
-
     const context = canvas.getContext('2d');
 
     context.save();
-
     context.translate(canvas.width, 0);
-
     context.scale(-1, 1);
-
-    context.drawImage(
-        video,
-        0,
-        0,
-        canvas.width,
-        canvas.height
-    );
-
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
     context.restore();
 
-    selfieBase64 = canvas.toDataURL('image/jpeg', 0.8);
+    const captured = canvas.toDataURL('image/jpeg', 0.8);
+    if (!isValidPhotoDataUri(captured)) {
+        showNotif('Invalid snapshot image!', 'danger');
+        return;
+    }
 
+    selfieBase64 = captured;
     showNotif('OK!', 'info');
-
     checkReady();
-
 }
 
 
@@ -1049,13 +1242,16 @@ function takeSnapshot() {
 // ========================================
 
 function selectNameFromHistory(nama) {
+    const clean = sanitizeText(nama, 80);
+    if (!clean) return;
+
     const input = document.getElementById('namaKaryawan');
-    input.value = nama;
+    input.value = clean;
     input.focus();
     input.scrollIntoView({ behavior: 'smooth', block: 'center' });
     updateEmployeeQuotaInfo();
     checkReady();
-    showNotif(`${uiLabels.name_selected}: ${nama}`, 'info');
+    showNotif(`${uiLabels.name_selected}: ${clean}`, 'info');
 }
 
 
@@ -1064,12 +1260,12 @@ function selectNameFromHistory(nama) {
 // ========================================
 
 function getEmployeePeriodRecords(nama, periodKey) {
-    const cleanName = nama.trim().toLowerCase();
+    const cleanName = sanitizeText(nama, 80).toLowerCase();
     if (!cleanName) return { hasIn: false, hasOut: false };
 
-    const listAbsensi = JSON.parse(localStorage.getItem('absensi_data')) || [];
+    const listAbsensi = loadAttendanceRecords();
     const matching = listAbsensi.filter(item =>
-        (item.nama_karyawan || '').trim().toLowerCase() === cleanName &&
+        item.nama_karyawan.toLowerCase() === cleanName &&
         item.period_key === periodKey
     );
 
@@ -1080,7 +1276,7 @@ function getEmployeePeriodRecords(nama, periodKey) {
 }
 
 function updateEmployeeQuotaInfo() {
-    const nama = document.getElementById('namaKaryawan').value.trim();
+    const nama = sanitizeText(document.getElementById('namaKaryawan').value, 80);
     const infoEl = document.getElementById('employeeQuotaInfo');
 
     if (nama.length <= 2) {
@@ -1111,14 +1307,12 @@ function updateEmployeeQuotaInfo() {
 // ========================================
 
 function checkReady() {
-
-    const nama = document.getElementById('namaKaryawan').value.trim();
+    const nama = sanitizeText(document.getElementById('namaKaryawan').value, 80);
 
     const baseFormReady =
         nama.length > 2 &&
-        selfieBase64 !== null &&
-        userCoords.lat !== null &&
-        userCoords.lng !== null;
+        isValidPhotoDataUri(selfieBase64) &&
+        isValidCoordinate(userCoords.lat, userCoords.lng);
 
     const workMode = getWorkMode();
     const shiftId = document.getElementById('shiftSelect').value;
@@ -1130,7 +1324,6 @@ function checkReady() {
 
     document.getElementById('btnMasuk').disabled = !canIn;
     document.getElementById('btnPulang').disabled = !canOut;
-
 }
 
 document.getElementById('namaKaryawan').addEventListener('input', () => {
@@ -1144,14 +1337,14 @@ document.getElementById('namaKaryawan').addEventListener('input', () => {
 // ========================================
 
 async function submitAbsen(tipe) {
+    if (!ALLOWED_TYPES.includes(tipe)) return;
 
-    const nama = document.getElementById('namaKaryawan').value.trim();
+    const nama = sanitizeText(document.getElementById('namaKaryawan').value, 80);
 
     if (
         nama.length <= 2 ||
-        !selfieBase64 ||
-        userCoords.lat === null ||
-        userCoords.lng === null
+        !isValidPhotoDataUri(selfieBase64) ||
+        !isValidCoordinate(userCoords.lat, userCoords.lng)
     ) {
         showNotif('Please complete the attendance form!', 'danger');
         return;
@@ -1186,15 +1379,15 @@ async function submitAbsen(tipe) {
         await fetchClientIpAddress();
     }
 
-    const ipToSave = clientIpAddress || uiLabels.ip_unavailable;
+    const ipToSave = isValidIpAddress(clientIpAddress) ? clientIpAddress : '';
     const tipeLabel = uiLabels[tipe];
     const modeLabel = workMode === 'daily'
         ? uiLabels.daily_work
-        : SHIFT_CONFIG[shiftId].labels[currentLang];
+        : (SHIFT_CONFIG[shiftId] || SHIFT_CONFIG.morning).labels[currentLang];
 
     const punctualityLabel = evaluatePunctuality(tipe, workMode, shiftId, jakartaParts);
 
-    const dataBaru = {
+    const dataBaru = sanitizeRecord({
         nama_karyawan: nama,
         tipe_kode: tipe,
         tipe_absen: tipeLabel,
@@ -1208,13 +1401,11 @@ async function submitAbsen(tipe) {
         lat: userCoords.lat,
         lng: userCoords.lng,
         foto: selfieBase64
-    };
+    });
 
-    let listAbsensi = JSON.parse(localStorage.getItem('absensi_data')) || [];
-
+    const listAbsensi = loadAttendanceRecords();
     listAbsensi.unshift(dataBaru);
-
-    localStorage.setItem('absensi_data', JSON.stringify(listAbsensi));
+    saveAttendanceRecords(listAbsensi);
 
     // RESET FORM
     selfieBase64 = null;
@@ -1228,33 +1419,77 @@ async function submitAbsen(tipe) {
         `${uiLabels.success_msg}: ${tipeLabel} (${modeLabel} • ${punctualityLabel})`,
         'success'
     );
-
 }
 
 
 // ========================================
-// PAGINATION RENDERER
+// FILTER HELPER
 // ========================================
 
-function renderPagination(totalItems, page, pageSize) {
+function getFilteredAttendance(filter = '') {
+    const data = loadAttendanceRecords();
+    const query = sanitizeText(filter, 100).toLowerCase();
+    if (!query) return data;
+
+    return data.filter(item => {
+        const haystack = [
+            item.nama_karyawan,
+            item.tipe_absen,
+            item.mode_label,
+            item.punctuality_label,
+            item.ip_address
+        ].filter(Boolean).join(' ').toLowerCase();
+
+        return haystack.includes(query);
+    });
+}
+
+
+// ========================================
+// MODERN PAGINATION RENDERER
+// ========================================
+
+function buildPaginationItems(current, total) {
+    if (total <= 7) {
+        return Array.from({ length: total }, (_, idx) => idx + 1);
+    }
+
+    const pages = [1];
+    const start = Math.max(2, current - 1);
+    const end = Math.min(total - 1, current + 1);
+
+    if (start > 2) pages.push('ellipsis-left');
+    for (let p = start; p <= end; p++) {
+        pages.push(p);
+    }
+    if (end < total - 1) pages.push('ellipsis-right');
+    pages.push(total);
+
+    return pages;
+}
+
+function renderPagination(totalItems, page, itemsPerPage) {
     const infoEl = document.getElementById('paginationInfo');
     const listEl = document.getElementById('paginationList');
-    listEl.innerHTML = '';
+    const selectEl = document.getElementById('pageSizeSelect');
+    listEl.textContent = '';
+
+    selectEl.disabled = totalItems === 0;
 
     if (totalItems === 0) {
         infoEl.textContent = '';
         return;
     }
 
-    const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+    const totalPages = Math.max(1, Math.ceil(totalItems / itemsPerPage));
     const safePage = Math.min(Math.max(1, page), totalPages);
-    const start = (safePage - 1) * pageSize + 1;
-    const end = Math.min(totalItems, safePage * pageSize);
+    const start = (safePage - 1) * itemsPerPage + 1;
+    const end = Math.min(totalItems, safePage * itemsPerPage);
 
     infoEl.textContent = uiLabels.page_info
-        .replace('{start}', start)
-        .replace('{end}', end)
-        .replace('{total}', totalItems);
+        .replace('{start}', String(start))
+        .replace('{end}', String(end))
+        .replace('{total}', String(totalItems));
 
     if (totalPages <= 1) return;
 
@@ -1264,7 +1499,8 @@ function renderPagination(totalItems, page, pageSize) {
     const prevBtn = document.createElement('button');
     prevBtn.type = 'button';
     prevBtn.className = 'page-link';
-    prevBtn.textContent = uiLabels.prev_page;
+    prevBtn.setAttribute('aria-label', uiLabels.prev_page);
+    prevBtn.innerHTML = '<i class="bi bi-chevron-left"></i>';
     prevBtn.disabled = safePage === 1;
     prevBtn.addEventListener('click', () => {
         currentPage = safePage - 1;
@@ -1273,21 +1509,36 @@ function renderPagination(totalItems, page, pageSize) {
     prevLi.appendChild(prevBtn);
     listEl.appendChild(prevLi);
 
-    // Page numbers
-    for (let p = 1; p <= totalPages; p++) {
+    // Page numbers & ellipsis
+    buildPaginationItems(safePage, totalPages).forEach(entry => {
         const li = document.createElement('li');
-        li.className = `page-item ${p === safePage ? 'active' : ''}`;
+
+        if (typeof entry === 'string') {
+            li.className = 'page-item disabled';
+            const span = document.createElement('span');
+            span.className = 'page-link';
+            span.textContent = '…';
+            li.appendChild(span);
+            listEl.appendChild(li);
+            return;
+        }
+
+        const isCurrent = entry === safePage;
+        li.className = `page-item ${isCurrent ? 'active' : ''}`;
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'page-link';
-        btn.textContent = String(p);
+        btn.textContent = String(entry);
+        if (isCurrent) {
+            btn.setAttribute('aria-current', 'page');
+        }
         btn.addEventListener('click', () => {
-            currentPage = p;
+            currentPage = entry;
             renderTable(document.getElementById('fuzzySearch').value, currentPage);
         });
         li.appendChild(btn);
         listEl.appendChild(li);
-    }
+    });
 
     // Next button
     const nextLi = document.createElement('li');
@@ -1295,7 +1546,8 @@ function renderPagination(totalItems, page, pageSize) {
     const nextBtn = document.createElement('button');
     nextBtn.type = 'button';
     nextBtn.className = 'page-link';
-    nextBtn.textContent = uiLabels.next_page;
+    nextBtn.setAttribute('aria-label', uiLabels.next_page);
+    nextBtn.innerHTML = '<i class="bi bi-chevron-right"></i>';
     nextBtn.disabled = safePage === totalPages;
     nextBtn.addEventListener('click', () => {
         currentPage = safePage + 1;
@@ -1311,52 +1563,33 @@ function renderPagination(totalItems, page, pageSize) {
 // ========================================
 
 function renderTable(filter = '', page = 1) {
-
     const tbody = document.getElementById('attendanceTableBody');
+    const exportBtn = document.getElementById('btnExportExcel');
+    const filteredData = getFilteredAttendance(filter);
 
-    const data = JSON.parse(localStorage.getItem('absensi_data')) || [];
-
-    tbody.innerHTML = '';
-
-    const filteredData = data.filter(item => {
-
-        const haystack = [
-            item.nama_karyawan,
-            item.tipe_absen,
-            item.mode_label,
-            item.punctuality_label,
-            item.ip_address
-        ].filter(Boolean).join(' ').toLowerCase();
-
-        return haystack.includes(filter.toLowerCase());
-
-    });
-
+    tbody.textContent = '';
+    exportBtn.disabled = filteredData.length === 0;
 
     if (filteredData.length === 0) {
-
-        tbody.innerHTML = `
-            <tr>
-                <td colspan="5" class="text-center text-muted py-4">
-                    ${uiLabels.no_data}
-                </td>
-            </tr>
-        `;
-        renderPagination(0, 1, PAGE_SIZE);
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 5;
+        td.className = 'text-center text-muted py-4';
+        td.textContent = uiLabels.no_data;
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        renderPagination(0, 1, pageSize);
         return;
-
     }
 
-    const totalPages = Math.max(1, Math.ceil(filteredData.length / PAGE_SIZE));
+    const totalPages = Math.max(1, Math.ceil(filteredData.length / pageSize));
     currentPage = Math.min(Math.max(1, page), totalPages);
-    const startIdx = (currentPage - 1) * PAGE_SIZE;
-    const pageItems = filteredData.slice(startIdx, startIdx + PAGE_SIZE);
+    const startIdx = (currentPage - 1) * pageSize;
+    const pageItems = filteredData.slice(startIdx, startIdx + pageSize);
 
-    renderPagination(filteredData.length, currentPage, PAGE_SIZE);
-
+    renderPagination(filteredData.length, currentPage, pageSize);
 
     pageItems.forEach(item => {
-
         const jam = new Date(item.waktu).toLocaleTimeString(
             currentLang === 'zh' ? 'zh-CN' :
             currentLang === 'en' ? 'en-US' : 'id-ID',
@@ -1381,7 +1614,6 @@ function renderTable(filter = '', page = 1) {
         tr.className = 'small border-bottom align-middle';
 
         const tdNama = document.createElement('td');
-
         const namaBtn = document.createElement('button');
         namaBtn.type = 'button';
         namaBtn.className = 'btn btn-link p-0 fw-bold staff-name-link text-start';
@@ -1429,24 +1661,30 @@ function renderTable(filter = '', page = 1) {
         const tdMap = document.createElement('td');
         tdMap.className = 'text-center';
 
-        const mapLink = document.createElement('a');
-        mapLink.href = `https://www.google.com/maps?q=${item.lat},${item.lng}`;
-        mapLink.target = '_blank';
-        mapLink.rel = 'noopener noreferrer';
-        mapLink.className = 'btn btn-sm btn-light border text-danger';
-        mapLink.innerHTML = '<i class="bi bi-geo-alt-fill"></i>';
-
-        tdMap.appendChild(mapLink);
+        if (isValidCoordinate(item.lat, item.lng)) {
+            const mapLink = document.createElement('a');
+            mapLink.href = `https://www.google.com/maps?q=${encodeURIComponent(item.lat)},${encodeURIComponent(item.lng)}`;
+            mapLink.target = '_blank';
+            mapLink.rel = 'noopener noreferrer';
+            mapLink.className = 'btn btn-sm btn-light border text-danger';
+            mapLink.innerHTML = '<i class="bi bi-geo-alt-fill"></i>';
+            tdMap.appendChild(mapLink);
+        } else {
+            tdMap.textContent = '-';
+        }
 
         const tdFoto = document.createElement('td');
         tdFoto.className = 'text-end';
 
-        const img = document.createElement('img');
-        img.src = item.foto;
-        img.alt = 'Attendance Photo';
-        img.className = 'attendance-photo shadow-sm';
-
-        tdFoto.appendChild(img);
+        if (isValidPhotoDataUri(item.foto)) {
+            const img = document.createElement('img');
+            img.src = item.foto;
+            img.alt = 'Attendance Photo';
+            img.className = 'attendance-photo shadow-sm';
+            tdFoto.appendChild(img);
+        } else {
+            tdFoto.textContent = '-';
+        }
 
         tr.appendChild(tdNama);
         tr.appendChild(tdWaktu);
@@ -1455,67 +1693,141 @@ function renderTable(filter = '', page = 1) {
         tr.appendChild(tdFoto);
 
         tbody.appendChild(tr);
-
     });
-
 }
 
 
 // ========================================
-// SEARCH
+// EXCEL (.XLSX) & SAFE CSV FALLBACK EXPORT
 // ========================================
 
-document.getElementById('fuzzySearch').addEventListener(
-    'input',
-    (e) => {
+function buildExportRows(records) {
+    return records.map((item, idx) => {
+        const dt = new Date(item.waktu);
+        const dateStr = dt.toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta' });
+        const timeStr = dt.toLocaleTimeString('id-ID', { hour12: false, timeZone: 'Asia/Jakarta' });
 
-        currentPage = 1;
-        renderTable(e.target.value, currentPage);
+        return {
+            'No': idx + 1,
+            'Nama Karyawan': neutralizeSpreadsheetCell(item.nama_karyawan),
+            'Tipe': neutralizeSpreadsheetCell(item.tipe_kode && uiLabels[item.tipe_kode] ? uiLabels[item.tipe_kode] : item.tipe_absen),
+            'Mode / Shift': neutralizeSpreadsheetCell(item.mode_label || ''),
+            'Ketepatan': neutralizeSpreadsheetCell(item.punctuality_label || ''),
+            'Tanggal (WIB)': neutralizeSpreadsheetCell(dateStr),
+            'Waktu (WIB)': neutralizeSpreadsheetCell(timeStr),
+            'IP Address': neutralizeSpreadsheetCell(item.ip_address || uiLabels.ip_unavailable),
+            'Latitude': isValidCoordinate(item.lat, item.lng) ? item.lat : '',
+            'Longitude': isValidCoordinate(item.lat, item.lng) ? item.lng : ''
+        };
+    });
+}
 
+function downloadCsvFallback(rows, baseFilename) {
+    if (!rows.length) return;
+    const headers = Object.keys(rows[0]);
+    const escapeCsv = val => `"${String(val ?? '').replace(/"/g, '""')}"`;
+    const lines = [
+        headers.map(escapeCsv).join(','),
+        ...rows.map(r => headers.map(h => escapeCsv(r[h])).join(','))
+    ];
+
+    const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${baseFilename}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function exportAttendanceToExcel() {
+    const filtered = getFilteredAttendance(document.getElementById('fuzzySearch').value);
+    if (filtered.length === 0) {
+        showNotif(uiLabels.export_empty, 'warning');
+        return;
     }
-);
+
+    const jakarta = getJakartaParts();
+    const filename = `absensi_${jakarta.dateKey}`;
+    const rows = buildExportRows(filtered);
+
+    if (typeof window.XLSX !== 'undefined' && window.XLSX.utils) {
+        const worksheet = window.XLSX.utils.json_to_sheet(rows);
+        worksheet['!cols'] = [
+            { wch: 6 },
+            { wch: 24 },
+            { wch: 14 },
+            { wch: 18 },
+            { wch: 16 },
+            { wch: 15 },
+            { wch: 14 },
+            { wch: 18 },
+            { wch: 14 },
+            { wch: 14 }
+        ];
+        const workbook = window.XLSX.utils.book_new();
+        window.XLSX.utils.book_append_sheet(workbook, worksheet, 'Attendance');
+        window.XLSX.writeFile(workbook, `${filename}.xlsx`);
+        showNotif(uiLabels.export_success, 'success');
+    } else {
+        downloadCsvFallback(rows, filename);
+        showNotif(uiLabels.export_csv_fallback, 'info');
+    }
+}
 
 
 // ========================================
-// CLEAR ALL DATA
+// SEARCH, PAGE SIZE & CLEAR ALL DATA
 // ========================================
+
+document.getElementById('fuzzySearch').addEventListener('input', (e) => {
+    currentPage = 1;
+    renderTable(e.target.value, currentPage);
+});
+
+document.getElementById('pageSizeSelect').addEventListener('change', (e) => {
+    const nextSize = Number(e.target.value);
+    if (ALLOWED_PAGE_SIZES.includes(nextSize)) {
+        pageSize = nextSize;
+        currentPage = 1;
+        renderTable(document.getElementById('fuzzySearch').value, currentPage);
+    }
+});
 
 function clearAllData() {
-
     if (confirm(uiLabels.confirm_clear)) {
-
-        localStorage.removeItem('absensi_data');
+        localStorage.removeItem(STORAGE_KEY);
         currentPage = 1;
-
         updateEmployeeQuotaInfo();
         checkReady();
         renderTable(document.getElementById('fuzzySearch').value, currentPage);
-
     }
-
 }
 
 
 // ========================================
-// NOTIFICATION
+// SAFE NOTIFICATION
 // ========================================
 
 function showNotif(msg, type) {
-
+    const allowedTypes = ['success', 'danger', 'warning', 'info'];
+    const safeType = allowedTypes.includes(type) ? type : 'info';
     const container = document.getElementById('notifContainer');
 
-    container.innerHTML = `
-        <div class="alert alert-${type} py-2 small border-0 shadow-sm">
-            ${msg}
-        </div>
-    `;
+    container.textContent = '';
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${safeType} py-2 small border-0 shadow-sm`;
+    alertDiv.setAttribute('role', 'alert');
+    alertDiv.textContent = sanitizeText(msg, 200);
+    container.appendChild(alertDiv);
 
     setTimeout(() => {
-
-        container.innerHTML = '';
-
+        if (container.contains(alertDiv)) {
+            alertDiv.remove();
+        }
     }, 3000);
-
 }
 
 
@@ -1527,7 +1839,6 @@ syncShiftWithCurrentTime();
 applyTranslations();
 renderTable('', 1);
 fetchClientIpAddress();
-
 </script>
 
 </body>
