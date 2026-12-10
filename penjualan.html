@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Web Penjualan, Multi-Warehouse, Tiered Pricing, AR & e-Faktur Draft</title>
+  <title>Penjualan, Multi-Gudang, Harga Bertingkat, AR &amp; e-Faktur</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -25,7 +25,16 @@
       --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 12px rgba(15, 23, 42, 0.04);
     }
 
-    * { box-sizing: border-box; }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      min-width: 0;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+    }
 
     body {
       margin: 0;
@@ -35,20 +44,20 @@
       line-height: 1.5;
     }
 
-    /* Top Navigation Bar — Tablet, Laptop & Desktop */
+    /* Top Navigation Bar */
     header {
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(255, 255, 255, 0.92);
+      width: 100%;
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
 
     .topbar {
-      max-width: 1440px;
-      margin: 0 auto;
-      padding: 12px 20px;
+      width: 100%;
+      padding: 12px clamp(14px, 2.5vw, 32px);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -56,22 +65,11 @@
       gap: 12px;
     }
 
-    .brand {
+    .nav-left {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-weight: 700;
-      font-size: 1.05rem;
-      letter-spacing: -0.01em;
-    }
-
-    .brand-badge {
-      background: var(--accent);
-      color: #fff;
-      font-size: 0.72rem;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-weight: 600;
+      flex-wrap: wrap;
     }
 
     .controls {
@@ -119,6 +117,7 @@
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
+      text-decoration: none;
       font-weight: 600;
       font-size: 0.86rem;
       cursor: pointer;
@@ -126,20 +125,24 @@
       white-space: nowrap;
     }
 
-    .btn:hover { background: var(--surface-alt); }
+    .btn:hover:not(:disabled) { background: var(--surface-alt); }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
     .btn-primary {
       background: var(--accent);
       border-color: var(--accent);
       color: #fff;
     }
-    .btn-primary:hover { background: #1d4ed8; }
+    .btn-primary:hover:not(:disabled) { background: #1d4ed8; }
     .btn-danger {
       background: var(--danger-bg);
       border-color: #fecaca;
       color: var(--danger);
     }
-    .btn-danger:hover { background: #fecaca; }
-    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+    .btn-danger:hover:not(:disabled) { background: #fecaca; }
+    .btn-sm { padding: 6px 11px; font-size: 0.8rem; }
 
     .lang-group {
       display: inline-flex;
@@ -164,19 +167,18 @@
       color: #fff;
     }
 
-    /* Main Layout Container */
+    /* Full-Screen Fluid Layout */
     .container {
-      max-width: 1440px;
-      margin: 0 auto;
-      padding: 20px;
+      width: 100%;
+      padding: clamp(14px, 2vw, 28px) clamp(14px, 2.5vw, 32px);
       display: grid;
-      gap: 20px;
+      gap: clamp(14px, 1.8vw, 22px);
     }
 
     /* KPI / AR Summary Strip */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 14px;
     }
 
@@ -185,7 +187,8 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
-      padding: 18px;
+      padding: clamp(14px, 1.6vw, 20px);
+      width: 100%;
     }
 
     .kpi-title {
@@ -197,16 +200,22 @@
     }
 
     .kpi-value {
-      font-size: 1.45rem;
+      font-size: clamp(1.2rem, 1.8vw, 1.55rem);
       font-weight: 700;
       margin-top: 6px;
       font-variant-numeric: tabular-nums;
+      word-break: break-word;
     }
 
-    /* Quick Tutor Banner */
+    /* Guide Panel (Hidden by default until clicked) */
     .tutor-card {
+      display: none;
       background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
       border: 1px solid #bfdbfe;
+    }
+
+    .tutor-card.open {
+      display: block;
     }
 
     .tutor-header {
@@ -219,7 +228,7 @@
 
     .tutor-steps {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       gap: 12px;
       margin-top: 10px;
     }
@@ -243,35 +252,97 @@
       margin-bottom: 6px;
     }
 
-    /* Workspace Grid: Left = Setup & Input, Right = AR, e-Faktur & Shipping */
+    /* Fluid Workspace Grid */
     .workspace {
       display: grid;
-      grid-template-columns: 1.05fr 1.35fr;
-      gap: 20px;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+      gap: clamp(14px, 1.8vw, 22px);
       align-items: start;
+      width: 100%;
     }
 
-    .stack { display: grid; gap: 20px; }
+    .stack {
+      display: grid;
+      gap: clamp(14px, 1.8vw, 22px);
+      width: 100%;
+    }
 
-    .section-title {
-      margin: 0 0 14px;
-      font-size: 1rem;
-      font-weight: 700;
+    .section-header {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    /* Minimalist Modern Fuzzy Search */
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: min(100%, 260px);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      color: var(--muted);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input {
+      padding: 7px 30px 7px 34px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+
+    .search-input:focus {
+      background: var(--surface);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 2px 5px;
+      font-size: 0.85rem;
+      line-height: 1;
+      border-radius: 999px;
+      display: none;
+    }
+
+    .search-clear.visible {
+      display: inline-flex;
+    }
+
+    .search-clear:hover {
+      color: var(--text);
+      background: var(--border);
     }
 
     .form-grid-2 {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 12px;
     }
 
     .form-grid-3 {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 12px;
     }
 
@@ -282,13 +353,13 @@
       overflow-x: auto;
       border: 1px solid var(--border);
       border-radius: 10px;
+      -webkit-overflow-scrolling: touch;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
       font-size: 0.85rem;
-      min-width: 720px;
     }
 
     th, td {
@@ -304,11 +375,71 @@
       color: var(--muted);
       font-size: 0.76rem;
       text-transform: uppercase;
+      white-space: nowrap;
     }
 
     tr:last-child td { border-bottom: 0; }
 
-    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    /* Modern Pagination Bar */
+    .pagination {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .page-controls {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .page-btn {
+      min-width: 32px;
+      height: 32px;
+      padding: 0 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .page-btn:hover:not(:disabled) {
+      background: var(--surface-alt);
+      border-color: #cbd5e1;
+    }
+
+    .page-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .page-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .page-size-select {
+      width: auto;
+      padding: 5px 8px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
 
     .pill {
       display: inline-block;
@@ -316,6 +447,7 @@
       border-radius: 999px;
       font-size: 0.73rem;
       font-weight: 700;
+      white-space: nowrap;
     }
 
     .pill-paid { background: var(--success-bg); color: var(--success); }
@@ -342,7 +474,7 @@
       gap: 12px;
     }
 
-    /* Printable Bulk Label & e-Faktur Modal/Drawer */
+    /* Printable Bulk Label & e-Faktur Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -350,7 +482,7 @@
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: clamp(10px, 2vw, 24px);
       z-index: 50;
     }
 
@@ -359,17 +491,16 @@
     .modal {
       background: var(--surface);
       border-radius: var(--radius);
-      max-width: 900px;
-      width: 100%;
-      max-height: 88vh;
+      width: min(100%, 960px);
+      max-height: 90vh;
       overflow-y: auto;
-      padding: 22px;
+      padding: clamp(14px, 2vw, 24px);
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
     }
 
     .label-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 14px;
       margin-top: 14px;
     }
@@ -380,19 +511,6 @@
       padding: 14px;
       font-size: 0.82rem;
       background: #fff;
-    }
-
-    /* Responsive Breakpoints: Tablet & Laptop/Desktop */
-    @media (max-width: 1120px) {
-      .workspace { grid-template-columns: 1fr; }
-      .kpi-grid, .tutor-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-
-    @media (max-width: 640px) {
-      .kpi-grid, .tutor-steps, .form-grid-2, .form-grid-3, .label-grid {
-        grid-template-columns: 1fr;
-      }
-      .container { padding: 14px; }
     }
 
     @media print {
@@ -415,9 +533,8 @@
 <body>
   <header>
     <div class="topbar">
-      <div class="brand">
-        <span data-i18n="brandTitle">SalesOps Pro</span>
-        <span class="brand-badge" data-i18n="draftBadge">DRAFT v1.0</span>
+      <div class="nav-left">
+        <a href="index.html" class="btn btn-sm" data-i18n="homeBtn">Home</a>
       </div>
       <div class="controls">
         <div class="lang-group" role="group" aria-label="Language Selector">
@@ -425,40 +542,35 @@
           <button type="button" class="lang-btn" data-lang="en">EN</button>
           <button type="button" class="lang-btn" data-lang="zh">中文</button>
         </div>
-        <button type="button" class="btn btn-sm" id="btnToggleTutor" data-i18n="toggleTutor">Panduan Singkat</button>
+        <button type="button" class="btn btn-sm" id="btnToggleTutor" aria-expanded="false" data-i18n="guideBtn">Panduan</button>
         <button type="button" class="btn btn-danger btn-sm" id="btnClearStorage" data-i18n="clearStorage">Clear Storage</button>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <!-- Quick Tutor -->
-    <section class="card tutor-card" id="tutorSection">
+    <!-- Guide Panel (Hidden until clicked) -->
+    <section class="card tutor-card" id="tutorSection" aria-hidden="true">
       <div class="tutor-header">
-        <div>
-          <strong data-i18n="tutorTitle">Panduan Cepat Penggunaan Web (4 Langkah)</strong>
-          <div style="font-size:0.82rem;color:var(--muted)" data-i18n="tutorSubtitle">
-            Aplikasi ini mulai kosong tanpa data dummy dan menyimpan data otomatis di browser (LocalStorage).
-          </div>
-        </div>
-        <button type="button" class="btn btn-sm" id="btnHideTutor" data-i18n="hide">Sembunyikan</button>
+        <strong data-i18n="guideBtn">Panduan</strong>
+        <button type="button" class="btn btn-sm" id="btnHideTutor" data-i18n="hide">Tutup</button>
       </div>
       <div class="tutor-steps">
         <div class="tutor-step">
-          <span class="step-num" data-i18n="step1Tag">LANGKAH 1</span>
-          <div data-i18n="step1Desc">Daftarkan gudang dan produk beserta harga eceran, grosir, dan stok awal per gudang.</div>
+          <span class="step-num" data-i18n="step1Tag">1</span>
+          <div data-i18n="step1Desc">Input gudang, SKU, harga eceran, harga grosir, stok, dan berat produk.</div>
         </div>
         <div class="tutor-step">
-          <span class="step-num" data-i18n="step2Tag">LANGKAH 2</span>
-          <div data-i18n="step2Desc">Input transaksi penjualan, pilih gudang & tier harga, atur pembayaran/piutang, dan terbitkan draf e-Faktur.</div>
+          <span class="step-num" data-i18n="step2Tag">2</span>
+          <div data-i18n="step2Desc">Catat transaksi penjualan, pilih gudang &amp; tier harga, atur piutang, dan terbitkan draf e-Faktur.</div>
         </div>
         <div class="tutor-step">
-          <span class="step-num" data-i18n="step3Tag">LANGKAH 3</span>
-          <div data-i18n="step3Desc">Pantau status piutang (AR), catat pelunasan bertahap, atau ekspor draf e-Faktur.</div>
+          <span class="step-num" data-i18n="step3Tag">3</span>
+          <div data-i18n="step3Desc">Pantau status pembayaran (AR), catat pelunasan cicilan, atau unduh CSV draf e-Faktur.</div>
         </div>
         <div class="tutor-step">
-          <span class="step-num" data-i18n="step4Tag">LANGKAH 4</span>
-          <div data-i18n="step4Desc">Hitung estimasi ongkir, pilih transaksi, dan cetak resi massal. Gunakan Clear Storage untuk mereset data.</div>
+          <span class="step-num" data-i18n="step4Tag">4</span>
+          <div data-i18n="step4Desc">Hitung estimasi ongkir, centang pesanan, dan cetak resi massal.</div>
         </div>
       </div>
     </section>
@@ -484,11 +596,13 @@
     </section>
 
     <div class="workspace">
-      <!-- Left Column: Warehouse, Product Pricing & Sales Input -->
+      <!-- Left Column -->
       <div class="stack">
         <!-- 1. Multi-Warehouse & Multi-Price Product Setup -->
         <section class="card">
-          <h2 class="section-title" data-i18n="prodSetupTitle">1. Gudang & Produk (Multi-Harga)</h2>
+          <div class="section-header">
+            <h2 class="section-title" data-i18n="prodSetupTitle">1. Gudang &amp; Produk (Multi-Harga)</h2>
+          </div>
           <form id="productForm" class="form-grid-2">
             <div>
               <label data-i18n="lblWarehouse">Nama Gudang</label>
@@ -519,11 +633,24 @@
               <input type="number" id="prodWeight" min="1" step="1" placeholder="1000" required />
             </div>
             <div class="full">
-              <button type="submit" class="btn btn-primary" data-i18n="btnSaveProduct">Simpan Produk & Stok Gudang</button>
+              <button type="submit" class="btn btn-primary" data-i18n="btnSaveProduct">Simpan Produk &amp; Stok Gudang</button>
             </div>
           </form>
 
-          <div style="margin-top:16px" class="table-wrap">
+          <div style="margin-top:16px;display:flex;justify-content:flex-end;">
+            <div class="search-box">
+              <span class="search-icon" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <circle cx="11" cy="11" r="7"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+              </span>
+              <input type="search" id="productSearch" class="search-input" data-i18n-placeholder="searchProdPlaceholder" placeholder="Cari produk / SKU / gudang..." autocomplete="off" />
+              <button type="button" id="clearProductSearch" class="search-clear" aria-label="Clear">&times;</button>
+            </div>
+          </div>
+
+          <div style="margin-top:10px" class="table-wrap">
             <table>
               <thead>
                 <tr>
@@ -537,11 +664,14 @@
               <tbody id="productTableBody"></tbody>
             </table>
           </div>
+          <div class="pagination" id="productPagination"></div>
         </section>
 
         <!-- 2. Sales Transaction, AR & e-Faktur Input -->
         <section class="card">
-          <h2 class="section-title" data-i18n="salesInputTitle">2. Input Transaksi, Piutang & e-Faktur</h2>
+          <div class="section-header">
+            <h2 class="section-title" data-i18n="salesInputTitle">2. Input Transaksi, Piutang &amp; e-Faktur</h2>
+          </div>
           <form id="salesForm" class="form-grid-2">
             <div>
               <label data-i18n="lblCustomer">Nama Pelanggan</label>
@@ -556,7 +686,7 @@
               <input type="text" id="saleAddress" placeholder="Jalan, Kecamatan, Kota, Kode Pos" required />
             </div>
             <div class="full">
-              <label data-i18n="lblSelectProd">Pilih Produk & Gudang</label>
+              <label data-i18n="lblSelectProd">Pilih Produk &amp; Gudang</label>
               <select id="saleProductSelect" required></select>
             </div>
             <div>
@@ -582,7 +712,7 @@
               <label data-i18n="lblCourier">Kurir / Ekspedisi</label>
               <select id="saleCourier">
                 <option value="JNE REG">JNE REG</option>
-                <option value="J&T Express">J&T Express</option>
+                <option value="J&amp;T Express">J&amp;T Express</option>
                 <option value="SiCepat HALU">SiCepat HALU</option>
                 <option value="Cargo / Trucking">Cargo / Trucking</option>
               </select>
@@ -604,11 +734,13 @@
         </section>
       </div>
 
-      <!-- Right Column: AR Ledger, e-Faktur Drafts, Shipping Calculator & Bulk Resi -->
+      <!-- Right Column -->
       <div class="stack">
         <!-- 3. Shipping Cost Estimator & Bulk Resi Print -->
         <section class="card">
-          <h2 class="section-title" data-i18n="shippingTitle">3. Cek Ongkir & Cetak Resi Massal</h2>
+          <div class="section-header">
+            <h2 class="section-title" data-i18n="shippingTitle">3. Cek Ongkir &amp; Cetak Resi Massal</h2>
+          </div>
           <div class="form-grid-3">
             <div>
               <label data-i18n="lblOriginZone">Asal Gudang / Zona</label>
@@ -643,17 +775,29 @@
 
         <!-- 4. Accounts Receivable (AR), Payment Status & e-Faktur Table -->
         <section class="card">
-          <h2 class="section-title">
-            <span data-i18n="arTableTitle">4. Piutang (AR), Status Bayar & e-Faktur</span>
-            <button type="button" class="btn btn-sm" id="btnExportEfaktur" data-i18n="btnExportEfaktur">Unduh CSV e-Faktur</button>
-          </h2>
+          <div class="section-header">
+            <h2 class="section-title" data-i18n="arTableTitle">4. Piutang (AR), Status Bayar &amp; e-Faktur</h2>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+              <div class="search-box">
+                <span class="search-icon" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <circle cx="11" cy="11" r="7"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  </svg>
+                </span>
+                <input type="search" id="orderSearch" class="search-input" data-i18n-placeholder="searchOrderPlaceholder" placeholder="Cari invoice / pelanggan..." autocomplete="off" />
+                <button type="button" id="clearOrderSearch" class="search-clear" aria-label="Clear">&times;</button>
+              </div>
+              <button type="button" class="btn btn-sm" id="btnExportEfaktur" data-i18n="btnExportEfaktur">Unduh CSV e-Faktur</button>
+            </div>
+          </div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
                   <th><input type="checkbox" id="selectAllOrders" /></th>
                   <th data-i18n="thInvoice">Invoice / e-Faktur</th>
-                  <th data-i18n="thCustomer">Pelanggan & Gudang</th>
+                  <th data-i18n="thCustomer">Pelanggan &amp; Gudang</th>
                   <th class="num" data-i18n="thTotal">Total</th>
                   <th class="num" data-i18n="thAr">Piutang</th>
                   <th data-i18n="thStatus">Status</th>
@@ -663,6 +807,7 @@
               <tbody id="ordersTableBody"></tbody>
             </table>
           </div>
+          <div class="pagination" id="orderPagination"></div>
         </section>
       </div>
     </div>
@@ -671,8 +816,8 @@
   <!-- Printable Bulk Resi & e-Faktur Preview Modal -->
   <div class="modal-backdrop" id="printModal">
     <div class="modal">
-      <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px">
-        <strong data-i18n="modalTitle">Pratinjau Resi Massal & Draf Faktur</strong>
+      <div class="no-print" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px">
+        <strong data-i18n="modalTitle">Pratinjau Resi Massal &amp; Draf Faktur</strong>
         <div style="display:flex;gap:8px">
           <button type="button" class="btn btn-primary btn-sm" onclick="window.print()" data-i18n="btnPrintNow">Cetak / Simpan PDF</button>
           <button type="button" class="btn btn-sm" id="btnCloseModal" data-i18n="btnClose">Tutup</button>
@@ -687,21 +832,18 @@
 
     const I18N = {
       id: {
-        brandTitle: "SalesOps Pro",
-        draftBadge: "DRAF v1.0",
-        toggleTutor: "Panduan Singkat",
+        homeBtn: "Home",
+        guideBtn: "Panduan",
         clearStorage: "Clear Storage",
-        tutorTitle: "Panduan Cepat Penggunaan Web (4 Langkah)",
-        tutorSubtitle: "Aplikasi mulai kosong tanpa data dummy dan menyimpan data otomatis di browser (LocalStorage).",
-        hide: "Sembunyikan",
-        step1Tag: "LANGKAH 1",
+        hide: "Tutup",
+        step1Tag: "1",
         step1Desc: "Input gudang, SKU, harga eceran, harga grosir, stok, dan berat produk.",
-        step2Tag: "LANGKAH 2",
+        step2Tag: "2",
         step2Desc: "Catat transaksi penjualan, pilih gudang & tier harga, atur piutang, dan terbitkan draf e-Faktur.",
-        step3Tag: "LANGKAH 3",
+        step3Tag: "3",
         step3Desc: "Pantau status pembayaran (AR), catat pelunasan cicilan, atau unduh CSV draf e-Faktur.",
-        step4Tag: "LANGKAH 4",
-        step4Desc: "Hitung estimasi ongkir, centang pesanan, dan cetak resi massal. Gunakan Clear Storage untuk reset.",
+        step4Tag: "4",
+        step4Desc: "Hitung estimasi ongkir, centang pesanan, dan cetak resi massal.",
         kpiSales: "Total Penjualan",
         kpiPaid: "Pembayaran Diterima",
         kpiAR: "Total Piutang (AR)",
@@ -715,6 +857,7 @@
         lblStock: "Stok Awal",
         lblWeight: "Berat (gram)",
         btnSaveProduct: "Simpan Produk & Stok Gudang",
+        searchProdPlaceholder: "Cari produk / SKU / gudang...",
         thProduct: "Produk / SKU",
         thWarehouse: "Gudang",
         thRetail: "Eceran",
@@ -743,6 +886,7 @@
         btnCalcShipping: "Hitung Ongkir",
         btnBulkPrint: "Cetak Resi Massal",
         arTableTitle: "4. Piutang (AR), Status Bayar & e-Faktur",
+        searchOrderPlaceholder: "Cari invoice / pelanggan...",
         btnExportEfaktur: "Unduh CSV e-Faktur",
         thInvoice: "Invoice / e-Faktur",
         thCustomer: "Pelanggan & Gudang",
@@ -753,8 +897,9 @@
         modalTitle: "Pratinjau Resi Massal & Draf Faktur",
         btnPrintNow: "Cetak / Simpan PDF",
         btnClose: "Tutup",
-        emptyProducts: "Belum ada produk. Tambahkan produk dan stok gudang di atas.",
+        emptyProducts: "Belum ada produk.",
         emptyOrders: "Belum ada transaksi penjualan.",
+        noSearchMatch: "Tidak ada data yang cocok dengan pencarian.",
         statusPaid: "LUNAS",
         statusPartial: "SEBAGIAN",
         statusUnpaid: "BELUM BAYAR",
@@ -763,24 +908,23 @@
         insufficientStock: "Stok di gudang tidak mencukupi.",
         noProductAlert: "Tambahkan produk terlebih dahulu.",
         selectOrderAlert: "Pilih minimal satu transaksi pada tabel untuk mencetak resi massal.",
-        payPrompt: "Masukkan nominal pembayaran tambahan:"
+        payPrompt: "Masukkan nominal pembayaran tambahan:",
+        showingInfo: "Menampilkan {start}-{end} dari {total}",
+        perPage: "/ hal"
       },
       en: {
-        brandTitle: "SalesOps Pro",
-        draftBadge: "DRAFT v1.0",
-        toggleTutor: "Quick Guide",
+        homeBtn: "Home",
+        guideBtn: "Guide",
         clearStorage: "Clear Storage",
-        tutorTitle: "Quick Web Guide (4 Steps)",
-        tutorSubtitle: "Starts empty with no dummy data and auto-saves in your browser (LocalStorage).",
-        hide: "Hide",
-        step1Tag: "STEP 1",
+        hide: "Close",
+        step1Tag: "1",
         step1Desc: "Add warehouse, SKU, retail price, wholesale price, stock, and item weight.",
-        step2Tag: "STEP 2",
+        step2Tag: "2",
         step2Desc: "Record a sale, pick warehouse & price tier, set AR terms, and generate a draft e-Tax Invoice.",
-        step3Tag: "STEP 3",
+        step3Tag: "3",
         step3Desc: "Track Accounts Receivable (AR), record partial payments, or export e-Faktur CSV.",
-        step4Tag: "STEP 4",
-        step4Desc: "Estimate shipping cost, select orders, and print bulk shipping labels. Use Clear Storage to reset.",
+        step4Tag: "4",
+        step4Desc: "Estimate shipping cost, select orders, and print bulk shipping labels.",
         kpiSales: "Total Sales",
         kpiPaid: "Payments Received",
         kpiAR: "Total Receivables (AR)",
@@ -794,6 +938,7 @@
         lblStock: "Initial Stock",
         lblWeight: "Weight (grams)",
         btnSaveProduct: "Save Product & Warehouse Stock",
+        searchProdPlaceholder: "Search product / SKU / warehouse...",
         thProduct: "Product / SKU",
         thWarehouse: "Warehouse",
         thRetail: "Retail",
@@ -822,6 +967,7 @@
         btnCalcShipping: "Calculate Rate",
         btnBulkPrint: "Print Bulk Labels",
         arTableTitle: "4. Receivables (AR), Payment Status & e-Faktur",
+        searchOrderPlaceholder: "Search invoice / customer...",
         btnExportEfaktur: "Export e-Faktur CSV",
         thInvoice: "Invoice / e-Faktur",
         thCustomer: "Customer & Warehouse",
@@ -832,8 +978,9 @@
         modalTitle: "Bulk Shipping Labels & Invoice Draft Preview",
         btnPrintNow: "Print / Save PDF",
         btnClose: "Close",
-        emptyProducts: "No products yet. Add a product and warehouse stock above.",
+        emptyProducts: "No products yet.",
         emptyOrders: "No sales transactions recorded yet.",
+        noSearchMatch: "No matching records found.",
         statusPaid: "PAID",
         statusPartial: "PARTIAL",
         statusUnpaid: "UNPAID",
@@ -842,24 +989,23 @@
         insufficientStock: "Insufficient stock in selected warehouse.",
         noProductAlert: "Please add a product first.",
         selectOrderAlert: "Select at least one order in the table to print bulk labels.",
-        payPrompt: "Enter additional payment amount:"
+        payPrompt: "Enter additional payment amount:",
+        showingInfo: "Showing {start}-{end} of {total}",
+        perPage: "/ page"
       },
       zh: {
-        brandTitle: "SalesOps Pro",
-        draftBadge: "草稿 v1.0",
-        toggleTutor: "使用指南",
+        homeBtn: "首页",
+        guideBtn: "指南",
         clearStorage: "清除存储",
-        tutorTitle: "网页快速使用指南（4步）",
-        tutorSubtitle: "初始无虚拟数据，所有记录自动保存在浏览器本地存储（LocalStorage）中。",
-        hide: "隐藏",
-        step1Tag: "第 1 步",
+        hide: "关闭",
+        step1Tag: "1",
         step1Desc: "录入仓库、SKU、零售价、批发价、库存与商品重量。",
-        step2Tag: "第 2 步",
+        step2Tag: "2",
         step2Desc: "录入销售订单，选择仓库与价格档位，设置应收账款并生成电子发票草稿。",
-        step3Tag: "第 3 步",
+        step3Tag: "3",
         step3Desc: "跟踪应收账款（AR）与收款状态，记录分期回款，或导出发票 CSV。",
-        step4Tag: "第 4 步",
-        step4Desc: "估算运费、勾选订单并批量打印面单；需要清空时点击“清除存储”。",
+        step4Tag: "4",
+        step4Desc: "估算运费、勾选订单并批量打印面单。",
         kpiSales: "销售总额",
         kpiPaid: "已收款项",
         kpiAR: "应收账款总额 (AR)",
@@ -873,6 +1019,7 @@
         lblStock: "初始库存",
         lblWeight: "重量（克）",
         btnSaveProduct: "保存商品与仓库库存",
+        searchProdPlaceholder: "搜索商品 / SKU / 仓库...",
         thProduct: "商品 / SKU",
         thWarehouse: "仓库",
         thRetail: "零售价",
@@ -901,6 +1048,7 @@
         btnCalcShipping: "计算运费",
         btnBulkPrint: "批量打印面单",
         arTableTitle: "4. 应收账款 (AR)、付款状态与发票",
+        searchOrderPlaceholder: "搜索单号 / 客户...",
         btnExportEfaktur: "导出发票 CSV",
         thInvoice: "单号 / 发票号",
         thCustomer: "客户与仓库",
@@ -911,8 +1059,9 @@
         modalTitle: "批量面单与发票草稿预览",
         btnPrintNow: "打印 / 存为 PDF",
         btnClose: "关闭",
-        emptyProducts: "暂无商品，请在上方录入商品与仓库库存。",
+        emptyProducts: "暂无商品。",
         emptyOrders: "暂无销售交易记录。",
+        noSearchMatch: "没有匹配的搜索结果。",
         statusPaid: "已结清",
         statusPartial: "部分付款",
         statusUnpaid: "未付款",
@@ -921,7 +1070,9 @@
         insufficientStock: "所选仓库库存不足。",
         noProductAlert: "请先添加商品。",
         selectOrderAlert: "请先在列表中勾选至少一笔订单再批量打印面单。",
-        payPrompt: "请输入本次收款金额："
+        payPrompt: "请输入本次收款金额：",
+        showingInfo: "显示 {start}-{end} / 共 {total} 条",
+        perPage: "/ 页"
       }
     };
 
@@ -933,6 +1084,12 @@
     });
 
     let state = loadState();
+    let productQuery = "";
+    let orderQuery = "";
+    let productPage = 1;
+    let orderPage = 1;
+    let productPageSize = 5;
+    let orderPageSize = 5;
 
     function loadState() {
       try {
@@ -963,11 +1120,132 @@
       }).format(n);
     }
 
+    /**
+     * Minimalist Fuzzy Score:
+     * - Returns null if query characters don't match in sequence.
+     * - Higher score for contiguous matches, word-boundary starts, and shorter gaps.
+     */
+    function fuzzyScore(text, query) {
+      const hay = String(text || "").toLowerCase();
+      const needle = String(query || "").trim().toLowerCase();
+      if (!needle) return 1;
+      if (!hay) return null;
+
+      const directIdx = hay.indexOf(needle);
+      if (directIdx !== -1) {
+        return 1000 - directIdx * 2 - (hay.length - needle.length) * 0.2;
+      }
+
+      let hayIdx = 0;
+      let score = 0;
+      let streak = 0;
+      let lastMatchIdx = -2;
+
+      for (let qIdx = 0; qIdx < needle.length; qIdx++) {
+        const ch = needle[qIdx];
+        let found = -1;
+        while (hayIdx < hay.length) {
+          if (hay[hayIdx] === ch) {
+            found = hayIdx;
+            hayIdx++;
+            break;
+          }
+          hayIdx++;
+        }
+        if (found === -1) return null;
+
+        if (found === lastMatchIdx + 1) {
+          streak++;
+          score += 18 + streak * 6;
+        } else {
+          streak = 0;
+          score += 8 - Math.min(5, found - lastMatchIdx);
+        }
+
+        const prevChar = found > 0 ? hay[found - 1] : " ";
+        if (found === 0 || /[\s\-_/.]/.test(prevChar)) {
+          score += 12;
+        }
+        lastMatchIdx = found;
+      }
+
+      return score;
+    }
+
+    function filterFuzzy(items, query, selectorFn) {
+      const q = query.trim();
+      if (!q) return items;
+      return items
+        .map((item) => {
+          const fields = selectorFn(item);
+          let best = null;
+          for (const f of fields) {
+            const s = fuzzyScore(f, q);
+            if (s !== null && (best === null || s > best)) best = s;
+          }
+          return best === null ? null : { item, score: best };
+        })
+        .filter(Boolean)
+        .sort((a, b) => b.score - a.score)
+        .map((entry) => entry.item);
+    }
+
+    function paginate(items, page, pageSize) {
+      const total = items.length;
+      const totalPages = Math.max(1, Math.ceil(total / pageSize));
+      const safePage = Math.min(Math.max(1, page), totalPages);
+      const startIdx = (safePage - 1) * pageSize;
+      const slice = items.slice(startIdx, startIdx + pageSize);
+      return {
+        slice,
+        total,
+        totalPages,
+        page: safePage,
+        start: total === 0 ? 0 : startIdx + 1,
+        end: Math.min(total, startIdx + pageSize)
+      };
+    }
+
+    function renderPaginationHtml(pg, pageSize, onPageAttr, onSizeAttr) {
+      if (pg.total === 0) return "";
+      const infoText = t("showingInfo")
+        .replace("{start}", pg.start)
+        .replace("{end}", pg.end)
+        .replace("{total}", pg.total);
+
+      const pages = [];
+      for (let p = 1; p <= pg.totalPages; p++) {
+        if (p === 1 || p === pg.totalPages || Math.abs(p - pg.page) <= 1) {
+          pages.push(
+            `<button type="button" class="page-btn ${p === pg.page ? "active" : ""}" data-${onPageAttr}="${p}">${p}</button>`
+          );
+        } else if (pages[pages.length - 1] !== `<span style="padding:0 4px">…</span>`) {
+          pages.push(`<span style="padding:0 4px">…</span>`);
+        }
+      }
+
+      return `
+        <span>${infoText}</span>
+        <div class="page-controls">
+          <select class="page-size-select" data-${onSizeAttr}="1" aria-label="Rows per page">
+            ${[5, 10, 20, 50]
+              .map((sz) => `<option value="${sz}" ${sz === pageSize ? "selected" : ""}>${sz} ${t("perPage")}</option>`)
+              .join("")}
+          </select>
+          <button type="button" class="page-btn" data-${onPageAttr}="${pg.page - 1}" ${pg.page <= 1 ? "disabled" : ""}>&lsaquo;</button>
+          ${pages.join("")}
+          <button type="button" class="page-btn" data-${onPageAttr}="${pg.page + 1}" ${pg.page >= pg.totalPages ? "disabled" : ""}>&rsaquo;</button>
+        </div>
+      `;
+    }
+
     function applyTranslations() {
       document.documentElement.lang = state.lang === "zh" ? "zh-CN" : state.lang;
       document.querySelectorAll("[data-i18n]").forEach((el) => {
-        const key = el.getAttribute("data-i18n");
-        el.textContent = t(key);
+        el.textContent = t(el.getAttribute("data-i18n"));
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+        el.placeholder = t(el.getAttribute("data-i18n-placeholder"));
       });
       document.querySelectorAll(".lang-btn").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.lang === state.lang);
@@ -985,6 +1263,7 @@
 
     function renderProductOptions() {
       const sel = document.getElementById("saleProductSelect");
+      const prevVal = sel.value;
       sel.innerHTML = "";
       if (state.products.length === 0) {
         const opt = document.createElement("option");
@@ -996,18 +1275,29 @@
       state.products.forEach((p) => {
         const opt = document.createElement("option");
         opt.value = p.id;
-        opt.textContent = `[${p.warehouse}] ${p.sku} - ${p.name} (Stok: ${p.stock})`;
+        opt.textContent = `[${p.warehouse}] ${p.sku} - ${p.name} (${p.stock})`;
         sel.appendChild(opt);
       });
+      if (state.products.some((p) => p.id === prevVal)) {
+        sel.value = prevVal;
+      }
     }
 
     function renderProductsTable() {
       const tbody = document.getElementById("productTableBody");
-      if (state.products.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="empty-state">${t("emptyProducts")}</td></tr>`;
+      const pagEl = document.getElementById("productPagination");
+      const filtered = filterFuzzy(state.products, productQuery, (p) => [p.name, p.sku, p.warehouse]);
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="empty-state">${state.products.length === 0 ? t("emptyProducts") : t("noSearchMatch")}</td></tr>`;
+        pagEl.innerHTML = "";
         return;
       }
-      tbody.innerHTML = state.products
+
+      const pg = paginate(filtered, productPage, productPageSize);
+      productPage = pg.page;
+
+      tbody.innerHTML = pg.slice
         .map(
           (p) => `
           <tr>
@@ -1019,15 +1309,32 @@
           </tr>`
         )
         .join("");
+
+      pagEl.innerHTML = renderPaginationHtml(pg, productPageSize, "prod-page", "prod-size");
     }
 
     function renderOrdersTable() {
       const tbody = document.getElementById("ordersTableBody");
-      if (state.orders.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="empty-state">${t("emptyOrders")}</td></tr>`;
+      const pagEl = document.getElementById("orderPagination");
+      const filtered = filterFuzzy(state.orders, orderQuery, (o) => [
+        o.invoiceNo,
+        o.efakturNo,
+        o.customer,
+        o.warehouse,
+        o.courier,
+        o.productName
+      ]);
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="empty-state">${state.orders.length === 0 ? t("emptyOrders") : t("noSearchMatch")}</td></tr>`;
+        pagEl.innerHTML = "";
         return;
       }
-      tbody.innerHTML = state.orders
+
+      const pg = paginate(filtered, orderPage, orderPageSize);
+      orderPage = pg.page;
+
+      tbody.innerHTML = pg.slice
         .map((o) => {
           const ar = Math.max(0, o.total - o.paid);
           let pillClass = "pill-unpaid";
@@ -1044,7 +1351,7 @@
               <td><input type="checkbox" class="order-check" value="${o.id}" /></td>
               <td>
                 <strong>${escapeHtml(o.invoiceNo)}</strong>
-                ${o.efakturNo ? `<br><span style="font-size:0.74rem;color:var(--accent)">e-Faktur: ${escapeHtml(o.efakturNo)}</span>` : ""}
+                ${o.efakturNo ? `<br><span style="font-size:0.74rem;color:var(--accent)">${escapeHtml(o.efakturNo)}</span>` : ""}
               </td>
               <td>
                 <strong>${escapeHtml(o.customer)}</strong>
@@ -1059,6 +1366,8 @@
             </tr>`;
         })
         .join("");
+
+      pagEl.innerHTML = renderPaginationHtml(pg, orderPageSize, "ord-page", "ord-size");
     }
 
     function renderKPIs() {
@@ -1105,7 +1414,25 @@
         .replace(/"/g, "&quot;");
     }
 
-    // Event Listeners
+    // Guide toggle (hidden by default, shown only on click)
+    function setGuideOpen(open) {
+      const sec = document.getElementById("tutorSection");
+      const btn = document.getElementById("btnToggleTutor");
+      sec.classList.toggle("open", open);
+      sec.setAttribute("aria-hidden", String(!open));
+      btn.setAttribute("aria-expanded", String(open));
+    }
+
+    document.getElementById("btnToggleTutor").addEventListener("click", () => {
+      const isOpen = document.getElementById("tutorSection").classList.contains("open");
+      setGuideOpen(!isOpen);
+    });
+
+    document.getElementById("btnHideTutor").addEventListener("click", () => {
+      setGuideOpen(false);
+    });
+
+    // Language switcher
     document.querySelectorAll(".lang-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.lang = btn.dataset.lang;
@@ -1114,22 +1441,85 @@
       });
     });
 
-    document.getElementById("btnToggleTutor").addEventListener("click", () => {
-      const sec = document.getElementById("tutorSection");
-      sec.style.display = sec.style.display === "none" ? "block" : "none";
-    });
-
-    document.getElementById("btnHideTutor").addEventListener("click", () => {
-      document.getElementById("tutorSection").style.display = "none";
-    });
-
+    // Clear storage
     document.getElementById("btnClearStorage").addEventListener("click", () => {
       if (!confirm(t("confirmClear"))) return;
       localStorage.removeItem(STORAGE_KEY);
       state = emptyState();
+      productQuery = "";
+      orderQuery = "";
+      productPage = 1;
+      orderPage = 1;
+      document.getElementById("productSearch").value = "";
+      document.getElementById("orderSearch").value = "";
+      document.getElementById("clearProductSearch").classList.remove("visible");
+      document.getElementById("clearOrderSearch").classList.remove("visible");
       applyTranslations();
     });
 
+    // Fuzzy search listeners
+    const prodSearchInput = document.getElementById("productSearch");
+    const clearProdSearchBtn = document.getElementById("clearProductSearch");
+    prodSearchInput.addEventListener("input", () => {
+      productQuery = prodSearchInput.value;
+      productPage = 1;
+      clearProdSearchBtn.classList.toggle("visible", productQuery.length > 0);
+      renderProductsTable();
+    });
+    clearProdSearchBtn.addEventListener("click", () => {
+      prodSearchInput.value = "";
+      productQuery = "";
+      productPage = 1;
+      clearProdSearchBtn.classList.remove("visible");
+      renderProductsTable();
+    });
+
+    const ordSearchInput = document.getElementById("orderSearch");
+    const clearOrdSearchBtn = document.getElementById("clearOrderSearch");
+    ordSearchInput.addEventListener("input", () => {
+      orderQuery = ordSearchInput.value;
+      orderPage = 1;
+      clearOrdSearchBtn.classList.toggle("visible", orderQuery.length > 0);
+      renderOrdersTable();
+    });
+    clearOrdSearchBtn.addEventListener("click", () => {
+      ordSearchInput.value = "";
+      orderQuery = "";
+      orderPage = 1;
+      clearOrdSearchBtn.classList.remove("visible");
+      renderOrdersTable();
+    });
+
+    // Pagination delegation
+    document.getElementById("productPagination").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-prod-page]");
+      if (!btn || btn.disabled) return;
+      productPage = Number(btn.dataset.prodPage) || 1;
+      renderProductsTable();
+    });
+
+    document.getElementById("productPagination").addEventListener("change", (e) => {
+      if (!e.target.matches("[data-prod-size]")) return;
+      productPageSize = Number(e.target.value) || 5;
+      productPage = 1;
+      renderProductsTable();
+    });
+
+    document.getElementById("orderPagination").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-ord-page]");
+      if (!btn || btn.disabled) return;
+      orderPage = Number(btn.dataset.ordPage) || 1;
+      renderOrdersTable();
+    });
+
+    document.getElementById("orderPagination").addEventListener("change", (e) => {
+      if (!e.target.matches("[data-ord-size]")) return;
+      orderPageSize = Number(e.target.value) || 5;
+      orderPage = 1;
+      renderOrdersTable();
+    });
+
+    // Product form
     document.getElementById("productForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const prod = {
@@ -1148,6 +1538,7 @@
       renderAll();
     });
 
+    // Sales form
     document.getElementById("salesForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const prodId = document.getElementById("saleProductSelect").value;
@@ -1200,6 +1591,7 @@
       };
 
       state.orders.unshift(order);
+      orderPage = 1;
       saveState();
       e.target.reset();
       document.getElementById("saleQty").value = "1";
