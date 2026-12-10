@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Penjualan, Multi-Gudang, Harga Bertingkat, AR &amp; e-Faktur</title>
+  <title>Penjualan, Multi-Gudang, Harga Bertingkat, AR, e-Faktur</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -142,7 +142,16 @@
       color: var(--danger);
     }
     .btn-danger:hover:not(:disabled) { background: #fecaca; }
-    .btn-sm { padding: 6px 11px; font-size: 0.8rem; }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+
+    .notif-badge {
+      background: var(--danger);
+      color: #fff;
+      font-size: 0.7rem;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
 
     .lang-group {
       display: inline-flex;
@@ -175,38 +184,6 @@
       gap: clamp(14px, 1.8vw, 22px);
     }
 
-    /* KPI / AR Summary Strip */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 14px;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: clamp(14px, 1.6vw, 20px);
-      width: 100%;
-    }
-
-    .kpi-title {
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .kpi-value {
-      font-size: clamp(1.2rem, 1.8vw, 1.55rem);
-      font-weight: 700;
-      margin-top: 6px;
-      font-variant-numeric: tabular-nums;
-      word-break: break-word;
-    }
-
     /* Guide Panel (Hidden by default until clicked) */
     .tutor-card {
       display: none;
@@ -214,9 +191,7 @@
       border: 1px solid #bfdbfe;
     }
 
-    .tutor-card.open {
-      display: block;
-    }
+    .tutor-card.open { display: block; }
 
     .tutor-header {
       display: flex;
@@ -250,6 +225,85 @@
       padding: 2px 8px;
       border-radius: 999px;
       margin-bottom: 6px;
+    }
+
+    /* Notifications Strip */
+    .notif-panel {
+      display: none;
+      border-left: 4px solid var(--accent);
+    }
+
+    .notif-panel.has-items {
+      display: block;
+    }
+
+    .notif-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .notif-item {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .notif-item.due-soon {
+      background: var(--warn-bg);
+      border-color: #fde68a;
+      color: #78350f;
+    }
+
+    .notif-item.overdue {
+      background: var(--danger-bg);
+      border-color: #fecaca;
+      color: #7f1d1d;
+    }
+
+    .notif-item.transfer {
+      background: var(--accent-soft);
+      border-color: #bfdbfe;
+      color: #1e3a8a;
+    }
+
+    /* KPI / AR Summary Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: clamp(14px, 1.6vw, 20px);
+      width: 100%;
+    }
+
+    .kpi-title {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-value {
+      font-size: clamp(1.2rem, 1.8vw, 1.55rem);
+      font-weight: 700;
+      margin-top: 6px;
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
     }
 
     /* Fluid Workspace Grid */
@@ -287,7 +341,7 @@
       position: relative;
       display: flex;
       align-items: center;
-      width: min(100%, 260px);
+      width: min(100%, 240px);
     }
 
     .search-icon {
@@ -307,9 +361,7 @@
       border: 1px solid var(--border);
     }
 
-    .search-input:focus {
-      background: var(--surface);
-    }
+    .search-input:focus { background: var(--surface); }
 
     .search-clear {
       position: absolute;
@@ -325,10 +377,7 @@
       display: none;
     }
 
-    .search-clear.visible {
-      display: inline-flex;
-    }
-
+    .search-clear.visible { display: inline-flex; }
     .search-clear:hover {
       color: var(--text);
       background: var(--border);
@@ -347,6 +396,51 @@
     }
 
     .full { grid-column: 1 / -1; }
+
+    /* Multi-item Cart Box */
+    .cart-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+
+    .cart-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.82rem;
+    }
+
+    .cart-item:last-child { border-bottom: 0; }
+
+    .credit-alert {
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .credit-alert.warn {
+      display: block;
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    .credit-alert.ok {
+      display: block;
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid #bbf7d0;
+    }
 
     .table-wrap {
       width: 100%;
@@ -445,7 +539,7 @@
       display: inline-block;
       padding: 3px 8px;
       border-radius: 999px;
-      font-size: 0.73rem;
+      font-size: 0.72rem;
       font-weight: 700;
       white-space: nowrap;
     }
@@ -453,12 +547,17 @@
     .pill-paid { background: var(--success-bg); color: var(--success); }
     .pill-partial { background: var(--warn-bg); color: var(--warn); }
     .pill-unpaid { background: var(--danger-bg); color: var(--danger); }
+    .pill-overdue {
+      background: #7f1d1d;
+      color: #fff;
+      margin-left: 4px;
+    }
 
     .empty-state {
       text-align: center;
-      padding: 28px 16px;
+      padding: 24px 16px;
       color: var(--muted);
-      font-size: 0.88rem;
+      font-size: 0.86rem;
     }
 
     .shipping-box {
@@ -474,7 +573,7 @@
       gap: 12px;
     }
 
-    /* Printable Bulk Label & e-Faktur Modal */
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -491,11 +590,34 @@
     .modal {
       background: var(--surface);
       border-radius: var(--radius);
-      width: min(100%, 960px);
+      width: min(100%, 980px);
       max-height: 90vh;
       overflow-y: auto;
       padding: clamp(14px, 2vw, 24px);
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .print-tabs {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--surface-alt);
+    }
+
+    .print-tab {
+      border: 0;
+      background: transparent;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .print-tab.active {
+      background: var(--primary);
+      color: #fff;
     }
 
     .label-grid {
@@ -513,6 +635,15 @@
       background: #fff;
     }
 
+    .invoice-sheet {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 16px;
+      background: #fff;
+      font-size: 0.84rem;
+    }
+
     @media print {
       header, .container { display: none !important; }
       .modal-backdrop {
@@ -525,8 +656,11 @@
         box-shadow: none;
         max-height: none;
         padding: 0;
+        width: 100%;
       }
       .no-print { display: none !important; }
+      .invoice-sheet { break-inside: avoid; }
+      .resi-card { break-inside: avoid; }
     }
   </style>
 </head>
@@ -542,6 +676,10 @@
           <button type="button" class="lang-btn" data-lang="en">EN</button>
           <button type="button" class="lang-btn" data-lang="zh">中文</button>
         </div>
+        <button type="button" class="btn btn-sm" id="btnToggleNotif">
+          <span data-i18n="notifBtn">Notifikasi</span>
+          <span class="notif-badge" id="notifCountBadge">0</span>
+        </button>
         <button type="button" class="btn btn-sm" id="btnToggleTutor" aria-expanded="false" data-i18n="guideBtn">Panduan</button>
         <button type="button" class="btn btn-danger btn-sm" id="btnClearStorage" data-i18n="clearStorage">Clear Storage</button>
       </div>
@@ -549,7 +687,7 @@
   </header>
 
   <main class="container">
-    <!-- Guide Panel (Hidden until clicked) -->
+    <!-- Guide Panel (Hidden by default until clicked) -->
     <section class="card tutor-card" id="tutorSection" aria-hidden="true">
       <div class="tutor-header">
         <strong data-i18n="guideBtn">Panduan</strong>
@@ -558,21 +696,30 @@
       <div class="tutor-steps">
         <div class="tutor-step">
           <span class="step-num" data-i18n="step1Tag">1</span>
-          <div data-i18n="step1Desc">Input gudang, SKU, harga eceran, harga grosir, stok, dan berat produk.</div>
+          <div data-i18n="step1Desc">Daftarkan produk per gudang beserta harga eceran, grosir, stok, dan berat, lalu gunakan transfer stok jika perlu.</div>
         </div>
         <div class="tutor-step">
           <span class="step-num" data-i18n="step2Tag">2</span>
-          <div data-i18n="step2Desc">Catat transaksi penjualan, pilih gudang &amp; tier harga, atur piutang, dan terbitkan draf e-Faktur.</div>
+          <div data-i18n="step2Desc">Tambahkan satu atau beberapa item ke keranjang invoice, atur batas kredit &amp; jatuh tempo AR, lalu simpan transaksi.</div>
         </div>
         <div class="tutor-step">
           <span class="step-num" data-i18n="step3Tag">3</span>
-          <div data-i18n="step3Desc">Pantau status pembayaran (AR), catat pelunasan cicilan, atau unduh CSV draf e-Faktur.</div>
+          <div data-i18n="step3Desc">Pantau jatuh tempo &amp; notifikasi, catat cicilan dengan riwayat tanggal, dan unduh CSV e-Faktur.</div>
         </div>
         <div class="tutor-step">
           <span class="step-num" data-i18n="step4Tag">4</span>
-          <div data-i18n="step4Desc">Hitung estimasi ongkir, centang pesanan, dan cetak resi massal.</div>
+          <div data-i18n="step4Desc">Cetak Invoice / Draf Faktur atau Label Resi secara terpisah sesuai kebutuhan.</div>
         </div>
       </div>
+    </section>
+
+    <!-- Notifications Panel (Due Dates & Stock Transfers) -->
+    <section class="card notif-panel" id="notifPanel">
+      <div class="section-header" style="margin-bottom:4px">
+        <h2 class="section-title" data-i18n="notifTitle">Notifikasi Jatuh Tempo &amp; Transfer Stok</h2>
+        <button type="button" class="btn btn-sm" id="btnCloseNotif" data-i18n="hide">Tutup</button>
+      </div>
+      <div class="notif-list" id="notifList"></div>
     </section>
 
     <!-- KPI / AR Summary -->
@@ -667,27 +814,59 @@
           <div class="pagination" id="productPagination"></div>
         </section>
 
-        <!-- 2. Sales Transaction, AR & e-Faktur Input -->
+        <!-- 1B. Stock Transfer Between Warehouses -->
         <section class="card">
           <div class="section-header">
-            <h2 class="section-title" data-i18n="salesInputTitle">2. Input Transaksi, Piutang &amp; e-Faktur</h2>
+            <h2 class="section-title" data-i18n="transferTitle">Transfer Stok Antar-Gudang</h2>
           </div>
-          <form id="salesForm" class="form-grid-2">
-            <div>
-              <label data-i18n="lblCustomer">Nama Pelanggan</label>
-              <input type="text" id="saleCustomer" placeholder="PT / Toko / Pembeli" required />
+          <form id="transferForm" class="form-grid-2">
+            <div class="full">
+              <label data-i18n="lblTransferSource">Pilih Produk &amp; Gudang Asal</label>
+              <select id="transferSourceSelect" required></select>
             </div>
             <div>
-              <label data-i18n="lblNpwp">NPWP / NIK Pembeli (e-Faktur)</label>
-              <input type="text" id="saleTaxId" placeholder="16 digit / NPWP" />
+              <label data-i18n="lblTransferTarget">Gudang Tujuan</label>
+              <input type="text" id="transferTargetWarehouse" list="warehouseDatalist" placeholder="Gudang Cabang" required />
+              <datalist id="warehouseDatalist"></datalist>
+            </div>
+            <div>
+              <label data-i18n="lblTransferQty">Jumlah Transfer</label>
+              <input type="number" id="transferQty" min="1" step="1" value="1" required />
             </div>
             <div class="full">
-              <label data-i18n="lblAddress">Alamat Tujuan Pengiriman</label>
-              <input type="text" id="saleAddress" placeholder="Jalan, Kecamatan, Kota, Kode Pos" required />
+              <label data-i18n="lblTransferNote">Catatan Transfer (Opsional)</label>
+              <input type="text" id="transferNote" placeholder="Restok cabang / alokasi order" />
             </div>
+            <div class="full">
+              <button type="submit" class="btn btn-primary" data-i18n="btnTransferStock">Proses Transfer Stok</button>
+            </div>
+          </form>
+
+          <div style="margin-top:14px" class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="thTransferDate">Tanggal</th>
+                  <th data-i18n="thTransferItem">Produk &amp; Qty</th>
+                  <th data-i18n="thTransferRoute">Asal &rarr; Tujuan</th>
+                </tr>
+              </thead>
+              <tbody id="transferHistoryBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 2. Multi-Item Sales Transaction, AR & Credit Limit -->
+        <section class="card">
+          <div class="section-header">
+            <h2 class="section-title" data-i18n="salesInputTitle">2. Transaksi Multi-Item, Batas Kredit &amp; e-Faktur</h2>
+          </div>
+
+          <!-- Item Builder -->
+          <div class="form-grid-3" style="padding-bottom:12px;border-bottom:1px solid var(--border)">
             <div class="full">
               <label data-i18n="lblSelectProd">Pilih Produk &amp; Gudang</label>
-              <select id="saleProductSelect" required></select>
+              <select id="saleProductSelect"></select>
             </div>
             <div>
               <label data-i18n="lblPriceTier">Tipe Harga</label>
@@ -698,17 +877,48 @@
             </div>
             <div>
               <label data-i18n="lblQty">Kuantitas (Qty)</label>
-              <input type="number" id="saleQty" min="1" step="1" value="1" required />
+              <input type="number" id="saleQty" min="1" step="1" value="1" />
+            </div>
+            <div style="display:flex;align-items:flex-end">
+              <button type="button" class="btn" style="width:100%" id="btnAddCartItem" data-i18n="btnAddItem">+ Tambah Item</button>
+            </div>
+          </div>
+
+          <div class="cart-box">
+            <div style="font-size:0.78rem;font-weight:700;color:var(--muted);margin-bottom:6px" data-i18n="cartTitle">Daftar Item Invoice</div>
+            <div id="cartItemsContainer"></div>
+          </div>
+
+          <form id="salesForm" class="form-grid-2" style="margin-top:14px">
+            <div>
+              <label data-i18n="lblCustomer">Nama Pelanggan</label>
+              <input type="text" id="saleCustomer" placeholder="PT / Toko / Pembeli" required />
+            </div>
+            <div>
+              <label data-i18n="lblCreditLimit">Batas Kredit Pelanggan (0 = Tanpa Batas)</label>
+              <input type="number" id="saleCreditLimit" min="0" step="1000" value="0" />
+            </div>
+            <div>
+              <label data-i18n="lblNpwp">NPWP / NIK Pembeli (e-Faktur)</label>
+              <input type="text" id="saleTaxId" placeholder="16 digit / NPWP" />
+            </div>
+            <div>
+              <label data-i18n="lblDueDate">Jatuh Tempo Piutang</label>
+              <input type="date" id="saleDueDate" />
+            </div>
+            <div class="full">
+              <label data-i18n="lblAddress">Alamat Tujuan Pengiriman</label>
+              <input type="text" id="saleAddress" placeholder="Jalan, Kecamatan, Kota, Kode Pos" required />
             </div>
             <div>
               <label data-i18n="lblPaidNow">Pembayaran Awal (DP / Lunas)</label>
               <input type="number" id="salePaid" min="0" step="100" value="0" required />
             </div>
             <div>
-              <label data-i18n="lblDueDate">Jatuh Tempo Piutang</label>
-              <input type="date" id="saleDueDate" />
+              <label data-i18n="lblShippingFee">Ongkos Kirim</label>
+              <input type="number" id="saleShipping" min="0" step="100" value="0" />
             </div>
-            <div>
+            <div class="full">
               <label data-i18n="lblCourier">Kurir / Ekspedisi</label>
               <select id="saleCourier">
                 <option value="JNE REG">JNE REG</option>
@@ -717,15 +927,14 @@
                 <option value="Cargo / Trucking">Cargo / Trucking</option>
               </select>
             </div>
-            <div>
-              <label data-i18n="lblShippingFee">Ongkos Kirim</label>
-              <input type="number" id="saleShipping" min="0" step="100" value="0" />
-            </div>
             <div class="full" style="display:flex;align-items:center;gap:8px">
               <input type="checkbox" id="saleIssueEfaktur" style="width:auto" checked />
               <label for="saleIssueEfaktur" style="margin:0;color:var(--text)" data-i18n="lblIssueEfaktur">
                 Terbitkan Nomor Draf Faktur Pajak (e-Faktur + PPN 11%)
               </label>
+            </div>
+            <div class="full">
+              <div id="creditValidationBox" class="credit-alert"></div>
             </div>
             <div class="full">
               <button type="submit" class="btn btn-primary" data-i18n="btnCreateSale">Simpan Transaksi Penjualan</button>
@@ -736,10 +945,10 @@
 
       <!-- Right Column -->
       <div class="stack">
-        <!-- 3. Shipping Cost Estimator & Bulk Resi Print -->
+        <!-- 3. Shipping Cost Estimator & Separate Print Triggers -->
         <section class="card">
           <div class="section-header">
-            <h2 class="section-title" data-i18n="shippingTitle">3. Cek Ongkir &amp; Cetak Resi Massal</h2>
+            <h2 class="section-title" data-i18n="shippingTitle">3. Cek Ongkir &amp; Cetak Dokumen</h2>
           </div>
           <div class="form-grid-3">
             <div>
@@ -768,7 +977,8 @@
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:8px">
               <button type="button" class="btn btn-sm" id="btnCalcShipping" data-i18n="btnCalcShipping">Hitung Ongkir</button>
-              <button type="button" class="btn btn-primary btn-sm" id="btnBulkPrint" data-i18n="btnBulkPrint">Cetak Resi Massal</button>
+              <button type="button" class="btn btn-sm" id="btnPrintInvoiceMode" data-i18n="btnPrintInvoice">Cetak Invoice / Faktur</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btnBulkPrint" data-i18n="btnBulkPrint">Cetak Label Resi</button>
             </div>
           </div>
         </section>
@@ -776,7 +986,7 @@
         <!-- 4. Accounts Receivable (AR), Payment Status & e-Faktur Table -->
         <section class="card">
           <div class="section-header">
-            <h2 class="section-title" data-i18n="arTableTitle">4. Piutang (AR), Status Bayar &amp; e-Faktur</h2>
+            <h2 class="section-title" data-i18n="arTableTitle">4. Piutang (AR), Cicilan &amp; e-Faktur</h2>
             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
               <div class="search-box">
                 <span class="search-icon" aria-hidden="true">
@@ -797,7 +1007,7 @@
                 <tr>
                   <th><input type="checkbox" id="selectAllOrders" /></th>
                   <th data-i18n="thInvoice">Invoice / e-Faktur</th>
-                  <th data-i18n="thCustomer">Pelanggan &amp; Gudang</th>
+                  <th data-i18n="thCustomer">Pelanggan &amp; Tempo</th>
                   <th class="num" data-i18n="thTotal">Total</th>
                   <th class="num" data-i18n="thAr">Piutang</th>
                   <th data-i18n="thStatus">Status</th>
@@ -813,37 +1023,53 @@
     </div>
   </main>
 
-  <!-- Printable Bulk Resi & e-Faktur Preview Modal -->
+  <!-- Separate Print Modal: Invoice/e-Faktur vs Shipping Label -->
   <div class="modal-backdrop" id="printModal">
     <div class="modal">
       <div class="no-print" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px">
-        <strong data-i18n="modalTitle">Pratinjau Resi Massal &amp; Draf Faktur</strong>
+        <div class="print-tabs" role="tablist">
+          <button type="button" class="print-tab active" id="tabPrintInvoice" data-i18n="tabInvoice">Invoice &amp; Draf Faktur</button>
+          <button type="button" class="print-tab" id="tabPrintLabel" data-i18n="tabLabel">Label Resi</button>
+        </div>
         <div style="display:flex;gap:8px">
           <button type="button" class="btn btn-primary btn-sm" onclick="window.print()" data-i18n="btnPrintNow">Cetak / Simpan PDF</button>
-          <button type="button" class="btn btn-sm" id="btnCloseModal" data-i18n="btnClose">Tutup</button>
+          <button type="button" class="btn btn-sm" id="btnClosePrintModal" data-i18n="btnClose">Tutup</button>
         </div>
       </div>
-      <div id="printableContent" class="label-grid"></div>
+      <div id="printableContent"></div>
+    </div>
+  </div>
+
+  <!-- Installment History Modal -->
+  <div class="modal-backdrop" id="historyModal">
+    <div class="modal" style="max-width:560px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px">
+        <strong id="historyModalTitle" data-i18n="installmentTitle">Riwayat Cicilan &amp; Pembayaran</strong>
+        <button type="button" class="btn btn-sm" id="btnCloseHistoryModal" data-i18n="btnClose">Tutup</button>
+      </div>
+      <div id="historyModalBody"></div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "salesops_pro_draft_v1";
+    const STORAGE_KEY = "salesops_pro_draft_v2";
 
     const I18N = {
       id: {
         homeBtn: "Home",
         guideBtn: "Panduan",
+        notifBtn: "Notifikasi",
+        notifTitle: "Notifikasi Jatuh Tempo & Transfer Stok",
         clearStorage: "Clear Storage",
         hide: "Tutup",
         step1Tag: "1",
-        step1Desc: "Input gudang, SKU, harga eceran, harga grosir, stok, dan berat produk.",
+        step1Desc: "Daftarkan produk per gudang beserta harga eceran, grosir, stok, dan berat, lalu gunakan transfer stok jika perlu.",
         step2Tag: "2",
-        step2Desc: "Catat transaksi penjualan, pilih gudang & tier harga, atur piutang, dan terbitkan draf e-Faktur.",
+        step2Desc: "Tambahkan satu atau beberapa item ke keranjang invoice, atur batas kredit & jatuh tempo AR, lalu simpan transaksi.",
         step3Tag: "3",
-        step3Desc: "Pantau status pembayaran (AR), catat pelunasan cicilan, atau unduh CSV draf e-Faktur.",
+        step3Desc: "Pantau jatuh tempo & notifikasi, catat cicilan dengan riwayat tanggal, dan unduh CSV e-Faktur.",
         step4Tag: "4",
-        step4Desc: "Hitung estimasi ongkir, centang pesanan, dan cetak resi massal.",
+        step4Desc: "Cetak Invoice / Draf Faktur atau Label Resi secara terpisah sesuai kebutuhan.",
         kpiSales: "Total Penjualan",
         kpiPaid: "Pembayaran Diterima",
         kpiAR: "Total Piutang (AR)",
@@ -863,68 +1089,97 @@
         thRetail: "Eceran",
         thWholesale: "Grosir",
         thStock: "Stok",
-        salesInputTitle: "2. Input Transaksi, Piutang & e-Faktur",
-        lblCustomer: "Nama Pelanggan",
-        lblNpwp: "NPWP / NIK Pembeli (e-Faktur)",
-        lblAddress: "Alamat Tujuan Pengiriman",
+        transferTitle: "Transfer Stok Antar-Gudang",
+        lblTransferSource: "Pilih Produk & Gudang Asal",
+        lblTransferTarget: "Gudang Tujuan",
+        lblTransferQty: "Jumlah Transfer",
+        lblTransferNote: "Catatan Transfer (Opsional)",
+        btnTransferStock: "Proses Transfer Stok",
+        thTransferDate: "Tanggal",
+        thTransferItem: "Produk & Qty",
+        thTransferRoute: "Asal → Tujuan",
+        emptyTransfers: "Belum ada riwayat transfer stok.",
+        salesInputTitle: "2. Transaksi Multi-Item, Batas Kredit & e-Faktur",
         lblSelectProd: "Pilih Produk & Gudang",
         lblPriceTier: "Tipe Harga",
         tierRetail: "Eceran (Retail)",
         tierWholesale: "Grosir (Wholesale)",
         lblQty: "Kuantitas (Qty)",
-        lblPaidNow: "Pembayaran Awal (DP / Lunas)",
+        btnAddItem: "+ Tambah Item",
+        cartTitle: "Daftar Item Invoice",
+        emptyCart: "Belum ada item. Tambahkan produk di atas.",
+        lblCustomer: "Nama Pelanggan",
+        lblCreditLimit: "Batas Kredit Pelanggan (0 = Tanpa Batas)",
+        lblNpwp: "NPWP / NIK Pembeli (e-Faktur)",
         lblDueDate: "Jatuh Tempo Piutang",
-        lblCourier: "Kurir / Ekspedisi",
+        lblAddress: "Alamat Tujuan Pengiriman",
+        lblPaidNow: "Pembayaran Awal (DP / Lunas)",
         lblShippingFee: "Ongkos Kirim",
+        lblCourier: "Kurir / Ekspedisi",
         lblIssueEfaktur: "Terbitkan Nomor Draf Faktur Pajak (e-Faktur + PPN 11%)",
         btnCreateSale: "Simpan Transaksi Penjualan",
-        shippingTitle: "3. Cek Ongkir & Cetak Resi Massal",
+        shippingTitle: "3. Cek Ongkir & Cetak Dokumen",
         lblOriginZone: "Asal Gudang / Zona",
         lblEstWeight: "Berat Paket (gram)",
         lblBaseRate: "Tarif Dasar / kg",
         estCostLabel: "Estimasi Biaya Kirim",
         btnCalcShipping: "Hitung Ongkir",
-        btnBulkPrint: "Cetak Resi Massal",
-        arTableTitle: "4. Piutang (AR), Status Bayar & e-Faktur",
+        btnPrintInvoice: "Cetak Invoice / Faktur",
+        btnBulkPrint: "Cetak Label Resi",
+        arTableTitle: "4. Piutang (AR), Cicilan & e-Faktur",
         searchOrderPlaceholder: "Cari invoice / pelanggan...",
         btnExportEfaktur: "Unduh CSV e-Faktur",
         thInvoice: "Invoice / e-Faktur",
-        thCustomer: "Pelanggan & Gudang",
+        thCustomer: "Pelanggan & Tempo",
         thTotal: "Total",
         thAr: "Piutang",
         thStatus: "Status",
         thAction: "Aksi",
-        modalTitle: "Pratinjau Resi Massal & Draf Faktur",
+        tabInvoice: "Invoice & Draf Faktur",
+        tabLabel: "Label Resi",
         btnPrintNow: "Cetak / Simpan PDF",
         btnClose: "Tutup",
+        installmentTitle: "Riwayat Cicilan & Pembayaran",
         emptyProducts: "Belum ada produk.",
         emptyOrders: "Belum ada transaksi penjualan.",
         noSearchMatch: "Tidak ada data yang cocok dengan pencarian.",
         statusPaid: "LUNAS",
         statusPartial: "SEBAGIAN",
         statusUnpaid: "BELUM BAYAR",
-        payBtn: "Bayar",
+        statusOverdue: "JATUH TEMPO",
+        payBtn: "Cicil",
+        historyBtn: "Riwayat",
         confirmClear: "Hapus semua data di LocalStorage dan mulai ulang dari kosong?",
         insufficientStock: "Stok di gudang tidak mencukupi.",
         noProductAlert: "Tambahkan produk terlebih dahulu.",
-        selectOrderAlert: "Pilih minimal satu transaksi pada tabel untuk mencetak resi massal.",
-        payPrompt: "Masukkan nominal pembayaran tambahan:",
+        emptyCartAlert: "Tambahkan minimal satu item ke daftar invoice.",
+        sameWarehouseAlert: "Gudang tujuan harus berbeda dari gudang asal.",
+        creditExceededAlert: "Melebihi batas kredit pelanggan! Kurangi piutang atau tambah pembayaran awal.",
+        creditOkMsg: "Batas kredit aman. Sisa limit setelah transaksi: {rem}",
+        creditOverMsg: "Batas kredit terlampaui {over} (AR saat ini: {curAR} + AR baru: {newAR} > Limit: {limit})",
+        selectOrderAlert: "Pilih minimal satu transaksi pada tabel terlebih dahulu.",
+        payPrompt: "Masukkan nominal cicilan:",
         showingInfo: "Menampilkan {start}-{end} dari {total}",
-        perPage: "/ hal"
+        perPage: "/ hal",
+        notifOverdue: "Lewat jatuh tempo ({date})",
+        notifDueSoon: "Jatuh tempo {date} ({days} hari lagi)",
+        notifTransfer: "Transfer {qty}x {name}: {from} → {to}"
       },
       en: {
         homeBtn: "Home",
         guideBtn: "Guide",
+        notifBtn: "Notifications",
+        notifTitle: "Due Date & Stock Transfer Notifications",
         clearStorage: "Clear Storage",
         hide: "Close",
         step1Tag: "1",
-        step1Desc: "Add warehouse, SKU, retail price, wholesale price, stock, and item weight.",
+        step1Desc: "Register products per warehouse with retail/wholesale prices, stock, and weight, then transfer stock if needed.",
         step2Tag: "2",
-        step2Desc: "Record a sale, pick warehouse & price tier, set AR terms, and generate a draft e-Tax Invoice.",
+        step2Desc: "Add one or more items to the invoice cart, set credit limit & AR due date, then save the order.",
         step3Tag: "3",
-        step3Desc: "Track Accounts Receivable (AR), record partial payments, or export e-Faktur CSV.",
+        step3Desc: "Monitor due date alerts, record dated installments, and export e-Faktur CSV.",
         step4Tag: "4",
-        step4Desc: "Estimate shipping cost, select orders, and print bulk shipping labels.",
+        step4Desc: "Print Invoices / Tax Drafts or Shipping Labels separately.",
         kpiSales: "Total Sales",
         kpiPaid: "Payments Received",
         kpiAR: "Total Receivables (AR)",
@@ -944,68 +1199,97 @@
         thRetail: "Retail",
         thWholesale: "Wholesale",
         thStock: "Stock",
-        salesInputTitle: "2. Sales Input, AR & e-Faktur",
-        lblCustomer: "Customer Name",
-        lblNpwp: "Buyer Tax ID / NPWP (e-Faktur)",
-        lblAddress: "Shipping Destination Address",
+        transferTitle: "Inter-Warehouse Stock Transfer",
+        lblTransferSource: "Select Product & Source Warehouse",
+        lblTransferTarget: "Target Warehouse",
+        lblTransferQty: "Transfer Quantity",
+        lblTransferNote: "Transfer Note (Optional)",
+        btnTransferStock: "Transfer Stock",
+        thTransferDate: "Date",
+        thTransferItem: "Product & Qty",
+        thTransferRoute: "From → To",
+        emptyTransfers: "No stock transfers recorded yet.",
+        salesInputTitle: "2. Multi-Item Sales, Credit Limit & e-Faktur",
         lblSelectProd: "Select Product & Warehouse",
         lblPriceTier: "Price Tier",
         tierRetail: "Retail",
         tierWholesale: "Wholesale",
         lblQty: "Quantity (Qty)",
-        lblPaidNow: "Initial Payment (DP / Paid)",
+        btnAddItem: "+ Add Item",
+        cartTitle: "Invoice Line Items",
+        emptyCart: "No items added yet.",
+        lblCustomer: "Customer Name",
+        lblCreditLimit: "Customer Credit Limit (0 = Unlimited)",
+        lblNpwp: "Buyer Tax ID / NPWP (e-Faktur)",
         lblDueDate: "AR Due Date",
-        lblCourier: "Courier / Carrier",
+        lblAddress: "Shipping Destination Address",
+        lblPaidNow: "Initial Payment (DP / Paid)",
         lblShippingFee: "Shipping Fee",
+        lblCourier: "Courier / Carrier",
         lblIssueEfaktur: "Generate Draft Tax Invoice Number (e-Faktur + 11% VAT)",
         btnCreateSale: "Save Sales Transaction",
-        shippingTitle: "3. Shipping Rate & Bulk Label Print",
+        shippingTitle: "3. Shipping Rate & Separate Print",
         lblOriginZone: "Origin Warehouse / Zone",
         lblEstWeight: "Parcel Weight (grams)",
         lblBaseRate: "Base Rate / kg",
         estCostLabel: "Estimated Shipping Cost",
         btnCalcShipping: "Calculate Rate",
-        btnBulkPrint: "Print Bulk Labels",
-        arTableTitle: "4. Receivables (AR), Payment Status & e-Faktur",
+        btnPrintInvoice: "Print Invoice / Draft",
+        btnBulkPrint: "Print Shipping Labels",
+        arTableTitle: "4. Receivables (AR), Installments & e-Faktur",
         searchOrderPlaceholder: "Search invoice / customer...",
         btnExportEfaktur: "Export e-Faktur CSV",
         thInvoice: "Invoice / e-Faktur",
-        thCustomer: "Customer & Warehouse",
+        thCustomer: "Customer & Due Date",
         thTotal: "Total",
         thAr: "Receivable",
         thStatus: "Status",
         thAction: "Action",
-        modalTitle: "Bulk Shipping Labels & Invoice Draft Preview",
+        tabInvoice: "Invoice & Tax Draft",
+        tabLabel: "Shipping Labels",
         btnPrintNow: "Print / Save PDF",
         btnClose: "Close",
+        installmentTitle: "Installment & Payment History",
         emptyProducts: "No products yet.",
         emptyOrders: "No sales transactions recorded yet.",
         noSearchMatch: "No matching records found.",
         statusPaid: "PAID",
         statusPartial: "PARTIAL",
         statusUnpaid: "UNPAID",
+        statusOverdue: "OVERDUE",
         payBtn: "Pay",
+        historyBtn: "History",
         confirmClear: "Delete all LocalStorage data and start fresh?",
         insufficientStock: "Insufficient stock in selected warehouse.",
         noProductAlert: "Please add a product first.",
-        selectOrderAlert: "Select at least one order in the table to print bulk labels.",
-        payPrompt: "Enter additional payment amount:",
+        emptyCartAlert: "Add at least one item to the invoice.",
+        sameWarehouseAlert: "Target warehouse must differ from source warehouse.",
+        creditExceededAlert: "Credit limit exceeded! Lower AR or increase initial payment.",
+        creditOkMsg: "Credit limit OK. Remaining limit after order: {rem}",
+        creditOverMsg: "Credit limit exceeded by {over} (Current AR: {curAR} + New AR: {newAR} > Limit: {limit})",
+        selectOrderAlert: "Select at least one order in the table first.",
+        payPrompt: "Enter installment amount:",
         showingInfo: "Showing {start}-{end} of {total}",
-        perPage: "/ page"
+        perPage: "/ page",
+        notifOverdue: "Overdue ({date})",
+        notifDueSoon: "Due {date} (in {days}d)",
+        notifTransfer: "Transferred {qty}x {name}: {from} → {to}"
       },
       zh: {
         homeBtn: "首页",
         guideBtn: "指南",
+        notifBtn: "通知",
+        notifTitle: "到期提醒与调拨通知",
         clearStorage: "清除存储",
         hide: "关闭",
         step1Tag: "1",
-        step1Desc: "录入仓库、SKU、零售价、批发价、库存与商品重量。",
+        step1Desc: "按仓库录入商品、零售/批发价、库存与重量，必要时执行跨仓调拨。",
         step2Tag: "2",
-        step2Desc: "录入销售订单，选择仓库与价格档位，设置应收账款并生成电子发票草稿。",
+        step2Desc: "向开票清单添加多件商品，设置信用额度与到期日，并保存订单。",
         step3Tag: "3",
-        step3Desc: "跟踪应收账款（AR）与收款状态，记录分期回款，或导出发票 CSV。",
+        step3Desc: "查看到期与调拨通知，记录带日期的分期回款，导出发票 CSV。",
         step4Tag: "4",
-        step4Desc: "估算运费、勾选订单并批量打印面单。",
+        step4Desc: "分别打印发票/税票草稿或快递面单。",
         kpiSales: "销售总额",
         kpiPaid: "已收款项",
         kpiAR: "应收账款总额 (AR)",
@@ -1025,71 +1309,101 @@
         thRetail: "零售价",
         thWholesale: "批发价",
         thStock: "库存",
-        salesInputTitle: "2. 销售录入、应收账款与发票",
-        lblCustomer: "客户名称",
-        lblNpwp: "客户税号 / NPWP",
-        lblAddress: "收货地址",
+        transferTitle: "跨仓库存调拨",
+        lblTransferSource: "选择商品与调出仓库",
+        lblTransferTarget: "调入仓库",
+        lblTransferQty: "调拨数量",
+        lblTransferNote: "调拨备注（可选）",
+        btnTransferStock: "确认调拨库存",
+        thTransferDate: "日期",
+        thTransferItem: "商品与数量",
+        thTransferRoute: "调出 → 调入",
+        emptyTransfers: "暂无调拨记录。",
+        salesInputTitle: "2. 多商品开单、信用额度与发票",
         lblSelectProd: "选择商品与仓库",
         lblPriceTier: "价格类型",
         tierRetail: "零售价",
         tierWholesale: "批发价",
         lblQty: "数量",
-        lblPaidNow: "已付金额（定金/全款）",
+        btnAddItem: "+ 添加明细",
+        cartTitle: "订单明细列表",
+        emptyCart: "尚未添加明细，请在上方添加商品。",
+        lblCustomer: "客户名称",
+        lblCreditLimit: "客户信用额度（0 = 不限）",
+        lblNpwp: "客户税号 / NPWP",
         lblDueDate: "应收到期日",
-        lblCourier: "快递 / 物流",
+        lblAddress: "收货地址",
+        lblPaidNow: "已付金额（定金/全款）",
         lblShippingFee: "运费",
+        lblCourier: "快递 / 物流",
         lblIssueEfaktur: "生成电子发票草稿编号（含 11% 税费）",
         btnCreateSale: "保存销售交易",
-        shippingTitle: "3. 运费估算与批量打印面单",
+        shippingTitle: "3. 运费估算与分项打印",
         lblOriginZone: "发货仓库 / 区域",
         lblEstWeight: "包裹重量（克）",
         lblBaseRate: "首重/公斤单价",
         estCostLabel: "预估运费",
         btnCalcShipping: "计算运费",
-        btnBulkPrint: "批量打印面单",
-        arTableTitle: "4. 应收账款 (AR)、付款状态与发票",
+        btnPrintInvoice: "打印发票 / 草稿",
+        btnBulkPrint: "打印快递面单",
+        arTableTitle: "4. 应收账款 (AR)、分期与发票",
         searchOrderPlaceholder: "搜索单号 / 客户...",
         btnExportEfaktur: "导出发票 CSV",
         thInvoice: "单号 / 发票号",
-        thCustomer: "客户与仓库",
+        thCustomer: "客户与到期日",
         thTotal: "合计",
         thAr: "应收余额",
         thStatus: "状态",
         thAction: "操作",
-        modalTitle: "批量面单与发票草稿预览",
+        tabInvoice: "发票与税票草稿",
+        tabLabel: "快递面单",
         btnPrintNow: "打印 / 存为 PDF",
         btnClose: "关闭",
+        installmentTitle: "分期与收款记录",
         emptyProducts: "暂无商品。",
         emptyOrders: "暂无销售交易记录。",
         noSearchMatch: "没有匹配的搜索结果。",
         statusPaid: "已结清",
         statusPartial: "部分付款",
         statusUnpaid: "未付款",
-        payBtn: "收款",
+        statusOverdue: "已逾期",
+        payBtn: "回款",
+        historyBtn: "明细",
         confirmClear: "确定清除所有本地存储数据并重新开始吗？",
         insufficientStock: "所选仓库库存不足。",
         noProductAlert: "请先添加商品。",
-        selectOrderAlert: "请先在列表中勾选至少一笔订单再批量打印面单。",
-        payPrompt: "请输入本次收款金额：",
+        emptyCartAlert: "请至少添加一件商品到订单明细。",
+        sameWarehouseAlert: "调入仓库必须与调出仓库不同。",
+        creditExceededAlert: "超出客户信用额度！请减少应收金额或增加首付款。",
+        creditOkMsg: "信用额度充足。成交后剩余额度：{rem}",
+        creditOverMsg: "超出信用额度 {over}（现有应收：{curAR} + 本单应收：{newAR} > 额度：{limit}）",
+        selectOrderAlert: "请先在列表中勾选至少一笔订单。",
+        payPrompt: "请输入本次回款金额：",
         showingInfo: "显示 {start}-{end} / 共 {total} 条",
-        perPage: "/ 页"
+        perPage: "/ 页",
+        notifOverdue: "已逾期（{date}）",
+        notifDueSoon: "{date} 到期（剩 {days} 天）",
+        notifTransfer: "调拨 {qty}x {name}：{from} → {to}"
       }
     };
 
     const emptyState = () => ({
       lang: "id",
       products: [],
+      transfers: [],
       orders: [],
       efakturCounter: 1
     });
 
     let state = loadState();
+    let cartItems = [];
     let productQuery = "";
     let orderQuery = "";
     let productPage = 1;
     let orderPage = 1;
     let productPageSize = 5;
     let orderPageSize = 5;
+    let currentPrintMode = "invoice"; // "invoice" | "label"
 
     function loadState() {
       try {
@@ -1120,11 +1434,24 @@
       }).format(n);
     }
 
-    /**
-     * Minimalist Fuzzy Score:
-     * - Returns null if query characters don't match in sequence.
-     * - Higher score for contiguous matches, word-boundary starts, and shorter gaps.
-     */
+    function todayStr() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function daysUntil(dateStr) {
+      if (!dateStr) return null;
+      const now = new Date(todayStr() + "T00:00:00");
+      const target = new Date(dateStr + "T00:00:00");
+      return Math.round((target - now) / (1000 * 60 * 60 * 24));
+    }
+
+    function isOrderOverdue(order) {
+      const ar = Math.max(0, order.total - order.paid);
+      if (ar <= 0 || !order.dueDate) return false;
+      return daysUntil(order.dueDate) < 0;
+    }
+
+    /* Minimalist Fuzzy Search */
     function fuzzyScore(text, query) {
       const hay = String(text || "").toLowerCase();
       const needle = String(query || "").trim().toLowerCase();
@@ -1168,7 +1495,6 @@
         }
         lastMatchIdx = found;
       }
-
       return score;
     }
 
@@ -1254,33 +1580,49 @@
     }
 
     function renderAll() {
-      renderProductOptions();
+      renderProductSelects();
+      renderWarehouseDatalist();
       renderProductsTable();
+      renderTransferHistory();
+      renderCart();
       renderOrdersTable();
       renderKPIs();
+      renderNotifications();
+      validateCreditLimit();
       calcShipping();
     }
 
-    function renderProductOptions() {
-      const sel = document.getElementById("saleProductSelect");
-      const prevVal = sel.value;
-      sel.innerHTML = "";
-      if (state.products.length === 0) {
-        const opt = document.createElement("option");
-        opt.value = "";
-        opt.textContent = t("noProductAlert");
-        sel.appendChild(opt);
-        return;
-      }
-      state.products.forEach((p) => {
-        const opt = document.createElement("option");
-        opt.value = p.id;
-        opt.textContent = `[${p.warehouse}] ${p.sku} - ${p.name} (${p.stock})`;
-        sel.appendChild(opt);
+    function renderProductSelects() {
+      const selects = [
+        document.getElementById("saleProductSelect"),
+        document.getElementById("transferSourceSelect")
+      ];
+      selects.forEach((sel) => {
+        const prevVal = sel.value;
+        sel.innerHTML = "";
+        if (state.products.length === 0) {
+          const opt = document.createElement("option");
+          opt.value = "";
+          opt.textContent = t("noProductAlert");
+          sel.appendChild(opt);
+          return;
+        }
+        state.products.forEach((p) => {
+          const opt = document.createElement("option");
+          opt.value = p.id;
+          opt.textContent = `[${p.warehouse}] ${p.sku} - ${p.name} (${p.stock})`;
+          sel.appendChild(opt);
+        });
+        if (state.products.some((p) => p.id === prevVal)) {
+          sel.value = prevVal;
+        }
       });
-      if (state.products.some((p) => p.id === prevVal)) {
-        sel.value = prevVal;
-      }
+    }
+
+    function renderWarehouseDatalist() {
+      const dl = document.getElementById("warehouseDatalist");
+      const uniqueWh = [...new Set(state.products.map((p) => p.warehouse).filter(Boolean))];
+      dl.innerHTML = uniqueWh.map((w) => `<option value="${escapeHtml(w)}"></option>`).join("");
     }
 
     function renderProductsTable() {
@@ -1313,6 +1655,101 @@
       pagEl.innerHTML = renderPaginationHtml(pg, productPageSize, "prod-page", "prod-size");
     }
 
+    function renderTransferHistory() {
+      const tbody = document.getElementById("transferHistoryBody");
+      if (!state.transfers || state.transfers.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="3" class="empty-state">${t("emptyTransfers")}</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.transfers
+        .slice(0, 6)
+        .map(
+          (tr) => `
+          <tr>
+            <td style="white-space:nowrap;font-size:0.78rem;color:var(--muted)">${escapeHtml(tr.date)}</td>
+            <td><strong>${escapeHtml(tr.productName)}</strong> &times; ${tr.qty}${tr.note ? `<br><span style="font-size:0.74rem;color:var(--muted)">${escapeHtml(tr.note)}</span>` : ""}</td>
+            <td style="font-size:0.8rem">${escapeHtml(tr.fromWarehouse)} &rarr; <strong>${escapeHtml(tr.toWarehouse)}</strong></td>
+          </tr>`
+        )
+        .join("");
+    }
+
+    function renderCart() {
+      const box = document.getElementById("cartItemsContainer");
+      if (cartItems.length === 0) {
+        box.innerHTML = `<div class="empty-state" style="padding:12px">${t("emptyCart")}</div>`;
+        return;
+      }
+      box.innerHTML = cartItems
+        .map(
+          (item, idx) => `
+          <div class="cart-item">
+            <div>
+              <strong>${escapeHtml(item.productName)}</strong> <span style="color:var(--muted)">[${escapeHtml(item.warehouse)} · ${item.tier === "wholesale" ? t("tierWholesale") : t("tierRetail")}]</span>
+              <br><span style="font-size:0.76rem;color:var(--muted)">${item.qty} &times; ${formatMoney(item.unitPrice)} = <strong>${formatMoney(item.qty * item.unitPrice)}</strong> (${item.qty * item.weight}g)</span>
+            </div>
+            <button type="button" class="btn btn-danger btn-sm" onclick="removeCartItem(${idx})">&times;</button>
+          </div>`
+        )
+        .join("");
+    }
+
+    window.removeCartItem = function (idx) {
+      cartItems.splice(idx, 1);
+      renderCart();
+      validateCreditLimit();
+    };
+
+    function computeOrderDraftTotals() {
+      const subtotal = cartItems.reduce((sum, it) => sum + it.unitPrice * it.qty, 0);
+      const totalWeight = cartItems.reduce((sum, it) => sum + it.weight * it.qty, 0);
+      const shipping = Math.max(0, Number(document.getElementById("saleShipping").value) || 0);
+      const issueEfaktur = document.getElementById("saleIssueEfaktur").checked;
+      const tax = issueEfaktur ? Math.round(subtotal * 0.11) : 0;
+      const total = subtotal + tax + shipping;
+      const paid = Math.max(0, Number(document.getElementById("salePaid").value) || 0);
+      const newAR = Math.max(0, total - paid);
+      return { subtotal, totalWeight, shipping, tax, total, paid, newAR };
+    }
+
+    function getCustomerCurrentAR(customerName) {
+      const name = String(customerName || "").trim().toLowerCase();
+      if (!name) return 0;
+      return state.orders
+        .filter((o) => o.customer.trim().toLowerCase() === name)
+        .reduce((sum, o) => sum + Math.max(0, o.total - o.paid), 0);
+    }
+
+    function validateCreditLimit() {
+      const box = document.getElementById("creditValidationBox");
+      const limit = Math.max(0, Number(document.getElementById("saleCreditLimit").value) || 0);
+      const cust = document.getElementById("saleCustomer").value.trim();
+      const { newAR } = computeOrderDraftTotals();
+
+      if (limit <= 0 || newAR <= 0) {
+        box.className = "credit-alert";
+        box.textContent = "";
+        return true;
+      }
+
+      const curAR = getCustomerCurrentAR(cust);
+      const projectedAR = curAR + newAR;
+      if (projectedAR > limit) {
+        const over = projectedAR - limit;
+        box.className = "credit-alert warn";
+        box.textContent = t("creditOverMsg")
+          .replace("{over}", formatMoney(over))
+          .replace("{curAR}", formatMoney(curAR))
+          .replace("{newAR}", formatMoney(newAR))
+          .replace("{limit}", formatMoney(limit));
+        return false;
+      } else {
+        box.className = "credit-alert ok";
+        box.textContent = t("creditOkMsg").replace("{rem}", formatMoney(limit - projectedAR));
+        return true;
+      }
+    }
+
     function renderOrdersTable() {
       const tbody = document.getElementById("ordersTableBody");
       const pagEl = document.getElementById("orderPagination");
@@ -1320,9 +1757,9 @@
         o.invoiceNo,
         o.efakturNo,
         o.customer,
-        o.warehouse,
         o.courier,
-        o.productName
+        o.dueDate,
+        ...(o.items || []).map((it) => `${it.productName} ${it.warehouse}`)
       ]);
 
       if (filtered.length === 0) {
@@ -1337,6 +1774,7 @@
       tbody.innerHTML = pg.slice
         .map((o) => {
           const ar = Math.max(0, o.total - o.paid);
+          const overdue = isOrderOverdue(o);
           let pillClass = "pill-unpaid";
           let statusLabel = t("statusUnpaid");
           if (ar === 0) {
@@ -1346,6 +1784,11 @@
             pillClass = "pill-partial";
             statusLabel = t("statusPartial");
           }
+
+          const itemSummary = (o.items || [])
+            .map((it) => `${it.productName} (${it.qty}x · ${it.warehouse})`)
+            .join(", ");
+
           return `
             <tr>
               <td><input type="checkbox" class="order-check" value="${o.id}" /></td>
@@ -1355,13 +1798,20 @@
               </td>
               <td>
                 <strong>${escapeHtml(o.customer)}</strong>
-                <br><span style="font-size:0.76rem;color:var(--muted)">${escapeHtml(o.warehouse)} · ${escapeHtml(o.courier)}</span>
+                <br><span style="font-size:0.74rem;color:var(--muted)">${escapeHtml(itemSummary)}</span>
+                ${o.dueDate ? `<br><span style="font-size:0.73rem;color:${overdue ? "var(--danger)" : "var(--muted)"}">Tempo: ${escapeHtml(o.dueDate)}</span>` : ""}
               </td>
               <td class="num"><strong>${formatMoney(o.total)}</strong></td>
               <td class="num" style="color:${ar > 0 ? "var(--danger)" : "var(--muted)"}">${formatMoney(ar)}</td>
-              <td><span class="pill ${pillClass}">${statusLabel}</span></td>
               <td>
-                ${ar > 0 ? `<button type="button" class="btn btn-sm" onclick="recordPayment('${o.id}')">${t("payBtn")}</button>` : "—"}
+                <span class="pill ${pillClass}">${statusLabel}</span>
+                ${overdue ? `<span class="pill pill-overdue">${t("statusOverdue")}</span>` : ""}
+              </td>
+              <td>
+                <div style="display:flex;gap:4px;flex-wrap:wrap">
+                  ${ar > 0 ? `<button type="button" class="btn btn-sm" onclick="recordPayment('${o.id}')">${t("payBtn")}</button>` : ""}
+                  <button type="button" class="btn btn-sm" onclick="openInstallmentHistory('${o.id}')">${t("historyBtn")}</button>
+                </div>
               </td>
             </tr>`;
         })
@@ -1382,6 +1832,57 @@
       document.getElementById("kpiEfakturCount").textContent = String(efakturCount);
     }
 
+    function buildNotifications() {
+      const list = [];
+      state.orders.forEach((o) => {
+        const ar = Math.max(0, o.total - o.paid);
+        if (ar <= 0 || !o.dueDate) return;
+        const diff = daysUntil(o.dueDate);
+        if (diff < 0) {
+          list.push({
+            type: "overdue",
+            text: `<strong>${escapeHtml(o.invoiceNo)} · ${escapeHtml(o.customer)}</strong> (${formatMoney(ar)}) — ${t("notifOverdue").replace("{date}", o.dueDate)}`
+          });
+        } else if (diff <= 7) {
+          list.push({
+            type: "due-soon",
+            text: `<strong>${escapeHtml(o.invoiceNo)} · ${escapeHtml(o.customer)}</strong> (${formatMoney(ar)}) — ${t("notifDueSoon").replace("{date}", o.dueDate).replace("{days}", diff)}`
+          });
+        }
+      });
+
+      (state.transfers || []).slice(0, 5).forEach((tr) => {
+        list.push({
+          type: "transfer",
+          text: t("notifTransfer")
+            .replace("{qty}", tr.qty)
+            .replace("{name}", escapeHtml(tr.productName))
+            .replace("{from}", escapeHtml(tr.fromWarehouse))
+            .replace("{to}", escapeHtml(tr.toWarehouse))
+        });
+      });
+
+      return list;
+    }
+
+    function renderNotifications() {
+      const notifs = buildNotifications();
+      const badge = document.getElementById("notifCountBadge");
+      const listEl = document.getElementById("notifList");
+      const panel = document.getElementById("notifPanel");
+
+      badge.textContent = String(notifs.length);
+      if (notifs.length === 0) {
+        panel.classList.remove("has-items");
+        listEl.innerHTML = "";
+        return;
+      }
+
+      listEl.innerHTML = notifs
+        .map((n) => `<div class="notif-item ${n.type}"><div>${n.text}</div></div>`)
+        .join("");
+    }
+
     function calcShipping() {
       const zoneMult = Number(document.getElementById("shipOrigin").value) || 1;
       const weightGrams = Math.max(100, Number(document.getElementById("shipWeight").value) || 1000);
@@ -1400,10 +1901,67 @@
       if (input === null) return;
       const amt = Number(input);
       if (!Number.isFinite(amt) || amt <= 0) return;
-      order.paid = Math.min(order.total, order.paid + amt);
+      const applied = Math.min(remaining, amt);
+      order.paid += applied;
+      order.payments = order.payments || [];
+      order.payments.push({
+        id: "PAY-" + Date.now(),
+        date: todayStr(),
+        amount: applied,
+        note: t("payBtn")
+      });
       saveState();
       renderOrdersTable();
       renderKPIs();
+      renderNotifications();
+    };
+
+    window.openInstallmentHistory = function (orderId) {
+      const order = state.orders.find((o) => o.id === orderId);
+      if (!order) return;
+      const ar = Math.max(0, order.total - order.paid);
+      const history = order.payments && order.payments.length > 0
+        ? order.payments
+        : order.paid > 0
+          ? [{ date: order.createdAt || todayStr(), amount: order.paid, note: "DP / Awal" }]
+          : [];
+
+      document.getElementById("historyModalTitle").textContent = `${t("installmentTitle")} · ${order.invoiceNo}`;
+      document.getElementById("historyModalBody").innerHTML = `
+        <div style="margin-bottom:12px;font-size:0.84rem">
+          <div><strong>${escapeHtml(order.customer)}</strong> · Total: <strong>${formatMoney(order.total)}</strong></div>
+          <div>Terbayar: <strong style="color:var(--success)">${formatMoney(order.paid)}</strong> · Sisa Piutang: <strong style="color:var(--danger)">${formatMoney(ar)}</strong></div>
+          ${order.dueDate ? `<div>Jatuh Tempo: <strong>${escapeHtml(order.dueDate)}</strong></div>` : ""}
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Keterangan</th>
+                <th class="num">Nominal</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${
+                history.length === 0
+                  ? `<tr><td colspan="3" class="empty-state">—</td></tr>`
+                  : history
+                      .map(
+                        (h) => `
+                        <tr>
+                          <td>${escapeHtml(h.date)}</td>
+                          <td>${escapeHtml(h.note || "-")}</td>
+                          <td class="num"><strong>${formatMoney(h.amount)}</strong></td>
+                        </tr>`
+                      )
+                      .join("")
+              }
+            </tbody>
+          </table>
+        </div>
+      `;
+      document.getElementById("historyModal").classList.add("open");
     };
 
     function escapeHtml(str) {
@@ -1414,7 +1972,7 @@
         .replace(/"/g, "&quot;");
     }
 
-    // Guide toggle (hidden by default, shown only on click)
+    /* Guide toggle */
     function setGuideOpen(open) {
       const sec = document.getElementById("tutorSection");
       const btn = document.getElementById("btnToggleTutor");
@@ -1427,12 +1985,20 @@
       const isOpen = document.getElementById("tutorSection").classList.contains("open");
       setGuideOpen(!isOpen);
     });
+    document.getElementById("btnHideTutor").addEventListener("click", () => setGuideOpen(false));
 
-    document.getElementById("btnHideTutor").addEventListener("click", () => {
-      setGuideOpen(false);
+    /* Notification toggle */
+    document.getElementById("btnToggleNotif").addEventListener("click", () => {
+      const panel = document.getElementById("notifPanel");
+      if (buildNotifications().length > 0) {
+        panel.classList.toggle("has-items");
+      }
+    });
+    document.getElementById("btnCloseNotif").addEventListener("click", () => {
+      document.getElementById("notifPanel").classList.remove("has-items");
     });
 
-    // Language switcher
+    /* Language */
     document.querySelectorAll(".lang-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.lang = btn.dataset.lang;
@@ -1441,11 +2007,12 @@
       });
     });
 
-    // Clear storage
+    /* Clear Storage */
     document.getElementById("btnClearStorage").addEventListener("click", () => {
       if (!confirm(t("confirmClear"))) return;
       localStorage.removeItem(STORAGE_KEY);
       state = emptyState();
+      cartItems = [];
       productQuery = "";
       orderQuery = "";
       productPage = 1;
@@ -1457,7 +2024,7 @@
       applyTranslations();
     });
 
-    // Fuzzy search listeners
+    /* Fuzzy Search */
     const prodSearchInput = document.getElementById("productSearch");
     const clearProdSearchBtn = document.getElementById("clearProductSearch");
     prodSearchInput.addEventListener("input", () => {
@@ -1490,28 +2057,25 @@
       renderOrdersTable();
     });
 
-    // Pagination delegation
+    /* Pagination */
     document.getElementById("productPagination").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-prod-page]");
       if (!btn || btn.disabled) return;
       productPage = Number(btn.dataset.prodPage) || 1;
       renderProductsTable();
     });
-
     document.getElementById("productPagination").addEventListener("change", (e) => {
       if (!e.target.matches("[data-prod-size]")) return;
       productPageSize = Number(e.target.value) || 5;
       productPage = 1;
       renderProductsTable();
     });
-
     document.getElementById("orderPagination").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-ord-page]");
       if (!btn || btn.disabled) return;
       orderPage = Number(btn.dataset.ordPage) || 1;
       renderOrdersTable();
     });
-
     document.getElementById("orderPagination").addEventListener("change", (e) => {
       if (!e.target.matches("[data-ord-size]")) return;
       orderPageSize = Number(e.target.value) || 5;
@@ -1519,11 +2083,11 @@
       renderOrdersTable();
     });
 
-    // Product form
+    /* Add Product */
     document.getElementById("productForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const prod = {
-        id: "PRD-" + Date.now(),
+        id: "PRD-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
         warehouse: document.getElementById("prodWarehouse").value.trim(),
         sku: document.getElementById("prodSku").value.trim(),
         name: document.getElementById("prodName").value.trim(),
@@ -1538,9 +2102,68 @@
       renderAll();
     });
 
-    // Sales form
-    document.getElementById("salesForm").addEventListener("submit", (e) => {
+    /* Inter-Warehouse Stock Transfer */
+    document.getElementById("transferForm").addEventListener("submit", (e) => {
       e.preventDefault();
+      const srcId = document.getElementById("transferSourceSelect").value;
+      const srcProd = state.products.find((p) => p.id === srcId);
+      if (!srcProd) {
+        alert(t("noProductAlert"));
+        return;
+      }
+      const targetWh = document.getElementById("transferTargetWarehouse").value.trim();
+      if (!targetWh) return;
+      if (targetWh.toLowerCase() === srcProd.warehouse.trim().toLowerCase()) {
+        alert(t("sameWarehouseAlert"));
+        return;
+      }
+      const qty = Math.max(1, Number(document.getElementById("transferQty").value) || 1);
+      if (srcProd.stock < qty) {
+        alert(t("insufficientStock"));
+        return;
+      }
+      const note = document.getElementById("transferNote").value.trim();
+
+      srcProd.stock -= qty;
+
+      const existingTarget = state.products.find(
+        (p) => p.sku.toLowerCase() === srcProd.sku.toLowerCase() && p.warehouse.trim().toLowerCase() === targetWh.toLowerCase()
+      );
+      if (existingTarget) {
+        existingTarget.stock += qty;
+      } else {
+        state.products.push({
+          id: "PRD-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
+          warehouse: targetWh,
+          sku: srcProd.sku,
+          name: srcProd.name,
+          retailPrice: srcProd.retailPrice,
+          wholesalePrice: srcProd.wholesalePrice,
+          stock: qty,
+          weight: srcProd.weight
+        });
+      }
+
+      state.transfers = state.transfers || [];
+      state.transfers.unshift({
+        id: "TRF-" + Date.now(),
+        date: todayStr(),
+        productName: srcProd.name,
+        sku: srcProd.sku,
+        fromWarehouse: srcProd.warehouse,
+        toWarehouse: targetWh,
+        qty,
+        note
+      });
+
+      saveState();
+      document.getElementById("transferQty").value = "1";
+      document.getElementById("transferNote").value = "";
+      renderAll();
+    });
+
+    /* Add Item to Multi-Item Cart */
+    document.getElementById("btnAddCartItem").addEventListener("click", () => {
       const prodId = document.getElementById("saleProductSelect").value;
       const prod = state.products.find((p) => p.id === prodId);
       if (!prod) {
@@ -1548,107 +2171,263 @@
         return;
       }
       const qty = Math.max(1, Number(document.getElementById("saleQty").value) || 1);
-      if (prod.stock < qty) {
+      const tier = document.getElementById("salePriceTier").value;
+      const unitPrice = tier === "wholesale" ? prod.wholesalePrice : prod.retailPrice;
+
+      const existingIdx = cartItems.findIndex((c) => c.productId === prod.id && c.tier === tier);
+      const alreadyInCart = existingIdx >= 0 ? cartItems[existingIdx].qty : 0;
+
+      if (prod.stock < alreadyInCart + qty) {
         alert(t("insufficientStock"));
         return;
       }
 
-      const tier = document.getElementById("salePriceTier").value;
-      const unitPrice = tier === "wholesale" ? prod.wholesalePrice : prod.retailPrice;
-      const shipping = Math.max(0, Number(document.getElementById("saleShipping").value) || 0);
-      const issueEfaktur = document.getElementById("saleIssueEfaktur").checked;
-      const subtotal = unitPrice * qty;
-      const tax = issueEfaktur ? Math.round(subtotal * 0.11) : 0;
-      const total = subtotal + tax + shipping;
-      const paid = Math.max(0, Number(document.getElementById("salePaid").value) || 0);
+      if (existingIdx >= 0) {
+        cartItems[existingIdx].qty += qty;
+      } else {
+        cartItems.push({
+          productId: prod.id,
+          productName: prod.name,
+          sku: prod.sku,
+          warehouse: prod.warehouse,
+          tier,
+          unitPrice,
+          weight: prod.weight,
+          qty
+        });
+      }
 
-      prod.stock -= qty;
+      document.getElementById("saleQty").value = "1";
+      renderCart();
+      validateCreditLimit();
+    });
+
+    ["saleCustomer", "saleCreditLimit", "salePaid", "saleShipping", "saleIssueEfaktur"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", validateCreditLimit);
+      document.getElementById(id).addEventListener("change", validateCreditLimit);
+    });
+
+    /* Save Multi-Item Sales Transaction */
+    document.getElementById("salesForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (cartItems.length === 0) {
+        alert(t("emptyCartAlert"));
+        return;
+      }
+
+      for (const item of cartItems) {
+        const prod = state.products.find((p) => p.id === item.productId);
+        if (!prod || prod.stock < item.qty) {
+          alert(t("insufficientStock"));
+          return;
+        }
+      }
+
+      if (!validateCreditLimit()) {
+        alert(t("creditExceededAlert"));
+        return;
+      }
+
+      const { subtotal, totalWeight, shipping, tax, total, paid } = computeOrderDraftTotals();
+      const issueEfaktur = document.getElementById("saleIssueEfaktur").checked;
+
+      cartItems.forEach((item) => {
+        const prod = state.products.find((p) => p.id === item.productId);
+        if (prod) prod.stock -= item.qty;
+      });
 
       const seq = String(state.efakturCounter).padStart(8, "0");
       const efakturNo = issueEfaktur ? `010.${new Date().getFullYear().toString().slice(-2)}.${seq}` : "";
       if (issueEfaktur) state.efakturCounter += 1;
+
+      const orderDate = todayStr();
+      const payments = paid > 0 ? [{ id: "PAY-" + Date.now(), date: orderDate, amount: Math.min(total, paid), note: "DP / Awal" }] : [];
 
       const order = {
         id: "ORD-" + Date.now(),
         invoiceNo: "INV-" + String(state.orders.length + 1).padStart(4, "0"),
         efakturNo,
         customer: document.getElementById("saleCustomer").value.trim(),
+        creditLimit: Math.max(0, Number(document.getElementById("saleCreditLimit").value) || 0),
         taxId: document.getElementById("saleTaxId").value.trim(),
         address: document.getElementById("saleAddress").value.trim(),
-        warehouse: prod.warehouse,
-        productName: prod.name,
-        qty,
-        tier,
+        items: cartItems.map((c) => ({ ...c })),
         subtotal,
         tax,
         shipping,
         total,
-        paid,
+        paid: Math.min(total, paid),
+        payments,
         dueDate: document.getElementById("saleDueDate").value,
         courier: document.getElementById("saleCourier").value,
-        weight: prod.weight * qty,
-        createdAt: new Date().toISOString().slice(0, 10)
+        weight: totalWeight,
+        createdAt: orderDate
       };
 
       state.orders.unshift(order);
+      cartItems = [];
       orderPage = 1;
       saveState();
       e.target.reset();
       document.getElementById("saleQty").value = "1";
+      document.getElementById("saleCreditLimit").value = "0";
       document.getElementById("salePaid").value = "0";
       document.getElementById("saleShipping").value = "0";
       document.getElementById("saleIssueEfaktur").checked = true;
       renderAll();
     });
 
+    /* Shipping */
     document.getElementById("btnCalcShipping").addEventListener("click", calcShipping);
     document.getElementById("shipOrigin").addEventListener("change", calcShipping);
     document.getElementById("shipWeight").addEventListener("input", calcShipping);
     document.getElementById("shipBaseRate").addEventListener("input", calcShipping);
 
+    /* Order selection */
     document.getElementById("selectAllOrders").addEventListener("change", (e) => {
       document.querySelectorAll(".order-check").forEach((cb) => {
         cb.checked = e.target.checked;
       });
     });
 
-    document.getElementById("btnBulkPrint").addEventListener("click", () => {
+    /* Separate Print Modal: Invoice vs Label */
+    function getSelectedOrders() {
       const checkedIds = [...document.querySelectorAll(".order-check:checked")].map((cb) => cb.value);
       if (checkedIds.length === 0) {
         alert(t("selectOrderAlert"));
-        return;
+        return null;
       }
-      const selected = state.orders.filter((o) => checkedIds.includes(o.id));
+      return state.orders.filter((o) => checkedIds.includes(o.id));
+    }
+
+    function renderPrintModalContent() {
+      const selected = getSelectedOrders();
+      if (!selected) return;
+
+      document.getElementById("tabPrintInvoice").classList.toggle("active", currentPrintMode === "invoice");
+      document.getElementById("tabPrintLabel").classList.toggle("active", currentPrintMode === "label");
+
       const container = document.getElementById("printableContent");
-      container.innerHTML = selected
-        .map(
-          (o) => `
-          <div class="resi-card">
-            <div style="display:flex;justify-content:space-between;border-bottom:1px solid #cbd5e1;padding-bottom:6px;margin-bottom:8px">
-              <strong>${escapeHtml(o.courier)}</strong>
-              <strong>${escapeHtml(o.invoiceNo)}</strong>
-            </div>
-            <div><strong>TO:</strong> ${escapeHtml(o.customer)}</div>
-            <div style="margin:4px 0">${escapeHtml(o.address)}</div>
-            <div style="font-size:0.78rem;color:#475569">
-              ${escapeHtml(o.productName)} (x${o.qty}) · ${o.weight}g · ${escapeHtml(o.warehouse)}
-            </div>
-            ${o.efakturNo ? `<div style="margin-top:6px;font-size:0.75rem">e-Faktur: ${escapeHtml(o.efakturNo)}</div>` : ""}
-          </div>`
-        )
-        .join("");
+
+      if (currentPrintMode === "label") {
+        container.className = "label-grid";
+        container.innerHTML = selected
+          .map((o) => {
+            const summary = (o.items || []).map((it) => `${it.productName} (x${it.qty})`).join(", ");
+            const whSummary = [...new Set((o.items || []).map((it) => it.warehouse))].join(", ");
+            return `
+              <div class="resi-card">
+                <div style="display:flex;justify-content:space-between;border-bottom:1px solid #cbd5e1;padding-bottom:6px;margin-bottom:8px">
+                  <strong>${escapeHtml(o.courier)}</strong>
+                  <strong>${escapeHtml(o.invoiceNo)}</strong>
+                </div>
+                <div><strong>TO:</strong> ${escapeHtml(o.customer)}</div>
+                <div style="margin:4px 0">${escapeHtml(o.address)}</div>
+                <div style="font-size:0.78rem;color:#475569">
+                  ${escapeHtml(summary)} · ${o.weight}g · ${escapeHtml(whSummary)}
+                </div>
+              </div>`;
+          })
+          .join("");
+      } else {
+        container.className = "";
+        container.innerHTML = selected
+          .map((o) => {
+            const ar = Math.max(0, o.total - o.paid);
+            const rowsHtml = (o.items || [])
+              .map(
+                (it) => `
+                <tr>
+                  <td>${escapeHtml(it.productName)} <span style="color:var(--muted)">(${escapeHtml(it.sku)})</span></td>
+                  <td>${escapeHtml(it.warehouse)}</td>
+                  <td>${it.tier === "wholesale" ? t("tierWholesale") : t("tierRetail")}</td>
+                  <td class="num">${it.qty}</td>
+                  <td class="num">${formatMoney(it.unitPrice)}</td>
+                  <td class="num">${formatMoney(it.qty * it.unitPrice)}</td>
+                </tr>`
+              )
+              .join("");
+
+            return `
+              <div class="invoice-sheet">
+                <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:12px">
+                  <div>
+                    <strong style="font-size:1rem">${escapeHtml(o.invoiceNo)}</strong>
+                    ${o.efakturNo ? `<div style="color:var(--accent);font-weight:600">e-Faktur: ${escapeHtml(o.efakturNo)}</div>` : ""}
+                    <div style="color:var(--muted);font-size:0.78rem">Tanggal: ${escapeHtml(o.createdAt)}${o.dueDate ? ` · Jatuh Tempo: ${escapeHtml(o.dueDate)}` : ""}</div>
+                  </div>
+                  <div style="text-align:right">
+                    <div><strong>${escapeHtml(o.customer)}</strong></div>
+                    ${o.taxId ? `<div style="font-size:0.78rem;color:var(--muted)">NPWP/NIK: ${escapeHtml(o.taxId)}</div>` : ""}
+                    <div style="font-size:0.78rem;color:var(--muted)">${escapeHtml(o.address)}</div>
+                  </div>
+                </div>
+                <div class="table-wrap" style="margin-bottom:12px">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Item</th>
+                        <th>Gudang</th>
+                        <th>Tier</th>
+                        <th class="num">Qty</th>
+                        <th class="num">Harga</th>
+                        <th class="num">Jumlah</th>
+                      </tr>
+                    </thead>
+                    <tbody>${rowsHtml}</tbody>
+                  </table>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:18px;font-size:0.84rem">
+                  <div>Subtotal: <strong>${formatMoney(o.subtotal)}</strong></div>
+                  <div>PPN 11%: <strong>${formatMoney(o.tax)}</strong></div>
+                  <div>Ongkir: <strong>${formatMoney(o.shipping)}</strong></div>
+                  <div>Total: <strong>${formatMoney(o.total)}</strong></div>
+                  <div>Terbayar: <strong style="color:var(--success)">${formatMoney(o.paid)}</strong></div>
+                  <div>Piutang: <strong style="color:var(--danger)">${formatMoney(ar)}</strong></div>
+                </div>
+              </div>`;
+          })
+          .join("");
+      }
+
       document.getElementById("printModal").classList.add("open");
+    }
+
+    document.getElementById("btnPrintInvoice").addEventListener("click", () => {
+      currentPrintMode = "invoice";
+      renderPrintModalContent();
     });
 
-    document.getElementById("btnCloseModal").addEventListener("click", () => {
+    document.getElementById("btnBulkPrint").addEventListener("click", () => {
+      currentPrintMode = "label";
+      renderPrintModalContent();
+    });
+
+    document.getElementById("tabPrintInvoice").addEventListener("click", () => {
+      currentPrintMode = "invoice";
+      renderPrintModalContent();
+    });
+
+    document.getElementById("tabPrintLabel").addEventListener("click", () => {
+      currentPrintMode = "label";
+      renderPrintModalContent();
+    });
+
+    document.getElementById("btnClosePrintModal").addEventListener("click", () => {
       document.getElementById("printModal").classList.remove("open");
     });
 
+    document.getElementById("btnCloseHistoryModal").addEventListener("click", () => {
+      document.getElementById("historyModal").classList.remove("open");
+    });
+
+    /* CSV Export */
     document.getElementById("btnExportEfaktur").addEventListener("click", () => {
-      const headers = ["Invoice", "eFaktur_No", "Date", "Customer", "Tax_ID", "Warehouse", "Subtotal", "VAT_11", "Shipping", "Total", "Paid", "AR"];
+      const headers = ["Invoice", "eFaktur_No", "Date", "Due_Date", "Customer", "Tax_ID", "Credit_Limit", "Items", "Subtotal", "VAT_11", "Shipping", "Total", "Paid", "AR"];
       const rows = state.orders.map((o) => {
         const ar = Math.max(0, o.total - o.paid);
-        return [o.invoiceNo, o.efakturNo, o.createdAt, o.customer, o.taxId, o.warehouse, o.subtotal, o.tax, o.shipping, o.total, o.paid, ar];
+        const itemsText = (o.items || []).map((it) => `${it.productName} (${it.qty}x @${it.warehouse})`).join("; ");
+        return [o.invoiceNo, o.efakturNo, o.createdAt, o.dueDate || "", o.customer, o.taxId, o.creditLimit || 0, itemsText, o.subtotal, o.tax, o.shipping, o.total, o.paid, ar];
       });
       const csv = [headers, ...rows]
         .map((r) => r.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","))
