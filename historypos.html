@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>ERP POS - Histori Pemesanan</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased">
+  <header class="bg-slate-900 text-slate-50 sticky top-0 z-20 shadow">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-amber-500 text-slate-950 font-extrabold flex items-center justify-center">
+          ERP
+        </div>
+        <div>
+          <h1 data-i18n="appTitle" class="font-bold text-base sm:text-lg leading-tight">ERP Point of Sale</h1>
+          <p id="header-pic" class="text-xs text-slate-300"></p>
+        </div>
+      </div>
+
+      <nav class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+        <span id="shift-badge" class="px-3 py-1 rounded-full bg-rose-950 text-rose-200 border border-rose-700/60"></span>
+
+        <a href="index.html" data-i18n="navHome" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 font-medium">
+          Home
+        </a>
+
+        <a href="pos.html" data-i18n="navPos" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100">
+          POS
+        </a>
+
+        <button type="button" onclick="openQrScannerModal()" data-i18n="navScanQr" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100">
+          Scan QR
+        </button>
+
+        <a href="history.html" data-i18n="navHistory" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-semibold">
+          Histori
+        </a>
+
+        <a href="shift.html" data-i18n="navShift" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100">
+          Shift Kasir
+        </a>
+
+        <div class="flex items-center bg-slate-800 rounded-lg p-0.5 border border-slate-700">
+          <button type="button" onclick="setLanguage('id')" data-lang="id" class="lang-btn px-2 py-1 rounded text-xs font-semibold">ID</button>
+          <button type="button" onclick="setLanguage('en')" data-lang="en" class="lang-btn px-2 py-1 rounded text-xs font-semibold">EN</button>
+          <button type="button" onclick="setLanguage('zh')" data-lang="zh" class="lang-btn px-2 py-1 rounded text-xs font-semibold">中文</button>
+        </div>
+
+        <button type="button" onclick="resetAll()" data-i18n="btnReset" class="px-3 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-600 text-white font-semibold">
+          Reset
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto p-4 space-y-5">
+    <!-- TABEL HISTORI PEMESANAN -->
+    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 data-i18n="historyTitle" class="font-bold text-base text-slate-900">Histori Pemesanan (Shift Aktif)</h2>
+          <p data-i18n="historySub" class="text-xs text-slate-500">Menampilkan 3 transaksi per halaman • Cari atau gunakan tombol First & Last</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="openQrScannerModal()" data-i18n="btnScanFilter" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-slate-900 text-xs font-semibold">
+            Scan QR Filter
+          </button>
+          <button type="button" onclick="highlightBoundary('first')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">
+            First
+          </button>
+          <button type="button" onclick="highlightBoundary('last')" class="px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold">
+            Last
+          </button>
+          <span class="text-xs px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 font-medium">
+            <span data-i18n="totalDataLabel">Total Data</span>: <strong id="history-count">0</strong>
+          </span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <input
+          id="history-search"
+          type="text"
+          oninput="onHistorySearchInput()"
+          class="flex-1 min-w-[240px] px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 focus:outline-none focus:border-slate-700"
+        />
+        <button type="button" onclick="clearHistorySearch()" data-i18n="btnResetSearch" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">
+          Reset Cari
+        </button>
+      </div>
+
+      <p id="history-boundary-info" class="text-xs text-slate-800 font-medium min-h-[16px]"></p>
+
+      <div class="overflow-x-auto border border-slate-200 rounded-xl">
+        <table class="w-full text-xs text-left">
+          <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+            <tr>
+              <th class="py-2.5 px-3">No.</th>
+              <th class="py-2.5 px-3" data-i18n="colInvoice">No. Invoice</th>
+              <th class="py-2.5 px-3" data-i18n="colTime">Waktu</th>
+              <th class="py-2.5 px-3" data-i18n="colCashier">PJ Kasir</th>
+              <th class="py-2.5 px-3" data-i18n="colServiceCustomer">Layanan & Pelanggan</th>
+              <th class="py-2.5 px-3" data-i18n="colItems">Item Pesanan</th>
+              <th class="py-2.5 px-3" data-i18n="colMethod">Metode</th>
+              <th class="py-2.5 px-3 text-right" data-i18n="colTotal">Total</th>
+              <th class="py-2.5 px-3 text-center" data-i18n="colInvoice">Invoice</th>
+            </tr>
+          </thead>
+          <tbody id="order-history-body" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+
+      <div id="order-pagination" class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs"></div>
+    </div>
+
+    <!-- LAPORAN BARANG TERJUAL -->
+    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 data-i18n="soldReportTitle" class="font-bold text-base text-slate-900">Laporan Barang Terjual (Shift Aktif)</h2>
+          <p data-i18n="soldReportSub" class="text-xs text-slate-500">Menampilkan 3 produk per halaman berdasarkan jumlah terjual</p>
+        </div>
+        <span class="text-xs px-3 py-1 rounded-full bg-amber-50 text-slate-900 border border-amber-200 font-semibold">
+          <span data-i18n="totalQtySoldLabel">Total Item Terjual</span>: <strong id="sold-items-total-qty">0</strong>
+        </span>
+      </div>
+
+      <div class="overflow-x-auto border border-slate-200 rounded-xl">
+        <table class="w-full text-xs text-left">
+          <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+            <tr>
+              <th class="py-2.5 px-3" data-i18n="colProduct">Nama Produk</th>
+              <th class="py-2.5 px-3" data-i18n="colSku">SKU</th>
+              <th class="py-2.5 px-3 text-right" data-i18n="colPrice">Harga Satuan</th>
+              <th class="py-2.5 px-3 text-right" data-i18n="colQty">Terjual (Qty)</th>
+              <th class="py-2.5 px-3 text-right" data-i18n="colRevenue">Total Penjualan</th>
+            </tr>
+          </thead>
+          <tbody id="sold-items-body" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+
+      <div id="sold-pagination" class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs"></div>
+    </div>
+  </main>
+
+  <!-- MODAL SCAN QR -->
+  <div id="qr-modal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-xl border border-slate-200">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 data-i18n="qrModalTitle" class="font-bold text-base text-slate-900">Scan QR Code</h3>
+          <p data-i18n="qrModalSub" class="text-xs text-slate-500">Filter histori berdasarkan meja, SKU, atau nomor invoice</p>
+        </div>
+        <button type="button" onclick="closeQrScannerModal()" class="text-slate-500 hover:text-slate-900 font-bold px-2 py-1">✕</button>
+      </div>
+      <div id="qr-reader" class="w-full rounded-xl overflow-hidden border border-slate-200 bg-slate-950 min-h-[220px]"></div>
+      <div class="flex gap-2">
+        <input id="qr-manual-input" type="text" placeholder="ERP-POS:TABLE:T-01 / INV-..." class="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-300" />
+        <button type="button" onclick="submitManualQr()" data-i18n="btnProcess" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">
+          Proses
+        </button>
+      </div>
+      <p id="qr-modal-msg" class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-2.5 hidden"></p>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "erp_pos_v1";
+    const PAGE_SIZE = 3;
+
+    const I18N = {
+      id: {
+        appTitle: "ERP Point of Sale",
+        picPrefix: "PJ Kasir",
+        picUnset: "Belum Ditentukan",
+        shiftUnopened: "Shift: Belum Dibuka",
+        shiftClosed: "Shift: Sudah Ditutup",
+        shiftActive: "Shift Aktif",
+        navHome: "Home",
+        navPos: "POS",
+        navScanQr: "Scan QR",
+        navHistory: "Histori",
+        navShift: "Shift Kasir",
+        btnReset: "Reset",
+        historyTitle: "Histori Pemesanan (Shift Aktif)",
+        historySub: "Menampilkan 3 transaksi per halaman • Cari atau gunakan tombol First & Last",
+        btnScanFilter: "Scan QR Filter",
+        totalDataLabel: "Total Data",
+        searchPlaceholder: "Cari no. invoice, PJ kasir, meja/pelanggan, SKU, produk, atau metode...",
+        btnResetSearch: "Reset Cari",
+        colInvoice: "No. Invoice",
+        colTime: "Waktu",
+        colCashier: "PJ Kasir",
+        colServiceCustomer: "Layanan & Pelanggan",
+        colItems: "Item Pesanan",
+        colMethod: "Metode",
+        colTotal: "Total",
+        emptyOrders: "Belum ada histori pemesanan yang cocok.",
+        btnView: "Lihat",
+        soldReportTitle: "Laporan Barang Terjual (Shift Aktif)",
+        soldReportSub: "Menampilkan 3 produk per halaman berdasarkan jumlah terjual",
+        totalQtySoldLabel: "Total Item Terjual",
+        colProduct: "Nama Produk",
+        colSku: "SKU",
+        colPrice: "Harga Satuan",
+        colQty: "Terjual (Qty)",
+        colRevenue: "Total Penjualan",
+        emptySold: "Belum ada barang terjual pada shift ini.",
+        qrModalTitle: "Scan QR Code",
+        qrModalSub: "Filter histori berdasarkan meja, SKU, atau nomor invoice",
+        btnProcess: "Proses",
+        qrEmptyMsg: "Masukkan atau scan teks QR terlebih dahulu.",
+        qrFilterApplied: "Filter histori dari QR: \"{keyword}\"",
+        qrAllShown: "Menampilkan seluruh histori shift aktif.",
+        noBoundaryData: "Tidak ada data pada hasil pencarian saat ini.",
+        boundaryInfo: "Menyorot {type}: {inv} • {time} • {total} (Halaman {page})",
+        pageInfo: "Halaman <strong>{current}</strong> dari <strong>{total}</strong> ({size} data/halaman)"
+      },
+      en: {
+        appTitle: "ERP Point of Sale",
+        picPrefix: "Cashier PIC",
+        picUnset: "Unassigned",
+        shiftUnopened: "Shift: Not Opened",
+        shiftClosed: "Shift: Closed",
+        shiftActive: "Active Shift",
+        navHome: "Home",
+        navPos: "POS",
+        navScanQr: "Scan QR",
+        navHistory: "History",
+        navShift: "Cashier Shift",
+        btnReset: "Reset",
+        historyTitle: "Order History (Active Shift)",
+        historySub: "Showing 3 transactions per page • Search or use First & Last buttons",
+        btnScanFilter: "Scan QR Filter",
+        totalDataLabel: "Total Records",
+        searchPlaceholder: "Search invoice no., cashier PIC, table/customer, SKU, product, or method...",
+        btnResetSearch: "Reset Search",
+        colInvoice: "Invoice No.",
+        colTime: "Time",
+        colCashier: "Cashier PIC",
+        colServiceCustomer: "Order Type & Customer",
+        colItems: "Order Items",
+        colMethod: "Method",
+        colTotal: "Total",
+        emptyOrders: "No matching order history found.",
+        btnView: "View",
+        soldReportTitle: "Sold Items Report (Active Shift)",
+        soldReportSub: "Showing 3 products per page sorted by quantity sold",
+        totalQtySoldLabel: "Total Items Sold",
+        colProduct: "Product Name",
+        colSku: "SKU",
+        colPrice: "Unit Price",
+        colQty: "Sold (Qty)",
+        colRevenue: "Total Sales",
+        emptySold: "No items sold in this shift yet.",
+        qrModalTitle: "Scan QR Code",
+        qrModalSub: "Filter history by table, SKU, or invoice number",
+        btnProcess: "Process",
+        qrEmptyMsg: "Please enter or scan QR text first.",
+        qrFilterApplied: "History filtered from QR: \"{keyword}\"",
+        qrAllShown: "Showing all active shift history.",
+        noBoundaryData: "No records match the current search filter.",
+        boundaryInfo: "Highlighting {type}: {inv} • {time} • {total} (Page {page})",
+        pageInfo: "Page <strong>{current}</strong> of <strong>{total}</strong> ({size} per page)"
+      },
+      zh: {
+        appTitle: "ERP 销售终端系统 (POS)",
+        picPrefix: "收银负责人",
+        picUnset: "未指定",
+        shiftUnopened: "班次：未开启",
+        shiftClosed: "班次：已关闭",
+        shiftActive: "班次进行中",
+        navHome: "首页",
+        navPos: "POS",
+        navScanQr: "扫描二维码",
+        navHistory: "历史记录",
+        navShift: "收银班次",
+        btnReset: "重置",
+        historyTitle: "订单历史（当前班次）",
+        historySub: "每页显示 3 条交易 • 可搜索或使用 First / Last 按钮",
+        btnScanFilter: "扫码筛选",
+        totalDataLabel: "数据总量",
+        searchPlaceholder: "搜索发票号、收银负责人、桌号/客户、SKU、商品或支付方式...",
+        btnResetSearch: "重置搜索",
+        colInvoice: "发票号",
+        colTime: "时间",
+        colCashier: "收银负责人",
+        colServiceCustomer: "类型与客户",
+        colItems: "订单商品",
+        colMethod: "支付方式",
+        colTotal: "合计",
+        emptyOrders: "没有匹配的订单历史。",
+        btnView: "查看",
+        soldReportTitle: "已售商品报表（当前班次）",
+        soldReportSub: "每页显示 3 件商品，按销量排序",
+        totalQtySoldLabel: "已售总数量",
+        colProduct: "商品名称",
+        colSku: "SKU",
+        colPrice: "单价",
+        colQty: "销量 (Qty)",
+        colRevenue: "销售总额",
+        emptySold: "当前班次暂无已售商品。",
+        qrModalTitle: "扫描二维码",
+        qrModalSub: "按桌号、SKU 或发票号筛选历史记录",
+        btnProcess: "处理",
+        qrEmptyMsg: "请先输入或扫描二维码内容。",
+        qrFilterApplied: "已按二维码筛选：“{keyword}”",
+        qrAllShown: "显示当前班次的全部历史记录。",
+        noBoundaryData: "当前筛选条件下没有数据。",
+        boundaryInfo: "定位 {type}：{inv} • {time} • {total}（第 {page} 页）",
+        pageInfo: "第 <strong>{current}</strong> 页 / 共 <strong>{total}</strong> 页（每页 {size} 条）"
+      }
+    };
+
+    function createInitialState() {
+      return {
+        lang: "id",
+        category: "ALL",
+        orderType: "Dine-In",
+        paymentMethod: "Tunai",
+        catalog: [],
+        cart: [],
+        shiftCounter: 0,
+        shift: {
+          shiftCode: null,
+          isOpen: false,
+          cashier: "",
+          openingCash: 0,
+          openedAt: null,
+          closedAt: null,
+          actualCash: null,
+          note: "",
+          transactions: []
+        },
+        shiftHistory: [],
+        lastInvoice: null
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createInitialState();
+        const parsed = JSON.parse(raw);
+        return {
+          ...createInitialState(),
+          ...parsed,
+          catalog: Array.isArray(parsed.catalog) ? parsed.catalog : [],
+          cart: Array.isArray(parsed.cart) ? parsed.cart : [],
+          shiftHistory: Array.isArray(parsed.shiftHistory) ? parsed.shiftHistory : [],
+          shift: {
+            ...createInitialState().shift,
+            ...(parsed.shift || {}),
+            transactions: Array.isArray(parsed.shift?.transactions) ? parsed.shift.transactions : []
+          }
+        };
+      } catch {
+        return createInitialState();
+      }
+    }
+
+    let state = loadState();
+    let highlightedBoundary = null;
+    let orderPage = 1;
+    let soldPage = 1;
+    let qrScannerInstance = null;
+
+    const t = (key, vars = {}) => {
+      let str = (I18N[state.lang] && I18N[state.lang][key]) || I18N.id[key] || key;
+      Object.entries(vars).forEach(([k, v]) => {
+        str = str.replace(new RegExp(`\\{${k}\\}`, "g"), v);
+      });
+      return str;
+    };
+    const formatIDR = (num) => "Rp" + Number(num || 0).toLocaleString("id-ID");
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function applyTranslations() {
+      document.documentElement.lang = state.lang;
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        el.textContent = t(el.getAttribute("data-i18n"));
+      });
+      document.getElementById("history-search").placeholder = t("searchPlaceholder");
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        const active = btn.dataset.lang === state.lang;
+        btn.className = active
+          ? "lang-btn px-2 py-1 rounded text-xs font-semibold bg-amber-500 text-slate-950"
+          : "lang-btn px-2 py-1 rounded text-xs font-semibold text-slate-300 hover:text-white";
+      });
+    }
+
+    function setLanguage(lang) {
+      if (!I18N[lang]) return;
+      state.lang = lang;
+      saveState();
+      renderAll();
+    }
+
+    function renderHeaderBadge() {
+      const allowed = Boolean(state.shift?.isOpen && state.shift?.cashier?.trim() && Number(state.shift?.openingCash) > 0);
+      document.getElementById("header-pic").textContent = `${t("picPrefix")}: ${state.shift.cashier ? state.shift.cashier : t("picUnset")}`;
+
+      const badge = document.getElementById("shift-badge");
+      if (allowed) {
+        badge.textContent = `${t("shiftActive")} • ${state.shift.cashier}`;
+        badge.className = "px-3 py-1 rounded-full bg-emerald-900 text-emerald-100 border border-emerald-600/60";
+      } else if (state.shift.closedAt) {
+        badge.textContent = t("shiftClosed");
+        badge.className = "px-3 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-600";
+      } else {
+        badge.textContent = t("shiftUnopened");
+        badge.className = "px-3 py-1 rounded-full bg-rose-950 text-rose-200 border border-rose-700/60";
+      }
+    }
+
+    function buildPaginationHTML(currentPage, totalPages, fnName) {
+      if (totalPages <= 1) {
+        return `<span class="text-slate-400">${t("pageInfo", { current: 1, total: 1, size: PAGE_SIZE })}</span><div></div>`;
+      }
+      const pages = [];
+      for (let p = 1; p <= totalPages; p++) {
+        pages.push(
+          `<button type="button" onclick="${fnName}(${p})" class="px-2.5 py-1 rounded-lg font-semibold ${
+            p === currentPage ? "bg-slate-900 text-white" : "bg-slate-100 hover:bg-slate-200 text-slate-700"
+          }">${p}</button>`
+        );
+      }
+      return `
+        <span class="text-slate-500">${t("pageInfo", { current: currentPage, total: totalPages, size: PAGE_SIZE })}</span>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="${fnName}(${Math.max(1, currentPage - 1)})" ${currentPage === 1 ? "disabled" : ""} class="px-2.5 py-1 rounded-lg border border-slate-300 font-semibold ${currentPage === 1 ? "text-slate-300 cursor-not-allowed" : "bg-white hover:bg-slate-50 text-slate-700"}">Prev</button>
+          ${pages.join("")}
+          <button type="button" onclick="${fnName}(${Math.min(totalPages, currentPage + 1)})" ${currentPage === totalPages ? "disabled" : ""} class="px-2.5 py-1 rounded-lg border border-slate-300 font-semibold ${currentPage === totalPages ? "text-slate-300 cursor-not-allowed" : "bg-white hover:bg-slate-50 text-slate-700"}">Next</button>
+        </div>
+      `;
+    }
+
+    function setOrderPage(p) { orderPage = p; renderOrderHistory(); }
+    function setSoldPage(p) { soldPage = p; renderSoldItems(); }
+
+    function getSoldItemsReport(transactions = []) {
+      const map = new Map();
+      transactions.forEach((tx) => {
+        (tx.items || []).forEach((item) => {
+          const existing = map.get(item.id) || {
+            id: item.id,
+            name: item.name,
+            sku: item.sku || "-",
+            price: Number(item.price || 0),
+            qty: 0,
+            revenue: 0
+          };
+          existing.qty += Number(item.qty || 0);
+          existing.revenue += Number(item.price || 0) * Number(item.qty || 0);
+          map.set(item.id, existing);
+        });
+      });
+      return Array.from(map.values()).sort((a, b) => b.qty - a.qty);
+    }
+
+    function getFilteredOrderHistory() {
+      const query = (document.getElementById("history-search")?.value || "").trim().toLowerCase();
+      const allTxs = state.shift.transactions || [];
+      if (!query) return allTxs.map((tx, originalIndex) => ({ tx, originalIndex }));
+
+      return allTxs
+        .map((tx, originalIndex) => ({ tx, originalIndex }))
+        .filter(({ tx }) => {
+          const itemsStr = (tx.items || []).map((i) => `${i.qty}x ${i.name} ${i.sku || ""}`).join(" ").toLowerCase();
+          return [
+            tx.invNumber,
+            tx.cashier,
+            tx.customerName,
+            tx.tableNumber,
+            tx.orderType,
+            tx.paymentMethod,
+            `${tx.date} ${tx.time}`,
+            itemsStr
+          ].join(" ").toLowerCase().includes(query);
+        });
+    }
+
+    function onHistorySearchInput() {
+      orderPage = 1;
+      highlightedBoundary = null;
+      document.getElementById("history-boundary-info").textContent = "";
+      renderOrderHistory();
+    }
+
+    function highlightBoundary(type) {
+      highlightedBoundary = type;
+      const filtered = getFilteredOrderHistory();
+      const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+      const info = document.getElementById("history-boundary-info");
+
+      if (!filtered.length) {
+        info.textContent = t("noBoundaryData");
+        renderOrderHistory();
+        return;
+      }
+
+      orderPage = type === "first" ? 1 : totalPages;
+      renderOrderHistory();
+      const target = type === "first" ? filtered[0].tx : filtered[filtered.length - 1].tx;
+      info.textContent = t("boundaryInfo", {
+        type: type === "first" ? "FIRST" : "LAST",
+        inv: target.invNumber,
+        time: `${target.date} ${target.time}`,
+        total: formatIDR(target.total),
+        page: orderPage
+      });
+    }
+
+    function clearHistorySearch() {
+      document.getElementById("history-search").value = "";
+      highlightedBoundary = null;
+      orderPage = 1;
+      document.getElementById("history-boundary-info").textContent = "";
+      renderOrderHistory();
+    }
+
+    function renderOrderHistory() {
+      const filtered = getFilteredOrderHistory();
+      document.getElementById("history-count").textContent = filtered.length;
+      const body = document.getElementById("order-history-body");
+      const pager = document.getElementById("order-pagination");
+
+      if (!filtered.length) {
+        body.innerHTML = `<tr><td colspan="9" class="py-6 text-center text-slate-400">${t("emptyOrders")}</td></tr>`;
+        pager.innerHTML = buildPaginationHTML(1, 1, "setOrderPage");
+        return;
+      }
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+      orderPage = Math.min(Math.max(1, orderPage), totalPages);
+      const startIdx = (orderPage - 1) * PAGE_SIZE;
+
+      body.innerHTML = filtered.slice(startIdx, startIdx + PAGE_SIZE).map(({ tx, originalIndex }, localIdx) => {
+        const globalIdx = startIdx + localIdx;
+        const isHighlighted =
+          (highlightedBoundary === "first" && globalIdx === 0) ||
+          (highlightedBoundary === "last" && globalIdx === filtered.length - 1);
+        const itemsText = (tx.items || []).map((i) => `${i.qty}x ${i.name}`).join(", ");
+        const serviceText = tx.orderType === "Dine-In"
+          ? `${tx.orderType} (${tx.tableNumber}) • ${tx.customerName}`
+          : `${tx.orderType} • ${tx.customerName}`;
+
+        return `
+          <tr class="${isHighlighted ? "bg-amber-50 ring-1 ring-inset ring-amber-400" : ""}">
+            <td class="py-2.5 px-3 font-semibold text-slate-600 whitespace-nowrap">${globalIdx + 1}</td>
+            <td class="py-2.5 px-3 font-semibold whitespace-nowrap">${tx.invNumber}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap">${tx.date} ${tx.time}</td>
+            <td class="py-2.5 px-3 font-medium text-slate-900 whitespace-nowrap">${tx.cashier}</td>
+            <td class="py-2.5 px-3">${serviceText}</td>
+            <td class="py-2.5 px-3">${itemsText}</td>
+            <td class="py-2.5 px-3">${tx.paymentMethod}</td>
+            <td class="py-2.5 px-3 text-right font-bold whitespace-nowrap">${formatIDR(tx.total)}</td>
+            <td class="py-2.5 px-3 text-center">
+              <button type="button" onclick="openInvoiceFromHistory(${originalIndex})" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px]">
+                ${t("btnView")}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      pager.innerHTML = buildPaginationHTML(orderPage, totalPages, "setOrderPage");
+    }
+
+    function renderSoldItems() {
+      const sold = getSoldItemsReport(state.shift.transactions);
+      document.getElementById("sold-items-total-qty").textContent = sold.reduce((s, item) => s + item.qty, 0);
+      const body = document.getElementById("sold-items-body");
+      const pager = document.getElementById("sold-pagination");
+
+      if (!sold.length) {
+        body.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">${t("emptySold")}</td></tr>`;
+        pager.innerHTML = buildPaginationHTML(1, 1, "setSoldPage");
+        return;
+      }
+
+      const totalPages = Math.max(1, Math.ceil(sold.length / PAGE_SIZE));
+      soldPage = Math.min(Math.max(1, soldPage), totalPages);
+      const startIdx = (soldPage - 1) * PAGE_SIZE;
+
+      body.innerHTML = sold.slice(startIdx, startIdx + PAGE_SIZE).map((item) => `
+        <tr>
+          <td class="py-2.5 px-3 font-semibold text-slate-900">${item.name}</td>
+          <td class="py-2.5 px-3 font-mono text-slate-600">${item.sku}</td>
+          <td class="py-2.5 px-3 text-right">${formatIDR(item.price)}</td>
+          <td class="py-2.5 px-3 text-right font-bold text-slate-900">${item.qty}</td>
+          <td class="py-2.5 px-3 text-right font-bold text-emerald-700">${formatIDR(item.revenue)}</td>
+        </tr>
+      `).join("");
+
+      pager.innerHTML = buildPaginationHTML(soldPage, totalPages, "setSoldPage");
+    }
+
+    function openInvoiceFromHistory(index) {
+      const tx = state.shift.transactions[index];
+      if (!tx) return;
+      state.lastInvoice = tx;
+      saveState();
+      window.location.href = "pos.html";
+    }
+
+    function extractHistoryFilterFromQr(rawText) {
+      const text = String(rawText || "").trim();
+      if (!text) return "";
+      const tableMatch = text.match(/TABLE[:=]([A-Za-z0-9_-]+)/i);
+      if (tableMatch) return tableMatch[1].toUpperCase();
+      try {
+        const url = new URL(text);
+        const tableParam = url.searchParams.get("table");
+        const invParam = url.searchParams.get("inv");
+        if (tableParam) return tableParam.trim().toUpperCase();
+        if (invParam) return invParam.trim();
+      } catch {}
+      return text;
+    }
+
+    async function handleScannedQr(rawText) {
+      const modalMsg = document.getElementById("qr-modal-msg");
+      if (!String(rawText || "").trim()) {
+        modalMsg.classList.remove("hidden");
+        modalMsg.textContent = t("qrEmptyMsg");
+        return;
+      }
+
+      const keyword = extractHistoryFilterFromQr(rawText);
+      await closeQrScannerModal();
+
+      const searchInput = document.getElementById("history-search");
+      searchInput.value = keyword;
+      onHistorySearchInput();
+      document.getElementById("history-boundary-info").textContent = keyword
+        ? t("qrFilterApplied", { keyword })
+        : t("qrAllShown");
+    }
+
+    async function openQrScannerModal() {
+      const modal = document.getElementById("qr-modal");
+      const modalMsg = document.getElementById("qr-modal-msg");
+      modalMsg.classList.add("hidden");
+      modalMsg.textContent = "";
+      modal.classList.remove("hidden");
+
+      if (!window.Html5Qrcode) return;
+      try {
+        qrScannerInstance = new Html5Qrcode("qr-reader");
+        await qrScannerInstance.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: { width: 200, height: 200 } },
+          (decodedText) => handleScannedQr(decodedText),
+          () => {}
+        );
+      } catch {
+        modalMsg.classList.remove("hidden");
+        modalMsg.textContent = "Camera unavailable; use manual input below.";
+      }
+    }
+
+    async function closeQrScannerModal() {
+      if (qrScannerInstance) {
+        try {
+          if (qrScannerInstance.isScanning) await qrScannerInstance.stop();
+          await qrScannerInstance.clear();
+        } catch {}
+        qrScannerInstance = null;
+      }
+      document.getElementById("qr-modal").classList.add("hidden");
+    }
+
+    function submitManualQr() {
+      handleScannedQr(document.getElementById("qr-manual-input").value);
+    }
+
+    function resetAll() {
+      const currentLang = state.lang;
+      localStorage.removeItem(STORAGE_KEY);
+      state = createInitialState();
+      state.lang = currentLang;
+      saveState();
+      renderAll();
+    }
+
+    function renderAll() {
+      applyTranslations();
+      renderHeaderBadge();
+      renderOrderHistory();
+      renderSoldItems();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
