@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>ERP POS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <style>
+    @media print {
+      body * { visibility: hidden; }
+      #invoice-area, #invoice-area * { visibility: visible; }
+      #invoice-area {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        padding: 16px;
+        background: #ffffff;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased">
+  <!-- NAVIGASI GLOBAL ERP POS -->
+  <header class="bg-slate-900 text-slate-50 sticky top-0 z-20 shadow no-print">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-amber-500 text-slate-950 font-extrabold flex items-center justify-center">
+          ERP
+        </div>
+        <div>
+          <h1 data-i18n="appTitle" class="font-bold text-base sm:text-lg leading-tight">ERP Point of Sale</h1>
+          <p id="header-pic" class="text-xs text-slate-300"></p>
+        </div>
+      </div>
+
+      <nav class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+        <span id="shift-badge" class="px-3 py-1 rounded-full bg-rose-950 text-rose-200 border border-rose-700/60"></span>
+
+        <a href="index.html" data-i18n="navHome" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 font-medium">
+          Home
+        </a>
+
+        <button type="button" onclick="toggleAdminCatalogModal(true)" data-i18n="navAdminCatalog" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold">
+          Kelola Katalog (Admin)
+        </button>
+
+        <button type="button" onclick="openQrScannerModal()" data-i18n="navScanQr" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100">
+          Scan QR
+        </button>
+
+        <a href="history.html" data-i18n="navHistory" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100">
+          Histori
+        </a>
+
+        <a href="shift.html" data-i18n="navShift" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100">
+          Shift Kasir
+        </a>
+
+        <!-- SWITCHER 3 BAHASA -->
+        <div class="flex items-center bg-slate-800 rounded-lg p-0.5 border border-slate-700">
+          <button type="button" onclick="setLanguage('id')" data-lang="id" class="lang-btn px-2 py-1 rounded text-xs font-semibold">ID</button>
+          <button type="button" onclick="setLanguage('en')" data-lang="en" class="lang-btn px-2 py-1 rounded text-xs font-semibold">EN</button>
+          <button type="button" onclick="setLanguage('zh')" data-lang="zh" class="lang-btn px-2 py-1 rounded text-xs font-semibold">中文</button>
+        </div>
+
+        <button type="button" onclick="resetAll()" data-i18n="btnReset" class="px-3 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-600 text-white font-semibold">
+          Reset
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto p-4 space-y-5">
+    <!-- NOTIFIKASI QR / STATUS -->
+    <div id="qr-status-alert" class="hidden p-4 rounded-2xl border text-xs sm:text-sm no-print"></div>
+
+    <!-- BANNER KUNCI KASIR -->
+    <div id="locked-banner" class="p-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 flex flex-wrap items-center justify-between gap-3 no-print">
+      <div class="text-xs sm:text-sm">
+        <strong data-i18n="lockedTitle">Terminal Terkunci:</strong>
+        <span data-i18n="lockedDesc">Buka shift kasir, isi penanggung jawab, dan tentukan modal awal sebelum memproses transaksi.</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="toggleAdminCatalogModal(true)" data-i18n="btnOpenCatalog" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">
+          Isi Katalog Produk
+        </button>
+        <a href="shift.html" data-i18n="btnOpenShift" class="px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold">
+          Buka Shift Sekarang
+        </a>
+      </div>
+    </div>
+
+    <!-- WORKSPACE POS -->
+    <section id="order-workspace" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- KATALOG PRODUK -->
+      <div class="lg:col-span-7 space-y-4 no-print">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 data-i18n="catalogTitle" class="font-bold text-base text-slate-900">Katalog Produk ERP</h2>
+            <p data-i18n="catalogSubtitle" class="text-xs text-slate-500">Data bersumber langsung dari input katalog Admin</p>
+          </div>
+          <div id="category-filters" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+      </div>
+
+      <!-- KERANJANG & PEMBAYARAN -->
+      <div class="lg:col-span-5 space-y-4">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-4 no-print">
+          <div class="flex items-center justify-between">
+            <h2 data-i18n="activeOrderTitle" class="font-bold text-base text-slate-900">Pesanan Aktif</h2>
+            <button type="button" onclick="clearCart()" data-i18n="btnClearCart" class="text-xs text-rose-600 hover:underline">Kosongkan</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl">
+            <button type="button" onclick="setOrderType('Dine-In')" id="btn-dinein" data-i18n="orderDineIn" class="py-2 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm">
+              Dine-In
+            </button>
+            <button type="button" onclick="setOrderType('Take Away')" id="btn-takeaway" data-i18n="orderTakeAway" class="py-2 rounded-lg text-xs font-semibold text-slate-600">
+              Take Away
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label data-i18n="labelTable" class="block text-xs text-slate-500 mb-1">No. Meja / Referensi</label>
+              <input id="table-number" type="text" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:border-slate-700" />
+            </div>
+            <div>
+              <label data-i18n="labelCustomer" class="block text-xs text-slate-500 mb-1">Nama Pelanggan</label>
+              <input id="customer-name" type="text" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:border-slate-700" />
+            </div>
+          </div>
+
+          <div id="cart-items" class="divide-y divide-slate-100 max-h-60 overflow-y-auto border-y border-slate-100 py-1"></div>
+
+          <div class="space-y-1.5 text-sm">
+            <div class="flex justify-between text-slate-600">
+              <span data-i18n="subtotal">Subtotal</span>
+              <span id="summary-subtotal">Rp0</span>
+            </div>
+            <div class="flex justify-between text-slate-600">
+              <span data-i18n="tax">Pajak (10%)</span>
+              <span id="summary-tax">Rp0</span>
+            </div>
+            <div class="flex justify-between font-bold text-base text-slate-900 pt-2 border-t border-slate-200">
+              <span data-i18n="total">Total Bayar</span>
+              <span id="summary-total">Rp0</span>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <label data-i18n="paymentMethod" class="block text-xs font-medium text-slate-700">Metode Pembayaran</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" onclick="setPaymentMethod('Tunai')" data-pay="Tunai" data-i18n="payCash" class="pay-btn py-2 rounded-xl text-xs font-semibold border border-slate-800 bg-slate-900 text-white">Tunai</button>
+              <button type="button" onclick="setPaymentMethod('QRIS')" data-pay="QRIS" data-i18n="payQris" class="pay-btn py-2 rounded-xl text-xs font-semibold border border-slate-300 bg-white text-slate-700">QRIS</button>
+              <button type="button" onclick="setPaymentMethod('Kartu')" data-pay="Kartu" data-i18n="payCard" class="pay-btn py-2 rounded-xl text-xs font-semibold border border-slate-300 bg-white text-slate-700">Kartu</button>
+            </div>
+          </div>
+
+          <div id="cash-payment-box" class="space-y-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <div class="flex items-center justify-between gap-2">
+              <label data-i18n="cashReceived" class="text-xs text-slate-600">Uang Diterima</label>
+              <input id="cash-received" type="number" min="0" oninput="calculateChange()" class="w-40 px-3 py-1.5 text-sm text-right rounded-lg border border-slate-300 bg-white" />
+            </div>
+            <div class="flex items-center justify-between text-xs font-semibold">
+              <span data-i18n="cashChange" class="text-slate-600">Kembalian</span>
+              <span id="cash-change" class="text-emerald-700">Rp0</span>
+            </div>
+          </div>
+
+          <button type="button" onclick="processPayment()" data-i18n="btnPayInvoice" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow transition">
+            Bayar & Buat Invoice
+          </button>
+          <p id="pos-feedback" class="text-xs text-center min-h-[16px]"></p>
+        </div>
+
+        <!-- INVOICE -->
+        <div id="invoice-area" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+          <div class="flex items-start justify-between border-b border-dashed border-slate-300 pb-3 mb-3">
+            <div>
+              <h3 data-i18n="invoiceTitle" class="font-bold text-base text-slate-900">INVOICE PEMBAYARAN</h3>
+              <p data-i18n="invoiceSub" class="text-xs text-slate-500">ERP POS Official Receipt</p>
+            </div>
+            <button type="button" onclick="window.print()" data-i18n="btnPrint" class="no-print px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium">
+              Cetak
+            </button>
+          </div>
+          <div id="invoice-content" class="text-xs text-slate-600 space-y-2"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL ADMIN: KELOLA KATALOG PRODUK ERP -->
+  <div id="admin-catalog-modal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-5 space-y-5 shadow-xl border border-slate-200">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div>
+          <h3 data-i18n="adminModalTitle" class="font-bold text-base text-slate-900">Admin — Manajemen Katalog Produk</h3>
+          <p data-i18n="adminModalSub" class="text-xs text-slate-500">Tambah, perbarui, atau hapus item katalog secara langsung</p>
+        </div>
+        <button type="button" onclick="toggleAdminCatalogModal(false)" class="text-slate-500 hover:text-slate-900 font-bold px-2 py-1">✕</button>
+      </div>
+
+      <form id="admin-product-form" onsubmit="saveCatalogProduct(event)" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+        <input type="hidden" id="prod-id" />
+
+        <div>
+          <label data-i18n="fieldSku" class="block text-xs font-medium text-slate-700 mb-1">Kode SKU *</label>
+          <input id="prod-sku" type="text" required placeholder="SKU-001" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white" />
+        </div>
+
+        <div>
+          <label data-i18n="fieldName" class="block text-xs font-medium text-slate-700 mb-1">Nama Produk *</label>
+          <input id="prod-name" type="text" required class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white" />
+        </div>
+
+        <div>
+          <label data-i18n="fieldCategory" class="block text-xs font-medium text-slate-700 mb-1">Kategori *</label>
+          <input id="prod-category" type="text" required placeholder="Umum / F&B / Retail" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white" />
+        </div>
+
+        <div>
+          <label data-i18n="fieldPrice" class="block text-xs font-medium text-slate-700 mb-1">Harga Satuan (IDR) *</label>
+          <input id="prod-price" type="number" min="1" required class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white" />
+        </div>
+
+        <div>
+          <label data-i18n="fieldStock" class="block text-xs font-medium text-slate-700 mb-1">Stok Awal *</label>
+          <input id="prod-stock" type="number" min="0" required class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white" />
+        </div>
+
+        <div>
+          <label data-i18n="fieldDesc" class="block text-xs font-medium text-slate-700 mb-1">Deskripsi</label>
+          <input id="prod-desc" type="text" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white" />
+        </div>
+
+        <div class="sm:col-span-2 md:col-span-3 flex items-center justify-end gap-2 pt-1">
+          <button type="button" onclick="resetProductForm()" data-i18n="btnCancelEdit" class="px-3.5 py-2 rounded-lg border border-slate-300 text-xs font-medium text-slate-700 hover:bg-slate-100">
+            Bersihkan Form
+          </button>
+          <button type="submit" data-i18n="btnSaveProduct" class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">
+            Simpan ke Katalog
+          </button>
+        </div>
+      </form>
+
+      <div class="overflow-x-auto border border-slate-200 rounded-xl">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-100 text-slate-700 border-b border-slate-200">
+            <tr>
+              <th class="p-2.5">SKU</th>
+              <th class="p-2.5" data-i18n="fieldName">Nama Produk</th>
+              <th class="p-2.5" data-i18n="fieldCategory">Kategori</th>
+              <th class="p-2.5" data-i18n="fieldPrice">Harga</th>
+              <th class="p-2.5" data-i18n="fieldStock">Stok</th>
+              <th class="p-2.5 text-right" data-i18n="colAction">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="admin-catalog-tbody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL SCAN QR -->
+  <div id="qr-modal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-xl border border-slate-200">
+      <div class="flex items-center justify-between">
+        <h3 data-i18n="qrModalTitle" class="font-bold text-base text-slate-900">Scan QR Code</h3>
+        <button type="button" onclick="closeQrScannerModal()" class="text-slate-500 hover:text-slate-900 font-bold px-2 py-1">✕</button>
+      </div>
+      <div id="qr-reader" class="w-full rounded-xl overflow-hidden border border-slate-200 bg-slate-950 min-h-[220px]"></div>
+      <div class="flex gap-2">
+        <input id="qr-manual-input" type="text" placeholder="ERP-POS:TABLE:T-01" class="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-300" />
+        <button type="button" onclick="submitManualQr()" data-i18n="btnProcess" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">
+          Proses
+        </button>
+      </div>
+      <p id="qr-modal-msg" class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-2.5 hidden"></p>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "erp_pos_v1";
+
+    const I18N = {
+      id: {
+        appTitle: "ERP Point of Sale",
+        picPrefix: "PJ Kasir",
+        picUnset: "Belum Ditentukan",
+        shiftUnopened: "Shift: Belum Dibuka",
+        shiftClosed: "Shift: Sudah Ditutup",
+        shiftActive: "Shift Aktif",
+        navHome: "Home",
+        navAdminCatalog: "Kelola Katalog (Admin)",
+        navScanQr: "Scan QR",
+        navHistory: "Histori",
+        navShift: "Shift Kasir",
+        btnReset: "Reset",
+        lockedTitle: "Terminal Terkunci:",
+        lockedDesc: "Buka shift kasir, isi penanggung jawab, dan tentukan modal awal sebelum memproses transaksi.",
+        btnOpenCatalog: "Isi Katalog Produk",
+        btnOpenShift: "Buka Shift Sekarang",
+        catalogTitle: "Katalog Produk ERP",
+        catalogSubtitle: "Data bersumber langsung dari input katalog Admin (tanpa data dummy)",
+        emptyCatalog: "Katalog masih kosong. Klik 'Kelola Katalog (Admin)' untuk menambahkan produk.",
+        allCategories: "Semua",
+        addBtn: "+ Tambah",
+        lockedBtn: "Terkunci",
+        outOfStock: "Habis",
+        stockLabel: "Stok",
+        activeOrderTitle: "Pesanan Aktif",
+        btnClearCart: "Kosongkan",
+        orderDineIn: "Dine-In",
+        orderTakeAway: "Take Away",
+        labelTable: "No. Meja / Referensi",
+        labelCustomer: "Nama Pelanggan",
+        defaultCustomer: "Pelanggan Umum",
+        emptyCart: "Belum ada item di keranjang.",
+        subtotal: "Subtotal",
+        tax: "Pajak (10%)",
+        total: "Total Bayar",
+        paymentMethod: "Metode Pembayaran",
+        payCash: "Tunai",
+        payQris: "QRIS",
+        payCard: "Kartu",
+        cashReceived: "Uang Diterima",
+        cashChange: "Kembalian",
+        btnPayInvoice: "Bayar & Buat Invoice",
+        invoiceTitle: "INVOICE PEMBAYARAN",
+        invoiceSub: "ERP POS Official Receipt",
+        btnPrint: "Cetak",
+        emptyInvoice: "Invoice akan muncul setelah transaksi berhasil diproses.",
+        adminModalTitle: "Admin — Manajemen Katalog Produk",
+        adminModalSub: "Tambah, ubah, atau hapus produk katalog untuk terminal POS",
+        fieldSku: "Kode SKU",
+        fieldName: "Nama Produk",
+        fieldCategory: "Kategori",
+        fieldPrice: "Harga (IDR)",
+        fieldStock: "Stok",
+        fieldDesc: "Deskripsi",
+        colAction: "Aksi",
+        btnCancelEdit: "Bersihkan Form",
+        btnSaveProduct: "Simpan ke Katalog",
+        btnEdit: "Ubah",
+        btnDelete: "Hapus",
+        qrModalTitle: "Scan QR Code",
+        btnProcess: "Proses",
+        errCartEmpty: "Pilih minimal satu produk terlebih dahulu.",
+        errTableRequired: "Masukkan nomor meja untuk pesanan Dine-In.",
+        errInsufficientCash: "Uang diterima kurang dari total pembayaran.",
+        errStockExceeded: "Jumlah melebihi stok tersedia.",
+        txSuccess: "Transaksi berhasil diproses:",
+        waitShift: "pembukaan shift kasir",
+        waitCashier: "penanggung jawab kasir",
+        waitOpeningCash: "modal awal kasir",
+        waitingPrefix: "Transaksi masih menunggu"
+      },
+      en: {
+        appTitle: "ERP Point of Sale",
+        picPrefix: "Cashier PIC",
+        picUnset: "Unassigned",
+        shiftUnopened: "Shift: Not Opened",
+        shiftClosed: "Shift: Closed",
+        shiftActive: "Active Shift",
+        navHome: "Home",
+        navAdminCatalog: "Manage Catalog (Admin)",
+        navScanQr: "Scan QR",
+        navHistory: "History",
+        navShift: "Cashier Shift",
+        btnReset: "Reset",
+        lockedTitle: "Terminal Locked:",
+        lockedDesc: "Open a cashier shift, assign the PIC, and enter opening cash before processing orders.",
+        btnOpenCatalog: "Add Catalog Items",
+        btnOpenShift: "Open Shift Now",
+        catalogTitle: "ERP Product Catalog",
+        catalogSubtitle: "Populated directly by Admin catalog entries (no dummy data)",
+        emptyCatalog: "Catalog is empty. Click 'Manage Catalog (Admin)' to add products.",
+        allCategories: "All",
+        addBtn: "+ Add",
+        lockedBtn: "Locked",
+        outOfStock: "Out of Stock",
+        stockLabel: "Stock",
+        activeOrderTitle: "Active Order",
+        btnClearCart: "Clear",
+        orderDineIn: "Dine-In",
+        orderTakeAway: "Take Away",
+        labelTable: "Table / Reference No.",
+        labelCustomer: "Customer Name",
+        defaultCustomer: "Walk-in Customer",
+        emptyCart: "No items in cart yet.",
+        subtotal: "Subtotal",
+        tax: "Tax (10%)",
+        total: "Total Amount",
+        paymentMethod: "Payment Method",
+        payCash: "Cash",
+        payQris: "QRIS",
+        payCard: "Card",
+        cashReceived: "Cash Received",
+        cashChange: "Change",
+        btnPayInvoice: "Pay & Generate Invoice",
+        invoiceTitle: "PAYMENT INVOICE",
+        invoiceSub: "ERP POS Official Receipt",
+        btnPrint: "Print",
+        emptyInvoice: "Invoice will appear once a payment transaction is completed.",
+        adminModalTitle: "Admin — Product Catalog Management",
+        adminModalSub: "Create, update, or remove catalog items for the POS terminal",
+        fieldSku: "SKU Code",
+        fieldName: "Product Name",
+        fieldCategory: "Category",
+        fieldPrice: "Price (IDR)",
+        fieldStock: "Stock",
+        fieldDesc: "Description",
+        colAction: "Action",
+        btnCancelEdit: "Clear Form",
+        btnSaveProduct: "Save to Catalog",
+        btnEdit: "Edit",
+        btnDelete: "Delete",
+        qrModalTitle: "Scan QR Code",
+        btnProcess: "Process",
+        errCartEmpty: "Please select at least one product.",
+        errTableRequired: "Please enter a table number for Dine-In orders.",
+        errInsufficientCash: "Cash received is less than the total amount.",
+        errStockExceeded: "Quantity exceeds available stock.",
+        txSuccess: "Transaction completed:",
+        waitShift: "opening the cashier shift",
+        waitCashier: "assigning the cashier PIC",
+        waitOpeningCash: "entering opening cash",
+        waitingPrefix: "Order still waiting for"
+      },
+      zh: {
+        appTitle: "ERP 销售终端系统 (POS)",
+        picPrefix: "收银负责人",
+        picUnset: "未指定",
+        shiftUnopened: "班次：未开启",
+        shiftClosed: "班次：已关闭",
+        shiftActive: "班次进行中",
+        navHome: "首页",
+        navAdminCatalog: "目录管理（管理员）",
+        navScanQr: "扫描二维码",
+        navHistory: "历史记录",
+        navShift: "收银班次",
+        btnReset: "重置",
+        lockedTitle: "终端已锁定：",
+        lockedDesc: "开始交易前，请先开启收银班次、填写负责人并输入备用金。",
+        btnOpenCatalog: "添加商品目录",
+        btnOpenShift: "立即开启班次",
+        catalogTitle: "ERP 商品目录",
+        catalogSubtitle: "由管理员直接维护商品目录（无内置测试数据）",
+        emptyCatalog: "商品目录为空。请点击“目录管理（管理员）”添加商品。",
+        allCategories: "全部",
+        addBtn: "+ 添加",
+        lockedBtn: "已锁定",
+        outOfStock: "已售罄",
+        stockLabel: "库存",
+        activeOrderTitle: "当前订单",
+        btnClearCart: "清空",
+        orderDineIn: "堂食",
+        orderTakeAway: "外带",
+        labelTable: "桌号 / 参考号",
+        labelCustomer: "客户名称",
+        defaultCustomer: "散客",
+        emptyCart: "购物车暂无商品。",
+        subtotal: "小计",
+        tax: "税费 (10%)",
+        total: "应付总额",
+        paymentMethod: "支付方式",
+        payCash: "现金",
+        payQris: "扫码支付",
+        payCard: "刷卡",
+        cashReceived: "实收金额",
+        cashChange: "找零",
+        btnPayInvoice: "付款并生成发票",
+        invoiceTitle: "支付发票",
+        invoiceSub: "ERP POS 官方收据",
+        btnPrint: "打印",
+        emptyInvoice: "支付完成后将在此显示发票。",
+        adminModalTitle: "管理员 — 商品目录管理",
+        adminModalSub: "新增、修改或删除 POS 终端商品目录",
+        fieldSku: "商品编码 (SKU)",
+        fieldName: "商品名称",
+        fieldCategory: "分类",
+        fieldPrice: "单价 (IDR)",
+        fieldStock: "库存",
+        fieldDesc: "描述",
+        colAction: "操作",
+        btnCancelEdit: "清空表单",
+        btnSaveProduct: "保存至目录",
+        btnEdit: "编辑",
+        btnDelete: "删除",
+        qrModalTitle: "扫描二维码",
+        btnProcess: "处理",
+        errCartEmpty: "请至少选择一件商品。",
+        errTableRequired: "堂食订单请输入桌号。",
+        errInsufficientCash: "实收金额不足。",
+        errStockExceeded: "数量超过可用库存。",
+        txSuccess: "交易已完成：",
+        waitShift: "开启收银班次",
+        waitCashier: "填写收银负责人",
+        waitOpeningCash: "输入备用金",
+        waitingPrefix: "订单仍在等待"
+      }
+    };
+
+    function createInitialState() {
+      return {
+        lang: "id",
+        category: "ALL",
+        orderType: "Dine-In",
+        paymentMethod: "Tunai",
+        catalog: [],
+        cart: [],
+        shiftCounter: 0,
+        shift: {
+          shiftCode: null,
+          isOpen: false,
+          cashier: "",
+          openingCash: 0,
+          openedAt: null,
+          closedAt: null,
+          actualCash: null,
+          note: "",
+          transactions: []
+        },
+        shiftHistory: [],
+        lastInvoice: null
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createInitialState();
+        const parsed = JSON.parse(raw);
+        return {
+          ...createInitialState(),
+          ...parsed,
+          catalog: Array.isArray(parsed.catalog) ? parsed.catalog : [],
+          cart: Array.isArray(parsed.cart) ? parsed.cart : []
+        };
+      } catch {
+        return createInitialState();
+      }
+    }
+
+    let state = loadState();
+    let qrScannerInstance = null;
+
+    const t = (key) => (I18N[state.lang] && I18N[state.lang][key]) || I18N.id[key] || key;
+    const formatIDR = (num) => "Rp" + Number(num || 0).toLocaleString("id-ID");
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function applyTranslations() {
+      document.documentElement.lang = state.lang;
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        el.textContent = t(key);
+      });
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        const active = btn.dataset.lang === state.lang;
+        btn.className = active
+          ? "lang-btn px-2 py-1 rounded text-xs font-semibold bg-amber-500 text-slate-950"
+          : "lang-btn px-2 py-1 rounded text-xs font-semibold text-slate-300 hover:text-white";
+      });
+    }
+
+    function setLanguage(lang) {
+      if (!I18N[lang]) return;
+      state.lang = lang;
+      saveState();
+      renderAll();
+    }
+
+    function canOrder() {
+      return Boolean(state.shift?.isOpen && state.shift?.cashier?.trim() && Number(state.shift?.openingCash) > 0);
+    }
+
+    function getPendingOrderRequirements() {
+      const pending = [];
+      if (!state.shift?.isOpen) pending.push(t("waitShift"));
+      if (!state.shift?.cashier || !state.shift.cashier.trim()) pending.push(t("waitCashier"));
+      if (!(Number(state.shift?.openingCash) > 0)) pending.push(t("waitOpeningCash"));
+      return pending;
+    }
+
+    function formatWaitingMessage(pendingList) {
+      if (!pendingList.length) return "";
+      return `${t("waitingPrefix")} ${pendingList.join(" & ")}.`;
+    }
+
+    function renderLockStatus() {
+      const allowed = canOrder();
+      document.getElementById("locked-banner").classList.toggle("hidden", allowed);
+      document.getElementById("header-pic").textContent = `${t("picPrefix")}: ${state.shift.cashier ? state.shift.cashier : t("picUnset")}`;
+
+      const badge = document.getElementById("shift-badge");
+      if (allowed) {
+        badge.textContent = `${t("shiftActive")} • ${state.shift.cashier}`;
+        badge.className = "px-3 py-1 rounded-full bg-emerald-900 text-emerald-100 border border-emerald-600/60";
+      } else if (state.shift.closedAt) {
+        badge.textContent = t("shiftClosed");
+        badge.className = "px-3 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-600";
+      } else {
+        badge.textContent = t("shiftUnopened");
+        badge.className = "px-3 py-1 rounded-full bg-rose-950 text-rose-200 border border-rose-700/60";
+      }
+    }
+
+    function getUniqueCategories() {
+      const cats = new Set(state.catalog.map((item) => item.category).filter(Boolean));
+      return ["ALL", ...Array.from(cats)];
+    }
+
+    function renderCategoryFilters() {
+      const container = document.getElementById("category-filters");
+      const categories = getUniqueCategories();
+      if (!categories.includes(state.category)) state.category = "ALL";
+
+      container.innerHTML = categories.map((cat) => {
+        const active = state.category === cat;
+        const label = cat === "ALL" ? t("allCategories") : cat;
+        return `
+          <button
+            type="button"
+            onclick="filterCategory('${cat.replace(/'/g, "\\'")}')"
+            class="px-3 py-1 rounded-full text-xs font-medium transition ${
+              active ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+            }">
+            ${label}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function filterCategory(cat) {
+      state.category = cat;
+      saveState();
+      renderCategoryFilters();
+      renderCatalog();
+    }
+
+    function renderCatalog() {
+      const allowed = canOrder();
+      const grid = document.getElementById("menu-grid");
+
+      if (state.catalog.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl p-8 text-center border border-dashed border-slate-300 text-xs sm:text-sm text-slate-500">
+            ${t("emptyCatalog")}
+          </div>
+        `;
+        return;
+      }
+
+      const items = state.category === "ALL"
+        ? state.catalog
+        : state.catalog.filter((m) => m.category === state.category);
+
+      grid.innerHTML = items.map((item) => {
+        const hasStock = Number(item.stock) > 0;
+        const canAdd = allowed && hasStock;
+        const btnLabel = !allowed ? t("lockedBtn") : (!hasStock ? t("outOfStock") : t("addBtn"));
+
+        return `
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col justify-between gap-3 ${allowed ? "" : "opacity-70"}">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-medium">${item.category}</span>
+                <span class="text-[11px] text-slate-400 font-mono">${item.sku}</span>
+              </div>
+              <h3 class="font-bold text-sm text-slate-900 mt-2">${item.name}</h3>
+              <p class="text-xs text-slate-500 mt-0.5">${item.desc || "-"}</p>
+              <p class="text-[11px] text-slate-500 mt-1.5">${t("stockLabel")}: <strong>${item.stock}</strong></p>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+              <span class="font-bold text-sm text-slate-900">${formatIDR(item.price)}</span>
+              <button
+                type="button"
+                onclick="addToCart('${item.id}')"
+                ${canAdd ? "" : "disabled"}
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold ${
+                  canAdd ? "bg-slate-900 hover:bg-slate-800 text-white" : "bg-slate-200 text-slate-400 cursor-not-allowed"
+                }">
+                ${btnLabel}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function toggleAdminCatalogModal(show) {
+      const modal = document.getElementById("admin-catalog-modal");
+      modal.classList.toggle("hidden", !show);
+      if (show) {
+        resetProductForm();
+        renderAdminCatalogTable();
+      }
+    }
+
+    function resetProductForm() {
+      document.getElementById("prod-id").value = "";
+      document.getElementById("prod-sku").value = "";
+      document.getElementById("prod-name").value = "";
+      document.getElementById("prod-category").value = "";
+      document.getElementById("prod-price").value = "";
+      document.getElementById("prod-stock").value = "";
+      document.getElementById("prod-desc").value = "";
+    }
+
+    function saveCatalogProduct(event) {
+      event.preventDefault();
+      const id = document.getElementById("prod-id").value;
+      const sku = document.getElementById("prod-sku").value.trim();
+      const name = document.getElementById("prod-name").value.trim();
+      const category = document.getElementById("prod-category").value.trim();
+      const price = Number(document.getElementById("prod-price").value);
+      const stock = Number(document.getElementById("prod-stock").value);
+      const desc = document.getElementById("prod-desc").value.trim();
+
+      if (!sku || !name || !category || !(price > 0) || stock < 0) return;
+
+      if (id) {
+        state.catalog = state.catalog.map((item) =>
+          item.id === id ? { ...item, sku, name, category, price, stock, desc } : item
+        );
+      } else {
+        state.catalog.push({
+          id: "PRD-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+          sku,
+          name,
+          category,
+          price,
+          stock,
+          desc
+        });
+      }
+
+      saveState();
+      resetProductForm();
+      renderAdminCatalogTable();
+      renderCategoryFilters();
+      renderCatalog();
+    }
+
+    function editCatalogProduct(id) {
+      const item = state.catalog.find((p) => p.id === id);
+      if (!item) return;
+      document.getElementById("prod-id").value = item.id;
+      document.getElementById("prod-sku").value = item.sku;
+      document.getElementById("prod-name").value = item.name;
+      document.getElementById("prod-category").value = item.category;
+      document.getElementById("prod-price").value = item.price;
+      document.getElementById("prod-stock").value = item.stock;
+      document.getElementById("prod-desc").value = item.desc || "";
+    }
+
+    function deleteCatalogProduct(id) {
+      state.catalog = state.catalog.filter((p) => p.id !== id);
+      state.cart = state.cart.filter((c) => c.id !== id);
+      saveState();
+      renderAdminCatalogTable();
+      renderCategoryFilters();
+      renderCatalog();
+      renderCart();
+    }
+
+    function renderAdminCatalogTable() {
+      const tbody = document.getElementById("admin-catalog-tbody");
+      if (state.catalog.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-slate-400">${t("emptyCatalog")}</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = state.catalog.map((item) => `
+        <tr>
+          <td class="p-2.5 font-mono text-slate-600">${item.sku}</td>
+          <td class="p-2.5 font-semibold text-slate-900">${item.name}</td>
+          <td class="p-2.5 text-slate-600">${item.category}</td>
+          <td class="p-2.5 font-medium">${formatIDR(item.price)}</td>
+          <td class="p-2.5">${item.stock}</td>
+          <td class="p-2.5 text-right space-x-1.5">
+            <button type="button" onclick="editCatalogProduct('${item.id}')" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-800 font-medium">
+              ${t("btnEdit")}
+            </button>
+            <button type="button" onclick="deleteCatalogProduct('${item.id}')" class="px-2.5 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 font-medium">
+              ${t("btnDelete")}
+            </button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function setOrderType(type) {
+      state.orderType = type;
+      const isDineIn = type === "Dine-In";
+      document.getElementById("btn-dinein").className = isDineIn
+        ? "py-2 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm"
+        : "py-2 rounded-lg text-xs font-semibold text-slate-600";
+      document.getElementById("btn-takeaway").className = !isDineIn
+        ? "py-2 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm"
+        : "py-2 rounded-lg text-xs font-semibold text-slate-600";
+      const tableInput = document.getElementById("table-number");
+      tableInput.disabled = !isDineIn;
+      tableInput.parentElement.style.opacity = isDineIn ? "1" : "0.45";
+      saveState();
+    }
+
+    function addToCart(id) {
+      const feedback = document.getElementById("pos-feedback");
+      feedback.className = "text-xs text-center text-rose-600 min-h-[16px]";
+      feedback.textContent = "";
+
+      if (!canOrder()) {
+        feedback.textContent = formatWaitingMessage(getPendingOrderRequirements());
+        return;
+      }
+
+      const product = state.catalog.find((m) => m.id === id);
+      if (!product || Number(product.stock) <= 0) return;
+
+      const existing = state.cart.find((c) => c.id === id);
+      const nextQty = (existing ? existing.qty : 0) + 1;
+      if (nextQty > Number(product.stock)) {
+        feedback.textContent = t("errStockExceeded");
+        return;
+      }
+
+      if (existing) existing.qty = nextQty;
+      else state.cart.push({ id: product.id, sku: product.sku, name: product.name, price: product.price, qty: 1 });
+
+      renderCart();
+      saveState();
+    }
+
+    function updateQty(id, delta) {
+      const item = state.cart.find((c) => c.id === id);
+      const product = state.catalog.find((p) => p.id === id);
+      if (!item) return;
+
+      const nextQty = item.qty + delta;
+      if (product && nextQty > Number(product.stock)) {
+        const feedback = document.getElementById("pos-feedback");
+        feedback.className = "text-xs text-center text-rose-600 min-h-[16px]";
+        feedback.textContent = t("errStockExceeded");
+        return;
+      }
+
+      if (nextQty <= 0) state.cart = state.cart.filter((c) => c.id !== id);
+      else item.qty = nextQty;
+
+      renderCart();
+      saveState();
+    }
+
+    function clearCart() {
+      state.cart = [];
+      renderCart();
+      saveState();
+    }
+
+    function getTotals() {
+      const subtotal = state.cart.reduce((sum, item) => sum + Number(item.price) * Number(item.qty), 0);
+      const tax = Math.round(subtotal * 0.1);
+      const total = subtotal + tax;
+      return { subtotal, tax, total };
+    }
+
+    function renderCart() {
+      const container = document.getElementById("cart-items");
+      if (state.cart.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 py-6 text-center">${t("emptyCart")}</p>`;
+      } else {
+        container.innerHTML = state.cart.map((item) => `
+          <div class="py-2.5 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-semibold text-slate-800">${item.name}</div>
+              <div class="text-[11px] text-slate-500">${item.sku} • ${formatIDR(item.price)} x ${item.qty}</div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="updateQty('${item.id}', -1)" class="w-6 h-6 rounded bg-slate-100 hover:bg-slate-200 text-xs font-bold">-</button>
+              <span class="text-xs font-semibold w-5 text-center">${item.qty}</span>
+              <button type="button" onclick="updateQty('${item.id}', 1)" class="w-6 h-6 rounded bg-slate-100 hover:bg-slate-200 text-xs font-bold">+</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      const { subtotal, tax, total } = getTotals();
+      document.getElementById("summary-subtotal").textContent = formatIDR(subtotal);
+      document.getElementById("summary-tax").textContent = formatIDR(tax);
+      document.getElementById("summary-total").textContent = formatIDR(total);
+      calculateChange();
+    }
+
+    function setPaymentMethod(method) {
+      state.paymentMethod = method;
+      document.querySelectorAll(".pay-btn").forEach((btn) => {
+        const active = btn.dataset.pay === method;
+        btn.className = active
+          ? "pay-btn py-2 rounded-xl text-xs font-semibold border border-slate-900 bg-slate-900 text-white"
+          : "pay-btn py-2 rounded-xl text-xs font-semibold border border-slate-300 bg-white text-slate-700";
+      });
+      document.getElementById("cash-payment-box").classList.toggle("hidden", method !== "Tunai");
+      calculateChange();
+      saveState();
+    }
+
+    function calculateChange() {
+      const { total } = getTotals();
+      const received = Number(document.getElementById("cash-received").value || 0);
+      document.getElementById("cash-change").textContent = formatIDR(Math.max(0, received - total));
+    }
+
+    function processPayment() {
+      const feedback = document.getElementById("pos-feedback");
+      feedback.className = "text-xs text-center text-rose-600 min-h-[16px]";
+      feedback.textContent = "";
+
+      if (!canOrder()) {
+        feedback.textContent = formatWaitingMessage(getPendingOrderRequirements());
+        return;
+      }
+      if (state.cart.length === 0) {
+        feedback.textContent = t("errCartEmpty");
+        return;
+      }
+
+      const tableNum = document.getElementById("table-number").value.trim();
+      const custName = document.getElementById("customer-name").value.trim() || t("defaultCustomer");
+      if (state.orderType === "Dine-In" && !tableNum) {
+        feedback.textContent = t("errTableRequired");
+        return;
+      }
+
+      const { subtotal, tax, total } = getTotals();
+      const received = state.paymentMethod === "Tunai"
+        ? Number(document.getElementById("cash-received").value || 0)
+        : total;
+
+      if (state.paymentMethod === "Tunai" && received < total) {
+        feedback.textContent = t("errInsufficientCash");
+        return;
+      }
+
+      // Kurangi stok katalog sesuai pesanan
+      state.catalog = state.catalog.map((prod) => {
+        const bought = state.cart.find((c) => c.id === prod.id);
+        return bought ? { ...prod, stock: Math.max(0, Number(prod.stock) - Number(bought.qty)) } : prod;
+      });
+
+      const now = new Date();
+      const invNumber = "INV-" + now.getFullYear().toString().slice(-2) +
+        String(now.getMonth() + 1).padStart(2, "0") +
+        String(now.getDate()).padStart(2, "0") + "-" +
+        String(Math.floor(1000 + Math.random() * 9000));
+
+      const tx = {
+        invNumber,
+        shiftCode: state.shift.shiftCode,
+        time: now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        date: now.toLocaleDateString(),
+        cashier: state.shift.cashier,
+        orderType: state.orderType,
+        tableNumber: state.orderType === "Dine-In" ? tableNum : "-",
+        customerName: custName,
+        items: state.cart.map((i) => ({ ...i })),
+        subtotal,
+        tax,
+        total,
+        paymentMethod: state.paymentMethod,
+        received,
+        change: Math.max(0, received - total)
+      };
+
+      state.shift.transactions.push(tx);
+      state.lastInvoice = tx;
+      clearCart();
+      document.getElementById("cash-received").value = "";
+      document.getElementById("table-number").value = "";
+      document.getElementById("customer-name").value = "";
+      saveState();
+      renderCatalog();
+      renderInvoice(tx);
+
+      feedback.className = "text-xs text-center text-emerald-700 font-medium min-h-[16px]";
+      feedback.textContent = `${t("txSuccess")} ${invNumber}`;
+    }
+
+    function renderInvoice(tx) {
+      const el = document.getElementById("invoice-content");
+      if (!tx) {
+        el.innerHTML = `<p class="text-slate-400 italic">${t("emptyInvoice")}</p>`;
+        return;
+      }
+      el.innerHTML = `
+        <div class="flex justify-between">
+          <span><strong>${tx.invNumber}</strong></span>
+          <span>${tx.date} • ${tx.time}</span>
+        </div>
+        <div class="flex justify-between">
+          <span>${t("picPrefix")}: <strong>${tx.cashier}</strong></span>
+          <span>${t("labelCustomer")}: <strong>${tx.customerName}</strong></span>
+        </div>
+        <div><span>${tx.orderType} (${tx.tableNumber})</span></div>
+        <div class="border-t border-dashed border-slate-300 pt-2 mt-2 space-y-1.5">
+          ${tx.items.map((item) => `
+            <div class="flex justify-between">
+              <span>${item.qty}x ${item.name} (${item.sku})</span>
+              <span>${formatIDR(item.price * item.qty)}</span>
+            </div>
+          `).join("")}
+        </div>
+        <div class="border-t border-dashed border-slate-300 pt-2 mt-2 space-y-1">
+          <div class="flex justify-between"><span>${t("subtotal")}</span><span>${formatIDR(tx.subtotal)}</span></div>
+          <div class="flex justify-between"><span>${t("tax")}</span><span>${formatIDR(tx.tax)}</span></div>
+          <div class="flex justify-between font-bold text-sm text-slate-900 pt-1">
+            <span>${t("total")}</span><span>${formatIDR(tx.total)}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    async function openQrScannerModal() {
+      const modal = document.getElementById("qr-modal");
+      const msg = document.getElementById("qr-modal-msg");
+      msg.classList.add("hidden");
+      modal.classList.remove("hidden");
+
+      if (!window.Html5Qrcode) return;
+      try {
+        qrScannerInstance = new Html5Qrcode("qr-reader");
+        await qrScannerInstance.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: { width: 200, height: 200 } },
+          (decoded) => handleQrText(decoded),
+          () => {}
+        );
+      } catch {
+        msg.classList.remove("hidden");
+        msg.textContent = "Camera unavailable; use manual input below.";
+      }
+    }
+
+    async function closeQrScannerModal() {
+      if (qrScannerInstance) {
+        try {
+          if (qrScannerInstance.isScanning) await qrScannerInstance.stop();
+          await qrScannerInstance.clear();
+        } catch {}
+        qrScannerInstance = null;
+      }
+      document.getElementById("qr-modal").classList.add("hidden");
+    }
+
+    function submitManualQr() {
+      handleQrText(document.getElementById("qr-manual-input").value);
+    }
+
+    async function handleQrText(raw) {
+      const text = String(raw || "").trim();
+      const match = text.match(/TABLE[:=]([A-Za-z0-9_-]+)/i);
+      await closeQrScannerModal();
+      if (match) {
+        setOrderType("Dine-In");
+        document.getElementById("table-number").value = match[1].toUpperCase();
+      }
+    }
+
+    function resetAll() {
+      const currentLang = state.lang;
+      localStorage.removeItem(STORAGE_KEY);
+      state = createInitialState();
+      state.lang = currentLang;
+      saveState();
+      renderAll();
+    }
+
+    function renderAll() {
+      applyTranslations();
+      renderLockStatus();
+      renderCategoryFilters();
+      renderCatalog();
+      setOrderType(state.orderType || "Dine-In");
+      setPaymentMethod(state.paymentMethod || "Tunai");
+      renderCart();
+      renderInvoice(state.lastInvoice || null);
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
