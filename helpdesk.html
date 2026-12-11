@@ -262,6 +262,64 @@
       font-weight: 800;
     }
 
+    /* Overdue Notification Banner */
+    .overdue-banner {
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--urgent-bg);
+      color: var(--urgent-text);
+      border: 1.5px solid var(--danger);
+      border-radius: 14px;
+      padding: 12px 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .overdue-banner.visible {
+      display: flex;
+    }
+
+    .overdue-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1 1 320px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .overdue-banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-banner {
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid currentColor;
+      background: var(--surface);
+      color: var(--urgent-text);
+      transition: opacity 0.15s ease;
+    }
+
+    .btn-banner:hover {
+      opacity: 0.88;
+    }
+
+    .btn-banner.primary-alert {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+
     .main-grid {
       display: grid;
       grid-template-columns: minmax(330px, 395px) minmax(0, 1fr);
@@ -457,7 +515,7 @@
       background: var(--primary-hover);
     }
 
-    /* Toolbar: Search + Filters + Excel + Clear Storage */
+    /* Toolbar */
     .toolbar-stack {
       display: flex;
       flex-direction: column;
@@ -528,6 +586,31 @@
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
+    }
+
+    .btn-notif-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-notif-toggle:hover {
+      border-color: var(--primary);
+    }
+
+    .btn-notif-toggle.enabled {
+      border-color: var(--primary-border);
+      background: var(--primary-soft);
+      color: var(--primary);
     }
 
     .btn-excel {
@@ -609,7 +692,7 @@
 
     .team-filter-select {
       width: auto;
-      min-width: 175px;
+      min-width: 190px;
       padding: 7px 12px;
       font-size: 0.82rem;
     }
@@ -1076,7 +1159,6 @@
       background: var(--danger-hover);
     }
 
-    /* Tablet layout (<= 960px) */
     @media (max-width: 960px) {
       .main-grid {
         grid-template-columns: 1fr;
@@ -1092,7 +1174,6 @@
       }
     }
 
-    /* Mobile layout (<= 600px) */
     @media (max-width: 600px) {
       body {
         padding: 12px;
@@ -1231,6 +1312,18 @@
       </div>
     </header>
 
+    <!-- Banner Notifikasi Tiket Lewat Due Date -->
+    <div class="overdue-banner" id="overdueBanner" role="alert" aria-live="polite">
+      <div class="overdue-banner-left">
+        <span>🚨</span>
+        <span id="overdueBannerText"></span>
+      </div>
+      <div class="overdue-banner-actions">
+        <button type="button" class="btn-banner primary-alert" id="viewOverdueBtn"></button>
+        <button type="button" class="btn-banner" id="dismissOverdueBannerBtn"></button>
+      </div>
+    </div>
+
     <div class="main-grid">
       <div class="card">
         <div class="card-title">
@@ -1252,7 +1345,7 @@
             <label for="descInput" id="descLabel">Deskripsi Kondisi / Masalah Kantor</label>
             <textarea
               id="descInput"
-              placeholder="Jelaskan kendala (misal: WiFi putus, aplikasi ERP error, kursi/laptop rusak, atau printer macet)..."
+              placeholder="Jelaskan kendala (misal: WiFi putus, aplikasi ERP error, kursi/laptop rusak, printer macet, atau insiden security internasional)..."
               required
             ></textarea>
             <div class="keyword-tags" id="keywordChips"></div>
@@ -1302,6 +1395,7 @@
             </div>
 
             <div class="action-toolbar-group">
+              <button type="button" class="btn-notif-toggle" id="notifToggleBtn">🔔 Notif Due Date</button>
               <button type="button" class="btn-excel" id="exportExcelBtn">📊 Excel</button>
               <button type="button" class="btn-clear-storage" id="clearStorageBtn">🗑️ Clear Storage</button>
             </div>
@@ -1311,6 +1405,7 @@
             <div class="filter-tabs" id="statusTabs">
               <button type="button" class="tab-btn active" data-filter="ALL" id="filterAll">Semua</button>
               <button type="button" class="tab-btn" data-filter="OPEN" id="filterOpen">🟡 Open</button>
+              <button type="button" class="tab-btn" data-filter="OVERDUE" id="filterOverdue">🚨 Overdue</button>
               <button type="button" class="tab-btn" data-filter="CLOSED" id="filterClosed">🟢 Closed</button>
             </div>
 
@@ -1382,7 +1477,7 @@
       <div class="form-group" style="margin-bottom: 16px;">
         <label style="display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer;">
           <input type="checkbox" id="resetPrefsCheckbox" />
-          <span id="resetPrefsLabel">Reset juga preferensi bahasa &amp; tema (light/dark)</span>
+          <span id="resetPrefsLabel">Reset juga preferensi bahasa, tema &amp; notifikasi</span>
         </label>
       </div>
       <div class="dialog-actions">
@@ -1396,7 +1491,9 @@
     const STORAGE_KEYS = {
       tickets: 'env_it_tickets_v1',
       lang: 'sys_helpdesk_lang',
-      theme: 'sys_helpdesk_theme'
+      theme: 'sys_helpdesk_theme',
+      notifiedOverdue: 'sys_helpdesk_notified_overdue_v1',
+      browserNotifEnabled: 'sys_helpdesk_browser_notif_v1'
     };
 
     const TRANSLATIONS = {
@@ -1418,7 +1515,8 @@
           { label: 'Jaringan/WiFi', text: 'WiFi lambat & jaringan LAN putus' },
           { label: 'Aplikasi/Bug', text: 'Aplikasi internal bug & tidak bisa login' },
           { label: 'Barang/Asset', text: 'Monitor berkedip & baterai laptop drop' },
-          { label: 'Helpdesk', text: 'Printer macet & butuh instalasi email' }
+          { label: 'Helpdesk', text: 'Printer macet & butuh instalasi email' },
+          { label: 'Security Intl', text: 'Insiden keamanan lintas negara & akses ilegal global' }
         ],
         routingHeader: '🎯 TUJUAN TIM:',
         routingIdle: 'Pilih salah satu kriteria di atas atau ketik kondisi/masalah kantor untuk menampilkan panduan penanganan.',
@@ -1438,10 +1536,23 @@
         uploadSub: 'Format JPG, PNG, WEBP',
         submitBtn: 'Kirim Laporan & Jalankan Timer 🚀',
         searchPlaceholder: 'Cari tiket, pelapor, masalah, atau catatan IT (fuzzy)...',
+        notifBtnOff: '🔔 Notif Due Date',
+        notifBtnOn: '🔔 Notif Aktif',
+        notifUnsupported: 'Browser ini tidak mendukung Web Notification.',
+        notifDenied: 'Izin notifikasi browser ditolak. Aktifkan di pengaturan browser.',
+        notifActivated: 'Notifikasi due date browser aktif.',
+        overdueBannerMsg: (count, ids) =>
+          `${count} tiket melewati due date SLA: ${ids.join(', ')}.`,
+        viewOverdueBtn: 'Lihat Overdue',
+        dismissBannerBtn: 'Sembunyikan',
+        browserNotifTitle: '⚠️ Tiket Lewat Due Date SLA',
+        browserNotifBody: (id, team, overMins) =>
+          `${id} (${team}) melewati batas waktu ${overMins} menit.`,
         exportExcel: '📊 Excel',
         clearStorage: '🗑️ Clear Storage',
         filterAll: 'Semua',
         filterOpen: '🟡 Open',
+        filterOverdue: '🚨 Overdue',
         filterClosed: '🟢 Closed',
         allTeams: 'Semua Divisi',
         fuzzyActive: '✨ Fuzzy Logic Aktif',
@@ -1450,7 +1561,6 @@
         emptyTickets: 'Belum ada laporan pada filter atau pencarian ini.',
         autoNotePrefix: '🤖 Panduan Penanganan',
         resolutionPrefix: '🛠️ Catatan Penyelesaian / Komentar Tim IT',
-        noResolutionYet: 'Belum ada catatan penyelesaian.',
         createdAt: '🕒 Dibuat',
         changeSla: '| Ubah Waktu Tunggu:',
         minsShort: 'Mnt',
@@ -1460,7 +1570,7 @@
         closeBtn: '✔️ Close Laporan',
         reopenBtn: '🔄 Re-Open',
         completedText: '✅ Selesai ditangani',
-        overdueText: (mins) => `⚠️ Lewat batas ${mins} mnt`,
+        overdueText: (mins) => `⚠️ Lewat due date ${mins} mnt`,
         remainingText: (mins, secs) => `⏳ Sisa ${mins}m ${secs < 10 ? '0' : ''}${secs}s`,
         historyTitle: 'Riwayat Aktivitas & Komentar Tim IT:',
         histCreated: (reporter, team, sla) => `Laporan dibuat oleh ${reporter}. Diarahkan ke ${team} (Target tunggu: ${sla}).`,
@@ -1486,7 +1596,7 @@
         reopenConfirmBtn: 'Re-Open Tiket',
         clearModalTitle: '⚠️ Konfirmasi Clear Storage',
         clearModalDesc: 'Seluruh data tiket, komentar IT, histori, dan foto yang tersimpan di localStorage akan dihapus permanen.',
-        resetPrefsLabel: 'Reset juga preferensi bahasa & tema (light/dark)',
+        resetPrefsLabel: 'Reset juga preferensi bahasa, tema & notifikasi',
         confirmDeleteBtn: 'Ya, Hapus Data',
         storageClearedToast: 'Penyimpanan lokal tiket berhasil dibersihkan.',
         noExportData: 'Tidak ada data tiket untuk diekspor.',
@@ -1514,7 +1624,8 @@
           { label: 'Network/WiFi', text: 'Slow WiFi & disconnected LAN network' },
           { label: 'App/Bug', text: 'Internal app bug & unable to login' },
           { label: 'Item/Asset', text: 'Flickering monitor & draining laptop battery' },
-          { label: 'Helpdesk', text: 'Jammed printer & email setup needed' }
+          { label: 'Helpdesk', text: 'Jammed printer & email setup needed' },
+          { label: 'Security Intl', text: 'Cross-border security incident & global unauthorized access' }
         ],
         routingHeader: '🎯 ASSIGNED TEAM:',
         routingIdle: 'Select one criterion above or enter the office condition/issue to view handling guidance.',
@@ -1534,10 +1645,23 @@
         uploadSub: 'JPG, PNG, WEBP formats',
         submitBtn: 'Submit Report & Start Timer 🚀',
         searchPlaceholder: 'Search ticket, reporter, issue, or IT note (fuzzy)...',
+        notifBtnOff: '🔔 Due Date Alert',
+        notifBtnOn: '🔔 Alert Active',
+        notifUnsupported: 'This browser does not support Web Notifications.',
+        notifDenied: 'Browser notification permission is denied. Please enable it in browser settings.',
+        notifActivated: 'Browser due date notifications are active.',
+        overdueBannerMsg: (count, ids) =>
+          `${count} ticket(s) passed SLA due date: ${ids.join(', ')}.`,
+        viewOverdueBtn: 'View Overdue',
+        dismissBannerBtn: 'Dismiss',
+        browserNotifTitle: '⚠️ Ticket Past SLA Due Date',
+        browserNotifBody: (id, team, overMins) =>
+          `${id} (${team}) is overdue by ${overMins} minute(s).`,
         exportExcel: '📊 Excel',
         clearStorage: '🗑️ Clear Storage',
         filterAll: 'All',
         filterOpen: '🟡 Open',
+        filterOverdue: '🚨 Overdue',
         filterClosed: '🟢 Closed',
         allTeams: 'All Divisions',
         fuzzyActive: '✨ Fuzzy Logic Active',
@@ -1546,7 +1670,6 @@
         emptyTickets: 'No reports match the current filter or search.',
         autoNotePrefix: '🤖 Handling Guide',
         resolutionPrefix: '🛠️ IT Resolution / Comment',
-        noResolutionYet: 'No resolution note recorded yet.',
         createdAt: '🕒 Created',
         changeSla: '| Change Wait Time:',
         minsShort: 'Min',
@@ -1582,7 +1705,7 @@
         reopenConfirmBtn: 'Re-Open Ticket',
         clearModalTitle: '⚠️ Confirm Clear Storage',
         clearModalDesc: 'All tickets, IT notes, history logs, and uploaded photos stored in localStorage will be permanently deleted.',
-        resetPrefsLabel: 'Also reset language & theme (light/dark) preferences',
+        resetPrefsLabel: 'Also reset language, theme & notification preferences',
         confirmDeleteBtn: 'Yes, Clear Data',
         storageClearedToast: 'Local ticket storage has been cleared.',
         noExportData: 'No ticket data available to export.',
@@ -1610,7 +1733,8 @@
           { label: '网络/WiFi', text: 'WiFi 缓慢且有线网络断开' },
           { label: '应用/缺陷', text: '内部系统出现 Bug 且无法登录' },
           { label: '设备/资产', text: '显示器闪烁且笔记本电池耗尽' },
-          { label: '帮助台', text: '打印机卡纸并需要配置邮箱' }
+          { label: '帮助台', text: '打印机卡纸并需要配置邮箱' },
+          { label: '国际安全', text: '跨国安全事件与全球异常访问' }
         ],
         routingHeader: '🎯 对应团队：',
         routingIdle: '请选择上方某一项条件或输入问题描述以查看处理说明。',
@@ -1630,10 +1754,23 @@
         uploadSub: '支持 JPG、PNG、WEBP 格式',
         submitBtn: '提交工单并启动计时 🚀',
         searchPlaceholder: '搜索工单号、报告人、问题或 IT 备注（模糊匹配）……',
+        notifBtnOff: '🔔 超时提醒',
+        notifBtnOn: '🔔 提醒已开启',
+        notifUnsupported: '当前浏览器不支持桌面通知。',
+        notifDenied: '浏览器通知权限已被拒绝，请在浏览器设置中开启。',
+        notifActivated: '浏览器超时提醒已开启。',
+        overdueBannerMsg: (count, ids) =>
+          `有 ${count} 条工单已超过 SLA 截止时间：${ids.join('、')}。`,
+        viewOverdueBtn: '查看超时工单',
+        dismissBannerBtn: '隐藏',
+        browserNotifTitle: '⚠️ 工单已超过 SLA 截止时间',
+        browserNotifBody: (id, team, overMins) =>
+          `${id}（${team}）已超时 ${overMins} 分钟。`,
         exportExcel: '📊 导出 Excel',
         clearStorage: '🗑️ 清除存储',
         filterAll: '全部',
         filterOpen: '🟡 处理中',
+        filterOverdue: '🚨 已超时',
         filterClosed: '🟢 已关闭',
         allTeams: '所有部门',
         fuzzyActive: '✨ 模糊搜索已启用',
@@ -1642,7 +1779,6 @@
         emptyTickets: '当前筛选或搜索条件下暂无工单。',
         autoNotePrefix: '🤖 处理说明',
         resolutionPrefix: '🛠️ IT 处理结果 / 备注',
-        noResolutionYet: '暂无处理备注。',
         createdAt: '🕒 创建时间',
         changeSla: '| 修改等待时间：',
         minsShort: '分钟',
@@ -1678,7 +1814,7 @@
         reopenConfirmBtn: '重新开启',
         clearModalTitle: '⚠️ 确认清除本地存储',
         clearModalDesc: '保存在浏览器 localStorage 中的所有工单、IT 备注、历史记录和照片将被永久删除。',
-        resetPrefsLabel: '同时重置语言与主题（日间/夜间）偏好',
+        resetPrefsLabel: '同时重置语言、主题与通知偏好',
         confirmDeleteBtn: '确认删除',
         storageClearedToast: '本地工单存储已清除。',
         noExportData: '暂无可导出的工单数据。',
@@ -1717,6 +1853,35 @@
           id: 'Pengecekan Access Point, port switch lantai terkait, stabilitas gateway ISP, dan perangkat server.',
           en: 'Checking Access Points, floor switch ports, ISP gateway stability, and server hardware.',
           zh: '检查无线接入点（AP）、对应楼层交换机端口、运营商网关稳定性及服务器设备。'
+        }
+      },
+      {
+        id: 'sec_intl',
+        badge: {
+          id: '🛡️ Security Internasional',
+          en: '🛡️ International Security',
+          zh: '🛡️ 国际安全'
+        },
+        filterLabel: {
+          id: '🛡️ Security Internasional',
+          en: '🛡️ International Security',
+          zh: '🛡️ 国际安全'
+        },
+        colorLight: '#be123c',
+        bgLight: '#ffe4e6',
+        colorDark: '#fda4af',
+        bgDark: 'rgba(244, 63, 94, 0.22)',
+        keywords: [
+          'security internasional', 'keamanan internasional', 'lintas negara', 'global', 'internasional',
+          'soc', 'threat', 'intrusion', 'phishing', 'ddos', 'malware', 'ransomware', 'firewall',
+          'compliance', 'gdpr', 'iso 27001', 'anomali', 'kebocoran data', 'akses ilegal',
+          'international security', 'cross-border', 'unauthorized access', 'data breach', 'anomaly',
+          '国际安全', '跨国', '全球', '安全事件', '入侵', '钓鱼', '勒索', '防火墙', '合规', '数据泄露', '异常访问'
+        ],
+        explanation: {
+          id: 'Eskalasi insiden keamanan siber & fisik lintas wilayah, analisis ancaman global, audit akses, dan kepatuhan standar internasional.',
+          en: 'Escalating cross-border cyber/physical security incidents, global threat analysis, access audits, and international compliance.',
+          zh: '处理跨国网络与物理安全事件、全球威胁分析、访问审计及国际安全合规检查。'
         }
       },
       {
@@ -1805,20 +1970,25 @@
       }
     ];
 
+    const FALLBACK_RULE = IT_RULES.find(r => r.id === 'helpdesk') || IT_RULES[IT_RULES.length - 1];
+
     let currentLang = localStorage.getItem(STORAGE_KEYS.lang) || 'id';
     let currentTheme =
       localStorage.getItem(STORAGE_KEYS.theme) ||
       (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 
     let tickets = JSON.parse(localStorage.getItem(STORAGE_KEYS.tickets)) || [];
-    let currentStatusFilter = 'ALL';
+    let notifiedOverdueIds = new Set(JSON.parse(localStorage.getItem(STORAGE_KEYS.notifiedOverdue)) || []);
+    let browserNotifEnabled = localStorage.getItem(STORAGE_KEYS.browserNotifEnabled) === 'true';
+    let bannerDismissed = false;
+
+    let currentStatusFilter = 'ALL'; // ALL | OPEN | OVERDUE | CLOSED
     let currentTeamFilter = 'ALL';
     let currentSearchQuery = '';
     let currentPage = 1;
     let pageSize = 10;
     let uploadedPhotoBase64 = null;
 
-    // Note Modal State: mode = 'close' | 'reopen' | 'comment'
     let noteModalState = {
       open: false,
       ticketId: null,
@@ -1827,6 +1997,10 @@
 
     function t() {
       return TRANSLATIONS[currentLang] || TRANSLATIONS.id;
+    }
+
+    function getRuleById(id) {
+      return IT_RULES.find(r => r.id === id) || FALLBACK_RULE;
     }
 
     function getRuleBadgeText(rule) {
@@ -1851,6 +2025,124 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+    }
+
+    // ==================== OVERDUE & NOTIFICATIONS ====================
+    function isTicketOverdue(ticket, now = Date.now()) {
+      if (!ticket || ticket.status !== 'OPEN') return false;
+      const deadline = ticket.createdAt + ticket.slaMinutes * 60000;
+      return deadline - now <= 0;
+    }
+
+    function getOverdueTickets(now = Date.now()) {
+      return tickets.filter(item => isTicketOverdue(item, now));
+    }
+
+    function persistNotifiedOverdue() {
+      localStorage.setItem(STORAGE_KEYS.notifiedOverdue, JSON.stringify([...notifiedOverdueIds]));
+    }
+
+    function updateNotifToggleButton() {
+      const btn = document.getElementById('notifToggleBtn');
+      const tr = t();
+      const active = browserNotifEnabled && 'Notification' in window && Notification.permission === 'granted';
+      btn.classList.toggle('enabled', active);
+      btn.textContent = active ? tr.notifBtnOn : tr.notifBtnOff;
+    }
+
+    async function toggleBrowserNotifications() {
+      const tr = t();
+      if (!('Notification' in window)) {
+        alert(tr.notifUnsupported);
+        return;
+      }
+
+      if (browserNotifEnabled && Notification.permission === 'granted') {
+        browserNotifEnabled = false;
+        localStorage.setItem(STORAGE_KEYS.browserNotifEnabled, 'false');
+        updateNotifToggleButton();
+        return;
+      }
+
+      const permission = await Notification.requestPermission();
+      if (permission === 'granted') {
+        browserNotifEnabled = true;
+        localStorage.setItem(STORAGE_KEYS.browserNotifEnabled, 'true');
+        updateNotifToggleButton();
+        alert(tr.notifActivated);
+        checkOverdueNotifications();
+      } else {
+        browserNotifEnabled = false;
+        localStorage.setItem(STORAGE_KEYS.browserNotifEnabled, 'false');
+        updateNotifToggleButton();
+        alert(tr.notifDenied);
+      }
+    }
+
+    function syncOverdueBanner() {
+      const banner = document.getElementById('overdueBanner');
+      const bannerText = document.getElementById('overdueBannerText');
+      const viewBtn = document.getElementById('viewOverdueBtn');
+      const dismissBtn = document.getElementById('dismissOverdueBannerBtn');
+      const tr = t();
+
+      const overdueList = getOverdueTickets();
+      viewBtn.textContent = tr.viewOverdueBtn;
+      dismissBtn.textContent = tr.dismissBannerBtn;
+
+      if (overdueList.length === 0 || bannerDismissed) {
+        banner.classList.remove('visible');
+        return;
+      }
+
+      const ids = overdueList.map(item => item.id);
+      bannerText.textContent = tr.overdueBannerMsg(overdueList.length, ids);
+      banner.classList.add('visible');
+    }
+
+    function checkOverdueNotifications() {
+      const now = Date.now();
+      const tr = t();
+      const overdueList = getOverdueTickets(now);
+      const currentOverdueIds = new Set(overdueList.map(item => item.id));
+
+      let changed = false;
+      for (const id of [...notifiedOverdueIds]) {
+        if (!currentOverdueIds.has(id)) {
+          notifiedOverdueIds.delete(id);
+          changed = true;
+        }
+      }
+
+      const newlyOverdue = overdueList.filter(item => !notifiedOverdueIds.has(item.id));
+      if (newlyOverdue.length > 0) {
+        bannerDismissed = false;
+        newlyOverdue.forEach(item => {
+          notifiedOverdueIds.add(item.id);
+          changed = true;
+
+          if (browserNotifEnabled && 'Notification' in window && Notification.permission === 'granted') {
+            const rule = getRuleById(item.teamId);
+            const overMins = Math.max(
+              1,
+              Math.floor(Math.abs(item.createdAt + item.slaMinutes * 60000 - now) / 60000)
+            );
+            try {
+              new Notification(tr.browserNotifTitle, {
+                body: tr.browserNotifBody(item.id, getRuleBadgeText(rule), overMins),
+                tag: `overdue-${item.id}`
+              });
+            } catch (_) {
+              // Abaikan jika lingkungan browser memblokir konstruktor Notification
+            }
+          }
+        });
+      }
+
+      if (changed) {
+        persistNotifiedOverdue();
+      }
+      syncOverdueBanner();
     }
 
     // ==================== FUZZY LOGIC SEARCH ====================
@@ -1913,7 +2205,7 @@
       const q = rawQuery.trim().toLowerCase();
       if (!q) return { matched: true, score: 0 };
 
-      const rule = IT_RULES.find(r => r.id === ticket.teamId) || IT_RULES[3];
+      const rule = getRuleById(ticket.teamId);
       const historyNotes = (ticket.history || [])
         .map(h => (h.meta && h.meta.note ? h.meta.note : h.action || ''))
         .join(' ');
@@ -2013,12 +2305,14 @@
       document.getElementById('submitBtn').textContent = tr.submitBtn;
 
       document.getElementById('searchInput').placeholder = tr.searchPlaceholder;
+      updateNotifToggleButton();
       document.getElementById('exportExcelBtn').textContent = tr.exportExcel;
       document.getElementById('clearStorageBtn').textContent = tr.clearStorage;
       document.getElementById('fuzzyIndicator').textContent = tr.fuzzyActive;
 
       document.getElementById('filterAll').textContent = tr.filterAll;
       document.getElementById('filterOpen').textContent = tr.filterOpen;
+      document.getElementById('filterOverdue').textContent = tr.filterOverdue;
       document.getElementById('filterClosed').textContent = tr.filterClosed;
 
       const teamFilter = document.getElementById('teamFilter');
@@ -2049,6 +2343,7 @@
       }
 
       updateRoutingPreview();
+      syncOverdueBanner();
       renderTickets();
     }
 
@@ -2067,7 +2362,7 @@
       });
 
       if (!bestMatch) {
-        return { ...IT_RULES[3], found: [] };
+        return { ...FALLBACK_RULE, found: [] };
       }
       return bestMatch;
     }
@@ -2221,7 +2516,7 @@
       }
 
       const tr = t();
-      const rule = IT_RULES.find(r => r.id === ticket.teamId) || IT_RULES[3];
+      const rule = getRuleById(ticket.teamId);
       const author = document.getElementById('itAuthorInput').value.trim();
       const noteText = document.getElementById('itNoteTextarea').value.trim();
       const formattedNote = author && noteText ? `${noteText} — ${author}` : noteText;
@@ -2229,6 +2524,8 @@
       if (mode === 'close') {
         ticket.status = 'CLOSED';
         ticket.closedAt = Date.now();
+        notifiedOverdueIds.delete(ticket.id);
+        persistNotifiedOverdue();
         if (formattedNote) {
           ticket.resolutionNote = formattedNote;
         }
@@ -2242,6 +2539,8 @@
         ticket.status = 'OPEN';
         ticket.createdAt = Date.now();
         delete ticket.closedAt;
+        notifiedOverdueIds.delete(ticket.id);
+        persistNotifiedOverdue();
         ticket.history.push({
           timestamp: Date.now(),
           type: 'reopened',
@@ -2262,6 +2561,7 @@
 
       closeNoteModal();
       saveAndRender();
+      checkOverdueNotifications();
     });
 
     function handleStatusAction(id) {
@@ -2279,6 +2579,8 @@
       if (!ticket) return;
       const tr = t();
       ticket.slaMinutes = parseInt(newMinutes, 10);
+      notifiedOverdueIds.delete(ticket.id);
+      persistNotifiedOverdue();
       ticket.history.push({
         timestamp: Date.now(),
         type: 'sla_updated',
@@ -2286,17 +2588,18 @@
         action: tr.histSlaUpdated(formatSlaLabel(ticket.slaMinutes))
       });
       saveAndRender();
+      checkOverdueNotifications();
     }
 
     function getLocalizedHistoryText(h) {
       const tr = t();
       if (!h.type || !h.meta) return h.action;
       if (h.type === 'created') {
-        const rule = IT_RULES.find(r => r.id === h.meta.teamId) || IT_RULES[3];
+        const rule = getRuleById(h.meta.teamId);
         return tr.histCreated(h.meta.reporter, getRuleBadgeText(rule), formatSlaLabel(h.meta.slaMinutes));
       }
       if (h.type === 'closed') {
-        const rule = IT_RULES.find(r => r.id === h.meta.teamId) || IT_RULES[3];
+        const rule = getRuleById(h.meta.teamId);
         return tr.histClosed(getRuleBadgeText(rule), h.meta.note || '');
       }
       if (h.type === 'reopened') {
@@ -2356,12 +2659,22 @@
     // ==================== FILTERING & PAGINATION ====================
     function getFilteredTickets() {
       const hasSearch = currentSearchQuery.trim().length > 0;
+      const now = Date.now();
       const scored = [];
 
       for (const item of tickets) {
         const normalizedTeamId =
-          item.teamId || IT_RULES.find(r => r.badge.id.includes(item.team))?.id || 'helpdesk';
-        const matchStatus = currentStatusFilter === 'ALL' || item.status === currentStatusFilter;
+          item.teamId || IT_RULES.find(r => r.badge.id.includes(item.team))?.id || FALLBACK_RULE.id;
+
+        let matchStatus = true;
+        if (currentStatusFilter === 'OPEN') {
+          matchStatus = item.status === 'OPEN';
+        } else if (currentStatusFilter === 'OVERDUE') {
+          matchStatus = isTicketOverdue(item, now);
+        } else if (currentStatusFilter === 'CLOSED') {
+          matchStatus = item.status === 'CLOSED';
+        }
+
         const matchTeam = currentTeamFilter === 'ALL' || normalizedTeamId === currentTeamFilter;
 
         if (!matchStatus || !matchTeam) continue;
@@ -2454,6 +2767,8 @@
       document.getElementById('countClosed').textContent = closedCount;
       document.getElementById('countTotal').textContent = tickets.length;
 
+      syncOverdueBanner();
+
       const filtered = getFilteredTickets();
       const hasSearch = currentSearchQuery.trim().length > 0;
       document.getElementById('fuzzyIndicator').style.display = hasSearch ? 'inline-flex' : 'none';
@@ -2479,8 +2794,8 @@
 
       listEl.innerHTML = pagedTickets
         .map(item => {
-          const teamId = item.teamId || IT_RULES.find(r => r.badge.id.includes(item.team))?.id || 'helpdesk';
-          const rule = IT_RULES.find(r => r.id === teamId) || IT_RULES[3];
+          const teamId = item.teamId || IT_RULES.find(r => r.badge.id.includes(item.team))?.id || FALLBACK_RULE.id;
+          const rule = getRuleById(teamId);
           const style = getRuleStyle(rule);
           const slaInfo = getRemainingText(item);
           const badgeText = getRuleBadgeText(rule);
@@ -2588,8 +2903,8 @@
       }
 
       const ticketRows = dataToExport.map(item => {
-        const teamId = item.teamId || IT_RULES.find(r => r.badge.id.includes(item.team))?.id || 'helpdesk';
-        const rule = IT_RULES.find(r => r.id === teamId) || IT_RULES[3];
+        const teamId = item.teamId || IT_RULES.find(r => r.badge.id.includes(item.team))?.id || FALLBACK_RULE.id;
+        const rule = getRuleById(teamId);
         const slaInfo = getRemainingText(item);
         const historySummary = (item.history || [])
           .map(h => {
@@ -2636,7 +2951,6 @@
         XLSX.utils.book_append_sheet(wb, ws, 'Helpdesk Tickets');
         XLSX.writeFile(wb, `sys-helpdesk-report-${dateStamp}.xlsx`);
       } else {
-        // Fallback CSV with UTF-8 BOM
         const headers = Object.keys(ticketRows[0]);
         const escapeCsv = val => `"${String(val ?? '').replace(/"/g, '""')}"`;
         const csvContent =
@@ -2675,12 +2989,17 @@
     document.getElementById('clearConfirmBtn').addEventListener('click', function () {
       const resetPrefs = document.getElementById('resetPrefsCheckbox').checked;
       localStorage.removeItem(STORAGE_KEYS.tickets);
+      localStorage.removeItem(STORAGE_KEYS.notifiedOverdue);
       tickets = [];
+      notifiedOverdueIds.clear();
+      bannerDismissed = false;
       currentPage = 1;
 
       if (resetPrefs) {
         localStorage.removeItem(STORAGE_KEYS.lang);
         localStorage.removeItem(STORAGE_KEYS.theme);
+        localStorage.removeItem(STORAGE_KEYS.browserNotifEnabled);
+        browserNotifEnabled = false;
         currentLang = 'id';
         currentTheme =
           window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
@@ -2695,6 +3014,23 @@
     });
 
     // ==================== EVENT LISTENERS ====================
+    document.getElementById('notifToggleBtn').addEventListener('click', toggleBrowserNotifications);
+
+    document.getElementById('viewOverdueBtn').addEventListener('click', function () {
+      currentStatusFilter = 'OVERDUE';
+      currentPage = 1;
+      document.querySelectorAll('#statusTabs .tab-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.filter === 'OVERDUE');
+      });
+      renderTickets();
+      document.getElementById('resultMetaBar').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+
+    document.getElementById('dismissOverdueBannerBtn').addEventListener('click', function () {
+      bannerDismissed = true;
+      syncOverdueBanner();
+    });
+
     document.getElementById('exportExcelBtn').addEventListener('click', exportTicketsToExcel);
 
     document.getElementById('searchInput').addEventListener('input', function (e) {
@@ -2754,10 +3090,12 @@
           }
         }
       });
+      checkOverdueNotifications();
     }, 1000);
 
     applyLanguage(currentLang);
     applyTheme(currentTheme);
+    checkOverdueNotifications();
   </script>
 </body>
 </html>
