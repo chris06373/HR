@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>ERP POS - Shift Kasir</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased">
+  <header class="bg-slate-900 text-slate-50 sticky top-0 z-20 shadow">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-amber-500 text-slate-950 font-extrabold flex items-center justify-center">
+          ERP
+        </div>
+        <div>
+          <h1 data-i18n="appTitle" class="font-bold text-base sm:text-lg leading-tight">ERP Point of Sale</h1>
+          <p id="header-pic" class="text-xs text-slate-300"></p>
+        </div>
+      </div>
+
+      <nav class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+        <span id="shift-badge" class="px-3 py-1 rounded-full bg-rose-950 text-rose-200 border border-rose-700/60"></span>
+
+        <a href="index.html" data-i18n="navHome" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 font-medium">
+          Home
+        </a>
+
+        <a href="pos.html" data-i18n="navPos" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100">
+          POS
+        </a>
+
+        <button type="button" onclick="openQrScannerModal()" data-i18n="navScanQr" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100">
+          Scan QR
+        </button>
+
+        <a href="history.html" data-i18n="navHistory" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100">
+          Histori
+        </a>
+
+        <a href="shift.html" data-i18n="navShift" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-semibold">
+          Shift Kasir
+        </a>
+
+        <div class="flex items-center bg-slate-800 rounded-lg p-0.5 border border-slate-700">
+          <button type="button" onclick="setLanguage('id')" data-lang="id" class="lang-btn px-2 py-1 rounded text-xs font-semibold">ID</button>
+          <button type="button" onclick="setLanguage('en')" data-lang="en" class="lang-btn px-2 py-1 rounded text-xs font-semibold">EN</button>
+          <button type="button" onclick="setLanguage('zh')" data-lang="zh" class="lang-btn px-2 py-1 rounded text-xs font-semibold">中文</button>
+        </div>
+
+        <button type="button" onclick="resetAll()" data-i18n="btnReset" class="px-3 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-600 text-white font-semibold">
+          Reset
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto p-4 space-y-5">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- KONTROL SHIFT -->
+      <div class="lg:col-span-5 bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+        <h2 data-i18n="shiftControlTitle" class="font-bold text-base text-slate-900">Kontrol Shift Kasir</h2>
+
+        <div id="active-shift-card" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+          <div data-i18n="currentShiftStatus" class="font-semibold text-slate-800">Status Shift Saat Ini</div>
+          <div id="active-shift-detail" class="text-slate-600"></div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200 space-y-3">
+          <div data-i18n="openShiftTitle" class="font-semibold text-sm text-slate-900">1. Buka Kasir (Omset Mulai dari 0)</div>
+          <p data-i18n="openShiftDesc" class="text-[11px] text-slate-600">
+            Isi penanggung jawab kasir dan modal kas awal. Jika ada shift sebelumnya yang belum ditutup, sistem otomatis mengarsipkannya ke rekap.
+          </p>
+          <div>
+            <label data-i18n="labelCashier" class="block text-xs text-slate-600 mb-1">Penanggung Jawab Kasir *</label>
+            <input id="cashier-name" type="text" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:border-slate-700" />
+          </div>
+          <div>
+            <label data-i18n="labelOpeningCash" class="block text-xs text-slate-600 mb-1">Modal Kas Awal (IDR) *</label>
+            <input id="opening-cash" type="number" min="1" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:border-slate-700" />
+          </div>
+          <button type="button" onclick="openShift()" data-i18n="btnOpenShift" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">
+            Buka Kasir Baru
+          </button>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+          <div data-i18n="closeShiftTitle" class="font-semibold text-sm text-slate-900">2. Tutup Kasir & Simpan Rekap</div>
+          <div>
+            <label data-i18n="labelActualCash" class="block text-xs text-slate-600 mb-1">Hitung Fisik Uang Tunai (IDR)</label>
+            <input id="actual-cash" type="number" min="0" oninput="renderShiftReport()" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:border-slate-700" />
+          </div>
+          <div>
+            <label data-i18n="labelShiftNote" class="block text-xs text-slate-600 mb-1">Catatan Shift</label>
+            <input id="shift-note" type="text" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:border-slate-700" />
+          </div>
+          <button type="button" onclick="closeShift()" data-i18n="btnCloseShift" class="w-full py-2.5 rounded-xl bg-rose-700 hover:bg-rose-600 text-white text-xs font-semibold">
+            Tutup Kasir & Arsipkan Rekap
+          </button>
+        </div>
+
+        <p id="shift-feedback" class="text-xs text-slate-800 font-medium min-h-[16px]"></p>
+      </div>
+
+      <!-- LAPORAN KEUANGAN SHIFT AKTIF -->
+      <div class="lg:col-span-7 bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 data-i18n="reportTitle" class="font-bold text-base text-slate-900">Laporan Keuangan Shift Aktif</h2>
+            <p id="shift-meta" class="text-xs text-slate-500"></p>
+          </div>
+          <span class="text-xs px-3 py-1 rounded-full bg-slate-100 text-slate-700 font-medium">
+            <span data-i18n="txCountLabel">Transaksi</span>: <strong id="report-tx-count">0</strong>
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div data-i18n="repOpening" class="text-[11px] text-slate-500">Modal Awal</div>
+            <div id="rep-opening" class="font-bold text-sm mt-1 text-slate-900">Rp0</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div data-i18n="repGross" class="text-[11px] text-slate-500">Omset / Penjualan</div>
+            <div id="rep-gross" class="font-bold text-sm mt-1 text-slate-900">Rp0</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div data-i18n="repExpectedCash" class="text-[11px] text-slate-500">Kas Diharapkan</div>
+            <div id="rep-expected-cash" class="font-bold text-sm mt-1 text-slate-900">Rp0</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div data-i18n="repDiff" class="text-[11px] text-slate-500">Selisih Kas</div>
+            <div id="rep-diff" class="font-bold text-sm mt-1">Rp0</div>
+          </div>
+        </div>
+
+        <div class="border border-slate-200 rounded-xl p-4 space-y-2 text-xs">
+          <div data-i18n="paymentBreakdownTitle" class="font-semibold text-sm text-slate-800 mb-2">Rincian Metode Pembayaran</div>
+          <div class="flex justify-between py-1 border-b border-slate-100">
+            <span data-i18n="payCash" class="text-slate-600">Tunai</span>
+            <span id="rep-cash-sales" class="font-semibold">Rp0</span>
+          </div>
+          <div class="flex justify-between py-1 border-b border-slate-100">
+            <span data-i18n="payQris" class="text-slate-600">QRIS</span>
+            <span id="rep-qris-sales" class="font-semibold">Rp0</span>
+          </div>
+          <div class="flex justify-between py-1">
+            <span data-i18n="payCard" class="text-slate-600">Kartu</span>
+            <span id="rep-card-sales" class="font-semibold">Rp0</span>
+          </div>
+        </div>
+
+        <div class="border border-slate-200 rounded-xl p-4 space-y-2 text-xs">
+          <div data-i18n="soldItemsActiveTitle" class="font-semibold text-sm text-slate-800">Barang Terjual (Shift Aktif)</div>
+          <div id="shift-sold-summary" class="text-slate-600"></div>
+        </div>
+
+        <div>
+          <h3 data-i18n="txActiveListTitle" class="font-semibold text-sm text-slate-900 mb-2">Transaksi Shift Aktif</h3>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                <tr>
+                  <th class="py-2.5 px-3" data-i18n="colInvoice">No. Invoice</th>
+                  <th class="py-2.5 px-3" data-i18n="colService">Layanan</th>
+                  <th class="py-2.5 px-3" data-i18n="colMethod">Metode</th>
+                  <th class="py-2.5 px-3 text-right" data-i18n="colTotal">Total</th>
+                </tr>
+              </thead>
+              <tbody id="tx-history-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REKAP HISTORI KASIR -->
+    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 data-i18n="recapHistoryTitle" class="font-bold text-base text-slate-900">Rekap Histori Kasir</h2>
+          <p data-i18n="recapHistorySub" class="text-xs text-slate-500">Riwayat buka/tutup shift, barang terjual, omset, dan rekonsiliasi kas</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="downloadShiftExcel()" data-i18n="btnExportExcel" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold">
+            Download Excel (.xlsx)
+          </button>
+          <button type="button" onclick="downloadShiftPDF()" data-i18n="btnExportPdf" class="px-3.5 py-2 rounded-xl bg-rose-700 hover:bg-rose-600 text-white text-xs font-semibold">
+            Download PDF (.pdf)
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto border border-slate-200 rounded-xl">
+        <table class="w-full text-xs text-left">
+          <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+            <tr>
+              <th class="py-2.5 px-3" data-i18n="colShift">Shift</th>
+              <th class="py-2.5 px-3" data-i18n="colCashier">PJ Kasir</th>
+              <th class="py-2.5 px-3" data-i18n="colOpened">Buka</th>
+              <th class="py-2.5 px-3" data-i18n="colClosed">Tutup</th>
+              <th class="py-2.5 px-3" data-i18n="colSold">Barang Terjual</th>
+              <th class="py-2.5 px-3 text-right" data-i18n="repOpening">Modal Awal</th>
+              <th class="py-2.5 px-3 text-right" data-i18n="repGross">Omset</th>
+              <th class="py-2.5 px-3 text-right" data-i18n="repExpectedCash">Kas Diharapkan</th>
+              <th class="py-2.5 px-3 text-right" data-i18n="colActualCash">Kas Fisik</th>
+              <th class="py-2.5 px-3 text-right" data-i18n="repDiff">Selisih</th>
+              <th class="py-2.5 px-3" data-i18n="colNote">Catatan</th>
+            </tr>
+          </thead>
+          <tbody id="shift-history-body" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- MODAL SCAN QR -->
+  <div id="qr-modal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-xl border border-slate-200">
+      <div class="flex items-center justify-between">
+        <h3 data-i18n="qrModalTitle" class="font-bold text-base text-slate-900">Scan QR Code</h3>
+        <button type="button" onclick="closeQrScannerModal()" class="text-slate-500 hover:text-slate-900 font-bold px-2 py-1">✕</button>
+      </div>
+      <div id="qr-reader" class="w-full rounded-xl overflow-hidden border border-slate-200 bg-slate-950 min-h-[220px]"></div>
+      <div class="flex gap-2">
+        <input id="qr-manual-input" type="text" placeholder="ERP-POS:TABLE:T-01" class="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-300" />
+        <button type="button" onclick="submitManualQr()" data-i18n="btnProcess" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">
+          Proses
+        </button>
+      </div>
+      <p id="qr-modal-msg" class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-2.5 hidden"></p>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "erp_pos_v1";
+
+    const I18N = {
+      id: {
+        appTitle: "ERP Point of Sale",
+        picPrefix: "PJ Kasir",
+        picUnset: "Belum Ditentukan",
+        shiftUnopened: "Shift: Belum Dibuka",
+        shiftClosed: "Shift: Sudah Ditutup",
+        shiftActive: "Shift Aktif",
+        navHome: "Home",
+        navPos: "POS",
+        navScanQr: "Scan QR",
+        navHistory: "Histori",
+        navShift: "Shift Kasir",
+        btnReset: "Reset",
+        shiftControlTitle: "Kontrol Shift Kasir",
+        currentShiftStatus: "Status Shift Saat Ini",
+        noActiveShift: "Belum ada shift aktif. Isi penanggung jawab dan modal awal lalu buka shift.",
+        shiftClosedInfo: "Shift {code} ({cashier}) ditutup pada {closedAt}.",
+        shiftActiveInfo: "Kode: <strong>{code}</strong> • PJ: <strong>{cashier}</strong> • Modal Awal: <strong>{opening}</strong> • Buka: {openedAt}",
+        openShiftTitle: "1. Buka Kasir (Omset Mulai dari 0)",
+        openShiftDesc: "Isi penanggung jawab kasir dan modal kas awal. Jika ada shift sebelumnya yang belum ditutup, sistem otomatis mengarsipkannya ke rekap.",
+        labelCashier: "Penanggung Jawab Kasir *",
+        labelOpeningCash: "Modal Kas Awal (IDR) *",
+        btnOpenShift: "Buka Kasir Baru",
+        closeShiftTitle: "2. Tutup Kasir & Simpan Rekap",
+        labelActualCash: "Hitung Fisik Uang Tunai (IDR)",
+        labelShiftNote: "Catatan Shift",
+        btnCloseShift: "Tutup Kasir & Arsipkan Rekap",
+        reportTitle: "Laporan Keuangan Shift Aktif",
+        metaFormat: "PJ Kasir: {cashier} • Buka: {opened} • Tutup: {closed}",
+        notClosedYet: "Belum tutup",
+        txCountLabel: "Transaksi",
+        repOpening: "Modal Awal",
+        repGross: "Omset / Penjualan",
+        repExpectedCash: "Kas Diharapkan",
+        repDiff: "Selisih Kas",
+        paymentBreakdownTitle: "Rincian Metode Pembayaran",
+        payCash: "Tunai",
+        payQris: "QRIS",
+        payCard: "Kartu",
+        soldItemsActiveTitle: "Barang Terjual (Shift Aktif)",
+        noSoldItems: "Belum ada barang terjual pada shift ini.",
+        txActiveListTitle: "Transaksi Shift Aktif",
+        noTransactions: "Belum ada transaksi pada shift ini.",
+        colInvoice: "No. Invoice",
+        colService: "Layanan",
+        colMethod: "Metode",
+        colTotal: "Total",
+        recapHistoryTitle: "Rekap Histori Kasir",
+        recapHistorySub: "Riwayat buka/tutup shift, barang terjual, omset, dan rekonsiliasi kas",
+        btnExportExcel: "Download Excel (.xlsx)",
+        btnExportPdf: "Download PDF (.pdf)",
+        noShiftHistory: "Belum ada histori rekap kasir.",
+        colShift: "Shift",
+        colCashier: "PJ Kasir",
+        colOpened: "Buka",
+        colClosed: "Tutup",
+        colSold: "Barang Terjual",
+        colActualCash: "Kas Fisik",
+        colNote: "Catatan",
+        qrModalTitle: "Scan QR Code",
+        btnProcess: "Proses",
+        errCashierRequired: "Penanggung jawab kasir wajib diisi.",
+        errOpeningCashRequired: "Modal kas awal wajib lebih dari Rp0.",
+        errNoShiftToClose: "Belum ada shift kasir yang dibuka.",
+        shiftOpenedMsg: "Shift {code} dibuka oleh {cashier} ({openedAt}) dengan modal awal {opening}.",
+        shiftClosedMsg: "Shift {code} ({cashier}) ditutup pada {closedAt}. Rekap tersimpan.",
+        autoCloseSwitchMsg: "Otomatis ditutup karena pergantian ke kasir {cashier}",
+        autoCloseNewMsg: "Otomatis ditutup saat membuka shift baru",
+        noExportData: "Belum ada data rekap kasir untuk diekspor.",
+        exportLibMissing: "Pustaka ekspor belum termuat.",
+        runningStatus: "Masih Berjalan",
+        activeShiftLabel: "Shift Aktif",
+        pdfTitle: "LAPORAN REKAP HISTORI KASIR — ERP POS"
+      },
+      en: {
+        appTitle: "ERP Point of Sale",
+        picPrefix: "Cashier PIC",
+        picUnset: "Unassigned",
+        shiftUnopened: "Shift: Not Opened",
+        shiftClosed: "Shift: Closed",
+        shiftActive: "Active Shift",
+        navHome: "Home",
+        navPos: "POS",
+        navScanQr: "Scan QR",
+        navHistory: "History",
+        navShift: "Cashier Shift",
+        btnReset: "Reset",
+        shiftControlTitle: "Cashier Shift Control",
+        currentShiftStatus: "Current Shift Status",
+        noActiveShift: "No active shift. Fill in the cashier PIC and opening cash, then open a shift.",
+        shiftClosedInfo: "Shift {code} ({cashier}) closed at {closedAt}.",
+        shiftActiveInfo: "Code: <strong>{code}</strong> • PIC: <strong>{cashier}</strong> • Opening Cash: <strong>{opening}</strong> • Opened: {openedAt}",
+        openShiftTitle: "1. Open Shift (Sales Start at 0)",
+        openShiftDesc: "Enter cashier PIC and opening cash. If a previous shift is still open, it is automatically archived to history.",
+        labelCashier: "Cashier PIC *",
+        labelOpeningCash: "Opening Cash (IDR) *",
+        btnOpenShift: "Open New Shift",
+        closeShiftTitle: "2. Close Shift & Save Recap",
+        labelActualCash: "Physical Cash Count (IDR)",
+        labelShiftNote: "Shift Note",
+        btnCloseShift: "Close Shift & Archive Recap",
+        reportTitle: "Active Shift Financial Report",
+        metaFormat: "PIC: {cashier} • Opened: {opened} • Closed: {closed}",
+        notClosedYet: "Not closed",
+        txCountLabel: "Transactions",
+        repOpening: "Opening Cash",
+        repGross: "Gross Sales",
+        repExpectedCash: "Expected Cash",
+        repDiff: "Cash Variance",
+        paymentBreakdownTitle: "Payment Method Breakdown",
+        payCash: "Cash",
+        payQris: "QRIS",
+        payCard: "Card",
+        soldItemsActiveTitle: "Sold Items (Active Shift)",
+        noSoldItems: "No items sold in this shift yet.",
+        txActiveListTitle: "Active Shift Transactions",
+        noTransactions: "No transactions in this shift yet.",
+        colInvoice: "Invoice No.",
+        colService: "Order Type",
+        colMethod: "Method",
+        colTotal: "Total",
+        recapHistoryTitle: "Cashier Shift Recap History",
+        recapHistorySub: "Shift open/close log, sold items, gross sales, and cash reconciliation",
+        btnExportExcel: "Download Excel (.xlsx)",
+        btnExportPdf: "Download PDF (.pdf)",
+        noShiftHistory: "No shift recap history yet.",
+        colShift: "Shift",
+        colCashier: "Cashier PIC",
+        colOpened: "Opened",
+        colClosed: "Closed",
+        colSold: "Sold Items",
+        colActualCash: "Actual Cash",
+        colNote: "Note",
+        qrModalTitle: "Scan QR Code",
+        btnProcess: "Process",
+        errCashierRequired: "Cashier PIC is required.",
+        errOpeningCashRequired: "Opening cash must be greater than Rp0.",
+        errNoShiftToClose: "No shift is currently open.",
+        shiftOpenedMsg: "Shift {code} opened by {cashier} ({openedAt}) with opening cash {opening}.",
+        shiftClosedMsg: "Shift {code} ({cashier}) closed at {closedAt}. Recap saved.",
+        autoCloseSwitchMsg: "Auto-closed due to cashier switch to {cashier}",
+        autoCloseNewMsg: "Auto-closed when opening a new shift",
+        noExportData: "No shift recap data available to export.",
+        exportLibMissing: "Export library is not loaded.",
+        runningStatus: "In Progress",
+        activeShiftLabel: "Active Shift",
+        pdfTitle: "CASHIER SHIFT RECAP REPORT — ERP POS"
+      },
+      zh: {
+        appTitle: "ERP 销售终端系统 (POS)",
+        picPrefix: "收银负责人",
+        picUnset: "未指定",
+        shiftUnopened: "班次：未开启",
+        shiftClosed: "班次：已关闭",
+        shiftActive: "班次进行中",
+        navHome: "首页",
+        navPos: "POS",
+        navScanQr: "扫描二维码",
+        navHistory: "历史记录",
+        navShift: "收银班次",
+        btnReset: "重置",
+        shiftControlTitle: "收银班次控制",
+        currentShiftStatus: "当前班次状态",
+        noActiveShift: "暂无进行中的班次。请填写收银负责人和备用金后开启班次。",
+        shiftClosedInfo: "班次 {code}（{cashier}）已于 {closedAt} 关闭。",
+        shiftActiveInfo: "编号：<strong>{code}</strong> • 负责人：<strong>{cashier}</strong> • 备用金：<strong>{opening}</strong> • 开启时间：{openedAt}",
+        openShiftTitle: "1. 开启班次（销售额从 0 开始）",
+        openShiftDesc: "填写收银负责人与备用金。若上一班次尚未关闭，系统将自动归档至历史汇总。",
+        labelCashier: "收银负责人 *",
+        labelOpeningCash: "备用金 (IDR) *",
+        btnOpenShift: "开启新班次",
+        closeShiftTitle: "2. 关闭班次并保存汇总",
+        labelActualCash: "实际现金盘点 (IDR)",
+        labelShiftNote: "班次备注",
+        btnCloseShift: "关闭班次并归档",
+        reportTitle: "当前班次财务报表",
+        metaFormat: "负责人：{cashier} • 开启：{opened} • 关闭：{closed}",
+        notClosedYet: "未关闭",
+        txCountLabel: "交易笔数",
+        repOpening: "备用金",
+        repGross: "销售总额",
+        repExpectedCash: "应有现金",
+        repDiff: "现金差异",
+        paymentBreakdownTitle: "支付方式明细",
+        payCash: "现金",
+        payQris: "扫码支付",
+        payCard: "刷卡",
+        soldItemsActiveTitle: "已售商品（当前班次）",
+        noSoldItems: "当前班次暂无已售商品。",
+        txActiveListTitle: "当前班次交易",
+        noTransactions: "当前班次暂无交易。",
+        colInvoice: "发票号",
+        colService: "订单类型",
+        colMethod: "支付方式",
+        colTotal: "合计",
+        recapHistoryTitle: "收银班次汇总历史",
+        recapHistorySub: "开班/结班记录、已售商品、销售额与现金核对",
+        btnExportExcel: "导出 Excel (.xlsx)",
+        btnExportPdf: "导出 PDF (.pdf)",
+        noShiftHistory: "暂无班次汇总历史。",
+        colShift: "班次",
+        colCashier: "负责人",
+        colOpened: "开班时间",
+        colClosed: "结班时间",
+        colSold: "已售商品",
+        colActualCash: "实收现金",
+        colNote: "备注",
+        qrModalTitle: "扫描二维码",
+        btnProcess: "处理",
+        errCashierRequired: "请填写收银负责人。",
+        errOpeningCashRequired: "备用金必须大于 Rp0。",
+        errNoShiftToClose: "当前没有已开启的班次。",
+        shiftOpenedMsg: "班次 {code} 已由 {cashier} 于 {openedAt} 开启，备用金 {opening}。",
+        shiftClosedMsg: "班次 {code}（{cashier}）已于 {closedAt} 关闭，汇总已保存。",
+        autoCloseSwitchMsg: "因更换收银负责人为 {cashier} 而自动关闭",
+        autoCloseNewMsg: "开启新班次时自动关闭",
+        noExportData: "暂无可导出的班次汇总数据。",
+        exportLibMissing: "导出组件尚未加载。",
+        runningStatus: "进行中",
+        activeShiftLabel: "当前班次",
+        pdfTitle: "收银班次汇总报表 — ERP POS"
+      }
+    };
+
+    function createInitialState() {
+      return {
+        lang: "id",
+        category: "ALL",
+        orderType: "Dine-In",
+        paymentMethod: "Tunai",
+        catalog: [],
+        cart: [],
+        shiftCounter: 0,
+        shift: {
+          shiftCode: null,
+          isOpen: false,
+          cashier: "",
+          openingCash: 0,
+          openedAt: null,
+          closedAt: null,
+          actualCash: null,
+          note: "",
+          transactions: []
+        },
+        shiftHistory: [],
+        lastInvoice: null
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createInitialState();
+        const parsed = JSON.parse(raw);
+        return {
+          ...createInitialState(),
+          ...parsed,
+          catalog: Array.isArray(parsed.catalog) ? parsed.catalog : [],
+          cart: Array.isArray(parsed.cart) ? parsed.cart : [],
+          shiftHistory: Array.isArray(parsed.shiftHistory) ? parsed.shiftHistory : [],
+          shift: {
+            ...createInitialState().shift,
+            ...(parsed.shift || {}),
+            transactions: Array.isArray(parsed.shift?.transactions) ? parsed.shift.transactions : []
+          }
+        };
+      } catch {
+        return createInitialState();
+      }
+    }
+
+    let state = loadState();
+    let qrScannerInstance = null;
+
+    const t = (key, vars = {}) => {
+      let str = (I18N[state.lang] && I18N[state.lang][key]) || I18N.id[key] || key;
+      Object.entries(vars).forEach(([k, v]) => {
+        str = str.replace(new RegExp(`\\{${k}\\}`, "g"), v);
+      });
+      return str;
+    };
+    const formatIDR = (num) => "Rp" + Number(num || 0).toLocaleString("id-ID");
+
+    function formatDateTime(dateObj = new Date()) {
+      const tgl = dateObj.toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" });
+      const jam = dateObj.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      return `${tgl} ${jam}`;
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function applyTranslations() {
+      document.documentElement.lang = state.lang;
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        el.textContent = t(el.getAttribute("data-i18n"));
+      });
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        const active = btn.dataset.lang === state.lang;
+        btn.className = active
+          ? "lang-btn px-2 py-1 rounded text-xs font-semibold bg-amber-500 text-slate-950"
+          : "lang-btn px-2 py-1 rounded text-xs font-semibold text-slate-300 hover:text-white";
+      });
+    }
+
+    function setLanguage(lang) {
+      if (!I18N[lang]) return;
+      state.lang = lang;
+      saveState();
+      renderAll();
+    }
+
+    function getSoldItemsReport(transactions = []) {
+      const map = new Map();
+      transactions.forEach((tx) => {
+        (tx.items || []).forEach((item) => {
+          const existing = map.get(item.id) || {
+            id: item.id,
+            name: item.name,
+            sku: item.sku || "-",
+            price: Number(item.price || 0),
+            qty: 0,
+            revenue: 0
+          };
+          existing.qty += Number(item.qty || 0);
+          existing.revenue += Number(item.price || 0) * Number(item.qty || 0);
+          map.set(item.id, existing);
+        });
+      });
+      return Array.from(map.values()).sort((a, b) => b.qty - a.qty);
+    }
+
+    function calculateShiftSummary(shiftObj, overrideActualCash = null) {
+      const txs = shiftObj.transactions || [];
+      const cashSales = txs.filter((tx) => tx.paymentMethod === "Tunai").reduce((s, tx) => s + Number(tx.total || 0), 0);
+      const qrisSales = txs.filter((tx) => tx.paymentMethod === "QRIS").reduce((s, tx) => s + Number(tx.total || 0), 0);
+      const cardSales = txs.filter((tx) => tx.paymentMethod === "Kartu").reduce((s, tx) => s + Number(tx.total || 0), 0);
+      const grossSales = cashSales + qrisSales + cardSales;
+      const openingCash = Number(shiftObj.openingCash || 0);
+      const expectedCash = openingCash + cashSales;
+      const actualCash = (overrideActualCash !== null && overrideActualCash !== "")
+        ? Number(overrideActualCash)
+        : (shiftObj.actualCash !== null && shiftObj.actualCash !== undefined ? Number(shiftObj.actualCash) : null);
+      const diff = actualCash !== null ? actualCash - expectedCash : 0;
+      const soldItems = getSoldItemsReport(txs);
+      return { txCount: txs.length, cashSales, qrisSales, cardSales, grossSales, openingCash, expectedCash, actualCash, diff, soldItems };
+    }
+
+    function renderShiftHeader() {
+      const allowed = Boolean(state.shift?.isOpen && state.shift?.cashier?.trim() && Number(state.shift?.openingCash) > 0);
+      document.getElementById("header-pic").textContent = `${t("picPrefix")}: ${state.shift.cashier ? state.shift.cashier : t("picUnset")}`;
+
+      const badge = document.getElementById("shift-badge");
+      const detail = document.getElementById("active-shift-detail");
+
+      if (allowed) {
+        badge.textContent = `${t("shiftActive")} • ${state.shift.cashier}`;
+        badge.className = "px-3 py-1 rounded-full bg-emerald-900 text-emerald-100 border border-emerald-600/60";
+        detail.innerHTML = t("shiftActiveInfo", {
+          code: state.shift.shiftCode,
+          cashier: state.shift.cashier,
+          opening: formatIDR(state.shift.openingCash),
+          openedAt: state.shift.openedAt
+        });
+      } else if (state.shift.closedAt) {
+        badge.textContent = t("shiftClosed");
+        badge.className = "px-3 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-600";
+        detail.textContent = t("shiftClosedInfo", {
+          code: state.shift.shiftCode || "-",
+          cashier: state.shift.cashier || "-",
+          closedAt: state.shift.closedAt
+        });
+      } else {
+        badge.textContent = t("shiftUnopened");
+        badge.className = "px-3 py-1 rounded-full bg-rose-950 text-rose-200 border border-rose-700/60";
+        detail.textContent = t("noActiveShift");
+      }
+    }
+
+    function archiveCurrentShift(closedTimeStr = null, actualCashVal = null, noteVal = "") {
+      if (!state.shift.shiftCode || !state.shift.openedAt) return;
+      if (state.shiftHistory.some((h) => h.shiftCode === state.shift.shiftCode)) return;
+      const summary = calculateShiftSummary(state.shift, actualCashVal);
+      state.shiftHistory.unshift({
+        shiftCode: state.shift.shiftCode,
+        cashier: state.shift.cashier,
+        openedAt: state.shift.openedAt,
+        closedAt: closedTimeStr || formatDateTime(),
+        note: noteVal || state.shift.note || "-",
+        openingCash: summary.openingCash,
+        cashSales: summary.cashSales,
+        qrisSales: summary.qrisSales,
+        cardSales: summary.cardSales,
+        grossSales: summary.grossSales,
+        expectedCash: summary.expectedCash,
+        actualCash: summary.actualCash,
+        diff: summary.diff,
+        txCount: summary.txCount,
+        soldItems: summary.soldItems,
+        transactions: [...state.shift.transactions]
+      });
+    }
+
+    function openShift() {
+      const feedback = document.getElementById("shift-feedback");
+      const cashierInput = document.getElementById("cashier-name");
+      const openingInput = document.getElementById("opening-cash");
+      const cashier = cashierInput.value.trim();
+      const opening = Number(openingInput.value || 0);
+
+      if (!cashier) {
+        feedback.textContent = t("errCashierRequired");
+        return;
+      }
+      if (!(opening > 0)) {
+        feedback.textContent = t("errOpeningCashRequired");
+        return;
+      }
+
+      const prevCashier = state.shift.cashier;
+      const isDifferentCashier = prevCashier && prevCashier.toLowerCase() !== cashier.toLowerCase();
+
+      if (state.shift.shiftCode && !state.shift.closedAt) {
+        const autoCloseTime = formatDateTime();
+        const currentSummary = calculateShiftSummary(state.shift);
+        const autoNote = isDifferentCashier
+          ? t("autoCloseSwitchMsg", { cashier })
+          : t("autoCloseNewMsg");
+        archiveCurrentShift(autoCloseTime, currentSummary.expectedCash, autoNote);
+      }
+
+      state.shiftCounter += 1;
+      const nowStr = formatDateTime();
+      state.shift = {
+        shiftCode: `SHF-${String(state.shiftCounter).padStart(3, "0")}`,
+        isOpen: true,
+        cashier,
+        openingCash: opening,
+        openedAt: nowStr,
+        closedAt: null,
+        actualCash: null,
+        note: "",
+        transactions: []
+      };
+      state.cart = [];
+      cashierInput.value = "";
+      openingInput.value = "";
+      document.getElementById("actual-cash").value = "";
+      document.getElementById("shift-note").value = "";
+
+      feedback.textContent = t("shiftOpenedMsg", {
+        code: state.shift.shiftCode,
+        cashier,
+        openedAt: nowStr,
+        opening: formatIDR(opening)
+      });
+
+      saveState();
+      renderAll();
+    }
+
+    function closeShift() {
+      const feedback = document.getElementById("shift-feedback");
+      if (!state.shift.shiftCode || !state.shift.openedAt) {
+        feedback.textContent = t("errNoShiftToClose");
+        return;
+      }
+
+      const rawActual = document.getElementById("actual-cash").value;
+      const actualCash = rawActual !== "" ? Number(rawActual) : calculateShiftSummary(state.shift).expectedCash;
+      const note = document.getElementById("shift-note").value.trim() || "-";
+      const closedAt = formatDateTime();
+
+      state.shift.isOpen = false;
+      state.shift.closedAt = closedAt;
+      state.shift.actualCash = actualCash;
+      state.shift.note = note;
+      archiveCurrentShift(closedAt, actualCash, note);
+
+      feedback.textContent = t("shiftClosedMsg", {
+        code: state.shift.shiftCode,
+        cashier: state.shift.cashier,
+        closedAt
+      });
+
+      saveState();
+      renderAll();
+    }
+
+    function renderShiftReport() {
+      const actualInput = document.getElementById("actual-cash").value;
+      const summary = calculateShiftSummary(state.shift, actualInput);
+
+      document.getElementById("shift-meta").textContent = t("metaFormat", {
+        cashier: state.shift.cashier || "-",
+        opened: state.shift.openedAt || "-",
+        closed: state.shift.closedAt || t("notClosedYet")
+      });
+      document.getElementById("report-tx-count").textContent = summary.txCount;
+      document.getElementById("rep-opening").textContent = formatIDR(summary.openingCash);
+      document.getElementById("rep-gross").textContent = formatIDR(summary.grossSales);
+      document.getElementById("rep-expected-cash").textContent = formatIDR(summary.expectedCash);
+
+      const diffEl = document.getElementById("rep-diff");
+      diffEl.textContent = (summary.diff >= 0 ? "+" : "") + formatIDR(summary.diff);
+      diffEl.className = `font-bold text-sm mt-1 ${
+        summary.diff < 0 ? "text-rose-600" : summary.diff > 0 ? "text-emerald-700" : "text-slate-900"
+      }`;
+
+      document.getElementById("rep-cash-sales").textContent = formatIDR(summary.cashSales);
+      document.getElementById("rep-qris-sales").textContent = formatIDR(summary.qrisSales);
+      document.getElementById("rep-card-sales").textContent = formatIDR(summary.cardSales);
+
+      const soldBox = document.getElementById("shift-sold-summary");
+      soldBox.innerHTML = summary.soldItems.length
+        ? summary.soldItems.map((item) =>
+            `<span class="inline-block mr-2 mb-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800"><strong>${item.qty}x</strong> ${item.name} (${formatIDR(item.revenue)})</span>`
+          ).join("")
+        : `<span class="text-slate-400">${t("noSoldItems")}</span>`;
+
+      const tbody = document.getElementById("tx-history-body");
+      tbody.innerHTML = state.shift.transactions.length
+        ? state.shift.transactions.map((tx) => `
+            <tr>
+              <td class="py-2.5 px-3 font-medium">${tx.invNumber}</td>
+              <td class="py-2.5 px-3">${tx.orderType === "Dine-In" ? `${tx.orderType} (${tx.tableNumber})` : tx.orderType}</td>
+              <td class="py-2.5 px-3">${tx.paymentMethod}</td>
+              <td class="py-2.5 px-3 text-right font-semibold">${formatIDR(tx.total)}</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="4" class="py-5 text-center text-slate-400">${t("noTransactions")}</td></tr>`;
+    }
+
+    function renderShiftHistory() {
+      const body = document.getElementById("shift-history-body");
+      if (!state.shiftHistory.length) {
+        body.innerHTML = `<tr><td colspan="11" class="py-6 text-center text-slate-400">${t("noShiftHistory")}</td></tr>`;
+        return;
+      }
+
+      body.innerHTML = state.shiftHistory.map((h) => {
+        const diffVal = Number(h.diff || 0);
+        const diffClass = diffVal < 0 ? "text-rose-600" : diffVal > 0 ? "text-emerald-700" : "text-slate-700";
+        const soldList = (h.soldItems && h.soldItems.length)
+          ? h.soldItems.map((i) => `${i.qty}x ${i.name}`).join(", ")
+          : "-";
+
+        return `
+          <tr>
+            <td class="py-2.5 px-3 font-semibold whitespace-nowrap">${h.shiftCode}</td>
+            <td class="py-2.5 px-3 font-medium text-slate-900 whitespace-nowrap">${h.cashier}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap">${h.openedAt}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap">${h.closedAt}</td>
+            <td class="py-2.5 px-3 max-w-[200px]">${soldList}</td>
+            <td class="py-2.5 px-3 text-right whitespace-nowrap">${formatIDR(h.openingCash)}</td>
+            <td class="py-2.5 px-3 text-right font-semibold whitespace-nowrap">${formatIDR(h.grossSales)}</td>
+            <td class="py-2.5 px-3 text-right whitespace-nowrap">${formatIDR(h.expectedCash)}</td>
+            <td class="py-2.5 px-3 text-right whitespace-nowrap">${h.actualCash !== null && h.actualCash !== undefined ? formatIDR(h.actualCash) : "-"}</td>
+            <td class="py-2.5 px-3 text-right font-semibold whitespace-nowrap ${diffClass}">${(diffVal >= 0 ? "+" : "") + formatIDR(diffVal)}</td>
+            <td class="py-2.5 px-3">${h.note || "-"}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function getAllRecapsForExport() {
+      const recaps = [...state.shiftHistory];
+      if (state.shift.shiftCode && state.shift.openedAt) {
+        const cur = calculateShiftSummary(state.shift);
+        recaps.unshift({
+          shiftCode: state.shift.shiftCode,
+          cashier: state.shift.cashier,
+          openedAt: state.shift.openedAt,
+          closedAt: state.shift.closedAt || t("runningStatus"),
+          txCount: cur.txCount,
+          soldItems: cur.soldItems,
+          openingCash: cur.openingCash,
+          cashSales: cur.cashSales,
+          qrisSales: cur.qrisSales,
+          cardSales: cur.cardSales,
+          grossSales: cur.grossSales,
+          expectedCash: cur.expectedCash,
+          actualCash: cur.actualCash ?? 0,
+          diff: cur.diff,
+          note: state.shift.note || t("activeShiftLabel")
+        });
+      }
+      return recaps;
+    }
+
+    function downloadShiftExcel() {
+      if (typeof XLSX === "undefined") { alert(t("exportLibMissing")); return; }
+      const recaps = getAllRecapsForExport();
+      if (!recaps.length) { alert(t("noExportData")); return; }
+
+      const rows = recaps.map((r) => ({
+        [t("colShift")]: r.shiftCode,
+        [t("colCashier")]: r.cashier,
+        [t("colOpened")]: r.openedAt,
+        [t("colClosed")]: r.closedAt,
+        [t("txCountLabel")]: r.txCount,
+        [t("colSold")]: (r.soldItems && r.soldItems.length) ? r.soldItems.map((i) => `${i.qty}x ${i.name}`).join(", ") : "-",
+        [t("repOpening")]: r.openingCash,
+        [t("payCash")]: r.cashSales,
+        [t("payQris")]: r.qrisSales,
+        [t("payCard")]: r.cardSales,
+        [t("repGross")]: r.grossSales,
+        [t("repExpectedCash")]: r.expectedCash,
+        [t("colActualCash")]: r.actualCash ?? 0,
+        [t("repDiff")]: r.diff,
+        [t("colNote")]: r.note || "-"
+      }));
+
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), "Shift Recap");
+      XLSX.writeFile(wb, `Shift_Recap_${new Date().toISOString().slice(0, 10)}.xlsx`);
+    }
+
+    function downloadShiftPDF() {
+      if (!window.jspdf || !window.jspdf.jsPDF) { alert(t("exportLibMissing")); return; }
+      const recaps = getAllRecapsForExport();
+      if (!recaps.length) { alert(t("noExportData")); return; }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+      doc.setFontSize(14);
+      doc.text(t("pdfTitle"), 14, 14);
+      doc.autoTable({
+        startY: 22,
+        head: [[
+          t("colShift"), t("colCashier"), t("colOpened"), t("colClosed"),
+          t("repOpening"), t("repGross"), t("repExpectedCash"), t("colActualCash"),
+          t("repDiff"), t("colNote")
+        ]],
+        body: recaps.map((r) => [
+          r.shiftCode,
+          r.cashier,
+          r.openedAt,
+          r.closedAt,
+          formatIDR(r.openingCash),
+          formatIDR(r.grossSales),
+          formatIDR(r.expectedCash),
+          r.actualCash !== null && r.actualCash !== undefined ? formatIDR(r.actualCash) : "-",
+          (Number(r.diff || 0) >= 0 ? "+" : "") + formatIDR(r.diff || 0),
+          r.note || "-"
+        ]),
+        styles: { fontSize: 8, cellPadding: 2 },
+        headStyles: { fillColor: [15, 23, 42] }
+      });
+      doc.save(`Shift_Recap_${new Date().toISOString().slice(0, 10)}.pdf`);
+    }
+
+    async function openQrScannerModal() {
+      const modal = document.getElementById("qr-modal");
+      const msg = document.getElementById("qr-modal-msg");
+      msg.classList.add("hidden");
+      modal.classList.remove("hidden");
+
+      if (!window.Html5Qrcode) return;
+      try {
+        qrScannerInstance = new Html5Qrcode("qr-reader");
+        await qrScannerInstance.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: { width: 200, height: 200 } },
+          (decoded) => handleQrText(decoded),
+          () => {}
+        );
+      } catch {
+        msg.classList.remove("hidden");
+        msg.textContent = "Camera unavailable; use manual input below.";
+      }
+    }
+
+    async function closeQrScannerModal() {
+      if (qrScannerInstance) {
+        try {
+          if (qrScannerInstance.isScanning) await qrScannerInstance.stop();
+          await qrScannerInstance.clear();
+        } catch {}
+        qrScannerInstance = null;
+      }
+      document.getElementById("qr-modal").classList.add("hidden");
+    }
+
+    function submitManualQr() {
+      handleQrText(document.getElementById("qr-manual-input").value);
+    }
+
+    async function handleQrText(raw) {
+      const text = String(raw || "").trim();
+      const match = text.match(/TABLE[:=]([A-Za-z0-9_-]+)/i);
+      await closeQrScannerModal();
+      if (match) {
+        state.orderType = "Dine-In";
+        saveState();
+        window.location.href = `pos.html?table=${encodeURIComponent(match[1].toUpperCase())}`;
+      }
+    }
+
+    function resetAll() {
+      const currentLang = state.lang;
+      localStorage.removeItem(STORAGE_KEY);
+      state = createInitialState();
+      state.lang = currentLang;
+      saveState();
+      renderAll();
+    }
+
+    function renderAll() {
+      applyTranslations();
+      renderShiftHeader();
+      renderShiftReport();
+      renderShiftHistory();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
