@@ -38,6 +38,10 @@
       --urgent-text: #991b1b;
       --note-bg: #f0fdf4;
       --note-border: #22c55e;
+      --chat-user-bg: #eff6ff;
+      --chat-user-border: #93c5fd;
+      --chat-it-bg: #f0fdf4;
+      --chat-it-border: #86efac;
       --stat-open: #fde68a;
       --stat-closed: #86efac;
       --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
@@ -77,6 +81,10 @@
       --urgent-text: #fca5a5;
       --note-bg: rgba(34, 197, 94, 0.12);
       --note-border: #4ade80;
+      --chat-user-bg: rgba(59, 130, 246, 0.16);
+      --chat-user-border: rgba(96, 165, 250, 0.45);
+      --chat-it-bg: rgba(34, 197, 94, 0.14);
+      --chat-it-border: rgba(74, 222, 128, 0.45);
       --stat-open: #fbbf24;
       --stat-closed: #4ade80;
       --shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.55);
@@ -262,7 +270,6 @@
       font-weight: 800;
     }
 
-    /* Overdue Notification Banner */
     .overdue-banner {
       display: none;
       justify-content: space-between;
@@ -344,6 +351,12 @@
       align-items: center;
       justify-content: space-between;
       color: var(--text);
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
     }
 
     .form-group {
@@ -515,7 +528,6 @@
       background: var(--primary-hover);
     }
 
-    /* Toolbar */
     .toolbar-stack {
       display: flex;
       flex-direction: column;
@@ -739,7 +751,7 @@
     }
 
     .ticket-card.closed {
-      opacity: 0.92;
+      opacity: 0.94;
       background: var(--surface-subtle);
     }
 
@@ -813,11 +825,25 @@
       align-items: start;
     }
 
-    .ticket-reporter {
-      font-size: 0.82rem;
+    .reporter-info-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .info-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.8rem;
       font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 4px;
+      padding: 3px 9px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
     }
 
     .ticket-desc {
@@ -914,15 +940,21 @@
       background: var(--surface-elevated);
     }
 
-    .btn-comment-ticket {
+    .btn-chat-ticket {
       border-color: var(--primary-border);
       background: var(--primary-soft);
       color: var(--primary);
     }
 
-    .btn-comment-ticket:hover {
+    .btn-chat-ticket:hover {
       background: var(--primary);
       color: #ffffff;
+    }
+
+    .btn-comment-ticket {
+      border-color: var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
     }
 
     .btn-close-ticket {
@@ -943,6 +975,148 @@
 
     .btn-reopen-ticket:hover {
       background: #b45309;
+    }
+
+    /* Ticket Chat Box */
+    .chat-box {
+      margin-top: 12px;
+      background: var(--surface-subtle);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: none;
+    }
+
+    .chat-box.show {
+      display: block;
+    }
+
+    .chat-box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .chat-messages {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 240px;
+      overflow-y: auto;
+      padding-right: 4px;
+      margin-bottom: 10px;
+    }
+
+    .chat-empty {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+      padding: 14px 8px;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+    }
+
+    .chat-msg {
+      max-width: 86%;
+      padding: 8px 11px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      border: 1px solid var(--border);
+      word-break: break-word;
+    }
+
+    .chat-msg.user {
+      align-self: flex-start;
+      background: var(--chat-user-bg);
+      border-color: var(--chat-user-border);
+    }
+
+    .chat-msg.it {
+      align-self: flex-end;
+      background: var(--chat-it-bg);
+      border-color: var(--chat-it-border);
+    }
+
+    .chat-msg-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .chat-msg-text {
+      color: var(--text);
+      white-space: pre-wrap;
+    }
+
+    .chat-form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .chat-sender-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chat-role-select {
+      width: auto;
+      min-width: 120px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    .chat-name-input {
+      flex: 1 1 160px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    .chat-input-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .chat-textarea {
+      flex: 1;
+      min-height: 42px;
+      max-height: 110px;
+      padding: 8px 11px;
+      font-size: 0.84rem;
+      border-radius: 9px;
+      resize: vertical;
+    }
+
+    .chat-send-btn {
+      padding: 0 14px;
+      border-radius: 9px;
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .chat-send-btn:hover {
+      background: var(--primary-hover);
     }
 
     .history-box {
@@ -970,7 +1144,6 @@
       border-bottom: none;
     }
 
-    /* Modern Pagination */
     .pagination-bar {
       display: none;
       justify-content: space-between;
@@ -1054,7 +1227,6 @@
       font-size: 0.9rem;
     }
 
-    /* Modals */
     .modal {
       display: none;
       position: fixed;
@@ -1179,6 +1351,10 @@
         padding: 12px;
       }
 
+      .form-row-2 {
+        grid-template-columns: 1fr;
+      }
+
       header {
         padding: 16px;
         border-radius: 14px;
@@ -1244,6 +1420,10 @@
       .ticket-photo {
         width: 100%;
         height: 180px;
+      }
+
+      .chat-msg {
+        max-width: 95%;
       }
 
       .toolbar-bottom,
@@ -1312,7 +1492,6 @@
       </div>
     </header>
 
-    <!-- Banner Notifikasi Tiket Lewat Due Date -->
     <div class="overdue-banner" id="overdueBanner" role="alert" aria-live="polite">
       <div class="overdue-banner-left">
         <span>🚨</span>
@@ -1331,14 +1510,26 @@
         </div>
 
         <form id="reportForm">
-          <div class="form-group">
-            <label for="reporterInput" id="reporterLabel">Nama Pelapor &amp; Lokasi Ruangan</label>
-            <input
-              type="text"
-              id="reporterInput"
-              placeholder="Contoh: Rina - Lantai 3 Ruang Meeting"
-              required
-            />
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="reporterNameInput" id="reporterNameLabel">Nama Pelapor</label>
+              <input
+                type="text"
+                id="reporterNameInput"
+                placeholder="Contoh: Rina"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="roomLocationInput" id="roomLocationLabel">Lokasi Ruangan</label>
+              <input
+                type="text"
+                id="roomLocationInput"
+                placeholder="Contoh: Lantai 3 Ruang Meeting"
+                required
+              />
+            </div>
           </div>
 
           <div class="form-group">
@@ -1388,7 +1579,7 @@
                 type="search"
                 id="searchInput"
                 class="search-input"
-                placeholder="Cari tiket, pelapor, masalah, atau catatan IT (fuzzy)..."
+                placeholder="Cari tiket, pelapor, ruangan, masalah, atau chat (fuzzy)..."
                 aria-label="Fuzzy search tickets"
               />
               <button type="button" class="search-clear-btn" id="searchClearBtn" aria-label="Clear search">✕</button>
@@ -1438,12 +1629,10 @@
     </div>
   </div>
 
-  <!-- Image Preview Modal -->
   <div class="modal" id="imgModal" onclick="this.classList.remove('active')">
     <img id="modalImgSrc" src="" alt="Bukti Foto" />
   </div>
 
-  <!-- IT Resolution / Comment Modal -->
   <div class="modal" id="noteModal" role="dialog" aria-modal="true" aria-labelledby="noteModalTitle">
     <div class="dialog-card" onclick="event.stopPropagation()">
       <div class="dialog-title" id="noteModalTitle">💬 Catatan Penyelesaian / Komentar Tim IT</div>
@@ -1467,12 +1656,11 @@
     </div>
   </div>
 
-  <!-- Clear Storage Confirmation Modal -->
   <div class="modal" id="clearStorageModal" role="dialog" aria-modal="true" aria-labelledby="clearModalTitle">
     <div class="dialog-card" onclick="event.stopPropagation()">
       <div class="dialog-title" id="clearModalTitle">⚠️ Konfirmasi Clear Storage</div>
       <div class="dialog-sub" id="clearModalDesc">
-        Seluruh data tiket, histori penanganan, dan foto yang tersimpan di browser (localStorage) akan dihapus permanen.
+        Seluruh data tiket, percakapan chat, histori penanganan, dan foto yang tersimpan di browser (localStorage) akan dihapus permanen.
       </div>
       <div class="form-group" style="margin-bottom: 16px;">
         <label style="display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer;">
@@ -1507,8 +1695,12 @@
         themeDark: 'Malam',
         themeLight: 'Siang',
         formTitle: '📝 Buat Laporan Baru',
-        reporterLabel: 'Nama Pelapor & Lokasi Ruangan',
-        reporterPlaceholder: 'Contoh: Rina - Lantai 3 Ruang Meeting',
+        reporterNameLabel: 'Nama Pelapor',
+        reporterNamePlaceholder: 'Contoh: Rina',
+        roomLocationLabel: 'Lokasi Ruangan',
+        roomLocationPlaceholder: 'Contoh: Lantai 3 Ruang Meeting',
+        reporterChipPrefix: 'Pelapor',
+        locationChipPrefix: 'Ruangan',
         descLabel: 'Deskripsi Kondisi / Masalah Kantor',
         descPlaceholder: 'Pilih salah satu kriteria di bawah atau tulis kondisi/masalah kantor...',
         chips: [
@@ -1535,7 +1727,7 @@
         uploadTitle: 'Klik untuk pilih / unggah foto kondisi',
         uploadSub: 'Format JPG, PNG, WEBP',
         submitBtn: 'Kirim Laporan & Jalankan Timer 🚀',
-        searchPlaceholder: 'Cari tiket, pelapor, masalah, atau catatan IT (fuzzy)...',
+        searchPlaceholder: 'Cari tiket, pelapor, ruangan, masalah, atau chat (fuzzy)...',
         notifBtnOff: '🔔 Notif Due Date',
         notifBtnOn: '🔔 Notif Aktif',
         notifUnsupported: 'Browser ini tidak mendukung Web Notification.',
@@ -1565,21 +1757,35 @@
         changeSla: '| Ubah Waktu Tunggu:',
         minsShort: 'Mnt',
         hourLabel: 'Jam',
-        commentBtn: '💬 Komentar IT',
+        chatBtn: '💬 Chat',
+        commentBtn: '📝 Catatan IT',
         historyBtn: '📜 Histori',
         closeBtn: '✔️ Close Laporan',
         reopenBtn: '🔄 Re-Open',
         completedText: '✅ Selesai ditangani',
         overdueText: (mins) => `⚠️ Lewat due date ${mins} mnt`,
         remainingText: (mins, secs) => `⏳ Sisa ${mins}m ${secs < 10 ? '0' : ''}${secs}s`,
+        chatTitle: '💬 Percakapan Tiket (User ↔ IT)',
+        chatEmpty: 'Belum ada pesan pada tiket ini. Mulai percakapan di bawah.',
+        chatSenderUser: '👤 User (Pelapor)',
+        chatSenderIt: '🛠️ Tim IT',
+        chatDefaultUserName: 'User',
+        chatDefaultItName: 'Tim IT',
+        chatSenderNamePlaceholder: 'Nama pengirim (opsional)',
+        chatMessagePlaceholder: 'Ketik pesan chat... (Enter untuk kirim, Shift+Enter baris baru)',
+        chatSendBtn: 'Kirim',
+        chatHint: 'Enter kirim • Shift+Enter baris baru',
         historyTitle: 'Riwayat Aktivitas & Komentar Tim IT:',
-        histCreated: (reporter, team, sla) => `Laporan dibuat oleh ${reporter}. Diarahkan ke ${team} (Target tunggu: ${sla}).`,
+        histCreated: (reporter, room, team, sla) =>
+          `Laporan dibuat oleh ${reporter} (${room}). Diarahkan ke ${team} (Target tunggu: ${sla}).`,
         histClosed: (team, note) =>
           `Status diubah menjadi CLOSED oleh ${team}. Penanganan selesai.${note ? ` Catatan: "${note}"` : ''}`,
         histReopened: (sla, note) =>
           `Status dibuka kembali (RE-OPEN). Timer waktu menunggu (${sla}) dimulai ulang.${note ? ` Catatan: "${note}"` : ''}`,
         histSlaUpdated: (sla) => `Setting waktu menunggu diubah menjadi ${sla}.`,
         histComment: (author, note) => `Komentar Tim IT${author ? ` (${author})` : ''}: "${note}"`,
+        histChatSent: (roleLabel, senderName, text) =>
+          `Chat ${roleLabel}${senderName ? ` - ${senderName}` : ''}: "${text}"`,
         noteModalCloseTitle: '✔️ Tutup Laporan & Catatan Penyelesaian IT',
         noteModalCloseSub: 'Catat hasil perbaikan atau solusi sebelum menutup tiket ini.',
         noteModalReopenTitle: '🔄 Buka Kembali Laporan (Re-Open)',
@@ -1595,7 +1801,7 @@
         closeConfirmBtn: 'Close Laporan',
         reopenConfirmBtn: 'Re-Open Tiket',
         clearModalTitle: '⚠️ Konfirmasi Clear Storage',
-        clearModalDesc: 'Seluruh data tiket, komentar IT, histori, dan foto yang tersimpan di localStorage akan dihapus permanen.',
+        clearModalDesc: 'Seluruh data tiket, percakapan chat, histori, dan foto yang tersimpan di localStorage akan dihapus permanen.',
         resetPrefsLabel: 'Reset juga preferensi bahasa, tema & notifikasi',
         confirmDeleteBtn: 'Ya, Hapus Data',
         storageClearedToast: 'Penyimpanan lokal tiket berhasil dibersihkan.',
@@ -1616,8 +1822,12 @@
         themeDark: 'Night',
         themeLight: 'Day',
         formTitle: '📝 Create New Report',
-        reporterLabel: 'Reporter Name & Room Location',
-        reporterPlaceholder: 'Example: Rina - 3rd Floor Meeting Room',
+        reporterNameLabel: 'Reporter Name',
+        reporterNamePlaceholder: 'Example: Rina',
+        roomLocationLabel: 'Room Location',
+        roomLocationPlaceholder: 'Example: 3rd Floor Meeting Room',
+        reporterChipPrefix: 'Reporter',
+        locationChipPrefix: 'Room',
         descLabel: 'Office Condition / Issue Description',
         descPlaceholder: 'Select one criterion below or enter the office condition/issue...',
         chips: [
@@ -1644,7 +1854,7 @@
         uploadTitle: 'Click to select / upload condition photo',
         uploadSub: 'JPG, PNG, WEBP formats',
         submitBtn: 'Submit Report & Start Timer 🚀',
-        searchPlaceholder: 'Search ticket, reporter, issue, or IT note (fuzzy)...',
+        searchPlaceholder: 'Search ticket, reporter, room, issue, or chat (fuzzy)...',
         notifBtnOff: '🔔 Due Date Alert',
         notifBtnOn: '🔔 Alert Active',
         notifUnsupported: 'This browser does not support Web Notifications.',
@@ -1674,21 +1884,35 @@
         changeSla: '| Change Wait Time:',
         minsShort: 'Min',
         hourLabel: 'Hour',
-        commentBtn: '💬 IT Note',
+        chatBtn: '💬 Chat',
+        commentBtn: '📝 IT Note',
         historyBtn: '📜 History',
         closeBtn: '✔️ Close Ticket',
         reopenBtn: '🔄 Re-Open',
         completedText: '✅ Resolved',
         overdueText: (mins) => `⚠️ Overdue by ${mins}m`,
         remainingText: (mins, secs) => `⏳ ${mins}m ${secs < 10 ? '0' : ''}${secs}s left`,
+        chatTitle: '💬 Ticket Conversation (User ↔ IT)',
+        chatEmpty: 'No messages in this ticket yet. Start chatting below.',
+        chatSenderUser: '👤 User (Reporter)',
+        chatSenderIt: '🛠️ IT Team',
+        chatDefaultUserName: 'User',
+        chatDefaultItName: 'IT Team',
+        chatSenderNamePlaceholder: 'Sender name (optional)',
+        chatMessagePlaceholder: 'Type a message... (Enter to send, Shift+Enter new line)',
+        chatSendBtn: 'Send',
+        chatHint: 'Enter to send • Shift+Enter new line',
         historyTitle: 'Activity & IT Comment Log:',
-        histCreated: (reporter, team, sla) => `Report submitted by ${reporter}. Assigned to ${team} (SLA target: ${sla}).`,
+        histCreated: (reporter, room, team, sla) =>
+          `Report submitted by ${reporter} (${room}). Assigned to ${team} (SLA target: ${sla}).`,
         histClosed: (team, note) =>
           `Status changed to CLOSED by ${team}. Resolution completed.${note ? ` Note: "${note}"` : ''}`,
         histReopened: (sla, note) =>
           `Status reopened (RE-OPEN). Wait timer (${sla}) restarted.${note ? ` Note: "${note}"` : ''}`,
         histSlaUpdated: (sla) => `Wait time setting updated to ${sla}.`,
         histComment: (author, note) => `IT Comment${author ? ` (${author})` : ''}: "${note}"`,
+        histChatSent: (roleLabel, senderName, text) =>
+          `Chat ${roleLabel}${senderName ? ` - ${senderName}` : ''}: "${text}"`,
         noteModalCloseTitle: '✔️ Close Ticket & IT Resolution Note',
         noteModalCloseSub: 'Record the fix, root cause, or resolution summary before closing this ticket.',
         noteModalReopenTitle: '🔄 Re-Open Ticket',
@@ -1704,7 +1928,7 @@
         closeConfirmBtn: 'Close Ticket',
         reopenConfirmBtn: 'Re-Open Ticket',
         clearModalTitle: '⚠️ Confirm Clear Storage',
-        clearModalDesc: 'All tickets, IT notes, history logs, and uploaded photos stored in localStorage will be permanently deleted.',
+        clearModalDesc: 'All tickets, chat messages, history logs, and uploaded photos stored in localStorage will be permanently deleted.',
         resetPrefsLabel: 'Also reset language, theme & notification preferences',
         confirmDeleteBtn: 'Yes, Clear Data',
         storageClearedToast: 'Local ticket storage has been cleared.',
@@ -1725,8 +1949,12 @@
         themeDark: '夜间',
         themeLight: '日间',
         formTitle: '📝 新建报修工单',
-        reporterLabel: '报告人姓名与房间位置',
-        reporterPlaceholder: '例如：林娜 - 三楼会议室',
+        reporterNameLabel: '报告人姓名',
+        reporterNamePlaceholder: '例如：林娜',
+        roomLocationLabel: '房间位置',
+        roomLocationPlaceholder: '例如：三楼会议室',
+        reporterChipPrefix: '报告人',
+        locationChipPrefix: '房间',
         descLabel: '办公环境 / 设备问题描述',
         descPlaceholder: '请选择下方某一项条件或输入办公环境/问题描述……',
         chips: [
@@ -1753,7 +1981,7 @@
         uploadTitle: '点击选择 / 上传现场照片',
         uploadSub: '支持 JPG、PNG、WEBP 格式',
         submitBtn: '提交工单并启动计时 🚀',
-        searchPlaceholder: '搜索工单号、报告人、问题或 IT 备注（模糊匹配）……',
+        searchPlaceholder: '搜索工单号、报告人、房间、问题或聊天记录（模糊匹配）……',
         notifBtnOff: '🔔 超时提醒',
         notifBtnOn: '🔔 提醒已开启',
         notifUnsupported: '当前浏览器不支持桌面通知。',
@@ -1783,21 +2011,35 @@
         changeSla: '| 修改等待时间：',
         minsShort: '分钟',
         hourLabel: '小时',
-        commentBtn: '💬 IT 备注',
+        chatBtn: '💬 聊天',
+        commentBtn: '📝 IT 备注',
         historyBtn: '📜 记录',
         closeBtn: '✔️ 关闭工单',
         reopenBtn: '🔄 重新开启',
         completedText: '✅ 已处理完成',
         overdueText: (mins) => `⚠️ 已超时 ${mins} 分钟`,
         remainingText: (mins, secs) => `⏳ 剩余 ${mins}分 ${secs < 10 ? '0' : ''}${secs}秒`,
+        chatTitle: '💬 工单对话（用户 ↔ IT）',
+        chatEmpty: '该工单暂无聊天消息，请在下方发送第一条消息。',
+        chatSenderUser: '👤 用户（报告人）',
+        chatSenderIt: '🛠️ IT 团队',
+        chatDefaultUserName: '用户',
+        chatDefaultItName: 'IT 团队',
+        chatSenderNamePlaceholder: '发送人姓名（选填）',
+        chatMessagePlaceholder: '输入聊天内容……（Enter 发送，Shift+Enter 换行）',
+        chatSendBtn: '发送',
+        chatHint: 'Enter 发送 • Shift+Enter 换行',
         historyTitle: '操作与 IT 备注记录：',
-        histCreated: (reporter, team, sla) => `${reporter} 提交了工单，已分派至 ${team}（等待目标：${sla}）。`,
+        histCreated: (reporter, room, team, sla) =>
+          `${reporter}（${room}）提交了工单，已分派至 ${team}（等待目标：${sla}）。`,
         histClosed: (team, note) =>
           `${team} 已将状态设为“已关闭”，处理完成。${note ? `备注：“${note}”` : ''}`,
         histReopened: (sla, note) =>
           `工单已重新开启，等待计时器（${sla}）已重新开始。${note ? `备注：“${note}”` : ''}`,
         histSlaUpdated: (sla) => `等待时间已更新为 ${sla}。`,
         histComment: (author, note) => `IT 备注${author ? `（${author}）` : ''}：“${note}”`,
+        histChatSent: (roleLabel, senderName, text) =>
+          `聊天 ${roleLabel}${senderName ? ` - ${senderName}` : ''}：“${text}”`,
         noteModalCloseTitle: '✔️ 关闭工单与填写 IT 处理说明',
         noteModalCloseSub: '关闭工单前请填写原因分析、修复措施或处理总结。',
         noteModalReopenTitle: '🔄 重新开启工单',
@@ -1813,7 +2055,7 @@
         closeConfirmBtn: '关闭工单',
         reopenConfirmBtn: '重新开启',
         clearModalTitle: '⚠️ 确认清除本地存储',
-        clearModalDesc: '保存在浏览器 localStorage 中的所有工单、IT 备注、历史记录和照片将被永久删除。',
+        clearModalDesc: '保存在浏览器 localStorage 中的所有工单、聊天记录、历史记录和照片将被永久删除。',
         resetPrefsLabel: '同时重置语言、主题与通知偏好',
         confirmDeleteBtn: '确认删除',
         storageClearedToast: '本地工单存储已清除。',
@@ -1829,16 +2071,8 @@
     const IT_RULES = [
       {
         id: 'infra',
-        badge: {
-          id: '🌐 Infrastruktur (Jaringan)',
-          en: '🌐 Infrastructure (Network)',
-          zh: '🌐 网络基础设施'
-        },
-        filterLabel: {
-          id: '🌐 Infrastruktur (Jaringan)',
-          en: '🌐 Infrastructure (Network)',
-          zh: '🌐 网络基础设施'
-        },
+        badge: { id: '🌐 Infrastruktur (Jaringan)', en: '🌐 Infrastructure (Network)', zh: '🌐 网络基础设施' },
+        filterLabel: { id: '🌐 Infrastruktur (Jaringan)', en: '🌐 Infrastructure (Network)', zh: '🌐 网络基础设施' },
         colorLight: '#0369a1',
         bgLight: '#e0f2fe',
         colorDark: '#7dd3fc',
@@ -1857,16 +2091,8 @@
       },
       {
         id: 'sec_intl',
-        badge: {
-          id: '🛡️ Security Internasional',
-          en: '🛡️ International Security',
-          zh: '🛡️ 国际安全'
-        },
-        filterLabel: {
-          id: '🛡️ Security Internasional',
-          en: '🛡️ International Security',
-          zh: '🛡️ 国际安全'
-        },
+        badge: { id: '🛡️ Security Internasional', en: '🛡️ International Security', zh: '🛡️ 国际安全' },
+        filterLabel: { id: '🛡️ Security Internasional', en: '🛡️ International Security', zh: '🛡️ 国际安全' },
         colorLight: '#be123c',
         bgLight: '#ffe4e6',
         colorDark: '#fda4af',
@@ -1886,16 +2112,8 @@
       },
       {
         id: 'dev',
-        badge: {
-          id: '💻 Development',
-          en: '💻 Development',
-          zh: '💻 软件开发'
-        },
-        filterLabel: {
-          id: '💻 Development',
-          en: '💻 Development',
-          zh: '💻 软件开发'
-        },
+        badge: { id: '💻 Development', en: '💻 Development', zh: '💻 软件开发' },
+        filterLabel: { id: '💻 Development', en: '💻 Development', zh: '💻 软件开发' },
         colorLight: '#6d28d9',
         bgLight: '#ede9fe',
         colorDark: '#c4b5fd',
@@ -1914,16 +2132,8 @@
       },
       {
         id: 'asset',
-        badge: {
-          id: '📦 Asset',
-          en: '📦 Asset',
-          zh: '📦 资产管理'
-        },
-        filterLabel: {
-          id: '📦 Asset',
-          en: '📦 Asset',
-          zh: '📦 资产管理'
-        },
+        badge: { id: '📦 Asset', en: '📦 Asset', zh: '📦 资产管理' },
+        filterLabel: { id: '📦 Asset', en: '📦 Asset', zh: '📦 资产管理' },
         colorLight: '#b45309',
         bgLight: '#fef3c7',
         colorDark: '#fcd34d',
@@ -1942,16 +2152,8 @@
       },
       {
         id: 'helpdesk',
-        badge: {
-          id: '🎧 Helpdesk',
-          en: '🎧 Helpdesk',
-          zh: '🎧 服务台'
-        },
-        filterLabel: {
-          id: '🎧 Helpdesk',
-          en: '🎧 Helpdesk',
-          zh: '🎧 服务台'
-        },
+        badge: { id: '🎧 Helpdesk', en: '🎧 Helpdesk', zh: '🎧 服务台' },
+        filterLabel: { id: '🎧 Helpdesk', en: '🎧 Helpdesk', zh: '🎧 服务台' },
         colorLight: '#047857',
         bgLight: '#dcfce7',
         colorDark: '#6ee7b7',
@@ -1977,23 +2179,63 @@
       localStorage.getItem(STORAGE_KEYS.theme) ||
       (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 
-    let tickets = JSON.parse(localStorage.getItem(STORAGE_KEYS.tickets)) || [];
+    let tickets = normalizeTickets(JSON.parse(localStorage.getItem(STORAGE_KEYS.tickets)) || []);
     let notifiedOverdueIds = new Set(JSON.parse(localStorage.getItem(STORAGE_KEYS.notifiedOverdue)) || []);
     let browserNotifEnabled = localStorage.getItem(STORAGE_KEYS.browserNotifEnabled) === 'true';
     let bannerDismissed = false;
 
-    let currentStatusFilter = 'ALL'; // ALL | OPEN | OVERDUE | CLOSED
+    let currentStatusFilter = 'ALL';
     let currentTeamFilter = 'ALL';
     let currentSearchQuery = '';
     let currentPage = 1;
     let pageSize = 10;
     let uploadedPhotoBase64 = null;
 
+    const openChatTicketIds = new Set();
+    const chatDrafts = new Map();
+
     let noteModalState = {
       open: false,
       ticketId: null,
       mode: 'comment'
     };
+
+    function splitLegacyReporter(rawReporter = '') {
+      const cleaned = String(rawReporter).trim();
+      if (!cleaned) return { reporterName: '-', roomLocation: '-' };
+      const sepMatch = cleaned.match(/\s+[-–—|]\s+/);
+      if (sepMatch) {
+        const idx = sepMatch.index;
+        const left = cleaned.slice(0, idx).trim() || '-';
+        const right = cleaned.slice(idx + sepMatch[0].length).trim() || '-';
+        return { reporterName: left, roomLocation: right };
+      }
+      return { reporterName: cleaned, roomLocation: '-' };
+    }
+
+    function getTicketReporterParts(ticket) {
+      if (ticket.reporterName || ticket.roomLocation) {
+        return {
+          reporterName: (ticket.reporterName || '').trim() || '-',
+          roomLocation: (ticket.roomLocation || '').trim() || '-'
+        };
+      }
+      return splitLegacyReporter(ticket.reporter || '');
+    }
+
+    function normalizeTickets(rawList) {
+      if (!Array.isArray(rawList)) return [];
+      return rawList.map(item => {
+        const parts = getTicketReporterParts(item);
+        return {
+          ...item,
+          reporterName: parts.reporterName,
+          roomLocation: parts.roomLocation,
+          messages: Array.isArray(item.messages) ? item.messages : [],
+          history: Array.isArray(item.history) ? item.history : []
+        };
+      });
+    }
 
     function t() {
       return TRANSLATIONS[currentLang] || TRANSLATIONS.id;
@@ -2027,7 +2269,6 @@
         .replace(/"/g, '&quot;');
     }
 
-    // ==================== OVERDUE & NOTIFICATIONS ====================
     function isTicketOverdue(ticket, now = Date.now()) {
       if (!ticket || ticket.status !== 'OPEN') return false;
       const deadline = ticket.createdAt + ticket.slaMinutes * 60000;
@@ -2132,9 +2373,7 @@
                 body: tr.browserNotifBody(item.id, getRuleBadgeText(rule), overMins),
                 tag: `overdue-${item.id}`
               });
-            } catch (_) {
-              // Abaikan jika lingkungan browser memblokir konstruktor Notification
-            }
+            } catch (_) {}
           }
         });
       }
@@ -2145,7 +2384,6 @@
       syncOverdueBanner();
     }
 
-    // ==================== FUZZY LOGIC SEARCH ====================
     function levenshteinDistance(a, b) {
       const m = a.length;
       const n = b.length;
@@ -2205,16 +2443,23 @@
       const q = rawQuery.trim().toLowerCase();
       if (!q) return { matched: true, score: 0 };
 
+      const parts = getTicketReporterParts(ticket);
       const rule = getRuleById(ticket.teamId);
+      const chatText = (ticket.messages || [])
+        .map(m => `${m.senderName || ''} ${m.text || ''}`)
+        .join(' ');
       const historyNotes = (ticket.history || [])
         .map(h => (h.meta && h.meta.note ? h.meta.note : h.action || ''))
         .join(' ');
 
       const corpus = [
         ticket.id || '',
+        parts.reporterName,
+        parts.roomLocation,
         ticket.reporter || '',
         ticket.description || '',
         ticket.resolutionNote || '',
+        chatText,
         getRuleBadgeText(rule),
         historyNotes
       ]
@@ -2237,7 +2482,6 @@
       return { matched: true, score: totalScore };
     }
 
-    // ==================== THEME & LANGUAGE ====================
     function applyTheme(theme) {
       currentTheme = theme;
       document.documentElement.setAttribute('data-theme', theme);
@@ -2274,8 +2518,10 @@
       document.getElementById('themeLabel').textContent = currentTheme === 'dark' ? tr.themeLight : tr.themeDark;
 
       document.getElementById('formCardTitle').textContent = tr.formTitle;
-      document.getElementById('reporterLabel').textContent = tr.reporterLabel;
-      document.getElementById('reporterInput').placeholder = tr.reporterPlaceholder;
+      document.getElementById('reporterNameLabel').textContent = tr.reporterNameLabel;
+      document.getElementById('reporterNameInput').placeholder = tr.reporterNamePlaceholder;
+      document.getElementById('roomLocationLabel').textContent = tr.roomLocationLabel;
+      document.getElementById('roomLocationInput').placeholder = tr.roomLocationPlaceholder;
       document.getElementById('descLabel').textContent = tr.descLabel;
       document.getElementById('descInput').placeholder = tr.descPlaceholder;
 
@@ -2347,7 +2593,6 @@
       renderTickets();
     }
 
-    // ==================== ROUTING & FORM ====================
     function analyzeKeywords(text) {
       const lower = text.toLowerCase();
       let bestMatch = null;
@@ -2424,33 +2669,47 @@
 
     document.getElementById('reportForm').addEventListener('submit', function (e) {
       e.preventDefault();
-      const reporter = document.getElementById('reporterInput').value.trim();
+      const reporterName = document.getElementById('reporterNameInput').value.trim();
+      const roomLocation = document.getElementById('roomLocationInput').value.trim();
       const description = descInput.value.trim();
       const slaMinutes = parseInt(document.getElementById('slaSelect').value, 10);
       const routing = analyzeKeywords(description);
       const tr = t();
+      const now = Date.now();
 
       const newTicket = {
         id: 'TKT-' + Math.floor(1000 + Math.random() * 9000),
-        reporter,
+        reporterName,
+        roomLocation,
+        reporter: `${reporterName} - ${roomLocation}`,
         description,
         teamId: routing.id,
         slaMinutes,
-        createdAt: Date.now(),
+        createdAt: now,
         status: 'OPEN',
         photo: uploadedPhotoBase64,
         resolutionNote: '',
+        messages: [
+          {
+            id: 'MSG-' + now + '-' + Math.floor(Math.random() * 1000),
+            role: 'user',
+            senderName: reporterName,
+            text: description,
+            timestamp: now
+          }
+        ],
         history: [
           {
-            timestamp: Date.now(),
+            timestamp: now,
             type: 'created',
-            meta: { reporter, teamId: routing.id, slaMinutes },
-            action: tr.histCreated(reporter, getRuleBadgeText(routing), formatSlaLabel(slaMinutes))
+            meta: { reporterName, roomLocation, teamId: routing.id, slaMinutes },
+            action: tr.histCreated(reporterName, roomLocation, getRuleBadgeText(routing), formatSlaLabel(slaMinutes))
           }
         ]
       };
 
       tickets.unshift(newTicket);
+      openChatTicketIds.add(newTicket.id);
       currentPage = 1;
       saveAndRender();
 
@@ -2460,6 +2719,86 @@
       document.getElementById('slaSelect').value = '30';
       updateRoutingPreview();
     });
+
+    // ==================== TICKET CHAT ====================
+    function toggleChat(ticketId) {
+      if (openChatTicketIds.has(ticketId)) {
+        openChatTicketIds.delete(ticketId);
+      } else {
+        openChatTicketIds.add(ticketId);
+      }
+      renderTickets();
+      if (openChatTicketIds.has(ticketId)) {
+        const listEl = document.getElementById('chat-msgs-' + ticketId);
+        if (listEl) listEl.scrollTop = listEl.scrollHeight;
+      }
+    }
+
+    function setChatDraft(ticketId, patch) {
+      const prev = chatDrafts.get(ticketId) || { role: 'user', senderName: '', text: '' };
+      chatDrafts.set(ticketId, { ...prev, ...patch });
+    }
+
+    function handleChatKeyDown(event, ticketId) {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        sendTicketChat(ticketId);
+      }
+    }
+
+    function sendTicketChat(ticketId) {
+      const ticket = tickets.find(item => item.id === ticketId);
+      if (!ticket) return;
+
+      const roleSelect = document.getElementById('chat-role-' + ticketId);
+      const nameInput = document.getElementById('chat-name-' + ticketId);
+      const textInput = document.getElementById('chat-text-' + ticketId);
+      if (!textInput) return;
+
+      const text = textInput.value.trim();
+      if (!text) return;
+
+      const tr = t();
+      const parts = getTicketReporterParts(ticket);
+      const role = roleSelect && roleSelect.value === 'it' ? 'it' : 'user';
+      const typedName = nameInput ? nameInput.value.trim() : '';
+      const defaultName = role === 'user' ? parts.reporterName || tr.chatDefaultUserName : tr.chatDefaultItName;
+      const senderName = typedName || defaultName;
+      const now = Date.now();
+
+      if (!Array.isArray(ticket.messages)) ticket.messages = [];
+      ticket.messages.push({
+        id: 'MSG-' + now + '-' + Math.floor(Math.random() * 1000),
+        role,
+        senderName,
+        text,
+        timestamp: now
+      });
+
+      const roleLabel = role === 'user' ? tr.chatSenderUser : tr.chatSenderIt;
+      ticket.history.push({
+        timestamp: now,
+        type: 'chat_sent',
+        meta: { role, roleLabel, senderName, text },
+        action: tr.histChatSent(roleLabel, senderName, text)
+      });
+
+      openChatTicketIds.add(ticketId);
+      chatDrafts.set(ticketId, {
+        role,
+        senderName: typedName,
+        text: ''
+      });
+
+      saveAndRender();
+
+      const msgContainer = document.getElementById('chat-msgs-' + ticketId);
+      if (msgContainer) {
+        msgContainer.scrollTop = msgContainer.scrollHeight;
+      }
+      const nextTextEl = document.getElementById('chat-text-' + ticketId);
+      if (nextTextEl) nextTextEl.focus();
+    }
 
     // ==================== IT RESOLUTION / COMMENT MODAL ====================
     function syncNoteModalTexts() {
@@ -2520,29 +2859,37 @@
       const author = document.getElementById('itAuthorInput').value.trim();
       const noteText = document.getElementById('itNoteTextarea').value.trim();
       const formattedNote = author && noteText ? `${noteText} — ${author}` : noteText;
+      const now = Date.now();
 
       if (mode === 'close') {
         ticket.status = 'CLOSED';
-        ticket.closedAt = Date.now();
+        ticket.closedAt = now;
         notifiedOverdueIds.delete(ticket.id);
         persistNotifiedOverdue();
         if (formattedNote) {
           ticket.resolutionNote = formattedNote;
+          ticket.messages.push({
+            id: 'MSG-' + now + '-' + Math.floor(Math.random() * 1000),
+            role: 'it',
+            senderName: author || tr.chatDefaultItName,
+            text: noteText,
+            timestamp: now
+          });
         }
         ticket.history.push({
-          timestamp: Date.now(),
+          timestamp: now,
           type: 'closed',
           meta: { teamId: rule.id, note: formattedNote },
           action: tr.histClosed(getRuleBadgeText(rule), formattedNote)
         });
       } else if (mode === 'reopen') {
         ticket.status = 'OPEN';
-        ticket.createdAt = Date.now();
+        ticket.createdAt = now;
         delete ticket.closedAt;
         notifiedOverdueIds.delete(ticket.id);
         persistNotifiedOverdue();
         ticket.history.push({
-          timestamp: Date.now(),
+          timestamp: now,
           type: 'reopened',
           meta: { slaMinutes: ticket.slaMinutes, note: formattedNote },
           action: tr.histReopened(formatSlaLabel(ticket.slaMinutes), formattedNote)
@@ -2550,8 +2897,15 @@
       } else if (mode === 'comment') {
         if (formattedNote) {
           ticket.resolutionNote = formattedNote;
+          ticket.messages.push({
+            id: 'MSG-' + now + '-' + Math.floor(Math.random() * 1000),
+            role: 'it',
+            senderName: author || tr.chatDefaultItName,
+            text: noteText,
+            timestamp: now
+          });
           ticket.history.push({
-            timestamp: Date.now(),
+            timestamp: now,
             type: 'comment',
             meta: { author, note: noteText },
             action: tr.histComment(author, noteText)
@@ -2596,7 +2950,15 @@
       if (!h.type || !h.meta) return h.action;
       if (h.type === 'created') {
         const rule = getRuleById(h.meta.teamId);
-        return tr.histCreated(h.meta.reporter, getRuleBadgeText(rule), formatSlaLabel(h.meta.slaMinutes));
+        const parts = h.meta.reporterName
+          ? { reporterName: h.meta.reporterName, roomLocation: h.meta.roomLocation || '-' }
+          : splitLegacyReporter(h.meta.reporter || '');
+        return tr.histCreated(
+          parts.reporterName,
+          parts.roomLocation,
+          getRuleBadgeText(rule),
+          formatSlaLabel(h.meta.slaMinutes)
+        );
       }
       if (h.type === 'closed') {
         const rule = getRuleById(h.meta.teamId);
@@ -2610,6 +2972,10 @@
       }
       if (h.type === 'comment') {
         return tr.histComment(h.meta.author || '', h.meta.note || '');
+      }
+      if (h.type === 'chat_sent') {
+        const roleLabel = h.meta.role === 'it' ? tr.chatSenderIt : tr.chatSenderUser;
+        return tr.histChatSent(roleLabel, h.meta.senderName || '', h.meta.text || '');
       }
       return h.action;
     }
@@ -2656,7 +3022,6 @@
       return { text: tr.remainingText(mins, secs), overdue: false };
     }
 
-    // ==================== FILTERING & PAGINATION ====================
     function getFilteredTickets() {
       const hasSearch = currentSearchQuery.trim().length > 0;
       const now = Date.now();
@@ -2757,6 +3122,86 @@
       document.getElementById('resultMetaBar').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
+    function renderChatBoxHtml(item) {
+      const tr = t();
+      const parts = getTicketReporterParts(item);
+      const isOpen = openChatTicketIds.has(item.id);
+      const messages = Array.isArray(item.messages) ? item.messages : [];
+      const draft = chatDrafts.get(item.id) || {
+        role: 'user',
+        senderName: '',
+        text: ''
+      };
+
+      const messagesHtml =
+        messages.length === 0
+          ? `<div class="chat-empty">${escapeHtml(tr.chatEmpty)}</div>`
+          : messages
+              .map(msg => {
+                const isIt = msg.role === 'it';
+                const roleBadge = isIt ? tr.chatSenderIt : tr.chatSenderUser;
+                const displayName = msg.senderName || (isIt ? tr.chatDefaultItName : parts.reporterName || tr.chatDefaultUserName);
+                const timeLabel = msg.timestamp ? formatClock(new Date(msg.timestamp)) : '';
+                return `
+                  <div class="chat-msg ${isIt ? 'it' : 'user'}">
+                    <div class="chat-msg-meta">
+                      <span>${escapeHtml(roleBadge)} • ${escapeHtml(displayName)}</span>
+                      <span>${escapeHtml(timeLabel)}</span>
+                    </div>
+                    <div class="chat-msg-text">${escapeHtml(msg.text || '')}</div>
+                  </div>
+                `;
+              })
+              .join('');
+
+      return `
+        <div class="chat-box ${isOpen ? 'show' : ''}" id="chat-${escapeHtml(item.id)}">
+          <div class="chat-box-header">
+            <span>${escapeHtml(tr.chatTitle)} (${messages.length})</span>
+            <span style="font-size:0.72rem; color:var(--muted); font-weight:600;">${escapeHtml(tr.chatHint)}</span>
+          </div>
+
+          <div class="chat-messages" id="chat-msgs-${escapeHtml(item.id)}">
+            ${messagesHtml}
+          </div>
+
+          <div class="chat-form">
+            <div class="chat-sender-row">
+              <select
+                id="chat-role-${escapeHtml(item.id)}"
+                class="chat-role-select"
+                aria-label="Chat sender role"
+                onchange="setChatDraft('${item.id}', { role: this.value })"
+              >
+                <option value="user" ${draft.role === 'user' ? 'selected' : ''}>${escapeHtml(tr.chatSenderUser)}</option>
+                <option value="it" ${draft.role === 'it' ? 'selected' : ''}>${escapeHtml(tr.chatSenderIt)}</option>
+              </select>
+              <input
+                type="text"
+                id="chat-name-${escapeHtml(item.id)}"
+                class="chat-name-input"
+                value="${escapeHtml(draft.senderName || '')}"
+                placeholder="${escapeHtml(tr.chatSenderNamePlaceholder)}"
+                oninput="setChatDraft('${item.id}', { senderName: this.value })"
+              />
+            </div>
+            <div class="chat-input-row">
+              <textarea
+                id="chat-text-${escapeHtml(item.id)}"
+                class="chat-textarea"
+                placeholder="${escapeHtml(tr.chatMessagePlaceholder)}"
+                oninput="setChatDraft('${item.id}', { text: this.value })"
+                onkeydown="handleChatKeyDown(event, '${item.id}')"
+              >${escapeHtml(draft.text || '')}</textarea>
+              <button type="button" class="chat-send-btn" onclick="sendTicketChat('${item.id}')">
+                ${escapeHtml(tr.chatSendBtn)}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     function renderTickets() {
       const listEl = document.getElementById('ticketList');
       const tr = t();
@@ -2799,6 +3244,8 @@
           const style = getRuleStyle(rule);
           const slaInfo = getRemainingText(item);
           const badgeText = getRuleBadgeText(rule);
+          const parts = getTicketReporterParts(item);
+          const msgCount = Array.isArray(item.messages) ? item.messages.length : 0;
 
           return `
             <div class="ticket-card ${item.status === 'CLOSED' ? 'closed' : ''}">
@@ -2815,7 +3262,10 @@
 
               <div class="ticket-body">
                 <div>
-                  <div class="ticket-reporter">📍 ${escapeHtml(item.reporter)}</div>
+                  <div class="reporter-info-row">
+                    <span class="info-chip">👤 ${escapeHtml(tr.reporterChipPrefix)}: ${escapeHtml(parts.reporterName)}</span>
+                    <span class="info-chip">📍 ${escapeHtml(tr.locationChipPrefix)}: ${escapeHtml(parts.roomLocation)}</span>
+                  </div>
                   <div class="ticket-desc">${escapeHtml(item.description)}</div>
                   <div class="auto-note">
                     <strong>${escapeHtml(tr.autoNotePrefix)} (${escapeHtml(badgeText)}):</strong><br>
@@ -2857,6 +3307,9 @@
                 </div>
 
                 <div class="ticket-actions">
+                  <button type="button" class="btn-sm btn-chat-ticket" onclick="toggleChat('${item.id}')">
+                    ${escapeHtml(tr.chatBtn)} (${msgCount})
+                  </button>
                   <button type="button" class="btn-sm btn-comment-ticket" onclick="openNoteModal('${item.id}', 'comment')">
                     ${escapeHtml(tr.commentBtn)}
                   </button>
@@ -2868,6 +3321,8 @@
                   </button>
                 </div>
               </div>
+
+              ${renderChatBoxHtml(item)}
 
               <div class="history-box" id="hist-${escapeHtml(item.id)}">
                 <strong>${escapeHtml(tr.historyTitle)}</strong>
@@ -2891,7 +3346,6 @@
       renderTickets();
     }
 
-    // ==================== EXPORT EXCEL (.XLSX + CSV FALLBACK) ====================
     function exportTicketsToExcel() {
       const tr = t();
       const rowsSource = getFilteredTickets();
@@ -2906,6 +3360,14 @@
         const teamId = item.teamId || IT_RULES.find(r => r.badge.id.includes(item.team))?.id || FALLBACK_RULE.id;
         const rule = getRuleById(teamId);
         const slaInfo = getRemainingText(item);
+        const parts = getTicketReporterParts(item);
+        const chatTranscript = (item.messages || [])
+          .map(m => {
+            const clk = m.timestamp ? formatClock(new Date(m.timestamp)) : '';
+            const who = m.role === 'it' ? 'IT' : 'User';
+            return `[${clk}] ${who} (${m.senderName || who}): ${m.text}`;
+          })
+          .join(' | ');
         const historySummary = (item.history || [])
           .map(h => {
             const clk = h.timestamp ? formatClock(new Date(h.timestamp)) : '';
@@ -2915,7 +3377,8 @@
 
         return {
           'Ticket ID': item.id,
-          'Reporter & Location': item.reporter,
+          'Reporter Name': parts.reporterName,
+          'Room Location': parts.roomLocation,
           'Description': item.description,
           'Division': getRuleBadgeText(rule),
           'Status': item.status,
@@ -2924,6 +3387,7 @@
           'Created At': new Date(item.createdAt).toLocaleString(tr.locale),
           'Closed At': item.closedAt ? new Date(item.closedAt).toLocaleString(tr.locale) : '-',
           'IT Resolution / Comment': item.resolutionNote || '-',
+          'Chat Transcript': chatTranscript || '-',
           'Has Photo': item.photo ? 'Yes' : 'No',
           'History Log': historySummary
         };
@@ -2936,15 +3400,17 @@
         const ws = XLSX.utils.json_to_sheet(ticketRows);
         ws['!cols'] = [
           { wch: 12 },
-          { wch: 28 },
-          { wch: 42 },
+          { wch: 20 },
+          { wch: 24 },
+          { wch: 40 },
           { wch: 26 },
           { wch: 10 },
           { wch: 14 },
           { wch: 22 },
           { wch: 20 },
           { wch: 20 },
-          { wch: 38 },
+          { wch: 36 },
+          { wch: 50 },
           { wch: 10 },
           { wch: 55 }
         ];
@@ -2972,7 +3438,6 @@
       }
     }
 
-    // ==================== CLEAR STORAGE ====================
     document.getElementById('clearStorageBtn').addEventListener('click', function () {
       document.getElementById('resetPrefsCheckbox').checked = false;
       document.getElementById('clearStorageModal').classList.add('active');
@@ -2991,6 +3456,8 @@
       localStorage.removeItem(STORAGE_KEYS.tickets);
       localStorage.removeItem(STORAGE_KEYS.notifiedOverdue);
       tickets = [];
+      openChatTicketIds.clear();
+      chatDrafts.clear();
       notifiedOverdueIds.clear();
       bannerDismissed = false;
       currentPage = 1;
@@ -3013,7 +3480,6 @@
       alert(t().storageClearedToast);
     });
 
-    // ==================== EVENT LISTENERS ====================
     document.getElementById('notifToggleBtn').addEventListener('click', toggleBrowserNotifications);
 
     document.getElementById('viewOverdueBtn').addEventListener('click', function () {
