@@ -352,7 +352,7 @@
         <!-- Main Content -->
         <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
 
-            <!-- TAB 1: DAFTAR ASSET (TABEL AWAL - ATTACH DI SEBELAH CETAK SURAT) -->
+            <!-- TAB 1: DAFTAR ASSET -->
             <div x-show="currentTab === 'assets'" class="space-y-4 sm:space-y-6">
                 <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 no-print">
                     <div class="bg-white p-3.5 sm:p-5 rounded-2xl border border-gray-200 shadow-sm flex items-center justify-between gap-2">
@@ -366,11 +366,11 @@
                     </div>
                     <div class="bg-white p-3.5 sm:p-5 rounded-2xl border border-gray-200 shadow-sm flex items-center justify-between gap-2">
                         <div>
-                            <p class="text-[11px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider" x-text="t('statInUse')"></p>
-                            <h3 class="text-xl sm:text-2xl font-bold text-emerald-600 mt-1" x-text="currentAssets.filter(a => a.status === 'in_use').length">0</h3>
+                            <p class="text-[11px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider">Status Pindah</p>
+                            <h3 class="text-xl sm:text-2xl font-bold text-amber-600 mt-1" x-text="currentAssets.filter(a => a.status === 'transferred').length">0</h3>
                         </div>
-                        <div class="w-10 h-10 sm:w-12 sm:h-12 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-600">
-                            <i class="fa-solid fa-circle-check text-base sm:text-xl"></i>
+                        <div class="w-10 h-10 sm:w-12 sm:h-12 bg-amber-50 rounded-xl flex items-center justify-center text-amber-600">
+                            <i class="fa-solid fa-right-left text-base sm:text-xl"></i>
                         </div>
                     </div>
                     <div class="bg-white p-3.5 sm:p-5 rounded-2xl border border-gray-200 shadow-sm flex items-center justify-between gap-2">
@@ -384,11 +384,11 @@
                     </div>
                     <div class="bg-white p-3.5 sm:p-5 rounded-2xl border border-gray-200 shadow-sm flex items-center justify-between gap-2">
                         <div>
-                            <p class="text-[11px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider" x-text="t('statIssue')"></p>
-                            <h3 class="text-xl sm:text-2xl font-bold text-amber-600 mt-1" x-text="currentAssets.filter(a => a.status === 'maintenance' || a.status === 'damaged').length">0</h3>
+                            <p class="text-[11px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider">Status Pengembalian</p>
+                            <h3 class="text-xl sm:text-2xl font-bold text-emerald-600 mt-1" x-text="currentAssets.filter(a => a.status === 'returned').length">0</h3>
                         </div>
-                        <div class="w-10 h-10 sm:w-12 sm:h-12 bg-amber-50 rounded-xl flex items-center justify-center text-amber-600">
-                            <i class="fa-solid fa-triangle-exclamation text-base sm:text-xl"></i>
+                        <div class="w-10 h-10 sm:w-12 sm:h-12 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-600">
+                            <i class="fa-solid fa-rotate-left text-base sm:text-xl"></i>
                         </div>
                     </div>
                 </div>
@@ -412,9 +412,8 @@
                         <select x-model="filterStatus" @change="currentPage = 1" class="w-full min-h-[40px] px-3 py-2 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl">
                             <option value="" x-text="t('allStatuses')"></option>
                             <option value="available" x-text="getStatusLabel('available')"></option>
-                            <option value="in_use" x-text="getStatusLabel('in_use')"></option>
-                            <option value="maintenance" x-text="getStatusLabel('maintenance')"></option>
-                            <option value="damaged" x-text="getStatusLabel('damaged')"></option>
+                            <option value="transferred" x-text="getStatusLabel('transferred')"></option>
+                            <option value="returned" x-text="getStatusLabel('returned')"></option>
                         </select>
                     </div>
 
@@ -461,13 +460,15 @@
                                         <td class="px-4 sm:px-5 py-3.5 text-gray-600" x-text="asset.location"></td>
                                         <td class="px-4 sm:px-5 py-3.5 text-gray-600" x-text="asset.holder"></td>
                                         <td class="px-4 sm:px-5 py-3.5">
-                                            <span class="px-2.5 py-1 text-xs rounded-full font-medium"
+                                            <span class="px-2.5 py-1 text-xs rounded-full font-semibold inline-flex items-center gap-1"
                                                   :class="{
                                                       'bg-blue-100 text-blue-800': asset.status === 'available',
-                                                      'bg-emerald-100 text-emerald-800': asset.status === 'in_use',
-                                                      'bg-amber-100 text-amber-800': asset.status === 'maintenance',
-                                                      'bg-rose-100 text-rose-800': asset.status === 'damaged'
-                                                  }" x-text="getStatusLabel(asset.status)"></span>
+                                                      'bg-amber-100 text-amber-800': asset.status === 'transferred',
+                                                      'bg-emerald-100 text-emerald-800': asset.status === 'returned'
+                                                  }">
+                                                <i x-show="asset.status === 'transferred' || asset.status === 'returned'" class="fa-solid fa-lock text-[10px]"></i>
+                                                <span x-text="getStatusLabel(asset.status)"></span>
+                                            </span>
                                         </td>
                                         <td class="px-4 sm:px-5 py-3.5 text-right no-print whitespace-nowrap">
                                             <div class="inline-flex items-center gap-1">
@@ -477,7 +478,7 @@
                                                     <i class="fa-solid fa-qrcode"></i>
                                                 </button>
 
-                                                <!-- Cetak Surat -->
+                                                <!-- Cetak Surat (otomatis: Penerimaan / Perpindahan / Pengembalian) -->
                                                 <button type="button" @click="printLetterForAsset(asset)"
                                                         class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold inline-flex items-center gap-1"
                                                         title="Cetak Surat">
@@ -550,7 +551,7 @@
                 </div>
             </div>
 
-            <!-- TAB 2: PERPINDAHAN ASSET (TANPA ATTACH; ADA LOKASI, TTD IT & USER, CATATAN/ALASAN) -->
+            <!-- TAB 2: PERPINDAHAN ASSET -->
             <div x-show="currentTab === 'transfer'" class="max-w-3xl mx-auto space-y-6">
                 <div class="bg-white p-4 sm:p-8 rounded-2xl border border-gray-200 shadow-sm">
                     <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
@@ -563,7 +564,7 @@
                                 <h2 class="text-base sm:text-lg font-bold text-gray-900">
                                     <span x-text="t('transferFormTitle')"></span> <span x-text="activeModule"></span>
                                 </h2>
-                                <p class="text-xs text-gray-500">Nomor surat otomatis (dd/mm/yyyy), lokasi, penandatangan TTD & alasan perpindahan</p>
+                                <p class="text-xs text-gray-500">Status setelah dipindah: <strong>Pindah</strong> (terkunci / tidak bisa diubah)</p>
                             </div>
                         </div>
 
@@ -591,15 +592,14 @@
                                 <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('selectAsset')"></label>
                                 <select x-model="transferForm.assetId" @change="onTransferAssetSelect" required class="w-full min-h-[42px] px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500">
                                     <option value="" x-text="t('selectAssetPlaceholder')"></option>
-                                    <template x-for="asset in currentAssets" :key="asset.id">
+                                    <template x-for="asset in currentAssets.filter(a => a.status !== 'returned')" :key="asset.id">
                                         <option :value="asset.id" x-text="asset.code + ' - ' + asset.name + ' [' + getStatusLabel(asset.status) + ' / ' + asset.holder + ']'"></option>
                                     </template>
                                 </select>
                             </div>
                         </div>
 
-                        <!-- Lokasi Asal & Lokasi Tujuan Baru -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                             <div>
                                 <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('oldLocation')"></label>
                                 <input type="text" x-model="transferForm.oldLocation" disabled class="w-full min-h-[42px] px-3.5 py-2.5 text-xs sm:text-sm bg-gray-100 border border-gray-300 rounded-xl text-gray-500">
@@ -608,9 +608,15 @@
                                 <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('newLocation')"></label>
                                 <input type="text" x-model="transferForm.newLocation" required maxlength="120" :placeholder="t('newLocationPlaceholder')" class="w-full min-h-[42px] px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500">
                             </div>
+                            <div>
+                                <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Status Hasil Pindah (Terkunci)</label>
+                                <div class="w-full min-h-[42px] px-3.5 py-2.5 text-xs sm:text-sm bg-amber-50 border border-amber-200 text-amber-900 rounded-xl flex items-center justify-between font-semibold">
+                                    <span>Pindah</span>
+                                    <i class="fa-solid fa-lock text-xs text-amber-700"></i>
+                                </div>
+                            </div>
                         </div>
 
-                        <!-- PJ Lama & PJ Baru -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('oldHolder')"></label>
@@ -622,7 +628,6 @@
                             </div>
                         </div>
 
-                        <!-- Nama Petugas IT / Pengelola Aset (TTD) & User / Penerima Aset (TTD) -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 mb-1">Petugas IT / Pengelola Aset (TTD)</label>
@@ -636,13 +641,11 @@
                             </div>
                         </div>
 
-                        <!-- Catatan / Alasan Perpindahan -->
                         <div>
                             <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('transferNotes')"></label>
                             <textarea x-model="transferForm.notes" rows="2" maxlength="300" :placeholder="t('transferNotesPlaceholder')" class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500"></textarea>
                         </div>
 
-                        <!-- Ketentuan Umum Perpindahan Aset -->
                         <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200 text-xs text-amber-950 space-y-1.5">
                             <p class="font-bold flex items-center gap-1.5">
                                 <i class="fa-solid fa-shield-halved text-amber-700"></i>
@@ -672,7 +675,7 @@
                 </div>
             </div>
 
-            <!-- TAB 3: PENGEMBALIAN ASSET (TANPA ATTACH; ADA LOKASI, TTD IT & USER, CATATAN) -->
+            <!-- TAB 3: PENGEMBALIAN ASSET -->
             <div x-show="currentTab === 'return'" class="max-w-3xl mx-auto space-y-6">
                 <div class="bg-white p-4 sm:p-8 rounded-2xl border border-gray-200 shadow-sm">
                     <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
@@ -684,7 +687,7 @@
                                 <h2 class="text-base sm:text-lg font-bold text-gray-900">
                                     <span x-text="t('returnFormTitle')"></span> <span x-text="activeModule"></span>
                                 </h2>
-                                <p class="text-xs text-gray-500">Nomor surat otomatis (dd/mm/yyyy), lokasi pengembalian, TTD & catatan</p>
+                                <p class="text-xs text-gray-500">Status setelah dikembalikan: <strong>Pengembalian</strong> (terkunci / tidak bisa diubah)</p>
                             </div>
                         </div>
 
@@ -712,15 +715,14 @@
                                 <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('selectReturnAsset')"></label>
                                 <select x-model="returnForm.assetId" @change="onReturnAssetSelect" required class="w-full min-h-[42px] px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500">
                                     <option value="" x-text="t('selectAssetPlaceholder')"></option>
-                                    <template x-for="asset in currentAssets.filter(a => a.status === 'in_use')" :key="asset.id">
-                                        <option :value="asset.id" x-text="asset.code + ' - ' + asset.name + ' (' + t('holderShort') + ': ' + asset.holder + ')'"></option>
+                                    <template x-for="asset in currentAssets.filter(a => a.status !== 'returned')" :key="asset.id">
+                                        <option :value="asset.id" x-text="asset.code + ' - ' + asset.name + ' (' + getStatusLabel(asset.status) + ' / ' + asset.holder + ')'"></option>
                                     </template>
                                 </select>
                             </div>
                         </div>
 
-                        <!-- Lokasi Pengembalian & Kondisi -->
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
                             <div>
                                 <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('currentHolder')"></label>
                                 <input type="text" x-model="returnForm.currentHolder" disabled class="w-full min-h-[42px] px-3.5 py-2.5 text-xs sm:text-sm bg-gray-100 border border-gray-300 rounded-xl text-gray-500">
@@ -738,9 +740,15 @@
                                     <option value="damaged" x-text="getConditionLabel('damaged')"></option>
                                 </select>
                             </div>
+                            <div>
+                                <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Status Hasil (Terkunci)</label>
+                                <div class="w-full min-h-[42px] px-3.5 py-2.5 text-xs sm:text-sm bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-xl flex items-center justify-between font-semibold">
+                                    <span>Pengembalian</span>
+                                    <i class="fa-solid fa-lock text-xs text-emerald-700"></i>
+                                </div>
+                            </div>
                         </div>
 
-                        <!-- Nama Petugas IT / Pengelola Aset (TTD) & User / Penyerah Aset (TTD) -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 mb-1">Petugas IT / Pengelola Aset (TTD)</label>
@@ -748,7 +756,7 @@
                                        class="w-full min-h-[40px] px-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500">
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold text-slate-700 mb-1">User / Penyerah Aset (TTD)</label>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">User / Penerima Aset (TTD)</label>
                                 <input type="text" x-model="returnForm.userSigner" maxlength="100" placeholder="otomatis mengikuti Peminjam jika dikosongkan"
                                        class="w-full min-h-[40px] px-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500">
                             </div>
@@ -759,7 +767,6 @@
                             <textarea x-model="returnForm.notes" rows="2" maxlength="300" :placeholder="t('returnNotesPlaceholder')" class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500"></textarea>
                         </div>
 
-                        <!-- Ketentuan Standar Umum Pengembalian Aset -->
                         <div class="p-4 rounded-xl bg-blue-50/70 border border-blue-200 text-xs text-blue-950 space-y-1.5">
                             <p class="font-bold flex items-center gap-1.5">
                                 <i class="fa-solid fa-clipboard-check text-blue-700"></i>
@@ -841,13 +848,13 @@
                                             <div class="text-gray-400 italic" x-text="log.notes || ''"></div>
                                         </td>
                                         <td class="px-4 sm:px-6 py-3.5 whitespace-nowrap text-right">
-                                            <template x-if="log.type === 'TRANSFER' || log.type === 'RETURN'">
+                                            <template x-if="log.type === 'ADD' || log.type === 'TRANSFER' || log.type === 'RETURN'">
                                                 <button type="button" @click="openBastFromHistory(log)" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-1">
                                                     <i class="fa-solid fa-print"></i>
                                                     <span>Cetak Surat</span>
                                                 </button>
                                             </template>
-                                            <template x-if="log.type !== 'TRANSFER' && log.type !== 'RETURN'">
+                                            <template x-if="log.type === 'DELETE'">
                                                 <span class="text-gray-400 text-xs">-</span>
                                             </template>
                                         </td>
@@ -924,12 +931,20 @@
                             </div>
                         </template>
                         <template x-if="isEditMode">
-                            <select x-model="assetForm.status" required class="w-full min-h-[40px] px-3.5 py-2 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl">
-                                <option value="available" x-text="getStatusLabel('available')"></option>
-                                <option value="in_use" x-text="getStatusLabel('in_use')"></option>
-                                <option value="maintenance" x-text="getStatusLabel('maintenance')"></option>
-                                <option value="damaged" x-text="getStatusLabel('damaged')"></option>
-                            </select>
+                            <div>
+                                <!-- Jika status Pindah atau Pengembalian, dikunci tidak bisa diubah -->
+                                <template x-if="isLockedStatus(assetForm.status)">
+                                    <div class="w-full min-h-[40px] px-3.5 py-2 text-xs sm:text-sm bg-amber-50 border border-amber-200 text-amber-900 rounded-xl flex items-center justify-between font-semibold">
+                                        <span x-text="getStatusLabel(assetForm.status)"></span>
+                                        <i class="fa-solid fa-lock text-xs text-amber-700"></i>
+                                    </div>
+                                </template>
+                                <template x-if="!isLockedStatus(assetForm.status)">
+                                    <select x-model="assetForm.status" required class="w-full min-h-[40px] px-3.5 py-2 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl">
+                                        <option value="available" x-text="getStatusLabel('available')"></option>
+                                    </select>
+                                </template>
+                            </div>
                         </template>
                     </div>
                 </div>
@@ -992,13 +1007,14 @@
         </div>
     </div>
 
-    <!-- MODAL CETAK SURAT / BERITA ACARA -->
+    <!-- MODAL CETAK SURAT / BERITA ACARA (PENERIMAAN / PERPINDAHAN / PENGEMBALIAN) -->
     <div id="bast-print-portal" x-show="bastModal.open" class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-50 flex items-start justify-center p-3 sm:p-6" x-cloak>
         <div class="bast-modal-card bg-white rounded-2xl max-w-3xl w-full p-4 sm:p-6 shadow-2xl border border-gray-200 my-auto space-y-4" @click.away="closeBastModal()">
             <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-gray-200 no-print">
                 <span class="text-xs sm:text-sm font-bold text-slate-800">
                     <i class="fa-solid fa-file-contract mr-1.5 text-indigo-600"></i>
-                    Cetak Surat (<span x-text="bastModal.docType === 'TRANSFER' ? 'Perpindahan Aset' : 'Pengembalian Aset'"></span>)
+                    Cetak Surat —
+                    <span x-text="bastModal.docType === 'RECEIPT' ? 'Penerimaan Barang' : (bastModal.docType === 'TRANSFER' ? 'Perpindahan Aset' : 'Pengembalian Aset')"></span>
                 </span>
                 <div class="flex items-center gap-2">
                     <button type="button" @click="closeBastModal()" class="px-3.5 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs sm:text-sm font-medium">Tutup</button>
@@ -1015,17 +1031,20 @@
                             DEPARTEMEN <span x-text="activeModule === 'IT' ? 'INFORMATION TECHNOLOGY (IT)' : 'GENERAL AFFAIRS (GA)'"></span>
                         </p>
                         <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5"
-                            x-text="bastModal.docType === 'TRANSFER' ? 'BERITA ACARA PERPINDAHAN ASET' : 'BERITA ACARA PENGEMBALIAN ASET'"></h2>
+                            x-text="bastModal.docType === 'RECEIPT' ? 'BERITA ACARA PENERIMAAN BARANG / ASET' : (bastModal.docType === 'TRANSFER' ? 'BERITA ACARA PERPINDAHAN ASET' : 'BERITA ACARA PENGEMBALIAN ASET')"></h2>
                         <p class="text-xs text-slate-600 mt-0.5">Dokumen Kendali Inventaris & Tanggung Jawab Pemegang Aset</p>
                     </div>
                     <div class="text-right shrink-0">
                         <div class="text-[10px] uppercase font-semibold text-slate-500 mb-1">Nomor Surat</div>
-                        <div class="bast-doc-no" x-text="bastModal.data.letterNumber || generateDocumentNumber(bastModal.docType === 'TRANSFER' ? 'TRF' : 'RET')"></div>
+                        <div class="bast-doc-no" x-text="bastModal.data.letterNumber || generateDocumentNumber(bastModal.docType === 'RECEIPT' ? 'RCV' : (bastModal.docType === 'TRANSFER' ? 'TRF' : 'RET'))"></div>
                         <div class="text-[11px] text-slate-600 mt-1">Tanggal: <strong x-text="bastModal.data.dateFormatted || getTodayFormatted()"></strong></div>
                     </div>
                 </div>
 
                 <p class="text-xs sm:text-sm leading-relaxed text-slate-700">
+                    <template x-if="bastModal.docType === 'RECEIPT'">
+                        <span>Pada hari ini, <strong><span x-text="bastModal.data.dateFormatted || getTodayFormatted()"></span></strong>, telah dilaksanakan penerimaan barang / aset inventaris baru ke dalam pencatatan sistem dengan rincian sebagai berikut:</span>
+                    </template>
                     <template x-if="bastModal.docType === 'TRANSFER'">
                         <span>Pada hari ini, <strong><span x-text="bastModal.data.dateFormatted || getTodayFormatted()"></span></strong>, telah dilaksanakan perpindahan / serah terima aset inventaris dengan rincian berikut:</span>
                     </template>
@@ -1052,6 +1071,17 @@
                                     <strong><span x-text="getConditionLabel(bastModal.data.condition) || '-'"></span></strong>
                                 </td>
                             </tr>
+
+                            <template x-if="bastModal.docType === 'RECEIPT'">
+                                <tr>
+                                    <td class="px-3.5 py-2 font-semibold bg-slate-50">Lokasi & Penanggung Jawab Awal</td>
+                                    <td class="px-3.5 py-2">
+                                        Lokasi: <strong x-text="bastModal.data.location || '-'"></strong> |
+                                        PJ: <strong x-text="bastModal.data.holder || '-'"></strong>
+                                    </td>
+                                </tr>
+                            </template>
+
                             <template x-if="bastModal.docType === 'TRANSFER'">
                                 <tr>
                                     <td class="px-3.5 py-2 font-semibold bg-slate-50">Lokasi Asal & Tujuan</td>
@@ -1093,9 +1123,9 @@
                 <!-- Ketentuan Standar Umum -->
                 <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-300 text-[11px] sm:text-xs text-slate-700 space-y-1">
                     <div class="font-bold text-slate-900 uppercase tracking-wide"
-                         x-text="bastModal.docType === 'TRANSFER' ? 'Ketentuan Standar Umum Perpindahan Aset:' : 'Ketentuan Standar Umum Pengembalian Aset:'"></div>
+                         x-text="bastModal.docType === 'RECEIPT' ? 'Ketentuan Standar Umum Penerimaan Barang / Aset:' : (bastModal.docType === 'TRANSFER' ? 'Ketentuan Standar Umum Perpindahan Aset:' : 'Ketentuan Standar Umum Pengembalian Aset:')"></div>
                     <ul class="list-disc pl-5 space-y-0.5">
-                        <template x-for="rule in (bastModal.docType === 'TRANSFER' ? transferStandardRules : returnStandardRules)" :key="rule">
+                        <template x-for="rule in (bastModal.docType === 'RECEIPT' ? receiptStandardRules : (bastModal.docType === 'TRANSFER' ? transferStandardRules : returnStandardRules))" :key="rule">
                             <li x-text="rule"></li>
                         </template>
                     </ul>
@@ -1107,13 +1137,13 @@
                         <div class="font-semibold text-slate-800">Petugas IT / Pengelola Aset (TTD)</div>
                         <div class="my-6 text-[11px] text-slate-400 italic">( Tanda Tangan & Nama )</div>
                         <div class="border-t border-slate-400 pt-1.5 font-bold text-slate-900"
-                             x-text="bastModal.docType === 'TRANSFER' ? (bastModal.data.itSigner || 'Petugas IT / Pengelola Aset') : (bastModal.data.receiverSigner || 'Petugas IT / Pengelola Aset')"></div>
+                             x-text="bastModal.data.itSigner || bastModal.data.receiverSigner || 'Petugas IT / Pengelola Aset'"></div>
                     </div>
                     <div class="border border-slate-300 rounded-lg p-3 flex flex-col justify-between min-h-[145px]">
                         <div class="font-semibold text-slate-800">User / Penerima Aset (TTD)</div>
                         <div class="my-6 text-[11px] text-slate-400 italic">( Tanda Tangan & Nama )</div>
                         <div class="border-t border-slate-400 pt-1.5 font-bold text-slate-900"
-                             x-text="bastModal.docType === 'TRANSFER' ? (bastModal.data.userSigner || bastModal.data.newHolder || 'User / Penerima Aset') : (bastModal.data.userSigner || bastModal.data.currentHolder || 'User / Penerima Aset')"></div>
+                             x-text="bastModal.data.userSigner || bastModal.data.newHolder || bastModal.data.currentHolder || bastModal.data.holder || 'User / Penerima Aset'"></div>
                     </div>
                 </div>
             </div>
@@ -1152,13 +1182,14 @@
     <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
     <script>
         const STORAGE_KEYS = Object.freeze({
-            ASSETS: 'asset_mgmt_clean_assets_v2',
-            HISTORIES: 'asset_mgmt_clean_histories_v2',
+            ASSETS: 'asset_mgmt_clean_assets_v3',
+            HISTORIES: 'asset_mgmt_clean_histories_v3',
             LANG: 'asset_mgmt_lang_v1'
         });
 
         const VALID_MODULES = Object.freeze(['IT', 'GA']);
-        const VALID_STATUSES = Object.freeze(['available', 'in_use', 'maintenance', 'damaged']);
+        const VALID_STATUSES = Object.freeze(['available', 'transferred', 'returned']);
+        const LOCKED_STATUSES = Object.freeze(['transferred', 'returned']);
         const VALID_CONDITIONS = Object.freeze(['good', 'needs_service', 'damaged']);
         const VALID_HISTORY_TYPES = Object.freeze(['ADD', 'TRANSFER', 'RETURN', 'DELETE']);
         const VALID_LANGS = Object.freeze(['id', 'en', 'zh']);
@@ -1256,7 +1287,7 @@
                 tabAssets: 'Daftar Asset', tabTransfer: 'Perpindahan', tabTransferShort: 'Pindah',
                 tabReturn: 'Pengembalian', tabReturnShort: 'Kembali', tabHistory: 'Histori Aktivitas', tabHistoryShort: 'Histori',
                 clearStorage: 'Clear Storage', clearStorageTitle: 'Hapus seluruh data localStorage', addAsset: 'Tambah Asset',
-                statTotal: 'Total Asset', statInUse: 'Asset Digunakan', statAvailable: 'Tersedia di Gudang', statIssue: 'Perbaikan / Rusak',
+                statTotal: 'Total Asset', statAvailable: 'Tersedia',
                 searchPlaceholder: 'Cari nama, kode asset, PJ...', allCategories: 'Semua Kategori', allStatuses: 'Semua Status',
                 pdfPrint: 'PDF / Print', colCode: 'ID / Kode Asset', colName: 'Nama Asset', colCategory: 'Kategori', colCondition: 'Kondisi',
                 colLocation: 'Lokasi', colHolder: 'Penanggung Jawab', colStatus: 'Status', colActions: 'Aksi',
@@ -1284,16 +1315,16 @@
                 confirmClearStorage: 'Hapus seluruh data tersimpan di storage (Asset & Histori IT & GA)?',
                 storageCleared: 'Storage berhasil dibersihkan.', assetUpdated: 'Asset berhasil diperbarui!',
                 assetAdded: 'Asset baru berhasil ditambahkan (Status: Tersedia)!', confirmDeleteAsset: 'Yakin ingin menghapus asset ini?',
-                assetDeleted: 'Asset berhasil dihapus.', transferSuccess: 'Perpindahan asset berhasil dicatat!',
-                returnSuccess: 'Pengembalian asset berhasil diproses!', confirmClearHistory: 'Yakin ingin menghapus seluruh histori?',
+                assetDeleted: 'Asset berhasil dihapus.', transferSuccess: 'Perpindahan asset berhasil dicatat (Status: Pindah & terkunci)!',
+                returnSuccess: 'Pengembalian asset berhasil diproses (Status: Pengembalian & terkunci)!', confirmClearHistory: 'Yakin ingin menghapus seluruh histori?',
                 historyCleared: 'Histori aktivitas dibersihkan.', excelExported: 'Laporan berhasil diunduh ke Excel!',
                 historyExported: 'Histori berhasil diunduh ke Excel!', errInvalidPayload: 'Data tidak valid.',
                 errRequiredFields: 'Harap lengkapi semua kolom wajib.', errInvalidCategory: 'Kategori tidak valid.',
                 errInvalidCode: 'Kode hanya boleh huruf, angka, titik, strip, atau garis miring.',
                 errDuplicateCode: 'Kode asset sudah digunakan pada modul ini.',
                 errTransferFields: 'Pilih asset serta lengkapi lokasi tujuan dan penanggung jawab baru.',
-                errReturnAsset: 'Pilih asset yang sedang digunakan untuk dikembalikan.',
-                errStorageWrite: 'Gagal menyimpan data ke penyimpanan lokal (cek ukuran lampiran).'
+                errReturnAsset: 'Pilih asset yang valid untuk dikembalikan.',
+                errStorageWrite: 'Gagal menyimpan data ke penyimpanan lokal.'
             },
             en: {
                 docTitle: 'IT & GA Asset Management', home: 'Home', backToHome: 'Back to Home',
@@ -1301,7 +1332,7 @@
                 tabAssets: 'Asset List', tabTransfer: 'Transfers', tabTransferShort: 'Transfer',
                 tabReturn: 'Returns', tabReturnShort: 'Return', tabHistory: 'Activity History', tabHistoryShort: 'History',
                 clearStorage: 'Clear Storage', clearStorageTitle: 'Clear localStorage', addAsset: 'Add Asset',
-                statTotal: 'Total Assets', statInUse: 'In Use', statAvailable: 'Available', statIssue: 'Maintenance / Damaged',
+                statTotal: 'Total Assets', statAvailable: 'Available',
                 searchPlaceholder: 'Search name, ID, holder...', allCategories: 'All Categories', allStatuses: 'All Statuses',
                 pdfPrint: 'PDF / Print', colCode: 'Code', colName: 'Name', colCategory: 'Category',
                 colCondition: 'Condition', colLocation: 'Location', colHolder: 'Holder', colStatus: 'Status', colActions: 'Actions',
@@ -1328,7 +1359,7 @@
                 excelExported: 'Exported to Excel!', historyExported: 'History exported!', errInvalidPayload: 'Invalid payload.',
                 errRequiredFields: 'Fill required fields.', errInvalidCategory: 'Invalid category.', errInvalidCode: 'Invalid code format.',
                 errDuplicateCode: 'Duplicate code.', errTransferFields: 'Select asset, new location & new holder.',
-                errReturnAsset: 'Select an in-use asset.', errStorageWrite: 'Failed saving to storage.'
+                errReturnAsset: 'Select an asset to return.', errStorageWrite: 'Failed saving to storage.'
             },
             zh: {
                 docTitle: 'IT 与行政资产管理系统', home: '首页', backToHome: '返回首页',
@@ -1336,7 +1367,7 @@
                 tabAssets: '资产列表', tabTransfer: '资产调拨', tabTransferShort: '调拨',
                 tabReturn: '资产归还', tabReturnShort: '归还', tabHistory: '操作历史', tabHistoryShort: '历史',
                 clearStorage: '清除存储', clearStorageTitle: '清除本地存储', addAsset: '添加资产',
-                statTotal: '资产总数', statInUse: '使用中', statAvailable: '可用', statIssue: '维修 / 损坏',
+                statTotal: '资产总数', statAvailable: '可用',
                 searchPlaceholder: '搜索名称、编号、负责人...', allCategories: '全部分类', allStatuses: '全部状态',
                 pdfPrint: 'PDF / 打印', colCode: '编号', colName: '名称', colCategory: '分类',
                 colCondition: '成色', colLocation: '位置', colHolder: '负责人', colStatus: '状态', colActions: '操作',
@@ -1363,7 +1394,7 @@
                 excelExported: '已导出 Excel！', historyExported: '历史已导出！', errInvalidPayload: '数据无效。',
                 errRequiredFields: '请填写必填项。', errInvalidCategory: '分类无效。', errInvalidCode: '编号格式无效。',
                 errDuplicateCode: '编号已存在。', errTransferFields: '请选择资产并填写新位置与新负责人。',
-                errReturnAsset: '请选择使用中的资产。', errStorageWrite: '保存失败。'
+                errReturnAsset: '请选择归还资产。', errStorageWrite: '保存失败。'
             }
         });
 
@@ -1384,9 +1415,8 @@
 
         const STATUS_LABELS = Object.freeze({
             available: { id: 'Tersedia', en: 'Available', zh: '可用' },
-            in_use: { id: 'Digunakan', en: 'In Use', zh: '使用中' },
-            maintenance: { id: 'Perbaikan', en: 'Maintenance', zh: '维修中' },
-            damaged: { id: 'Rusak', en: 'Damaged', zh: '已损坏' }
+            transferred: { id: 'Pindah', en: 'Transferred', zh: '已调拨' },
+            returned: { id: 'Pengembalian', en: 'Returned', zh: '已归还' }
         });
 
         const CONDITION_LABELS = Object.freeze({
@@ -1396,8 +1426,8 @@
         });
 
         const HISTORY_TYPE_LABELS = Object.freeze({
-            ADD: { id: 'TAMBAH', en: 'ADD', zh: '新增' },
-            TRANSFER: { id: 'PERPINDAHAN', en: 'TRANSFER', zh: '调拨' },
+            ADD: { id: 'INPUT BARU', en: 'NEW INPUT', zh: '新增' },
+            TRANSFER: { id: 'PINDAH', en: 'TRANSFER', zh: '调拨' },
             RETURN: { id: 'PENGEMBALIAN', en: 'RETURN', zh: '归还' },
             DELETE: { id: 'HAPUS', en: 'DELETE', zh: '删除' }
         });
@@ -1416,18 +1446,24 @@
                 labelSize: 'size-60x40',
                 _pendingAttachAssetId: null,
 
+                receiptStandardRules: Object.freeze([
+                    'Barang / aset telah diterima dan diperiksa kuantitas, fisik, serta kelengkapannya sesuai data input.',
+                    'Aset tercatat sebagai inventaris resmi perusahaan dan wajib diberi label/identitas aset.',
+                    'Pengelolaan dan perpindahan aset selanjutnya wajib mengikuti prosedur dan berita acara resmi.'
+                ]),
+
                 transferStandardRules: Object.freeze([
                     'Aset adalah milik perusahaan dan wajib digunakan untuk kepentingan operasional resmi.',
                     'Pemegang/penerima aset wajib menjaga keutuhan fisik, kelengkapan aksesori, serta keamanan data/dokumen.',
                     'Dilarang memindahtangankan, menyewakan, membongkar, atau memodifikasi aset tanpa persetujuan unit terkait.',
-                    'Setiap perpindahan lokasi atau penggantian penanggung jawab wajib tercatat dan ditandatangani kedua belah pihak.'
+                    'Status Pindah tercatat dan dikunci pada sistem setelah berita acara perpindahan diproses.'
                 ]),
 
                 returnStandardRules: Object.freeze([
-                    'Aset dikembalikan dalam keadaan bersih beserta seluruh kelengkapan/aksesori bawaan sesuai serah terima awal.',
+                    'Aset dikembalikan dalam keadaan bersih beserta seluruh kelengkapan/aksesori bawaan.',
                     'Untuk perangkat IT, pengguna wajib mencadangkan (backup) data pribadi dan logout dari akun sebelum dikembalikan.',
-                    'Pemeriksaan kondisi fisik & fungsi dilakukan oleh petugas IT/GA/Gudang; kerusakan akibat kelalaian dapat ditindaklanjuti sesuai kebijakan perusahaan.',
-                    'Formulir pengembalian yang telah ditandatangani menjadi bukti sah pelepasan tanggung jawab aset.'
+                    'Pemeriksaan kondisi fisik & fungsi dilakukan oleh petugas IT/GA/Gudang.',
+                    'Status Pengembalian tercatat dan dikunci pada sistem sebagai bukti pengembalian aset.'
                 ]),
 
                 moduleCategories: Object.freeze({
@@ -1446,7 +1482,7 @@
                 barcodeModal: { open: false, asset: null },
                 _qrInstance: null,
 
-                bastModal: { open: false, docType: 'TRANSFER', data: {} },
+                bastModal: { open: false, docType: 'RECEIPT', data: {} },
                 attachmentModal: { open: false, file: null },
 
                 transferForm: {
@@ -1471,6 +1507,8 @@
                     userSigner: '',
                     notes: ''
                 },
+
+                isLockedStatus(st) { return LOCKED_STATUSES.includes(st); },
 
                 t(key) {
                     const dict = I18N[this.currentLang] || I18N.id;
@@ -1525,7 +1563,6 @@
                     return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
                 },
 
-                /* Attach hanya di tabel awal (sebelah Cetak Surat) */
                 triggerTableAttach(asset) {
                     if (!asset) return;
                     this._pendingAttachAssetId = asset.id;
@@ -1575,29 +1612,76 @@
                     this.attachmentModal = { open: true, file };
                 },
 
+                /* Format surat otomatis berdasarkan status/proses aset:
+                   - available (input baru) -> RECEIPT (Penerimaan Barang)
+                   - transferred (pindah) -> TRANSFER (Perpindahan Aset)
+                   - returned (pengembalian) -> RETURN (Pengembalian Aset) */
                 printLetterForAsset(asset) {
                     if (!asset) return;
-                    const isReturn = asset.status === 'in_use';
+                    if (asset.status === 'transferred') {
+                        const log = this.currentHistories.find(h => h.type === 'TRANSFER' && h.code === asset.code);
+                        if (log) return this.openBastFromHistory(log);
+                        this.bastModal = {
+                            open: true,
+                            docType: 'TRANSFER',
+                            data: {
+                                letterNumber: this.generateDocumentNumber('TRF'),
+                                dateFormatted: this.getTodayFormatted(),
+                                assetCode: asset.code,
+                                assetName: asset.name,
+                                category: asset.category,
+                                condition: asset.condition,
+                                oldLocation: asset.location,
+                                newLocation: asset.location,
+                                oldHolder: asset.holder,
+                                newHolder: asset.holder,
+                                itSigner: 'Petugas IT / Pengelola Aset',
+                                userSigner: asset.holder,
+                                notes: ''
+                            }
+                        };
+                        return;
+                    }
+
+                    if (asset.status === 'returned') {
+                        const log = this.currentHistories.find(h => h.type === 'RETURN' && h.code === asset.code);
+                        if (log) return this.openBastFromHistory(log);
+                        this.bastModal = {
+                            open: true,
+                            docType: 'RETURN',
+                            data: {
+                                letterNumber: this.generateDocumentNumber('RET'),
+                                dateFormatted: this.getTodayFormatted(),
+                                assetCode: asset.code,
+                                assetName: asset.name,
+                                category: asset.category,
+                                condition: asset.condition,
+                                currentHolder: asset.holder,
+                                targetLocation: asset.location,
+                                receiverSigner: 'Petugas IT / Pengelola Aset',
+                                userSigner: asset.holder,
+                                notes: ''
+                            }
+                        };
+                        return;
+                    }
+
+                    // Input baru -> Format Penerimaan Barang
                     this.bastModal = {
                         open: true,
-                        docType: isReturn ? 'RETURN' : 'TRANSFER',
+                        docType: 'RECEIPT',
                         data: {
-                            letterNumber: this.generateDocumentNumber(isReturn ? 'RET' : 'TRF'),
+                            letterNumber: this.generateDocumentNumber('RCV'),
                             dateFormatted: this.getTodayFormatted(),
                             assetCode: asset.code,
                             assetName: asset.name,
                             category: asset.category,
                             condition: asset.condition,
-                            oldLocation: asset.location,
-                            newLocation: this.transferForm.newLocation || asset.location,
-                            oldHolder: asset.holder,
-                            newHolder: this.transferForm.newHolder || asset.holder,
-                            currentHolder: asset.holder,
-                            targetLocation: this.returnForm.returnLocation || (this.activeModule === 'IT' ? 'Gudang IT Pusat' : 'Gudang GA Pusat'),
-                            itSigner: this.transferForm.itSigner || `Petugas ${this.activeModule}`,
-                            userSigner: this.transferForm.userSigner || this.returnForm.userSigner || asset.holder,
-                            receiverSigner: this.returnForm.receiverSigner || `Petugas ${this.activeModule}`,
-                            notes: isReturn ? (this.returnForm.notes || '') : (this.transferForm.notes || '')
+                            location: asset.location,
+                            holder: asset.holder,
+                            itSigner: 'Petugas IT / Pengelola Aset',
+                            userSigner: asset.holder,
+                            notes: 'Penerimaan barang / aset baru'
                         }
                     };
                 },
@@ -1650,16 +1734,19 @@
 
                 openBastFromHistory(log) {
                     const meta = log.bastMeta || {};
+                    const docType = log.type === 'ADD' ? 'RECEIPT' : (log.type === 'RETURN' ? 'RETURN' : 'TRANSFER');
                     this.bastModal = {
                         open: true,
-                        docType: log.type === 'RETURN' ? 'RETURN' : 'TRANSFER',
+                        docType,
                         data: {
-                            letterNumber: log.letterNumber || this.generateDocumentNumber(log.type === 'RETURN' ? 'RET' : 'TRF'),
+                            letterNumber: log.letterNumber || this.generateDocumentNumber(docType === 'RECEIPT' ? 'RCV' : (docType === 'RETURN' ? 'RET' : 'TRF')),
                             dateFormatted: meta.dateFormatted || this.getTodayFormatted(),
                             assetCode: log.code,
                             assetName: log.assetName,
                             category: meta.category || '',
                             condition: meta.condition || 'good',
+                            location: meta.location || '-',
+                            holder: meta.holder || '-',
                             oldLocation: meta.oldLocation || '-',
                             newLocation: meta.newLocation || '-',
                             oldHolder: meta.oldHolder || '-',
@@ -1667,7 +1754,7 @@
                             currentHolder: meta.currentHolder || '-',
                             targetLocation: meta.targetLocation || (this.activeModule === 'IT' ? 'Gudang IT Pusat' : 'Gudang GA Pusat'),
                             itSigner: meta.itSigner || 'Petugas IT / Pengelola Aset',
-                            userSigner: meta.userSigner || meta.newHolder || meta.currentHolder || 'User / Penerima Aset',
+                            userSigner: meta.userSigner || meta.newHolder || meta.currentHolder || meta.holder || 'User / Penerima Aset',
                             receiverSigner: meta.receiverSigner || 'Petugas IT / Pengelola Aset',
                             notes: log.notes || ''
                         }
@@ -1815,32 +1902,59 @@
                 },
 
                 saveAsset() {
-                    const payload = { ...this.assetForm, status: this.isEditMode ? this.assetForm.status : 'available' };
+                    const existing = this.isEditMode ? this.currentAssets.find(a => a.id === this.assetForm.id) : null;
+                    // Jika status sudah terkunci ('transferred' atau 'returned'), pertahankan status aslinya dan tidak bisa diubah
+                    const enforcedStatus = !this.isEditMode
+                        ? 'available'
+                        : (this.isLockedStatus(existing?.status) ? existing.status : 'available');
+
+                    const payload = { ...this.assetForm, status: enforcedStatus };
                     const check = SecurityGuard.validateAsset(payload, this.moduleCategories[this.activeModule] || []);
                     if (!check.valid) {
                         this.showToast(this.t(check.errorKey), 'error');
                         return;
                     }
                     const cleanAsset = check.data;
+                    cleanAsset.status = enforcedStatus;
+
                     if (this.isDuplicateCode(cleanAsset.code, this.isEditMode ? this.assetForm.id : null)) {
                         this.showToast(this.t('errDuplicateCode'), 'error');
                         return;
                     }
                     const list = this.assetsByModule[this.activeModule];
-                    if (this.isEditMode) {
-                        const idx = list.findIndex(a => a.id === this.assetForm.id);
+                    if (this.isEditMode && existing) {
+                        cleanAsset.id = existing.id;
+                        cleanAsset.attachment = existing.attachment || null;
+                        const idx = list.findIndex(a => a.id === existing.id);
                         if (idx !== -1) {
-                            cleanAsset.id = list[idx].id;
                             list[idx] = cleanAsset;
-                            this.addHistory('TRANSFER', cleanAsset.code, cleanAsset.name, `Location: ${cleanAsset.location}, Holder: ${cleanAsset.holder}`, 'Manual edit', { letterNumber: '-' });
                             if (this.saveToStorage()) this.showToast(this.t('assetUpdated'), 'success');
                             this.closeAssetModal();
                         }
                     } else {
                         cleanAsset.id = SecurityGuard.generateSafeId('ast');
                         cleanAsset.status = 'available';
+                        const receiptNo = this.generateDocumentNumber('RCV');
                         list.push(cleanAsset);
-                        this.addHistory('ADD', cleanAsset.code, cleanAsset.name, `Registered to ${this.activeModule} (${cleanAsset.location})`, 'New entry (Available)', { letterNumber: '-' });
+                        this.addHistory(
+                            'ADD',
+                            cleanAsset.code,
+                            cleanAsset.name,
+                            `Penerimaan barang di ${cleanAsset.location} (PJ: ${cleanAsset.holder})`,
+                            'Input aset baru',
+                            {
+                                letterNumber: receiptNo,
+                                bastMeta: {
+                                    dateFormatted: this.getTodayFormatted(),
+                                    category: cleanAsset.category,
+                                    condition: cleanAsset.condition,
+                                    location: cleanAsset.location,
+                                    holder: cleanAsset.holder,
+                                    itSigner: 'Petugas IT / Pengelola Aset',
+                                    userSigner: cleanAsset.holder
+                                }
+                            }
+                        );
                         if (this.saveToStorage()) this.showToast(this.t('assetAdded'), 'success');
                         this.closeAssetModal();
                         this.openBarcodeModal(cleanAsset);
@@ -1917,9 +2031,10 @@
                     const oldHolder = asset.holder;
                     const detailText = `[${oldLocation} / ${oldHolder}] -> [${newLocation} / ${newHolder}]`;
 
+                    // Status dipaksa menjadi 'transferred' (Pindah) dan terkunci tidak bisa diubah
                     asset.location = newLocation;
                     asset.holder = newHolder;
-                    asset.status = 'in_use';
+                    asset.status = 'transferred';
 
                     this.addHistory('TRANSFER', asset.code, asset.name, detailText, notes, {
                         letterNumber,
@@ -1951,7 +2066,7 @@
 
                 submitReturn() {
                     const asset = this.currentAssets.find(a => String(a.id) === String(this.returnForm.assetId));
-                    if (!asset || asset.status !== 'in_use') {
+                    if (!asset || asset.status === 'returned') {
                         this.showToast(this.t('errReturnAsset'), 'error');
                         return;
                     }
@@ -1962,9 +2077,10 @@
                     const prevHolder = asset.holder;
                     const targetLocation = SecurityGuard.sanitizeText(this.returnForm.returnLocation, 120) || (this.activeModule === 'IT' ? 'Gudang IT Pusat' : 'Gudang GA Pusat');
 
+                    // Status dipaksa menjadi 'returned' (Pengembalian) dan terkunci tidak bisa diubah
                     asset.location = targetLocation;
-                    asset.holder = this.activeModule === 'IT' ? 'Tim IT Support' : 'Tim General Affairs';
-                    asset.status = condition === 'damaged' ? 'damaged' : 'available';
+                    asset.holder = prevHolder;
+                    asset.status = 'returned';
                     asset.condition = condition;
 
                     const detailText = `${prevHolder} -> ${targetLocation} (${this.getConditionLabel(condition)})`;
