@@ -163,7 +163,6 @@
                 display: none !important;
             }
 
-            /* Mode Cetak QR Label */
             body.printing-barcode > :not(#barcode-print-portal) {
                 display: none !important;
             }
@@ -186,7 +185,6 @@
                 border-radius: 0 !important;
             }
 
-            /* Mode Cetak Berita Acara (Perpindahan / Pengembalian) */
             body.printing-bast > :not(#bast-print-portal) {
                 display: none !important;
             }
@@ -217,7 +215,6 @@
                 display: none !important;
             }
 
-            /* Variasi Ukuran Label */
             .asset-label-sheet {
                 border: 1.5pt solid #000000 !important;
                 border-radius: 3pt !important;
@@ -240,6 +237,10 @@
         <i :class="toast.type === 'success' ? 'fa-solid fa-circle-check text-emerald-500' : 'fa-solid fa-circle-exclamation text-rose-500'"></i>
         <span x-text="toast.message"></span>
     </div>
+
+    <!-- Input File Tersembunyi untuk Attach di Tabel Awal -->
+    <input type="file" x-ref="tableAttachInput" accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg"
+           class="hidden" @change="handleTableAttachment($event)">
 
     <div class="min-h-screen flex flex-col">
         <!-- Header -->
@@ -351,7 +352,7 @@
         <!-- Main Content -->
         <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
 
-            <!-- TAB 1: DAFTAR ASSET -->
+            <!-- TAB 1: DAFTAR ASSET (TABEL AWAL - ATTACH DI SEBELAH CETAK SURAT) -->
             <div x-show="currentTab === 'assets'" class="space-y-4 sm:space-y-6">
                 <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 no-print">
                     <div class="bg-white p-3.5 sm:p-5 rounded-2xl border border-gray-200 shadow-sm flex items-center justify-between gap-2">
@@ -433,23 +434,23 @@
                         <table class="min-w-full divide-y divide-gray-200">
                             <thead class="bg-gray-50">
                                 <tr class="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                                    <th class="px-4 sm:px-6 py-3" x-text="t('colCode')"></th>
-                                    <th class="px-4 sm:px-6 py-3" x-text="t('colName')"></th>
-                                    <th class="px-4 sm:px-6 py-3" x-text="t('colCategory')"></th>
-                                    <th class="px-4 sm:px-6 py-3" x-text="t('colCondition')"></th>
-                                    <th class="px-4 sm:px-6 py-3" x-text="t('colLocation')"></th>
-                                    <th class="px-4 sm:px-6 py-3" x-text="t('colHolder')"></th>
-                                    <th class="px-4 sm:px-6 py-3" x-text="t('colStatus')"></th>
-                                    <th class="px-4 sm:px-6 py-3 text-right no-print" x-text="t('colActions')"></th>
+                                    <th class="px-4 sm:px-5 py-3" x-text="t('colCode')"></th>
+                                    <th class="px-4 sm:px-5 py-3" x-text="t('colName')"></th>
+                                    <th class="px-4 sm:px-5 py-3" x-text="t('colCategory')"></th>
+                                    <th class="px-4 sm:px-5 py-3" x-text="t('colCondition')"></th>
+                                    <th class="px-4 sm:px-5 py-3" x-text="t('colLocation')"></th>
+                                    <th class="px-4 sm:px-5 py-3" x-text="t('colHolder')"></th>
+                                    <th class="px-4 sm:px-5 py-3" x-text="t('colStatus')"></th>
+                                    <th class="px-4 sm:px-5 py-3 text-right no-print" x-text="t('colActions')"></th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-gray-200 text-xs sm:text-sm">
                                 <template x-for="asset in paginatedAssets" :key="asset.id">
                                     <tr class="hover:bg-gray-50 transition-colors">
-                                        <td class="px-4 sm:px-6 py-3.5 font-mono text-xs font-semibold" :class="activeModule === 'IT' ? 'text-indigo-600' : 'text-teal-600'" x-text="asset.code"></td>
-                                        <td class="px-4 sm:px-6 py-3.5 font-medium text-gray-900" x-text="asset.name"></td>
-                                        <td class="px-4 sm:px-6 py-3.5 text-gray-600" x-text="getCategoryLabel(asset.category)"></td>
-                                        <td class="px-4 sm:px-6 py-3.5">
+                                        <td class="px-4 sm:px-5 py-3.5 font-mono text-xs font-semibold" :class="activeModule === 'IT' ? 'text-indigo-600' : 'text-teal-600'" x-text="asset.code"></td>
+                                        <td class="px-4 sm:px-5 py-3.5 font-medium text-gray-900" x-text="asset.name"></td>
+                                        <td class="px-4 sm:px-5 py-3.5 text-gray-600" x-text="getCategoryLabel(asset.category)"></td>
+                                        <td class="px-4 sm:px-5 py-3.5">
                                             <span class="px-2.5 py-1 text-xs rounded-full font-medium"
                                                   :class="{
                                                       'bg-emerald-100 text-emerald-800': asset.condition === 'good',
@@ -457,9 +458,9 @@
                                                       'bg-rose-100 text-rose-800': asset.condition === 'damaged'
                                                   }" x-text="getConditionLabel(asset.condition)"></span>
                                         </td>
-                                        <td class="px-4 sm:px-6 py-3.5 text-gray-600" x-text="asset.location"></td>
-                                        <td class="px-4 sm:px-6 py-3.5 text-gray-600" x-text="asset.holder"></td>
-                                        <td class="px-4 sm:px-6 py-3.5">
+                                        <td class="px-4 sm:px-5 py-3.5 text-gray-600" x-text="asset.location"></td>
+                                        <td class="px-4 sm:px-5 py-3.5 text-gray-600" x-text="asset.holder"></td>
+                                        <td class="px-4 sm:px-5 py-3.5">
                                             <span class="px-2.5 py-1 text-xs rounded-full font-medium"
                                                   :class="{
                                                       'bg-blue-100 text-blue-800': asset.status === 'available',
@@ -468,22 +469,50 @@
                                                       'bg-rose-100 text-rose-800': asset.status === 'damaged'
                                                   }" x-text="getStatusLabel(asset.status)"></span>
                                         </td>
-                                        <td class="px-4 sm:px-6 py-3.5 text-right space-x-1 no-print whitespace-nowrap">
-                                            <button type="button" @click="openBarcodeModal(asset)" class="text-gray-700 hover:text-gray-900 p-1.5 rounded-lg hover:bg-gray-100" :title="t('viewBarcode')">
-                                                <i class="fa-solid fa-qrcode"></i>
-                                            </button>
-                                            <!-- Tombol cepat Cetak Form Perpindahan jika aset sedang digunakan -->
-                                            <template x-if="asset.status === 'in_use'">
-                                                <button type="button" @click="quickPrintTransferForAsset(asset)" class="text-amber-600 hover:text-amber-800 p-1.5 rounded-lg hover:bg-amber-50" title="Cetak Form Perpindahan">
-                                                    <i class="fa-solid fa-file-signature"></i>
+                                        <td class="px-4 sm:px-5 py-3.5 text-right no-print whitespace-nowrap">
+                                            <div class="inline-flex items-center gap-1">
+                                                <button type="button" @click="openBarcodeModal(asset)"
+                                                        class="text-gray-700 hover:text-gray-900 p-1.5 rounded-lg hover:bg-gray-100"
+                                                        :title="t('viewBarcode')">
+                                                    <i class="fa-solid fa-qrcode"></i>
                                                 </button>
-                                            </template>
-                                            <button type="button" @click="editAsset(asset)" class="text-indigo-600 hover:text-indigo-900 p-1.5 rounded-lg hover:bg-indigo-50" :title="t('edit')">
-                                                <i class="fa-solid fa-pen-to-square"></i>
-                                            </button>
-                                            <button type="button" @click="deleteAsset(asset.id)" class="text-rose-600 hover:text-rose-900 p-1.5 rounded-lg hover:bg-rose-50" :title="t('delete')">
-                                                <i class="fa-solid fa-trash"></i>
-                                            </button>
+
+                                                <!-- Cetak Surat -->
+                                                <button type="button" @click="printLetterForAsset(asset)"
+                                                        class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold inline-flex items-center gap-1"
+                                                        title="Cetak Surat">
+                                                    <i class="fa-solid fa-print"></i>
+                                                    <span>Cetak Surat</span>
+                                                </button>
+
+                                                <!-- Attach tepat di sebelah Cetak Surat -->
+                                                <button type="button" @click="triggerTableAttach(asset)"
+                                                        class="px-2 py-1 rounded-lg border text-xs font-semibold inline-flex items-center gap-1"
+                                                        :class="asset.attachment ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'"
+                                                        :title="asset.attachment ? 'Ganti Lampiran: ' + asset.attachment.name : 'Attach Dokumen (PDF/JPG)'">
+                                                    <i class="fa-solid fa-paperclip"></i>
+                                                    <span x-text="asset.attachment ? 'File' : 'Attach'"></span>
+                                                </button>
+
+                                                <template x-if="asset.attachment">
+                                                    <button type="button" @click="openAttachmentPreview(asset.attachment)"
+                                                            class="text-emerald-700 hover:text-emerald-900 p-1.5 rounded-lg hover:bg-emerald-50"
+                                                            title="Lihat Lampiran">
+                                                        <i class="fa-solid fa-eye"></i>
+                                                    </button>
+                                                </template>
+
+                                                <button type="button" @click="editAsset(asset)"
+                                                        class="text-indigo-600 hover:text-indigo-900 p-1.5 rounded-lg hover:bg-indigo-50"
+                                                        :title="t('edit')">
+                                                    <i class="fa-solid fa-pen-to-square"></i>
+                                                </button>
+                                                <button type="button" @click="deleteAsset(asset.id)"
+                                                        class="text-rose-600 hover:text-rose-900 p-1.5 rounded-lg hover:bg-rose-50"
+                                                        :title="t('delete')">
+                                                    <i class="fa-solid fa-trash"></i>
+                                                </button>
+                                            </div>
                                         </td>
                                     </tr>
                                 </template>
@@ -521,7 +550,7 @@
                 </div>
             </div>
 
-            <!-- TAB 2: PERPINDAHAN ASSET + PRINT FORM + ATTACH PDF/JPG -->
+            <!-- TAB 2: PERPINDAHAN ASSET (TANPA ATTACH; ADA LOKASI, TTD IT & USER, CATATAN/ALASAN) -->
             <div x-show="currentTab === 'transfer'" class="max-w-3xl mx-auto space-y-6">
                 <div class="bg-white p-4 sm:p-8 rounded-2xl border border-gray-200 shadow-sm">
                     <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
@@ -534,14 +563,14 @@
                                 <h2 class="text-base sm:text-lg font-bold text-gray-900">
                                     <span x-text="t('transferFormTitle')"></span> <span x-text="activeModule"></span>
                                 </h2>
-                                <p class="text-xs text-gray-500">Nomor surat otomatis (dd/mm/yyyy), cetak form TTD IT & User, serta lampiran PDF/JPG</p>
+                                <p class="text-xs text-gray-500">Nomor surat otomatis (dd/mm/yyyy), lokasi, penandatangan TTD & alasan perpindahan</p>
                             </div>
                         </div>
 
                         <button type="button" @click="previewTransferBast()"
                                 class="min-h-[38px] px-4 py-2 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs sm:text-sm font-semibold flex items-center gap-2 transition-colors">
                             <i class="fa-solid fa-print"></i>
-                            <span>Preview & Print Form Perpindahan</span>
+                            <span>Cetak Surat Perpindahan</span>
                         </button>
                     </div>
 
@@ -569,6 +598,7 @@
                             </div>
                         </div>
 
+                        <!-- Lokasi Asal & Lokasi Tujuan Baru -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('oldLocation')"></label>
@@ -580,6 +610,7 @@
                             </div>
                         </div>
 
+                        <!-- PJ Lama & PJ Baru -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('oldHolder')"></label>
@@ -591,44 +622,24 @@
                             </div>
                         </div>
 
-                        <!-- Nama Penandatangan IT & User -->
+                        <!-- Nama Petugas IT / Pengelola Aset (TTD) & User / Penerima Aset (TTD) -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 mb-1">Petugas IT / Pengelola Aset (TTD)</label>
-                                <input type="text" x-model="transferForm.itSigner" maxlength="100" placeholder="cth: Andi Pratama (IT Support)"
+                                <input type="text" x-model="transferForm.itSigner" required maxlength="100" placeholder="cth: Andi Pratama (IT Support)"
                                        class="w-full min-h-[40px] px-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500">
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 mb-1">User / Penerima Aset (TTD)</label>
-                                <input type="text" x-model="transferForm.userSigner" maxlength="100" placeholder="otomatis mengikuti User Baru jika dikosongkan"
+                                <input type="text" x-model="transferForm.userSigner" required maxlength="100" placeholder="cth: Budi Santoso"
                                        class="w-full min-h-[40px] px-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500">
                             </div>
                         </div>
 
+                        <!-- Catatan / Alasan Perpindahan -->
                         <div>
                             <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('transferNotes')"></label>
                             <textarea x-model="transferForm.notes" rows="2" maxlength="300" :placeholder="t('transferNotesPlaceholder')" class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500"></textarea>
-                        </div>
-
-                        <!-- Attach Dokumen Sudah di-TTD (PDF / JPG) -->
-                        <div class="p-4 rounded-xl border border-dashed border-gray-300 bg-gray-50/70 space-y-2.5">
-                            <label class="block text-xs sm:text-sm font-semibold text-gray-800">
-                                <i class="fa-solid fa-paperclip mr-1 text-indigo-600"></i>
-                                Attach Dokumen Sudah di-TTD (PDF atau JPG, maks. 1.5 MB)
-                            </label>
-                            <input type="file" accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg"
-                                   @change="handleSignedAttachment($event, 'transfer')"
-                                   class="block w-full text-xs text-gray-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
-                            <template x-if="transferForm.attachment">
-                                <div class="flex items-center justify-between bg-white px-3 py-2 rounded-lg border border-gray-200 text-xs">
-                                    <div class="flex items-center gap-2 truncate">
-                                        <i class="fa-solid" :class="transferForm.attachment.mime === 'application/pdf' ? 'fa-file-pdf text-rose-600' : 'fa-file-image text-emerald-600'"></i>
-                                        <span class="font-medium text-gray-800 truncate" x-text="transferForm.attachment.name"></span>
-                                        <span class="text-gray-400" x-text="'(' + formatFileSize(transferForm.attachment.size) + ')'"></span>
-                                    </div>
-                                    <button type="button" @click="transferForm.attachment = null" class="text-rose-600 hover:text-rose-800 font-semibold ml-2">Hapus</button>
-                                </div>
-                            </template>
                         </div>
 
                         <!-- Ketentuan Umum Perpindahan Aset -->
@@ -648,7 +659,7 @@
                             <button type="button" @click="previewTransferBast()"
                                     class="min-h-[42px] px-4 py-2.5 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-gray-800 text-xs sm:text-sm font-semibold flex items-center gap-2">
                                 <i class="fa-solid fa-file-lines"></i>
-                                <span>Cetak Form Perpindahan</span>
+                                <span>Cetak Surat</span>
                             </button>
                             <button type="submit"
                                     :class="activeModule === 'IT' ? 'bg-indigo-600 hover:bg-indigo-700' : 'bg-teal-600 hover:bg-teal-700'"
@@ -661,7 +672,7 @@
                 </div>
             </div>
 
-            <!-- TAB 3: PENGEMBALIAN ASSET + PRINT FORM + KETENTUAN + ATTACH PDF/JPG -->
+            <!-- TAB 3: PENGEMBALIAN ASSET (TANPA ATTACH; ADA LOKASI, TTD IT & USER, CATATAN) -->
             <div x-show="currentTab === 'return'" class="max-w-3xl mx-auto space-y-6">
                 <div class="bg-white p-4 sm:p-8 rounded-2xl border border-gray-200 shadow-sm">
                     <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
@@ -673,14 +684,14 @@
                                 <h2 class="text-base sm:text-lg font-bold text-gray-900">
                                     <span x-text="t('returnFormTitle')"></span> <span x-text="activeModule"></span>
                                 </h2>
-                                <p class="text-xs text-gray-500">Nomor surat otomatis (dd/mm/yyyy), form cetak pengembalian & ketentuan standar</p>
+                                <p class="text-xs text-gray-500">Nomor surat otomatis (dd/mm/yyyy), lokasi pengembalian, TTD & catatan</p>
                             </div>
                         </div>
 
                         <button type="button" @click="previewReturnBast()"
                                 class="min-h-[38px] px-4 py-2 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs sm:text-sm font-semibold flex items-center gap-2 transition-colors">
                             <i class="fa-solid fa-print"></i>
-                            <span>Preview & Print Form Pengembalian</span>
+                            <span>Cetak Surat Pengembalian</span>
                         </button>
                     </div>
 
@@ -708,10 +719,16 @@
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- Lokasi Pengembalian & Kondisi -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                             <div>
                                 <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('currentHolder')"></label>
                                 <input type="text" x-model="returnForm.currentHolder" disabled class="w-full min-h-[42px] px-3.5 py-2.5 text-xs sm:text-sm bg-gray-100 border border-gray-300 rounded-xl text-gray-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Lokasi Tujuan Kembali</label>
+                                <input type="text" x-model="returnForm.returnLocation" required maxlength="120" placeholder="cth: Gudang IT Pusat"
+                                       class="w-full min-h-[42px] px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500">
                             </div>
                             <div>
                                 <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('returnCondition')"></label>
@@ -723,15 +740,16 @@
                             </div>
                         </div>
 
+                        <!-- Nama Petugas IT / Pengelola Aset (TTD) & User / Penyerah Aset (TTD) -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
                             <div>
-                                <label class="block text-xs font-semibold text-slate-700 mb-1">Petugas IT / Penerima Retur (TTD)</label>
-                                <input type="text" x-model="returnForm.receiverSigner" maxlength="100" placeholder="cth: Budi Santoso (Admin IT/GA)"
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Petugas IT / Pengelola Aset (TTD)</label>
+                                <input type="text" x-model="returnForm.receiverSigner" required maxlength="100" placeholder="cth: Budi Santoso (Admin IT/GA)"
                                        class="w-full min-h-[40px] px-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500">
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold text-slate-700 mb-1">Kelengkapan Aksesori / Dokumen</label>
-                                <input type="text" x-model="returnForm.accessories" maxlength="150" placeholder="cth: Charger ori, tas, kabel power lengkap"
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">User / Penyerah Aset (TTD)</label>
+                                <input type="text" x-model="returnForm.userSigner" maxlength="100" placeholder="otomatis mengikuti Peminjam jika dikosongkan"
                                        class="w-full min-h-[40px] px-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500">
                             </div>
                         </div>
@@ -739,27 +757,6 @@
                         <div>
                             <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('returnNotes')"></label>
                             <textarea x-model="returnForm.notes" rows="2" maxlength="300" :placeholder="t('returnNotesPlaceholder')" class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500"></textarea>
-                        </div>
-
-                        <!-- Attach Dokumen Pengembalian Sudah di-TTD (PDF / JPG) -->
-                        <div class="p-4 rounded-xl border border-dashed border-gray-300 bg-gray-50/70 space-y-2.5">
-                            <label class="block text-xs sm:text-sm font-semibold text-gray-800">
-                                <i class="fa-solid fa-paperclip mr-1 text-blue-600"></i>
-                                Attach Form Pengembalian Sudah di-TTD (PDF atau JPG, maks. 1.5 MB)
-                            </label>
-                            <input type="file" accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg"
-                                   @change="handleSignedAttachment($event, 'return')"
-                                   class="block w-full text-xs text-gray-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
-                            <template x-if="returnForm.attachment">
-                                <div class="flex items-center justify-between bg-white px-3 py-2 rounded-lg border border-gray-200 text-xs">
-                                    <div class="flex items-center gap-2 truncate">
-                                        <i class="fa-solid" :class="returnForm.attachment.mime === 'application/pdf' ? 'fa-file-pdf text-rose-600' : 'fa-file-image text-emerald-600'"></i>
-                                        <span class="font-medium text-gray-800 truncate" x-text="returnForm.attachment.name"></span>
-                                        <span class="text-gray-400" x-text="'(' + formatFileSize(returnForm.attachment.size) + ')'"></span>
-                                    </div>
-                                    <button type="button" @click="returnForm.attachment = null" class="text-rose-600 hover:text-rose-800 font-semibold ml-2">Hapus</button>
-                                </div>
-                            </template>
                         </div>
 
                         <!-- Ketentuan Standar Umum Pengembalian Aset -->
@@ -779,7 +776,7 @@
                             <button type="button" @click="previewReturnBast()"
                                     class="min-h-[42px] px-4 py-2.5 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-gray-800 text-xs sm:text-sm font-semibold flex items-center gap-2">
                                 <i class="fa-solid fa-file-lines"></i>
-                                <span>Cetak Form Pengembalian</span>
+                                <span>Cetak Surat</span>
                             </button>
                             <button type="submit" class="min-h-[42px] bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-xl text-xs sm:text-sm font-medium shadow-sm flex items-center gap-2">
                                 <i class="fa-solid fa-check"></i>
@@ -819,8 +816,7 @@
                                     <th class="px-4 sm:px-6 py-3" x-text="t('colActivityType')"></th>
                                     <th class="px-4 sm:px-6 py-3" x-text="t('colAssetCode')"></th>
                                     <th class="px-4 sm:px-6 py-3" x-text="t('colDetail')"></th>
-                                    <th class="px-4 sm:px-6 py-3">Lampiran</th>
-                                    <th class="px-4 sm:px-6 py-3 text-right">Form Cetak</th>
+                                    <th class="px-4 sm:px-6 py-3 text-right">Cetak Surat</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-gray-200 text-xs sm:text-sm">
@@ -844,22 +840,11 @@
                                             <div x-text="log.detail"></div>
                                             <div class="text-gray-400 italic" x-text="log.notes || ''"></div>
                                         </td>
-                                        <td class="px-4 sm:px-6 py-3.5 whitespace-nowrap text-xs">
-                                            <template x-if="log.attachment">
-                                                <button type="button" @click="openAttachmentPreview(log.attachment)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-medium">
-                                                    <i class="fa-solid" :class="log.attachment.mime === 'application/pdf' ? 'fa-file-pdf text-rose-600' : 'fa-file-image text-emerald-600'"></i>
-                                                    <span class="max-w-[110px] truncate" x-text="log.attachment.name"></span>
-                                                </button>
-                                            </template>
-                                            <template x-if="!log.attachment">
-                                                <span class="text-gray-400">-</span>
-                                            </template>
-                                        </td>
                                         <td class="px-4 sm:px-6 py-3.5 whitespace-nowrap text-right">
                                             <template x-if="log.type === 'TRANSFER' || log.type === 'RETURN'">
                                                 <button type="button" @click="openBastFromHistory(log)" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-1">
                                                     <i class="fa-solid fa-print"></i>
-                                                    <span>Print Form</span>
+                                                    <span>Cetak Surat</span>
                                                 </button>
                                             </template>
                                             <template x-if="log.type !== 'TRANSFER' && log.type !== 'RETURN'">
@@ -870,7 +855,7 @@
                                 </template>
                                 <template x-if="currentHistories.length === 0">
                                     <tr>
-                                        <td colspan="7" class="px-6 py-12 text-center text-gray-400">
+                                        <td colspan="6" class="px-6 py-12 text-center text-gray-400">
                                             <i class="fa-solid fa-clock-rotate-left text-3xl sm:text-4xl mb-2"></i>
                                             <p x-text="t('emptyHistory')"></p>
                                         </td>
@@ -1007,24 +992,22 @@
         </div>
     </div>
 
-    <!-- MODAL PRINT FORM PERPINDAHAN & PENGEMBALIAN (MODERN BAST) -->
+    <!-- MODAL CETAK SURAT / BERITA ACARA -->
     <div id="bast-print-portal" x-show="bastModal.open" class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-50 flex items-start justify-center p-3 sm:p-6" x-cloak>
         <div class="bast-modal-card bg-white rounded-2xl max-w-3xl w-full p-4 sm:p-6 shadow-2xl border border-gray-200 my-auto space-y-4" @click.away="closeBastModal()">
-            <!-- Action Bar (Hidden when Printing) -->
             <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-gray-200 no-print">
                 <span class="text-xs sm:text-sm font-bold text-slate-800">
                     <i class="fa-solid fa-file-contract mr-1.5 text-indigo-600"></i>
-                    Pratinjau Dokumen Resmi (<span x-text="bastModal.docType === 'TRANSFER' ? 'Perpindahan Aset' : 'Pengembalian Aset'"></span>)
+                    Cetak Surat (<span x-text="bastModal.docType === 'TRANSFER' ? 'Perpindahan Aset' : 'Pengembalian Aset'"></span>)
                 </span>
                 <div class="flex items-center gap-2">
                     <button type="button" @click="closeBastModal()" class="px-3.5 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs sm:text-sm font-medium">Tutup</button>
                     <button type="button" @click="printBastDocument()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold flex items-center gap-2">
-                        <i class="fa-solid fa-print"></i><span>Cetak Form (PDF / Print)</span>
+                        <i class="fa-solid fa-print"></i><span>Print / Simpan PDF</span>
                     </button>
                 </div>
             </div>
 
-            <!-- Lembar Dokumen Modern -->
             <div class="bast-sheet space-y-5">
                 <div class="bast-letterhead">
                     <div>
@@ -1044,14 +1027,13 @@
 
                 <p class="text-xs sm:text-sm leading-relaxed text-slate-700">
                     <template x-if="bastModal.docType === 'TRANSFER'">
-                        <span>Pada hari ini, <strong><span x-text="bastModal.data.dateFormatted || getTodayFormatted()"></span></strong>, telah dilaksanakan serah terima / perpindahan aset inventaris perusahaan dengan rincian sebagai berikut:</span>
+                        <span>Pada hari ini, <strong><span x-text="bastModal.data.dateFormatted || getTodayFormatted()"></span></strong>, telah dilaksanakan perpindahan / serah terima aset inventaris dengan rincian berikut:</span>
                     </template>
                     <template x-if="bastModal.docType === 'RETURN'">
-                        <span>Pada hari ini, <strong><span x-text="bastModal.data.dateFormatted || getTodayFormatted()"></span></strong>, telah dilaksanakan pengembalian aset inventaris perusahaan dari pemegang/pengguna kepada unit pengelola dengan rincian sebagai berikut:</span>
+                        <span>Pada hari ini, <strong><span x-text="bastModal.data.dateFormatted || getTodayFormatted()"></span></strong>, telah dilaksanakan pengembalian aset inventaris dengan rincian berikut:</span>
                     </template>
                 </p>
 
-                <!-- Tabel Spesifikasi Aset & Mutasi -->
                 <div class="overflow-hidden border border-slate-300 rounded-lg">
                     <table class="min-w-full divide-y divide-slate-300 text-xs sm:text-sm">
                         <tbody class="divide-y divide-slate-200">
@@ -1072,7 +1054,7 @@
                             </tr>
                             <template x-if="bastModal.docType === 'TRANSFER'">
                                 <tr>
-                                    <td class="px-3.5 py-2 font-semibold bg-slate-50">Perpindahan Lokasi</td>
+                                    <td class="px-3.5 py-2 font-semibold bg-slate-50">Lokasi Asal & Tujuan</td>
                                     <td class="px-3.5 py-2">
                                         <span x-text="bastModal.data.oldLocation || '-'"></span>
                                         <i class="fa-solid fa-arrow-right mx-2 text-slate-400"></i>
@@ -1082,7 +1064,7 @@
                             </template>
                             <template x-if="bastModal.docType === 'TRANSFER'">
                                 <tr>
-                                    <td class="px-3.5 py-2 font-semibold bg-slate-50">Perpindahan Penanggung Jawab</td>
+                                    <td class="px-3.5 py-2 font-semibold bg-slate-50">Penanggung Jawab</td>
                                     <td class="px-3.5 py-2">
                                         <span x-text="bastModal.data.oldHolder || '-'"></span>
                                         <i class="fa-solid fa-arrow-right mx-2 text-slate-400"></i>
@@ -1092,21 +1074,16 @@
                             </template>
                             <template x-if="bastModal.docType === 'RETURN'">
                                 <tr>
-                                    <td class="px-3.5 py-2 font-semibold bg-slate-50">Dikembalikan Oleh (User)</td>
-                                    <td class="px-3.5 py-2 font-semibold" x-text="bastModal.data.currentHolder || '-'"></td>
-                                </tr>
-                            </template>
-                            <template x-if="bastModal.docType === 'RETURN'">
-                                <tr>
-                                    <td class="px-3.5 py-2 font-semibold bg-slate-50">Tujuan & Kelengkapan</td>
+                                    <td class="px-3.5 py-2 font-semibold bg-slate-50">User & Lokasi Kembali</td>
                                     <td class="px-3.5 py-2">
-                                        Tujuan: <strong x-text="bastModal.data.targetLocation || (activeModule === 'IT' ? 'Gudang IT Pusat' : 'Gudang GA Pusat')"></strong>
-                                        <span x-if="bastModal.data.accessories"> | Kelengkapan: <span x-text="bastModal.data.accessories"></span></span>
+                                        Dari: <strong x-text="bastModal.data.currentHolder || '-'"></strong>
+                                        <i class="fa-solid fa-arrow-right mx-2 text-slate-400"></i>
+                                        Lokasi: <strong x-text="bastModal.data.targetLocation || '-'"></strong>
                                     </td>
                                 </tr>
                             </template>
                             <tr>
-                                <td class="px-3.5 py-2 font-semibold bg-slate-50">Catatan / Keterangan</td>
+                                <td class="px-3.5 py-2 font-semibold bg-slate-50">Catatan / Alasan</td>
                                 <td class="px-3.5 py-2" x-text="bastModal.data.notes || '-'"></td>
                             </tr>
                         </tbody>
@@ -1116,7 +1093,7 @@
                 <!-- Ketentuan Standar Umum -->
                 <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-300 text-[11px] sm:text-xs text-slate-700 space-y-1">
                     <div class="font-bold text-slate-900 uppercase tracking-wide"
-                         x-text="bastModal.docType === 'TRANSFER' ? 'Ketentuan Standar Umum Perpindahan & Penggunaan Aset:' : 'Ketentuan Standar Umum Pengembalian Aset:'"></div>
+                         x-text="bastModal.docType === 'TRANSFER' ? 'Ketentuan Standar Umum Perpindahan Aset:' : 'Ketentuan Standar Umum Pengembalian Aset:'"></div>
                     <ul class="list-disc pl-5 space-y-0.5">
                         <template x-for="rule in (bastModal.docType === 'TRANSFER' ? transferStandardRules : returnStandardRules)" :key="rule">
                             <li x-text="rule"></li>
@@ -1124,23 +1101,19 @@
                     </ul>
                 </div>
 
-                <!-- Kolom Tanda Tangan IT & User -->
+                <!-- Kolom Tanda Tangan Petugas IT / Pengelola Aset & User / Penerima Aset -->
                 <div class="grid grid-cols-2 gap-6 pt-4 text-center text-xs sm:text-sm">
                     <div class="border border-slate-300 rounded-lg p-3 flex flex-col justify-between min-h-[145px]">
-                        <div class="font-semibold text-slate-800">
-                            <span x-text="bastModal.docType === 'TRANSFER' ? 'Mengetahui / Petugas IT & Pengelola' : 'Pihak Yang Mengembalikan (User)'"></span>
-                        </div>
-                        <div class="my-6 text-[11px] text-slate-400 italic">( Tanda Tangan & Cap / Nama )</div>
+                        <div class="font-semibold text-slate-800">Petugas IT / Pengelola Aset (TTD)</div>
+                        <div class="my-6 text-[11px] text-slate-400 italic">( Tanda Tangan & Nama )</div>
                         <div class="border-t border-slate-400 pt-1.5 font-bold text-slate-900"
-                             x-text="bastModal.docType === 'TRANSFER' ? (bastModal.data.itSigner || 'Tim IT / Asset Admin') : (bastModal.data.currentHolder || 'User / Pemegang Aset')"></div>
+                             x-text="bastModal.docType === 'TRANSFER' ? (bastModal.data.itSigner || 'Petugas IT / Pengelola Aset') : (bastModal.data.receiverSigner || 'Petugas IT / Pengelola Aset')"></div>
                     </div>
                     <div class="border border-slate-300 rounded-lg p-3 flex flex-col justify-between min-h-[145px]">
-                        <div class="font-semibold text-slate-800">
-                            <span x-text="bastModal.docType === 'TRANSFER' ? 'Penerima / Penanggung Jawab (User)' : 'Penerima Retur / Petugas IT & Gudang'"></span>
-                        </div>
-                        <div class="my-6 text-[11px] text-slate-400 italic">( Tanda Tangan & Cap / Nama )</div>
+                        <div class="font-semibold text-slate-800">User / Penerima Aset (TTD)</div>
+                        <div class="my-6 text-[11px] text-slate-400 italic">( Tanda Tangan & Nama )</div>
                         <div class="border-t border-slate-400 pt-1.5 font-bold text-slate-900"
-                             x-text="bastModal.docType === 'TRANSFER' ? (bastModal.data.userSigner || bastModal.data.newHolder || 'User Penerima') : (bastModal.data.receiverSigner || 'Petugas IT / Gudang')"></div>
+                             x-text="bastModal.docType === 'TRANSFER' ? (bastModal.data.userSigner || bastModal.data.newHolder || 'User / Penerima Aset') : (bastModal.data.userSigner || bastModal.data.currentHolder || 'User / Penerima Aset')"></div>
                     </div>
                 </div>
             </div>
@@ -1179,8 +1152,8 @@
     <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
     <script>
         const STORAGE_KEYS = Object.freeze({
-            ASSETS: 'asset_mgmt_clean_assets_v1',
-            HISTORIES: 'asset_mgmt_clean_histories_v1',
+            ASSETS: 'asset_mgmt_clean_assets_v2',
+            HISTORIES: 'asset_mgmt_clean_histories_v2',
             LANG: 'asset_mgmt_lang_v1'
         });
 
@@ -1189,8 +1162,7 @@
         const VALID_CONDITIONS = Object.freeze(['good', 'needs_service', 'damaged']);
         const VALID_HISTORY_TYPES = Object.freeze(['ADD', 'TRANSFER', 'RETURN', 'DELETE']);
         const VALID_LANGS = Object.freeze(['id', 'en', 'zh']);
-        const ALLOWED_ATTACHMENT_MIMES = Object.freeze(['application/pdf', 'image/jpeg']);
-        const MAX_ATTACHMENT_BYTES = 1_500_000; // 1.5 MB agar aman untuk localStorage
+        const MAX_ATTACHMENT_BYTES = 1_500_000;
 
         const CATEGORY_PREFIX = Object.freeze({
             'Laptop': 'LP', 'PC Desktop': 'PC', 'Monitor': 'MN', 'Printer': 'PR', 'Networking': 'NW', 'Server': 'SV',
@@ -1249,7 +1221,14 @@
                 if (!code || !name || !category || !location || !holder) return { valid: false, errorKey: 'errRequiredFields' };
                 if (allowedCategories.length > 0 && !allowedCategories.includes(category)) return { valid: false, errorKey: 'errInvalidCategory' };
                 if (!/^[A-Za-z0-9._/-]+$/.test(code)) return { valid: false, errorKey: 'errInvalidCode' };
-                return { valid: true, data: { id: raw.id || this.generateSafeId('ast'), code, name, category, condition, status, location, holder } };
+                return {
+                    valid: true,
+                    data: {
+                        id: raw.id || this.generateSafeId('ast'),
+                        code, name, category, condition, status, location, holder,
+                        attachment: raw.attachment || null
+                    }
+                };
             },
             safeReadJson(key, fallback) {
                 try {
@@ -1279,8 +1258,7 @@
                 clearStorage: 'Clear Storage', clearStorageTitle: 'Hapus seluruh data localStorage', addAsset: 'Tambah Asset',
                 statTotal: 'Total Asset', statInUse: 'Asset Digunakan', statAvailable: 'Tersedia di Gudang', statIssue: 'Perbaikan / Rusak',
                 searchPlaceholder: 'Cari nama, kode asset, PJ...', allCategories: 'Semua Kategori', allStatuses: 'Semua Status',
-                pdfPrint: 'PDF / Print', noDataExport: 'Tidak ada data untuk diexport',
-                colCode: 'ID / Kode Asset', colName: 'Nama Asset', colCategory: 'Kategori', colCondition: 'Kondisi',
+                pdfPrint: 'PDF / Print', colCode: 'ID / Kode Asset', colName: 'Nama Asset', colCategory: 'Kategori', colCondition: 'Kondisi',
                 colLocation: 'Lokasi', colHolder: 'Penanggung Jawab', colStatus: 'Status', colActions: 'Aksi',
                 viewBarcode: 'Lihat Label QR Code', edit: 'Edit', delete: 'Hapus',
                 emptyAssets: 'Belum ada data asset. Klik "Tambah Asset" untuk memulai.',
@@ -1294,7 +1272,7 @@
                 selectReturnAsset: 'Pilih Asset yang Dikembalikan', currentHolder: 'Peminjam / PJ Saat Ini',
                 returnCondition: 'Kondisi Saat Kembali', returnNotes: 'Catatan Pengembalian',
                 returnNotesPlaceholder: 'cth: Selesai proyek, perlengkapan lengkap...', confirmReturn: 'Konfirmasi Pengembalian',
-                historyTitle: 'Log Histori & Aktivitas Asset', historyDesc: 'Rekam jejak penambahan, perpindahan, pengembalian & dokumen lampiran',
+                historyTitle: 'Log Histori & Aktivitas Asset', historyDesc: 'Rekam jejak penambahan, perpindahan & pengembalian aset',
                 exportHistory: 'Excel Histori', clearLog: 'Bersihkan Log', colTime: 'Waktu', colActivityType: 'Tipe Aktivitas',
                 colAssetCode: 'Kode / Asset', colDetail: 'Keterangan / Detail', emptyHistory: 'Belum ada catatan histori aktivitas.',
                 footerCopyright: '© 2026 IT & GA Asset Management System. All rights reserved.',
@@ -1325,14 +1303,14 @@
                 clearStorage: 'Clear Storage', clearStorageTitle: 'Clear localStorage', addAsset: 'Add Asset',
                 statTotal: 'Total Assets', statInUse: 'In Use', statAvailable: 'Available', statIssue: 'Maintenance / Damaged',
                 searchPlaceholder: 'Search name, ID, holder...', allCategories: 'All Categories', allStatuses: 'All Statuses',
-                pdfPrint: 'PDF / Print', noDataExport: 'No data to export', colCode: 'Code', colName: 'Name', colCategory: 'Category',
+                pdfPrint: 'PDF / Print', colCode: 'Code', colName: 'Name', colCategory: 'Category',
                 colCondition: 'Condition', colLocation: 'Location', colHolder: 'Holder', colStatus: 'Status', colActions: 'Actions',
                 viewBarcode: 'View QR Label', edit: 'Edit', delete: 'Delete', emptyAssets: 'No assets yet.',
                 showing: 'Showing', to: 'to', of: 'of', assetRecords: 'records', first: 'First', prev: 'Prev', next: 'Next', last: 'Last',
                 transferFormTitle: 'Asset Transfer Form', selectAsset: 'Select Asset', selectAssetPlaceholder: '-- Select Asset --',
                 holderShort: 'Holder', oldLocation: 'Old Location', newLocation: 'New Location', newLocationPlaceholder: 'e.g. Server Room Fl. 3',
                 oldHolder: 'Old Holder', newHolder: 'New Holder', newHolderPlaceholder: 'e.g. John Doe',
-                transferNotes: 'Transfer Notes', transferNotesPlaceholder: 'e.g. Department transfer...',
+                transferNotes: 'Transfer Notes / Reason', transferNotesPlaceholder: 'e.g. Department transfer...',
                 submitTransfer: 'Process Transfer', returnFormTitle: 'Asset Return Form',
                 selectReturnAsset: 'Select Asset to Return', currentHolder: 'Current Holder',
                 returnCondition: 'Return Condition', returnNotes: 'Return Notes', returnNotesPlaceholder: 'e.g. Completed...',
@@ -1350,7 +1328,7 @@
                 excelExported: 'Exported to Excel!', historyExported: 'History exported!', errInvalidPayload: 'Invalid payload.',
                 errRequiredFields: 'Fill required fields.', errInvalidCategory: 'Invalid category.', errInvalidCode: 'Invalid code format.',
                 errDuplicateCode: 'Duplicate code.', errTransferFields: 'Select asset, new location & new holder.',
-                errReturnAsset: 'Select an in-use asset.', errStorageWrite: 'Failed saving to storage (check attachment size).'
+                errReturnAsset: 'Select an in-use asset.', errStorageWrite: 'Failed saving to storage.'
             },
             zh: {
                 docTitle: 'IT 与行政资产管理系统', home: '首页', backToHome: '返回首页',
@@ -1360,18 +1338,18 @@
                 clearStorage: '清除存储', clearStorageTitle: '清除本地存储', addAsset: '添加资产',
                 statTotal: '资产总数', statInUse: '使用中', statAvailable: '可用', statIssue: '维修 / 损坏',
                 searchPlaceholder: '搜索名称、编号、负责人...', allCategories: '全部分类', allStatuses: '全部状态',
-                pdfPrint: 'PDF / 打印', noDataExport: '暂无可导出数据', colCode: '编号', colName: '名称', colCategory: '分类',
+                pdfPrint: 'PDF / 打印', colCode: '编号', colName: '名称', colCategory: '分类',
                 colCondition: '成色', colLocation: '位置', colHolder: '负责人', colStatus: '状态', colActions: '操作',
                 viewBarcode: '查看二维码', edit: '编辑', delete: '删除', emptyAssets: '暂无资产数据。',
                 showing: '显示', to: '至', of: '共', assetRecords: '条', first: '首页', prev: '上一页', next: '下一页', last: '末页',
                 transferFormTitle: '资产调拨表单', selectAsset: '选择资产', selectAssetPlaceholder: '-- 请选择资产 --',
                 holderShort: '负责人', oldLocation: '原位置', newLocation: '新位置', newLocationPlaceholder: '例如：3楼机房',
                 oldHolder: '原负责人', newHolder: '新负责人', newHolderPlaceholder: '例如：张三',
-                transferNotes: '调拨说明', transferNotesPlaceholder: '例如：部门调动...',
+                transferNotes: '调拨说明 / 原因', transferNotesPlaceholder: '例如：部门调动...',
                 submitTransfer: '提交调拨', returnFormTitle: '资产归还表单',
                 selectReturnAsset: '选择归还资产', currentHolder: '当前负责人',
                 returnCondition: '归还成色', returnNotes: '归还备注', returnNotesPlaceholder: '例如：配件齐全...',
-                confirmReturn: '确认归还', historyTitle: '操作历史记录', historyDesc: '记录新增、调拨、归还与签收附件',
+                confirmReturn: '确认归还', historyTitle: '操作历史记录', historyDesc: '记录新增、调拨与归还历史',
                 exportHistory: '导出历史', clearLog: '清空记录', colTime: '时间', colActivityType: '类型',
                 colAssetCode: '编号 / 资产', colDetail: '详情', emptyHistory: '暂无历史记录。',
                 footerCopyright: '© 2026 IT 与行政资产管理系统。', modalAddTitle: '添加资产', modalEditTitle: '编辑资产',
@@ -1385,7 +1363,7 @@
                 excelExported: '已导出 Excel！', historyExported: '历史已导出！', errInvalidPayload: '数据无效。',
                 errRequiredFields: '请填写必填项。', errInvalidCategory: '分类无效。', errInvalidCode: '编号格式无效。',
                 errDuplicateCode: '编号已存在。', errTransferFields: '请选择资产并填写新位置与新负责人。',
-                errReturnAsset: '请选择使用中的资产。', errStorageWrite: '保存失败（请检查附件大小）。'
+                errReturnAsset: '请选择使用中的资产。', errStorageWrite: '保存失败。'
             }
         });
 
@@ -1436,6 +1414,7 @@
                 currentPage: 1,
                 itemsPerPage: 6,
                 labelSize: 'size-60x40',
+                _pendingAttachAssetId: null,
 
                 transferStandardRules: Object.freeze([
                     'Aset adalah milik perusahaan dan wajib digunakan untuk kepentingan operasional resmi.',
@@ -1448,7 +1427,7 @@
                     'Aset dikembalikan dalam keadaan bersih beserta seluruh kelengkapan/aksesori bawaan sesuai serah terima awal.',
                     'Untuk perangkat IT, pengguna wajib mencadangkan (backup) data pribadi dan logout dari akun sebelum dikembalikan.',
                     'Pemeriksaan kondisi fisik & fungsi dilakukan oleh petugas IT/GA/Gudang; kerusakan akibat kelalaian dapat ditindaklanjuti sesuai kebijakan perusahaan.',
-                    'Formulir pengembalian yang telah ditandatangani (beserta salinan PDF/JPG bila ada) menjadi bukti sah pelepasan tanggung jawab aset.'
+                    'Formulir pengembalian yang telah ditandatangani menjadi bukti sah pelepasan tanggung jawab aset.'
                 ]),
 
                 moduleCategories: Object.freeze({
@@ -1462,7 +1441,7 @@
 
                 isAssetModalOpen: false,
                 isEditMode: false,
-                assetForm: { id: null, code: '', name: '', category: '', condition: 'good', location: '', holder: '', status: 'available' },
+                assetForm: { id: null, code: '', name: '', category: '', condition: 'good', location: '', holder: '', status: 'available', attachment: null },
 
                 barcodeModal: { open: false, asset: null },
                 _qrInstance: null,
@@ -1479,19 +1458,18 @@
                     newHolder: '',
                     itSigner: '',
                     userSigner: '',
-                    notes: '',
-                    attachment: null
+                    notes: ''
                 },
 
                 returnForm: {
                     letterNumber: '',
                     assetId: '',
                     currentHolder: '',
+                    returnLocation: '',
                     condition: 'good',
                     receiverSigner: '',
-                    accessories: '',
-                    notes: '',
-                    attachment: null
+                    userSigner: '',
+                    notes: ''
                 },
 
                 t(key) {
@@ -1520,7 +1498,7 @@
                 },
 
                 generateDocumentNumber(codePrefix = 'TRF') {
-                    const datePart = this.getTodayFormatted(); // dd/mm/yyyy
+                    const datePart = this.getTodayFormatted();
                     const seq = String((this.currentHistories?.length || 0) + 1).padStart(3, '0');
                     return `BAST-${codePrefix}/${this.activeModule}/${datePart}/${seq}`;
                 },
@@ -1535,6 +1513,9 @@
                     if (!this.returnForm.letterNumber) {
                         this.returnForm.letterNumber = this.generateDocumentNumber('RET');
                     }
+                    if (!this.returnForm.returnLocation) {
+                        this.returnForm.returnLocation = this.activeModule === 'IT' ? 'Gudang IT Pusat' : 'Gudang GA Pusat';
+                    }
                 },
 
                 formatFileSize(bytes) {
@@ -1544,9 +1525,19 @@
                     return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
                 },
 
-                handleSignedAttachment(event, targetForm) {
+                /* Attach hanya di tabel awal (sebelah Cetak Surat) */
+                triggerTableAttach(asset) {
+                    if (!asset) return;
+                    this._pendingAttachAssetId = asset.id;
+                    this.$refs.tableAttachInput.value = '';
+                    this.$refs.tableAttachInput.click();
+                },
+
+                handleTableAttachment(event) {
                     const file = event.target?.files?.[0];
-                    if (!file) return;
+                    const targetId = this._pendingAttachAssetId;
+                    this._pendingAttachAssetId = null;
+                    if (!file || !targetId) return;
 
                     const mime = (file.type || '').toLowerCase();
                     const lowerName = (file.name || '').toLowerCase();
@@ -1555,37 +1546,60 @@
 
                     if (!isPdf && !isJpg) {
                         this.showToast('Hanya file PDF atau JPG/JPEG yang diperbolehkan.', 'error');
-                        event.target.value = '';
                         return;
                     }
                     if (file.size > MAX_ATTACHMENT_BYTES) {
-                        this.showToast('Ukuran file maksimal 1.5 MB agar aman disimpan.', 'error');
-                        event.target.value = '';
+                        this.showToast('Ukuran file maksimal 1.5 MB.', 'error');
                         return;
                     }
 
                     const reader = new FileReader();
                     reader.onload = () => {
-                        const attachmentObj = {
+                        const asset = this.currentAssets.find(a => a.id === targetId);
+                        if (!asset) return;
+                        asset.attachment = {
                             name: SecurityGuard.sanitizeText(file.name, 120),
                             mime: isPdf ? 'application/pdf' : 'image/jpeg',
                             size: file.size,
                             dataUrl: String(reader.result || '')
                         };
-                        if (targetForm === 'transfer') {
-                            this.transferForm.attachment = attachmentObj;
-                        } else {
-                            this.returnForm.attachment = attachmentObj;
+                        if (this.saveToStorage()) {
+                            this.showToast(`Lampiran "${asset.attachment.name}" tersimpan pada ${asset.code}.`, 'success');
                         }
-                        this.showToast(`Dokumen "${attachmentObj.name}" berhasil dilampirkan.`, 'success');
                     };
                     reader.readAsDataURL(file);
-                    event.target.value = '';
                 },
 
                 openAttachmentPreview(file) {
                     if (!file || !file.dataUrl) return;
                     this.attachmentModal = { open: true, file };
+                },
+
+                printLetterForAsset(asset) {
+                    if (!asset) return;
+                    const isReturn = asset.status === 'in_use';
+                    this.bastModal = {
+                        open: true,
+                        docType: isReturn ? 'RETURN' : 'TRANSFER',
+                        data: {
+                            letterNumber: this.generateDocumentNumber(isReturn ? 'RET' : 'TRF'),
+                            dateFormatted: this.getTodayFormatted(),
+                            assetCode: asset.code,
+                            assetName: asset.name,
+                            category: asset.category,
+                            condition: asset.condition,
+                            oldLocation: asset.location,
+                            newLocation: this.transferForm.newLocation || asset.location,
+                            oldHolder: asset.holder,
+                            newHolder: this.transferForm.newHolder || asset.holder,
+                            currentHolder: asset.holder,
+                            targetLocation: this.returnForm.returnLocation || (this.activeModule === 'IT' ? 'Gudang IT Pusat' : 'Gudang GA Pusat'),
+                            itSigner: this.transferForm.itSigner || `Petugas ${this.activeModule}`,
+                            userSigner: this.transferForm.userSigner || this.returnForm.userSigner || asset.holder,
+                            receiverSigner: this.returnForm.receiverSigner || `Petugas ${this.activeModule}`,
+                            notes: isReturn ? (this.returnForm.notes || '') : (this.transferForm.notes || '')
+                        }
+                    };
                 },
 
                 previewTransferBast() {
@@ -1605,8 +1619,8 @@
                             newLocation: this.transferForm.newLocation || '-',
                             oldHolder: selected?.holder || this.transferForm.oldHolder || '-',
                             newHolder: this.transferForm.newHolder || '-',
-                            itSigner: this.transferForm.itSigner || `Tim ${this.activeModule}`,
-                            userSigner: this.transferForm.userSigner || this.transferForm.newHolder || 'User Penerima',
+                            itSigner: this.transferForm.itSigner || 'Petugas IT / Pengelola Aset',
+                            userSigner: this.transferForm.userSigner || this.transferForm.newHolder || 'User / Penerima Aset',
                             notes: this.transferForm.notes || ''
                         }
                     };
@@ -1626,19 +1640,12 @@
                             category: selected?.category || '',
                             condition: this.returnForm.condition || selected?.condition || 'good',
                             currentHolder: selected?.holder || this.returnForm.currentHolder || '-',
-                            targetLocation: this.activeModule === 'IT' ? 'Gudang IT Pusat' : 'Gudang GA Pusat',
-                            receiverSigner: this.returnForm.receiverSigner || `Petugas ${this.activeModule} & Gudang`,
-                            accessories: this.returnForm.accessories || '',
+                            targetLocation: this.returnForm.returnLocation || (this.activeModule === 'IT' ? 'Gudang IT Pusat' : 'Gudang GA Pusat'),
+                            receiverSigner: this.returnForm.receiverSigner || 'Petugas IT / Pengelola Aset',
+                            userSigner: this.returnForm.userSigner || selected?.holder || this.returnForm.currentHolder || 'User / Penerima Aset',
                             notes: this.returnForm.notes || ''
                         }
                     };
-                },
-
-                quickPrintTransferForAsset(asset) {
-                    this.transferForm.assetId = asset.id;
-                    this.onTransferAssetSelect();
-                    this.transferForm.letterNumber = this.generateDocumentNumber('TRF');
-                    this.previewTransferBast();
                 },
 
                 openBastFromHistory(log) {
@@ -1659,10 +1666,9 @@
                             newHolder: meta.newHolder || '-',
                             currentHolder: meta.currentHolder || '-',
                             targetLocation: meta.targetLocation || (this.activeModule === 'IT' ? 'Gudang IT Pusat' : 'Gudang GA Pusat'),
-                            itSigner: meta.itSigner || `Tim ${this.activeModule}`,
-                            userSigner: meta.userSigner || meta.newHolder || 'User Penerima',
-                            receiverSigner: meta.receiverSigner || `Petugas ${this.activeModule} & Gudang`,
-                            accessories: meta.accessories || '',
+                            itSigner: meta.itSigner || 'Petugas IT / Pengelola Aset',
+                            userSigner: meta.userSigner || meta.newHolder || meta.currentHolder || 'User / Penerima Aset',
+                            receiverSigner: meta.receiverSigner || 'Petugas IT / Pengelola Aset',
                             notes: log.notes || ''
                         }
                     };
@@ -1753,15 +1759,16 @@
                     this.transferForm = {
                         letterNumber: this.generateDocumentNumber('TRF'),
                         assetId: '', oldLocation: '', newLocation: '', oldHolder: '', newHolder: '',
-                        itSigner: '', userSigner: '', notes: '', attachment: null
+                        itSigner: '', userSigner: '', notes: ''
                     };
                 },
 
                 resetReturnForm() {
                     this.returnForm = {
                         letterNumber: this.generateDocumentNumber('RET'),
-                        assetId: '', currentHolder: '', condition: 'good',
-                        receiverSigner: '', accessories: '', notes: '', attachment: null
+                        assetId: '', currentHolder: '',
+                        returnLocation: this.activeModule === 'IT' ? 'Gudang IT Pusat' : 'Gudang GA Pusat',
+                        condition: 'good', receiverSigner: '', userSigner: '', notes: ''
                     };
                 },
 
@@ -1789,7 +1796,7 @@
 
                 openAssetModal() {
                     this.isEditMode = false;
-                    this.assetForm = { id: null, code: '', name: '', category: '', condition: 'good', location: '', holder: '', status: 'available' };
+                    this.assetForm = { id: null, code: '', name: '', category: '', condition: 'good', location: '', holder: '', status: 'available', attachment: null };
                     this.isAssetModalOpen = true;
                 },
 
@@ -1887,6 +1894,7 @@
                         this.transferForm.oldHolder = selected.holder;
                         this.transferForm.newLocation = '';
                         this.transferForm.newHolder = '';
+                        this.transferForm.userSigner = '';
                     } else {
                         this.transferForm.oldLocation = '';
                         this.transferForm.oldHolder = '';
@@ -1915,7 +1923,6 @@
 
                     this.addHistory('TRANSFER', asset.code, asset.name, detailText, notes, {
                         letterNumber,
-                        attachment: this.transferForm.attachment,
                         bastMeta: {
                             dateFormatted: this.getTodayFormatted(),
                             category: asset.category,
@@ -1924,7 +1931,7 @@
                             newLocation,
                             oldHolder,
                             newHolder,
-                            itSigner: SecurityGuard.sanitizeText(this.transferForm.itSigner, 100) || `Tim ${this.activeModule}`,
+                            itSigner: SecurityGuard.sanitizeText(this.transferForm.itSigner, 100) || 'Petugas IT / Pengelola Aset',
                             userSigner: SecurityGuard.sanitizeText(this.transferForm.userSigner, 100) || newHolder
                         }
                     });
@@ -1937,6 +1944,9 @@
                 onReturnAssetSelect() {
                     const selected = this.currentAssets.find(a => String(a.id) === String(this.returnForm.assetId));
                     this.returnForm.currentHolder = selected ? selected.holder : '';
+                    if (selected && !this.returnForm.userSigner) {
+                        this.returnForm.userSigner = selected.holder;
+                    }
                 },
 
                 submitReturn() {
@@ -1950,7 +1960,7 @@
                     const letterNumber = SecurityGuard.sanitizeText(this.returnForm.letterNumber, 80) || this.generateDocumentNumber('RET');
                     const notes = SecurityGuard.sanitizeMultiline(this.returnForm.notes, 300);
                     const prevHolder = asset.holder;
-                    const targetLocation = this.activeModule === 'IT' ? 'Gudang IT Pusat' : 'Gudang GA Pusat';
+                    const targetLocation = SecurityGuard.sanitizeText(this.returnForm.returnLocation, 120) || (this.activeModule === 'IT' ? 'Gudang IT Pusat' : 'Gudang GA Pusat');
 
                     asset.location = targetLocation;
                     asset.holder = this.activeModule === 'IT' ? 'Tim IT Support' : 'Tim General Affairs';
@@ -1961,15 +1971,14 @@
 
                     this.addHistory('RETURN', asset.code, asset.name, detailText, notes, {
                         letterNumber,
-                        attachment: this.returnForm.attachment,
                         bastMeta: {
                             dateFormatted: this.getTodayFormatted(),
                             category: asset.category,
                             condition,
                             currentHolder: prevHolder,
                             targetLocation,
-                            receiverSigner: SecurityGuard.sanitizeText(this.returnForm.receiverSigner, 100) || `Petugas ${this.activeModule} & Gudang`,
-                            accessories: SecurityGuard.sanitizeText(this.returnForm.accessories, 150)
+                            receiverSigner: SecurityGuard.sanitizeText(this.returnForm.receiverSigner, 100) || 'Petugas IT / Pengelola Aset',
+                            userSigner: SecurityGuard.sanitizeText(this.returnForm.userSigner, 100) || prevHolder
                         }
                     });
 
@@ -1991,7 +2000,6 @@
                         assetName: SecurityGuard.sanitizeText(assetName, 120),
                         detail: SecurityGuard.sanitizeText(detail, 240),
                         notes: SecurityGuard.sanitizeMultiline(notes, 300),
-                        attachment: extra.attachment || null,
                         bastMeta: extra.bastMeta || null
                     });
                 },
@@ -2034,7 +2042,8 @@
                         [this.t('colCondition')]: SecurityGuard.sanitizeSpreadsheetCell(this.getConditionLabel(a.condition)),
                         [this.t('colLocation')]: SecurityGuard.sanitizeSpreadsheetCell(a.location),
                         [this.t('colHolder')]: SecurityGuard.sanitizeSpreadsheetCell(a.holder),
-                        [this.t('colStatus')]: SecurityGuard.sanitizeSpreadsheetCell(this.getStatusLabel(a.status))
+                        [this.t('colStatus')]: SecurityGuard.sanitizeSpreadsheetCell(this.getStatusLabel(a.status)),
+                        'Lampiran': SecurityGuard.sanitizeSpreadsheetCell(a.attachment?.name || '-')
                     })));
                     const wb = XLSX.utils.book_new();
                     XLSX.utils.book_append_sheet(wb, ws, `Assets_${this.activeModule}`);
@@ -2050,8 +2059,7 @@
                         [this.t('colActivityType')]: SecurityGuard.sanitizeSpreadsheetCell(this.getHistoryTypeLabel(h.type)),
                         [this.t('colCode')]: SecurityGuard.sanitizeSpreadsheetCell(h.code),
                         [this.t('colName')]: SecurityGuard.sanitizeSpreadsheetCell(h.assetName),
-                        [this.t('colDetail')]: SecurityGuard.sanitizeSpreadsheetCell(h.detail),
-                        'Lampiran': SecurityGuard.sanitizeSpreadsheetCell(h.attachment?.name || '-')
+                        [this.t('colDetail')]: SecurityGuard.sanitizeSpreadsheetCell(h.detail)
                     })));
                     const wb = XLSX.utils.book_new();
                     XLSX.utils.book_append_sheet(wb, ws, `History_${this.activeModule}`);
