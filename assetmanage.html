@@ -6,17 +6,12 @@
     <meta http-equiv="X-Content-Type-Options" content="nosniff">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=()">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob: 'unsafe-inline' 'unsafe-eval'; img-src 'self' https: data: blob:; font-src 'self' https: data:; style-src 'self' https: 'unsafe-inline'; script-src 'self' https: 'unsafe-inline' 'unsafe-eval';">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob: 'unsafe-inline' 'unsafe-eval'; img-src 'self' https: data: blob:; font-src 'self' https: data:; style-src 'self' https: 'unsafe-inline'; script-src 'self' https: 'unsafe-inline' 'unsafe-eval'; frame-src 'self' data: blob:;">
     <title>Manajemen Asset IT & GA</title>
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- SheetJS (xlsx) untuk Export Excel -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-    <!-- QRCode.js untuk Generate QR Code -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <!-- Google Font Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Inter', sans-serif; }
@@ -124,10 +119,36 @@
             background: #f9fafb;
         }
 
-        /* Pengaturan Khusus Print Label & Laporan */
+        /* Dokumen Berita Acara Modern */
+        .bast-sheet {
+            background: #ffffff;
+            color: #0f172a;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 28px;
+        }
+        .bast-letterhead {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            padding-bottom: 16px;
+            border-bottom: 2.5px solid #0f172a;
+        }
+        .bast-doc-no {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 12px;
+            font-weight: 700;
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            padding: 6px 10px;
+            border-radius: 6px;
+        }
+
         @media print {
             @page {
-                margin: 4mm;
+                margin: 10mm;
+                size: A4 portrait;
             }
             html, body {
                 margin: 0 !important;
@@ -136,11 +157,13 @@
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
-            body:not(.printing-barcode) header,
-            body:not(.printing-barcode) footer,
-            body:not(.printing-barcode) .no-print {
+            body:not(.printing-barcode):not(.printing-bast) header,
+            body:not(.printing-barcode):not(.printing-bast) footer,
+            body:not(.printing-barcode):not(.printing-bast) .no-print {
                 display: none !important;
             }
+
+            /* Mode Cetak QR Label */
             body.printing-barcode > :not(#barcode-print-portal) {
                 display: none !important;
             }
@@ -162,11 +185,39 @@
                 width: 100% !important;
                 border-radius: 0 !important;
             }
+
+            /* Mode Cetak Berita Acara (Perpindahan / Pengembalian) */
+            body.printing-bast > :not(#bast-print-portal) {
+                display: none !important;
+            }
+            #bast-print-portal {
+                display: block !important;
+                position: static !important;
+                inset: auto !important;
+                background: #ffffff !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                width: 100% !important;
+            }
+            #bast-print-portal .bast-modal-card {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                max-width: none !important;
+                width: 100% !important;
+                border-radius: 0 !important;
+            }
+            .bast-sheet {
+                border: none !important;
+                padding: 0 !important;
+                border-radius: 0 !important;
+            }
             .no-print {
                 display: none !important;
             }
 
-            /* Variasi Ukuran Kertas Stiker Label */
+            /* Variasi Ukuran Label */
             .asset-label-sheet {
                 border: 1.5pt solid #000000 !important;
                 border-radius: 3pt !important;
@@ -174,135 +225,15 @@
                 page-break-inside: avoid;
                 break-inside: avoid;
             }
-            .asset-label-sheet.size-60x40 {
-                width: 58mm !important;
-                max-width: 58mm !important;
-            }
-            .asset-label-sheet.size-60x40 .asset-label-header {
-                padding: 2.5pt 6pt !important;
-                font-size: 7pt !important;
-            }
-            .asset-label-sheet.size-60x40 .asset-label-badge {
-                font-size: 6.5pt !important;
-                padding: 0.5pt 4pt !important;
-            }
-            .asset-label-sheet.size-60x40 .asset-label-body {
-                padding: 4pt 6pt !important;
-                gap: 6pt !important;
-            }
-            .asset-label-sheet.size-60x40 .asset-label-qr-wrap {
-                padding: 2pt !important;
-                border-width: 1pt !important;
-            }
-            .asset-label-sheet.size-60x40 #asset-qrcode-box img,
-            .asset-label-sheet.size-60x40 #asset-qrcode-box canvas {
-                width: 21mm !important;
-                height: 21mm !important;
-            }
-            .asset-label-sheet.size-60x40 .asset-label-info {
-                gap: 2pt !important;
-            }
-            .asset-label-sheet.size-60x40 .asset-label-code {
-                font-size: 9pt !important;
-                padding-bottom: 1.5pt !important;
-                border-bottom-width: 1pt !important;
-            }
-            .asset-label-sheet.size-60x40 .asset-label-key {
-                font-size: 5.5pt !important;
-                color: #000000 !important;
-            }
-            .asset-label-sheet.size-60x40 .asset-label-val {
-                font-size: 7pt !important;
-                line-height: 1.15 !important;
-            }
-            .asset-label-sheet.size-60x40 .asset-label-footer {
-                padding: 1.5pt 4pt !important;
-                font-size: 5.5pt !important;
-                background: #ffffff !important;
-            }
-
-            .asset-label-sheet.size-50x30 {
-                width: 48mm !important;
-                max-width: 48mm !important;
-            }
-            .asset-label-sheet.size-50x30 .asset-label-header {
-                padding: 2pt 4pt !important;
-                font-size: 6pt !important;
-            }
-            .asset-label-sheet.size-50x30 .asset-label-badge {
-                font-size: 5.5pt !important;
-                padding: 0.5pt 3pt !important;
-            }
-            .asset-label-sheet.size-50x30 .asset-label-body {
-                padding: 3pt 4pt !important;
-                gap: 4.5pt !important;
-            }
-            .asset-label-sheet.size-50x30 .asset-label-qr-wrap {
-                padding: 1.5pt !important;
-                border-width: 1pt !important;
-            }
-            .asset-label-sheet.size-50x30 #asset-qrcode-box img,
-            .asset-label-sheet.size-50x30 #asset-qrcode-box canvas {
-                width: 16.5mm !important;
-                height: 16.5mm !important;
-            }
-            .asset-label-sheet.size-50x30 .asset-label-info {
-                gap: 1.5pt !important;
-            }
-            .asset-label-sheet.size-50x30 .asset-label-code {
-                font-size: 7.5pt !important;
-                padding-bottom: 1pt !important;
-                border-bottom-width: 0.8pt !important;
-            }
-            .asset-label-sheet.size-50x30 .asset-label-key {
-                font-size: 5pt !important;
-                color: #000000 !important;
-            }
-            .asset-label-sheet.size-50x30 .asset-label-val {
-                font-size: 6pt !important;
-                line-height: 1.1 !important;
-            }
-            .asset-label-sheet.size-50x30 .asset-label-footer {
-                display: none !important;
-            }
-
-            .asset-label-sheet.size-70x50 {
-                width: 68mm !important;
-                max-width: 68mm !important;
-            }
-            .asset-label-sheet.size-70x50 .asset-label-header {
-                padding: 3.5pt 8pt !important;
-                font-size: 8.5pt !important;
-            }
-            .asset-label-sheet.size-70x50 .asset-label-body {
-                padding: 6pt 8pt !important;
-                gap: 8pt !important;
-            }
-            .asset-label-sheet.size-70x50 #asset-qrcode-box img,
-            .asset-label-sheet.size-70x50 #asset-qrcode-box canvas {
-                width: 26mm !important;
-                height: 26mm !important;
-            }
-            .asset-label-sheet.size-70x50 .asset-label-code {
-                font-size: 11pt !important;
-            }
-            .asset-label-sheet.size-70x50 .asset-label-key {
-                font-size: 6.5pt !important;
-                color: #000000 !important;
-            }
-            .asset-label-sheet.size-70x50 .asset-label-val {
-                font-size: 8.5pt !important;
-            }
-            .asset-label-sheet.size-70x50 .asset-label-footer {
-                font-size: 6.5pt !important;
-                background: #ffffff !important;
-            }
+            .asset-label-sheet.size-60x40 { width: 58mm !important; max-width: 58mm !important; }
+            .asset-label-sheet.size-50x30 { width: 48mm !important; max-width: 48mm !important; }
+            .asset-label-sheet.size-70x50 { width: 68mm !important; max-width: 68mm !important; }
         }
     </style>
 </head>
 <body class="bg-gray-50 text-gray-800 antialiased" x-data="assetApp()" x-init="initApp()">
 
-    <!-- Custom Notification Toast -->
+    <!-- Toast Notification -->
     <div x-show="toast.show" x-transition x-cloak role="status" aria-live="polite"
          class="fixed top-4 right-4 left-4 sm:left-auto z-50 px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium flex items-center space-x-2 max-w-md no-print"
          :class="toast.type === 'success' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800'">
@@ -314,7 +245,6 @@
         <!-- Header -->
         <header class="bg-white border-b border-gray-200 sticky top-0 z-30">
             <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 min-h-16 py-2.5 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
-                <!-- Home Link + Title & Icon -->
                 <div class="flex items-center space-x-2 sm:space-x-3 min-w-0">
                     <a :href="homeUrl"
                        :title="t('backToHome')"
@@ -336,18 +266,16 @@
                     </div>
                 </div>
 
-                <!-- Module Switcher (IT / GA) & Language Switcher -->
+                <!-- Module Switcher & Language Switcher -->
                 <div class="flex items-center gap-2 flex-wrap">
-                    <div class="flex items-center bg-gray-100 p-1 rounded-xl border border-gray-200 shrink-0" role="group" :aria-label="t('moduleGroupLabel')">
+                    <div class="flex items-center bg-gray-100 p-1 rounded-xl border border-gray-200 shrink-0">
                         <button type="button" @click="switchModule('IT')"
-                                :aria-pressed="activeModule === 'IT'"
                                 :class="activeModule === 'IT' ? 'bg-indigo-600 text-white shadow-sm' : 'text-gray-600 hover:text-gray-900'"
                                 class="min-h-[34px] px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg transition-all flex items-center space-x-1">
                             <i class="fa-solid fa-laptop-code"></i>
                             <span>IT</span>
                         </button>
                         <button type="button" @click="switchModule('GA')"
-                                :aria-pressed="activeModule === 'GA'"
                                 :class="activeModule === 'GA' ? 'bg-teal-600 text-white shadow-sm' : 'text-gray-600 hover:text-gray-900'"
                                 class="min-h-[34px] px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg transition-all flex items-center space-x-1">
                             <i class="fa-solid fa-couch"></i>
@@ -355,35 +283,26 @@
                         </button>
                     </div>
 
-                    <div class="flex items-center bg-gray-100 p-1 rounded-xl border border-gray-200 shrink-0" role="group" :aria-label="t('langGroupLabel')">
-                        <button type="button" @click="setLanguage('id')"
-                                :aria-pressed="currentLang === 'id'"
-                                :class="currentLang === 'id' ? 'bg-gray-900 text-white shadow-sm' : 'text-gray-600 hover:text-gray-900'"
-                                class="min-h-[34px] px-2 py-1 text-xs font-bold rounded-lg transition-all">ID</button>
-                        <button type="button" @click="setLanguage('en')"
-                                :aria-pressed="currentLang === 'en'"
-                                :class="currentLang === 'en' ? 'bg-gray-900 text-white shadow-sm' : 'text-gray-600 hover:text-gray-900'"
-                                class="min-h-[34px] px-2 py-1 text-xs font-bold rounded-lg transition-all">EN</button>
-                        <button type="button" @click="setLanguage('zh')"
-                                :aria-pressed="currentLang === 'zh'"
-                                :class="currentLang === 'zh' ? 'bg-gray-900 text-white shadow-sm' : 'text-gray-600 hover:text-gray-900'"
-                                class="min-h-[34px] px-2 py-1 text-xs font-bold rounded-lg transition-all">中文</button>
+                    <div class="flex items-center bg-gray-100 p-1 rounded-xl border border-gray-200 shrink-0">
+                        <button type="button" @click="setLanguage('id')" :class="currentLang === 'id' ? 'bg-gray-900 text-white shadow-sm' : 'text-gray-600'" class="min-h-[34px] px-2 py-1 text-xs font-bold rounded-lg">ID</button>
+                        <button type="button" @click="setLanguage('en')" :class="currentLang === 'en' ? 'bg-gray-900 text-white shadow-sm' : 'text-gray-600'" class="min-h-[34px] px-2 py-1 text-xs font-bold rounded-lg">EN</button>
+                        <button type="button" @click="setLanguage('zh')" :class="currentLang === 'zh' ? 'bg-gray-900 text-white shadow-sm' : 'text-gray-600'" class="min-h-[34px] px-2 py-1 text-xs font-bold rounded-lg">中文</button>
                     </div>
                 </div>
 
-                <!-- Navigation Tabs (Desktop lg+) -->
-                <nav class="hidden lg:flex space-x-1 bg-gray-100 p-1 rounded-xl" :aria-label="t('mainNavLabel')">
+                <!-- Navigation Tabs -->
+                <nav class="hidden lg:flex space-x-1 bg-gray-100 p-1 rounded-xl">
                     <button type="button" @click="currentTab = 'assets'"
                             :class="currentTab === 'assets' ? (activeModule === 'IT' ? 'bg-white text-indigo-600 shadow-sm' : 'bg-white text-teal-600 shadow-sm') : 'text-gray-600 hover:text-gray-900'"
                             class="px-3 py-2 text-xs xl:text-sm font-medium rounded-lg transition-all whitespace-nowrap">
                         <i class="fa-solid fa-laptop mr-1.5"></i><span x-text="t('tabAssets')"></span>
                     </button>
-                    <button type="button" @click="currentTab = 'transfer'"
+                    <button type="button" @click="currentTab = 'transfer'; prepareTransferDefaults()"
                             :class="currentTab === 'transfer' ? (activeModule === 'IT' ? 'bg-white text-indigo-600 shadow-sm' : 'bg-white text-teal-600 shadow-sm') : 'text-gray-600 hover:text-gray-900'"
                             class="px-3 py-2 text-xs xl:text-sm font-medium rounded-lg transition-all whitespace-nowrap">
                         <i class="fa-solid fa-right-left mr-1.5"></i><span x-text="t('tabTransfer')"></span>
                     </button>
-                    <button type="button" @click="currentTab = 'return'"
+                    <button type="button" @click="currentTab = 'return'; prepareReturnDefaults()"
                             :class="currentTab === 'return' ? (activeModule === 'IT' ? 'bg-white text-indigo-600 shadow-sm' : 'bg-white text-teal-600 shadow-sm') : 'text-gray-600 hover:text-gray-900'"
                             class="px-3 py-2 text-xs xl:text-sm font-medium rounded-lg transition-all whitespace-nowrap">
                         <i class="fa-solid fa-rotate-left mr-1.5"></i><span x-text="t('tabReturn')"></span>
@@ -412,109 +331,84 @@
                 </div>
             </div>
 
-            <!-- Mobile & Tablet Tab Nav -->
+            <!-- Mobile Nav -->
             <div class="grid grid-cols-4 lg:hidden bg-gray-100 p-1 border-t border-gray-200 gap-1">
-                <button type="button" @click="currentTab = 'assets'"
-                        :class="currentTab === 'assets' ? (activeModule === 'IT' ? 'bg-white text-indigo-600 shadow-sm' : 'bg-white text-teal-600 shadow-sm') : 'text-gray-600'"
-                        class="min-h-[40px] py-2 px-1.5 text-[11px] sm:text-xs font-medium rounded-lg truncate transition-all flex items-center justify-center gap-1">
-                    <i class="fa-solid fa-laptop shrink-0"></i>
-                    <span class="truncate" x-text="t('tabAssets')"></span>
+                <button type="button" @click="currentTab = 'assets'" :class="currentTab === 'assets' ? (activeModule === 'IT' ? 'bg-white text-indigo-600 shadow-sm' : 'bg-white text-teal-600 shadow-sm') : 'text-gray-600'" class="min-h-[40px] py-2 px-1.5 text-[11px] font-medium rounded-lg truncate flex items-center justify-center gap-1">
+                    <i class="fa-solid fa-laptop"></i><span x-text="t('tabAssets')"></span>
                 </button>
-                <button type="button" @click="currentTab = 'transfer'"
-                        :class="currentTab === 'transfer' ? (activeModule === 'IT' ? 'bg-white text-indigo-600 shadow-sm' : 'bg-white text-teal-600 shadow-sm') : 'text-gray-600'"
-                        class="min-h-[40px] py-2 px-1.5 text-[11px] sm:text-xs font-medium rounded-lg truncate transition-all flex items-center justify-center gap-1">
-                    <i class="fa-solid fa-right-left shrink-0"></i>
-                    <span class="truncate" x-text="t('tabTransferShort')"></span>
+                <button type="button" @click="currentTab = 'transfer'; prepareTransferDefaults()" :class="currentTab === 'transfer' ? (activeModule === 'IT' ? 'bg-white text-indigo-600 shadow-sm' : 'bg-white text-teal-600 shadow-sm') : 'text-gray-600'" class="min-h-[40px] py-2 px-1.5 text-[11px] font-medium rounded-lg truncate flex items-center justify-center gap-1">
+                    <i class="fa-solid fa-right-left"></i><span x-text="t('tabTransferShort')"></span>
                 </button>
-                <button type="button" @click="currentTab = 'return'"
-                        :class="currentTab === 'return' ? (activeModule === 'IT' ? 'bg-white text-indigo-600 shadow-sm' : 'bg-white text-teal-600 shadow-sm') : 'text-gray-600'"
-                        class="min-h-[40px] py-2 px-1.5 text-[11px] sm:text-xs font-medium rounded-lg truncate transition-all flex items-center justify-center gap-1">
-                    <i class="fa-solid fa-rotate-left shrink-0"></i>
-                    <span class="truncate" x-text="t('tabReturnShort')"></span>
+                <button type="button" @click="currentTab = 'return'; prepareReturnDefaults()" :class="currentTab === 'return' ? (activeModule === 'IT' ? 'bg-white text-indigo-600 shadow-sm' : 'bg-white text-teal-600 shadow-sm') : 'text-gray-600'" class="min-h-[40px] py-2 px-1.5 text-[11px] font-medium rounded-lg truncate flex items-center justify-center gap-1">
+                    <i class="fa-solid fa-rotate-left"></i><span x-text="t('tabReturnShort')"></span>
                 </button>
-                <button type="button" @click="currentTab = 'history'"
-                        :class="currentTab === 'history' ? (activeModule === 'IT' ? 'bg-white text-indigo-600 shadow-sm' : 'bg-white text-teal-600 shadow-sm') : 'text-gray-600'"
-                        class="min-h-[40px] py-2 px-1.5 text-[11px] sm:text-xs font-medium rounded-lg truncate transition-all flex items-center justify-center gap-1">
-                    <i class="fa-solid fa-clock-rotate-left shrink-0"></i>
-                    <span class="truncate" x-text="t('tabHistoryShort')"></span>
+                <button type="button" @click="currentTab = 'history'" :class="currentTab === 'history' ? (activeModule === 'IT' ? 'bg-white text-indigo-600 shadow-sm' : 'bg-white text-teal-600 shadow-sm') : 'text-gray-600'" class="min-h-[40px] py-2 px-1.5 text-[11px] font-medium rounded-lg truncate flex items-center justify-center gap-1">
+                    <i class="fa-solid fa-clock-rotate-left"></i><span x-text="t('tabHistoryShort')"></span>
                 </button>
             </div>
         </header>
 
-        <!-- Main Content Area -->
+        <!-- Main Content -->
         <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
 
             <!-- TAB 1: DAFTAR ASSET -->
             <div x-show="currentTab === 'assets'" class="space-y-4 sm:space-y-6">
-                <!-- Summary Cards -->
                 <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 no-print">
                     <div class="bg-white p-3.5 sm:p-5 rounded-2xl border border-gray-200 shadow-sm flex items-center justify-between gap-2">
-                        <div class="min-w-0">
-                            <p class="text-[11px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider truncate">
-                                <span x-text="t('statTotal')"></span> <span x-text="activeModule"></span>
-                            </p>
+                        <div>
+                            <p class="text-[11px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider"><span x-text="t('statTotal')"></span> <span x-text="activeModule"></span></p>
                             <h3 class="text-xl sm:text-2xl font-bold text-gray-900 mt-1" x-text="currentAssets.length">0</h3>
                         </div>
-                        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center shrink-0"
-                             :class="activeModule === 'IT' ? 'bg-indigo-50 text-indigo-600' : 'bg-teal-50 text-teal-600'">
+                        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center" :class="activeModule === 'IT' ? 'bg-indigo-50 text-indigo-600' : 'bg-teal-50 text-teal-600'">
                             <i class="fa-solid fa-boxes-stacked text-base sm:text-xl"></i>
                         </div>
                     </div>
-
                     <div class="bg-white p-3.5 sm:p-5 rounded-2xl border border-gray-200 shadow-sm flex items-center justify-between gap-2">
-                        <div class="min-w-0">
-                            <p class="text-[11px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider truncate" x-text="t('statInUse')"></p>
+                        <div>
+                            <p class="text-[11px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider" x-text="t('statInUse')"></p>
                             <h3 class="text-xl sm:text-2xl font-bold text-emerald-600 mt-1" x-text="currentAssets.filter(a => a.status === 'in_use').length">0</h3>
                         </div>
-                        <div class="w-10 h-10 sm:w-12 sm:h-12 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-600 shrink-0">
+                        <div class="w-10 h-10 sm:w-12 sm:h-12 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-600">
                             <i class="fa-solid fa-circle-check text-base sm:text-xl"></i>
                         </div>
                     </div>
-
                     <div class="bg-white p-3.5 sm:p-5 rounded-2xl border border-gray-200 shadow-sm flex items-center justify-between gap-2">
-                        <div class="min-w-0">
-                            <p class="text-[11px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider truncate" x-text="t('statAvailable')"></p>
+                        <div>
+                            <p class="text-[11px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider" x-text="t('statAvailable')"></p>
                             <h3 class="text-xl sm:text-2xl font-bold text-blue-600 mt-1" x-text="currentAssets.filter(a => a.status === 'available').length">0</h3>
                         </div>
-                        <div class="w-10 h-10 sm:w-12 sm:h-12 bg-blue-50 rounded-xl flex items-center justify-center text-blue-600 shrink-0">
+                        <div class="w-10 h-10 sm:w-12 sm:h-12 bg-blue-50 rounded-xl flex items-center justify-center text-blue-600">
                             <i class="fa-solid fa-warehouse text-base sm:text-xl"></i>
                         </div>
                     </div>
-
                     <div class="bg-white p-3.5 sm:p-5 rounded-2xl border border-gray-200 shadow-sm flex items-center justify-between gap-2">
-                        <div class="min-w-0">
-                            <p class="text-[11px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider truncate" x-text="t('statIssue')"></p>
+                        <div>
+                            <p class="text-[11px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider" x-text="t('statIssue')"></p>
                             <h3 class="text-xl sm:text-2xl font-bold text-amber-600 mt-1" x-text="currentAssets.filter(a => a.status === 'maintenance' || a.status === 'damaged').length">0</h3>
                         </div>
-                        <div class="w-10 h-10 sm:w-12 sm:h-12 bg-amber-50 rounded-xl flex items-center justify-center text-amber-600 shrink-0">
+                        <div class="w-10 h-10 sm:w-12 sm:h-12 bg-amber-50 rounded-xl flex items-center justify-center text-amber-600">
                             <i class="fa-solid fa-triangle-exclamation text-base sm:text-xl"></i>
                         </div>
                     </div>
                 </div>
 
-                <!-- Controls & Filter Toolbar -->
+                <!-- Filter & Export -->
                 <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-gray-200 shadow-sm flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 sm:gap-4 no-print">
                     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-3 flex-1">
-                        <!-- Search Bar -->
                         <div class="relative sm:col-span-2 md:col-span-1">
                             <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-400">
                                 <i class="fa-solid fa-magnifying-glass text-xs sm:text-sm"></i>
                             </span>
-                            <input type="text" x-model="searchQuery" @input="currentPage = 1" maxlength="100"
-                                   :placeholder="t('searchPlaceholder')"
-                                   class="w-full min-h-[40px] pl-9 pr-3 py-2 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
+                            <input type="text" x-model="searchQuery" @input="currentPage = 1" maxlength="100" :placeholder="t('searchPlaceholder')"
+                                   class="w-full min-h-[40px] pl-9 pr-3 py-2 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
                         </div>
-                        <!-- Filter Kategori per Modul -->
-                        <select x-model="filterCategory" @change="currentPage = 1"
-                                class="w-full min-h-[40px] px-3 py-2 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <select x-model="filterCategory" @change="currentPage = 1" class="w-full min-h-[40px] px-3 py-2 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl">
                             <option value="" x-text="t('allCategories') + ' ' + activeModule"></option>
                             <template x-for="cat in moduleCategories[activeModule]" :key="cat">
                                 <option :value="cat" x-text="getCategoryLabel(cat)"></option>
                             </template>
                         </select>
-                        <!-- Filter Status -->
-                        <select x-model="filterStatus" @change="currentPage = 1"
-                                class="w-full min-h-[40px] px-3 py-2 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <select x-model="filterStatus" @change="currentPage = 1" class="w-full min-h-[40px] px-3 py-2 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl">
                             <option value="" x-text="t('allStatuses')"></option>
                             <option value="available" x-text="getStatusLabel('available')"></option>
                             <option value="in_use" x-text="getStatusLabel('in_use')"></option>
@@ -523,30 +417,17 @@
                         </select>
                     </div>
 
-                    <!-- Export Buttons (Non-aktif jika tidak ada data) -->
                     <div class="flex items-center space-x-2 justify-end shrink-0">
-                        <button type="button"
-                                @click="exportToExcel()"
-                                :disabled="filteredAssets.length === 0"
-                                :aria-disabled="filteredAssets.length === 0"
-                                :title="filteredAssets.length === 0 ? t('noDataExport') : ''"
-                                class="flex-1 sm:flex-initial min-h-[40px] bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center justify-center space-x-2 shadow-sm disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none">
-                            <i class="fa-solid fa-file-excel"></i>
-                            <span>Excel <span x-text="activeModule"></span></span>
+                        <button type="button" @click="exportToExcel()" :disabled="filteredAssets.length === 0" class="flex-1 sm:flex-initial min-h-[40px] bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-center space-x-2 disabled:opacity-40">
+                            <i class="fa-solid fa-file-excel"></i><span>Excel <span x-text="activeModule"></span></span>
                         </button>
-                        <button type="button"
-                                @click="exportToPDF()"
-                                :disabled="filteredAssets.length === 0"
-                                :aria-disabled="filteredAssets.length === 0"
-                                :title="filteredAssets.length === 0 ? t('noDataExport') : ''"
-                                class="flex-1 sm:flex-initial min-h-[40px] bg-rose-600 hover:bg-rose-700 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center justify-center space-x-2 shadow-sm disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none">
-                            <i class="fa-solid fa-file-pdf"></i>
-                            <span x-text="t('pdfPrint')"></span>
+                        <button type="button" @click="exportToPDF()" :disabled="filteredAssets.length === 0" class="flex-1 sm:flex-initial min-h-[40px] bg-rose-600 hover:bg-rose-700 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-center space-x-2 disabled:opacity-40">
+                            <i class="fa-solid fa-file-pdf"></i><span x-text="t('pdfPrint')"></span>
                         </button>
                     </div>
                 </div>
 
-                <!-- Data Table -->
+                <!-- Table -->
                 <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
                     <div class="overflow-x-auto">
                         <table class="min-w-full divide-y divide-gray-200">
@@ -565,12 +446,10 @@
                             <tbody class="divide-y divide-gray-200 text-xs sm:text-sm">
                                 <template x-for="asset in paginatedAssets" :key="asset.id">
                                     <tr class="hover:bg-gray-50 transition-colors">
-                                        <td class="px-4 sm:px-6 py-3.5 sm:py-4 whitespace-nowrap font-mono text-xs font-semibold"
-                                            :class="activeModule === 'IT' ? 'text-indigo-600' : 'text-teal-600'"
-                                            x-text="asset.code"></td>
-                                        <td class="px-4 sm:px-6 py-3.5 sm:py-4 whitespace-nowrap font-medium text-gray-900" x-text="asset.name"></td>
-                                        <td class="px-4 sm:px-6 py-3.5 sm:py-4 whitespace-nowrap text-gray-600" x-text="getCategoryLabel(asset.category)"></td>
-                                        <td class="px-4 sm:px-6 py-3.5 sm:py-4 whitespace-nowrap">
+                                        <td class="px-4 sm:px-6 py-3.5 font-mono text-xs font-semibold" :class="activeModule === 'IT' ? 'text-indigo-600' : 'text-teal-600'" x-text="asset.code"></td>
+                                        <td class="px-4 sm:px-6 py-3.5 font-medium text-gray-900" x-text="asset.name"></td>
+                                        <td class="px-4 sm:px-6 py-3.5 text-gray-600" x-text="getCategoryLabel(asset.category)"></td>
+                                        <td class="px-4 sm:px-6 py-3.5">
                                             <span class="px-2.5 py-1 text-xs rounded-full font-medium"
                                                   :class="{
                                                       'bg-emerald-100 text-emerald-800': asset.condition === 'good',
@@ -578,9 +457,9 @@
                                                       'bg-rose-100 text-rose-800': asset.condition === 'damaged'
                                                   }" x-text="getConditionLabel(asset.condition)"></span>
                                         </td>
-                                        <td class="px-4 sm:px-6 py-3.5 sm:py-4 whitespace-nowrap text-gray-600" x-text="asset.location"></td>
-                                        <td class="px-4 sm:px-6 py-3.5 sm:py-4 whitespace-nowrap text-gray-600" x-text="asset.holder"></td>
-                                        <td class="px-4 sm:px-6 py-3.5 sm:py-4 whitespace-nowrap">
+                                        <td class="px-4 sm:px-6 py-3.5 text-gray-600" x-text="asset.location"></td>
+                                        <td class="px-4 sm:px-6 py-3.5 text-gray-600" x-text="asset.holder"></td>
+                                        <td class="px-4 sm:px-6 py-3.5">
                                             <span class="px-2.5 py-1 text-xs rounded-full font-medium"
                                                   :class="{
                                                       'bg-blue-100 text-blue-800': asset.status === 'available',
@@ -589,14 +468,20 @@
                                                       'bg-rose-100 text-rose-800': asset.status === 'damaged'
                                                   }" x-text="getStatusLabel(asset.status)"></span>
                                         </td>
-                                        <td class="px-4 sm:px-6 py-3.5 sm:py-4 whitespace-nowrap text-right space-x-1 no-print">
-                                            <button type="button" @click="openBarcodeModal(asset)" class="text-gray-700 hover:text-gray-900 p-1.5 rounded-lg hover:bg-gray-100 transition-colors" :title="t('viewBarcode')">
+                                        <td class="px-4 sm:px-6 py-3.5 text-right space-x-1 no-print whitespace-nowrap">
+                                            <button type="button" @click="openBarcodeModal(asset)" class="text-gray-700 hover:text-gray-900 p-1.5 rounded-lg hover:bg-gray-100" :title="t('viewBarcode')">
                                                 <i class="fa-solid fa-qrcode"></i>
                                             </button>
-                                            <button type="button" @click="editAsset(asset)" class="text-indigo-600 hover:text-indigo-900 p-1.5 rounded-lg hover:bg-indigo-50 transition-colors" :title="t('edit')">
+                                            <!-- Tombol cepat Cetak Form Perpindahan jika aset sedang digunakan -->
+                                            <template x-if="asset.status === 'in_use'">
+                                                <button type="button" @click="quickPrintTransferForAsset(asset)" class="text-amber-600 hover:text-amber-800 p-1.5 rounded-lg hover:bg-amber-50" title="Cetak Form Perpindahan">
+                                                    <i class="fa-solid fa-file-signature"></i>
+                                                </button>
+                                            </template>
+                                            <button type="button" @click="editAsset(asset)" class="text-indigo-600 hover:text-indigo-900 p-1.5 rounded-lg hover:bg-indigo-50" :title="t('edit')">
                                                 <i class="fa-solid fa-pen-to-square"></i>
                                             </button>
-                                            <button type="button" @click="deleteAsset(asset.id)" class="text-rose-600 hover:text-rose-900 p-1.5 rounded-lg hover:bg-rose-50 transition-colors" :title="t('delete')">
+                                            <button type="button" @click="deleteAsset(asset.id)" class="text-rose-600 hover:text-rose-900 p-1.5 rounded-lg hover:bg-rose-50" :title="t('delete')">
                                                 <i class="fa-solid fa-trash"></i>
                                             </button>
                                         </td>
@@ -615,8 +500,8 @@
                     </div>
 
                     <!-- Pagination -->
-                    <div class="px-4 sm:px-6 py-3.5 sm:py-4 bg-gray-50 border-t border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 no-print">
-                        <div class="text-xs sm:text-sm text-gray-500 text-center sm:text-left">
+                    <div class="px-4 sm:px-6 py-3.5 bg-gray-50 border-t border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-3 no-print">
+                        <div class="text-xs sm:text-sm text-gray-500">
                             <span x-text="t('showing')"></span>
                             <span class="font-medium" x-text="filteredAssets.length > 0 ? (currentPage - 1) * itemsPerPage + 1 : 0"></span>
                             <span x-text="t('to')"></span>
@@ -625,79 +510,149 @@
                             <span class="font-medium" x-text="filteredAssets.length"></span>
                             <span x-text="t('assetRecords')"></span>
                         </div>
-                        <div class="flex flex-wrap items-center justify-center gap-1">
-                            <button type="button" @click="firstPage()" :disabled="currentPage === 1" class="min-h-[34px] px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg border border-gray-300 bg-white text-gray-700 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all">
-                                <i class="fa-solid fa-angles-left mr-1"></i> <span x-text="t('first')"></span>
-                            </button>
-                            <button type="button" @click="prevPage()" :disabled="currentPage === 1" class="min-h-[34px] px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg border border-gray-300 bg-white text-gray-700 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all">
-                                <i class="fa-solid fa-angle-left mr-1"></i> <span x-text="t('prev')"></span>
-                            </button>
-                            <span class="min-h-[34px] inline-flex items-center px-2.5 sm:px-3 py-1.5 text-xs font-medium text-gray-700 bg-white border border-gray-200 rounded-lg" x-text="currentPage + ' / ' + (totalPages || 1)"></span>
-                            <button type="button" @click="nextPage()" :disabled="currentPage >= totalPages || totalPages === 0" class="min-h-[34px] px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg border border-gray-300 bg-white text-gray-700 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all">
-                                <span x-text="t('next')"></span> <i class="fa-solid fa-angle-right ml-1"></i>
-                            </button>
-                            <button type="button" @click="lastPage()" :disabled="currentPage >= totalPages || totalPages === 0" class="min-h-[34px] px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg border border-gray-300 bg-white text-gray-700 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all">
-                                <span x-text="t('last')"></span> <i class="fa-solid fa-angles-right ml-1"></i>
-                            </button>
+                        <div class="flex items-center gap-1">
+                            <button type="button" @click="firstPage()" :disabled="currentPage === 1" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-gray-300 bg-white disabled:opacity-40" x-text="t('first')"></button>
+                            <button type="button" @click="prevPage()" :disabled="currentPage === 1" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-gray-300 bg-white disabled:opacity-40" x-text="t('prev')"></button>
+                            <span class="px-3 py-1.5 text-xs font-medium bg-white border border-gray-200 rounded-lg" x-text="currentPage + ' / ' + (totalPages || 1)"></span>
+                            <button type="button" @click="nextPage()" :disabled="currentPage >= totalPages || totalPages === 0" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-gray-300 bg-white disabled:opacity-40" x-text="t('next')"></button>
+                            <button type="button" @click="lastPage()" :disabled="currentPage >= totalPages || totalPages === 0" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-gray-300 bg-white disabled:opacity-40" x-text="t('last')"></button>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- TAB 2: PERPINDAHAN ASSET -->
-            <div x-show="currentTab === 'transfer'" class="max-w-2xl mx-auto space-y-6">
+            <!-- TAB 2: PERPINDAHAN ASSET + PRINT FORM + ATTACH PDF/JPG -->
+            <div x-show="currentTab === 'transfer'" class="max-w-3xl mx-auto space-y-6">
                 <div class="bg-white p-4 sm:p-8 rounded-2xl border border-gray-200 shadow-sm">
-                    <div class="flex items-center space-x-3 mb-6">
-                        <div class="w-10 h-10 rounded-xl flex items-center justify-center font-bold shrink-0"
-                             :class="activeModule === 'IT' ? 'bg-indigo-50 text-indigo-600' : 'bg-teal-50 text-teal-600'">
-                            <i class="fa-solid fa-right-left"></i>
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 rounded-xl flex items-center justify-center font-bold shrink-0"
+                                 :class="activeModule === 'IT' ? 'bg-indigo-50 text-indigo-600' : 'bg-teal-50 text-teal-600'">
+                                <i class="fa-solid fa-right-left"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-base sm:text-lg font-bold text-gray-900">
+                                    <span x-text="t('transferFormTitle')"></span> <span x-text="activeModule"></span>
+                                </h2>
+                                <p class="text-xs text-gray-500">Nomor surat otomatis (dd/mm/yyyy), cetak form TTD IT & User, serta lampiran PDF/JPG</p>
+                            </div>
                         </div>
-                        <div>
-                            <h2 class="text-base sm:text-lg font-bold text-gray-900">
-                                <span x-text="t('transferFormTitle')"></span> <span x-text="activeModule"></span>
-                            </h2>
-                            <p class="text-xs text-gray-500" x-text="t('transferFormDesc')"></p>
-                        </div>
+
+                        <button type="button" @click="previewTransferBast()"
+                                class="min-h-[38px] px-4 py-2 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs sm:text-sm font-semibold flex items-center gap-2 transition-colors">
+                            <i class="fa-solid fa-print"></i>
+                            <span>Preview & Print Form Perpindahan</span>
+                        </button>
                     </div>
 
                     <form @submit.prevent="submitTransfer" class="space-y-4">
-                        <div>
-                            <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('selectAsset')"></label>
-                            <select x-model="transferForm.assetId" @change="onTransferAssetSelect" required class="w-full min-h-[42px] px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500">
-                                <option value="" x-text="t('selectAssetPlaceholder')"></option>
-                                <template x-for="asset in currentAssets" :key="asset.id">
-                                    <option :value="asset.id" x-text="asset.code + ' - ' + asset.name + ' (' + t('locationShort') + ': ' + asset.location + ')'"></option>
-                                </template>
-                            </select>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Nomor Surat Perpindahan (dd/mm/yyyy)</label>
+                                <div class="flex gap-2">
+                                    <input type="text" x-model="transferForm.letterNumber" required maxlength="80"
+                                           class="w-full min-h-[42px] px-3.5 py-2.5 text-xs sm:text-sm font-mono bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500">
+                                    <button type="button" @click="transferForm.letterNumber = generateDocumentNumber('TRF')" title="Generate Ulang Nomor Surat"
+                                            class="px-3 rounded-xl border border-gray-300 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs">
+                                        <i class="fa-solid fa-rotate"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('selectAsset')"></label>
+                                <select x-model="transferForm.assetId" @change="onTransferAssetSelect" required class="w-full min-h-[42px] px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500">
+                                    <option value="" x-text="t('selectAssetPlaceholder')"></option>
+                                    <template x-for="asset in currentAssets" :key="asset.id">
+                                        <option :value="asset.id" x-text="asset.code + ' - ' + asset.name + ' [' + getStatusLabel(asset.status) + ' / ' + asset.holder + ']'"></option>
+                                    </template>
+                                </select>
+                            </div>
                         </div>
+
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('oldLocation')"></label>
-                                <input type="text" x-model="transferForm.oldLocation" disabled class="w-full min-h-[42px] px-3.5 py-2.5 text-xs sm:text-sm bg-gray-100 border border-gray-300 rounded-xl text-gray-500 cursor-not-allowed">
+                                <input type="text" x-model="transferForm.oldLocation" disabled class="w-full min-h-[42px] px-3.5 py-2.5 text-xs sm:text-sm bg-gray-100 border border-gray-300 rounded-xl text-gray-500">
                             </div>
                             <div>
                                 <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('newLocation')"></label>
                                 <input type="text" x-model="transferForm.newLocation" required maxlength="120" :placeholder="t('newLocationPlaceholder')" class="w-full min-h-[42px] px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500">
                             </div>
                         </div>
+
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('oldHolder')"></label>
-                                <input type="text" x-model="transferForm.oldHolder" disabled class="w-full min-h-[42px] px-3.5 py-2.5 text-xs sm:text-sm bg-gray-100 border border-gray-300 rounded-xl text-gray-500 cursor-not-allowed">
+                                <input type="text" x-model="transferForm.oldHolder" disabled class="w-full min-h-[42px] px-3.5 py-2.5 text-xs sm:text-sm bg-gray-100 border border-gray-300 rounded-xl text-gray-500">
                             </div>
                             <div>
                                 <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('newHolder')"></label>
                                 <input type="text" x-model="transferForm.newHolder" required maxlength="100" :placeholder="t('newHolderPlaceholder')" class="w-full min-h-[42px] px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500">
                             </div>
                         </div>
+
+                        <!-- Nama Penandatangan IT & User -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Petugas IT / Pengelola Aset (TTD)</label>
+                                <input type="text" x-model="transferForm.itSigner" maxlength="100" placeholder="cth: Andi Pratama (IT Support)"
+                                       class="w-full min-h-[40px] px-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">User / Penerima Aset (TTD)</label>
+                                <input type="text" x-model="transferForm.userSigner" maxlength="100" placeholder="otomatis mengikuti User Baru jika dikosongkan"
+                                       class="w-full min-h-[40px] px-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                        </div>
+
                         <div>
                             <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('transferNotes')"></label>
-                            <textarea x-model="transferForm.notes" rows="3" maxlength="300" :placeholder="t('transferNotesPlaceholder')" class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500"></textarea>
+                            <textarea x-model="transferForm.notes" rows="2" maxlength="300" :placeholder="t('transferNotesPlaceholder')" class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500"></textarea>
                         </div>
-                        <div class="pt-2 flex justify-end">
+
+                        <!-- Attach Dokumen Sudah di-TTD (PDF / JPG) -->
+                        <div class="p-4 rounded-xl border border-dashed border-gray-300 bg-gray-50/70 space-y-2.5">
+                            <label class="block text-xs sm:text-sm font-semibold text-gray-800">
+                                <i class="fa-solid fa-paperclip mr-1 text-indigo-600"></i>
+                                Attach Dokumen Sudah di-TTD (PDF atau JPG, maks. 1.5 MB)
+                            </label>
+                            <input type="file" accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg"
+                                   @change="handleSignedAttachment($event, 'transfer')"
+                                   class="block w-full text-xs text-gray-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
+                            <template x-if="transferForm.attachment">
+                                <div class="flex items-center justify-between bg-white px-3 py-2 rounded-lg border border-gray-200 text-xs">
+                                    <div class="flex items-center gap-2 truncate">
+                                        <i class="fa-solid" :class="transferForm.attachment.mime === 'application/pdf' ? 'fa-file-pdf text-rose-600' : 'fa-file-image text-emerald-600'"></i>
+                                        <span class="font-medium text-gray-800 truncate" x-text="transferForm.attachment.name"></span>
+                                        <span class="text-gray-400" x-text="'(' + formatFileSize(transferForm.attachment.size) + ')'"></span>
+                                    </div>
+                                    <button type="button" @click="transferForm.attachment = null" class="text-rose-600 hover:text-rose-800 font-semibold ml-2">Hapus</button>
+                                </div>
+                            </template>
+                        </div>
+
+                        <!-- Ketentuan Umum Perpindahan Aset -->
+                        <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200 text-xs text-amber-950 space-y-1.5">
+                            <p class="font-bold flex items-center gap-1.5">
+                                <i class="fa-solid fa-shield-halved text-amber-700"></i>
+                                Ketentuan Standar Umum Perpindahan Aset
+                            </p>
+                            <ul class="list-disc pl-5 space-y-1 text-[11px] sm:text-xs">
+                                <template x-for="rule in transferStandardRules" :key="rule">
+                                    <li x-text="rule"></li>
+                                </template>
+                            </ul>
+                        </div>
+
+                        <div class="pt-2 flex flex-wrap items-center justify-end gap-3">
+                            <button type="button" @click="previewTransferBast()"
+                                    class="min-h-[42px] px-4 py-2.5 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-gray-800 text-xs sm:text-sm font-semibold flex items-center gap-2">
+                                <i class="fa-solid fa-file-lines"></i>
+                                <span>Cetak Form Perpindahan</span>
+                            </button>
                             <button type="submit"
                                     :class="activeModule === 'IT' ? 'bg-indigo-600 hover:bg-indigo-700' : 'bg-teal-600 hover:bg-teal-700'"
-                                    class="w-full sm:w-auto min-h-[42px] text-white px-6 py-2.5 rounded-xl text-xs sm:text-sm font-medium shadow-sm transition-all flex items-center justify-center space-x-2">
+                                    class="min-h-[42px] text-white px-6 py-2.5 rounded-xl text-xs sm:text-sm font-medium shadow-sm flex items-center gap-2">
                                 <i class="fa-solid fa-paper-plane"></i>
                                 <span x-text="t('submitTransfer')"></span>
                             </button>
@@ -706,51 +661,127 @@
                 </div>
             </div>
 
-            <!-- TAB 3: PENGEMBALIAN ASSET -->
-            <div x-show="currentTab === 'return'" class="max-w-2xl mx-auto space-y-6">
+            <!-- TAB 3: PENGEMBALIAN ASSET + PRINT FORM + KETENTUAN + ATTACH PDF/JPG -->
+            <div x-show="currentTab === 'return'" class="max-w-3xl mx-auto space-y-6">
                 <div class="bg-white p-4 sm:p-8 rounded-2xl border border-gray-200 shadow-sm">
-                    <div class="flex items-center space-x-3 mb-6">
-                        <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold shrink-0">
-                            <i class="fa-solid fa-rotate-left"></i>
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold shrink-0">
+                                <i class="fa-solid fa-rotate-left"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-base sm:text-lg font-bold text-gray-900">
+                                    <span x-text="t('returnFormTitle')"></span> <span x-text="activeModule"></span>
+                                </h2>
+                                <p class="text-xs text-gray-500">Nomor surat otomatis (dd/mm/yyyy), form cetak pengembalian & ketentuan standar</p>
+                            </div>
                         </div>
-                        <div>
-                            <h2 class="text-base sm:text-lg font-bold text-gray-900">
-                                <span x-text="t('returnFormTitle')"></span> <span x-text="activeModule"></span>
-                            </h2>
-                            <p class="text-xs text-gray-500" x-text="t('returnFormDesc')"></p>
-                        </div>
+
+                        <button type="button" @click="previewReturnBast()"
+                                class="min-h-[38px] px-4 py-2 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs sm:text-sm font-semibold flex items-center gap-2 transition-colors">
+                            <i class="fa-solid fa-print"></i>
+                            <span>Preview & Print Form Pengembalian</span>
+                        </button>
                     </div>
 
                     <form @submit.prevent="submitReturn" class="space-y-4">
-                        <div>
-                            <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('selectReturnAsset')"></label>
-                            <select x-model="returnForm.assetId" @change="onReturnAssetSelect" required class="w-full min-h-[42px] px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500">
-                                <option value="" x-text="t('selectAssetPlaceholder')"></option>
-                                <template x-for="asset in currentAssets.filter(a => a.status === 'in_use')" :key="asset.id">
-                                    <option :value="asset.id" x-text="asset.code + ' - ' + asset.name + ' (' + t('holderShort') + ': ' + asset.holder + ')'"></option>
-                                </template>
-                            </select>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Nomor Surat Pengembalian (dd/mm/yyyy)</label>
+                                <div class="flex gap-2">
+                                    <input type="text" x-model="returnForm.letterNumber" required maxlength="80"
+                                           class="w-full min-h-[42px] px-3.5 py-2.5 text-xs sm:text-sm font-mono bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500">
+                                    <button type="button" @click="returnForm.letterNumber = generateDocumentNumber('RET')" title="Generate Ulang Nomor Surat"
+                                            class="px-3 rounded-xl border border-gray-300 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs">
+                                        <i class="fa-solid fa-rotate"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('selectReturnAsset')"></label>
+                                <select x-model="returnForm.assetId" @change="onReturnAssetSelect" required class="w-full min-h-[42px] px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500">
+                                    <option value="" x-text="t('selectAssetPlaceholder')"></option>
+                                    <template x-for="asset in currentAssets.filter(a => a.status === 'in_use')" :key="asset.id">
+                                        <option :value="asset.id" x-text="asset.code + ' - ' + asset.name + ' (' + t('holderShort') + ': ' + asset.holder + ')'"></option>
+                                    </template>
+                                </select>
+                            </div>
                         </div>
+
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('currentHolder')"></label>
-                                <input type="text" x-model="returnForm.currentHolder" disabled class="w-full min-h-[42px] px-3.5 py-2.5 text-xs sm:text-sm bg-gray-100 border border-gray-300 rounded-xl text-gray-500 cursor-not-allowed">
+                                <input type="text" x-model="returnForm.currentHolder" disabled class="w-full min-h-[42px] px-3.5 py-2.5 text-xs sm:text-sm bg-gray-100 border border-gray-300 rounded-xl text-gray-500">
                             </div>
                             <div>
                                 <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('returnCondition')"></label>
-                                <select x-model="returnForm.condition" required class="w-full min-h-[42px] px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500">
+                                <select x-model="returnForm.condition" required class="w-full min-h-[42px] px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500">
                                     <option value="good" x-text="getConditionLabel('good')"></option>
                                     <option value="needs_service" x-text="getConditionLabel('needs_service')"></option>
                                     <option value="damaged" x-text="getConditionLabel('damaged')"></option>
                                 </select>
                             </div>
                         </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Petugas IT / Penerima Retur (TTD)</label>
+                                <input type="text" x-model="returnForm.receiverSigner" maxlength="100" placeholder="cth: Budi Santoso (Admin IT/GA)"
+                                       class="w-full min-h-[40px] px-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Kelengkapan Aksesori / Dokumen</label>
+                                <input type="text" x-model="returnForm.accessories" maxlength="150" placeholder="cth: Charger ori, tas, kabel power lengkap"
+                                       class="w-full min-h-[40px] px-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500">
+                            </div>
+                        </div>
+
                         <div>
                             <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('returnNotes')"></label>
-                            <textarea x-model="returnForm.notes" rows="3" maxlength="300" :placeholder="t('returnNotesPlaceholder')" class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500"></textarea>
+                            <textarea x-model="returnForm.notes" rows="2" maxlength="300" :placeholder="t('returnNotesPlaceholder')" class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500"></textarea>
                         </div>
-                        <div class="pt-2 flex justify-end">
-                            <button type="submit" class="w-full sm:w-auto min-h-[42px] bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-xl text-xs sm:text-sm font-medium shadow-sm transition-all flex items-center justify-center space-x-2">
+
+                        <!-- Attach Dokumen Pengembalian Sudah di-TTD (PDF / JPG) -->
+                        <div class="p-4 rounded-xl border border-dashed border-gray-300 bg-gray-50/70 space-y-2.5">
+                            <label class="block text-xs sm:text-sm font-semibold text-gray-800">
+                                <i class="fa-solid fa-paperclip mr-1 text-blue-600"></i>
+                                Attach Form Pengembalian Sudah di-TTD (PDF atau JPG, maks. 1.5 MB)
+                            </label>
+                            <input type="file" accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg"
+                                   @change="handleSignedAttachment($event, 'return')"
+                                   class="block w-full text-xs text-gray-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                            <template x-if="returnForm.attachment">
+                                <div class="flex items-center justify-between bg-white px-3 py-2 rounded-lg border border-gray-200 text-xs">
+                                    <div class="flex items-center gap-2 truncate">
+                                        <i class="fa-solid" :class="returnForm.attachment.mime === 'application/pdf' ? 'fa-file-pdf text-rose-600' : 'fa-file-image text-emerald-600'"></i>
+                                        <span class="font-medium text-gray-800 truncate" x-text="returnForm.attachment.name"></span>
+                                        <span class="text-gray-400" x-text="'(' + formatFileSize(returnForm.attachment.size) + ')'"></span>
+                                    </div>
+                                    <button type="button" @click="returnForm.attachment = null" class="text-rose-600 hover:text-rose-800 font-semibold ml-2">Hapus</button>
+                                </div>
+                            </template>
+                        </div>
+
+                        <!-- Ketentuan Standar Umum Pengembalian Aset -->
+                        <div class="p-4 rounded-xl bg-blue-50/70 border border-blue-200 text-xs text-blue-950 space-y-1.5">
+                            <p class="font-bold flex items-center gap-1.5">
+                                <i class="fa-solid fa-clipboard-check text-blue-700"></i>
+                                Ketentuan Standar Umum Pengembalian Aset
+                            </p>
+                            <ul class="list-disc pl-5 space-y-1 text-[11px] sm:text-xs">
+                                <template x-for="rule in returnStandardRules" :key="rule">
+                                    <li x-text="rule"></li>
+                                </template>
+                            </ul>
+                        </div>
+
+                        <div class="pt-2 flex flex-wrap items-center justify-end gap-3">
+                            <button type="button" @click="previewReturnBast()"
+                                    class="min-h-[42px] px-4 py-2.5 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-gray-800 text-xs sm:text-sm font-semibold flex items-center gap-2">
+                                <i class="fa-solid fa-file-lines"></i>
+                                <span>Cetak Form Pengembalian</span>
+                            </button>
+                            <button type="submit" class="min-h-[42px] bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-xl text-xs sm:text-sm font-medium shadow-sm flex items-center gap-2">
                                 <i class="fa-solid fa-check"></i>
                                 <span x-text="t('confirmReturn')"></span>
                             </button>
@@ -769,19 +800,10 @@
                         <p class="text-xs text-gray-500" x-text="t('historyDesc')"></p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <button type="button"
-                                @click="exportHistoryToExcel()"
-                                :disabled="currentHistories.length === 0"
-                                :aria-disabled="currentHistories.length === 0"
-                                :title="currentHistories.length === 0 ? t('noDataExport') : ''"
-                                class="min-h-[36px] text-xs text-emerald-700 hover:text-emerald-900 font-medium px-3 py-1.5 bg-emerald-50 rounded-lg border border-emerald-200 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none">
+                        <button type="button" @click="exportHistoryToExcel()" :disabled="currentHistories.length === 0" class="min-h-[36px] text-xs text-emerald-700 font-medium px-3 py-1.5 bg-emerald-50 rounded-lg border border-emerald-200 disabled:opacity-40">
                             <i class="fa-solid fa-file-excel mr-1"></i> <span x-text="t('exportHistory')"></span>
                         </button>
-                        <button type="button"
-                                @click="clearHistory()"
-                                :disabled="currentHistories.length === 0"
-                                :aria-disabled="currentHistories.length === 0"
-                                class="min-h-[36px] text-xs text-rose-600 hover:text-rose-800 font-medium px-3 py-1.5 bg-rose-50 rounded-lg border border-rose-200 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none">
+                        <button type="button" @click="clearHistory()" :disabled="currentHistories.length === 0" class="min-h-[36px] text-xs text-rose-600 font-medium px-3 py-1.5 bg-rose-50 rounded-lg border border-rose-200 disabled:opacity-40">
                             <i class="fa-solid fa-trash-can mr-1"></i> <span x-text="t('clearLog')"></span>
                         </button>
                     </div>
@@ -793,17 +815,20 @@
                             <thead class="bg-gray-50">
                                 <tr class="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
                                     <th class="px-4 sm:px-6 py-3" x-text="t('colTime')"></th>
+                                    <th class="px-4 sm:px-6 py-3">No. Surat</th>
                                     <th class="px-4 sm:px-6 py-3" x-text="t('colActivityType')"></th>
                                     <th class="px-4 sm:px-6 py-3" x-text="t('colAssetCode')"></th>
                                     <th class="px-4 sm:px-6 py-3" x-text="t('colDetail')"></th>
-                                    <th class="px-4 sm:px-6 py-3" x-text="t('colNotes')"></th>
+                                    <th class="px-4 sm:px-6 py-3">Lampiran</th>
+                                    <th class="px-4 sm:px-6 py-3 text-right">Form Cetak</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-gray-200 text-xs sm:text-sm">
                                 <template x-for="log in currentHistories" :key="log.id">
                                     <tr class="hover:bg-gray-50 transition-colors">
-                                        <td class="px-4 sm:px-6 py-3.5 sm:py-4 whitespace-nowrap text-xs text-gray-500" x-text="log.timestamp"></td>
-                                        <td class="px-4 sm:px-6 py-3.5 sm:py-4 whitespace-nowrap">
+                                        <td class="px-4 sm:px-6 py-3.5 whitespace-nowrap text-xs text-gray-500" x-text="log.timestamp"></td>
+                                        <td class="px-4 sm:px-6 py-3.5 whitespace-nowrap font-mono text-xs text-slate-700" x-text="log.letterNumber || '-'"></td>
+                                        <td class="px-4 sm:px-6 py-3.5 whitespace-nowrap">
                                             <span class="px-2.5 py-1 text-xs rounded-full font-semibold"
                                                   :class="{
                                                       'bg-indigo-100 text-indigo-800': log.type === 'ADD',
@@ -812,18 +837,40 @@
                                                       'bg-rose-100 text-rose-800': log.type === 'DELETE'
                                                   }" x-text="getHistoryTypeLabel(log.type)"></span>
                                         </td>
-                                        <td class="px-4 sm:px-6 py-3.5 sm:py-4 whitespace-nowrap font-medium text-gray-900">
-                                            <span class="font-mono text-xs"
-                                                  :class="activeModule === 'IT' ? 'text-indigo-600' : 'text-teal-600'"
-                                                  x-text="log.code"></span> - <span x-text="log.assetName"></span>
+                                        <td class="px-4 sm:px-6 py-3.5 whitespace-nowrap font-medium text-gray-900">
+                                            <span class="font-mono text-xs" :class="activeModule === 'IT' ? 'text-indigo-600' : 'text-teal-600'" x-text="log.code"></span> - <span x-text="log.assetName"></span>
                                         </td>
-                                        <td class="px-4 sm:px-6 py-3.5 sm:py-4 text-gray-600 text-xs" x-text="log.detail"></td>
-                                        <td class="px-4 sm:px-6 py-3.5 sm:py-4 text-gray-500 text-xs italic" x-text="log.notes || '-'"></td>
+                                        <td class="px-4 sm:px-6 py-3.5 text-gray-600 text-xs">
+                                            <div x-text="log.detail"></div>
+                                            <div class="text-gray-400 italic" x-text="log.notes || ''"></div>
+                                        </td>
+                                        <td class="px-4 sm:px-6 py-3.5 whitespace-nowrap text-xs">
+                                            <template x-if="log.attachment">
+                                                <button type="button" @click="openAttachmentPreview(log.attachment)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-medium">
+                                                    <i class="fa-solid" :class="log.attachment.mime === 'application/pdf' ? 'fa-file-pdf text-rose-600' : 'fa-file-image text-emerald-600'"></i>
+                                                    <span class="max-w-[110px] truncate" x-text="log.attachment.name"></span>
+                                                </button>
+                                            </template>
+                                            <template x-if="!log.attachment">
+                                                <span class="text-gray-400">-</span>
+                                            </template>
+                                        </td>
+                                        <td class="px-4 sm:px-6 py-3.5 whitespace-nowrap text-right">
+                                            <template x-if="log.type === 'TRANSFER' || log.type === 'RETURN'">
+                                                <button type="button" @click="openBastFromHistory(log)" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-1">
+                                                    <i class="fa-solid fa-print"></i>
+                                                    <span>Print Form</span>
+                                                </button>
+                                            </template>
+                                            <template x-if="log.type !== 'TRANSFER' && log.type !== 'RETURN'">
+                                                <span class="text-gray-400 text-xs">-</span>
+                                            </template>
+                                        </td>
                                     </tr>
                                 </template>
                                 <template x-if="currentHistories.length === 0">
                                     <tr>
-                                        <td colspan="5" class="px-6 py-12 text-center text-gray-400">
+                                        <td colspan="7" class="px-6 py-12 text-center text-gray-400">
                                             <i class="fa-solid fa-clock-rotate-left text-3xl sm:text-4xl mb-2"></i>
                                             <p x-text="t('emptyHistory')"></p>
                                         </td>
@@ -834,19 +881,14 @@
                     </div>
                 </div>
             </div>
-
         </main>
 
-        <!-- FOOTER -->
+        <!-- Footer -->
         <footer class="bg-white border-t border-gray-200 mt-auto py-4 px-3 sm:px-6 text-center text-xs text-gray-500 flex flex-col sm:flex-row items-center justify-between max-w-7xl w-full mx-auto gap-2">
             <span x-text="t('footerCopyright')"></span>
             <div class="flex items-center gap-4">
-                <a :href="homeUrl" class="text-gray-600 hover:underline font-medium">
-                    <i class="fa-solid fa-house mr-1"></i><span x-text="t('home')"></span>
-                </a>
-                <button type="button" @click="clearStorage()" class="text-rose-600 hover:underline font-medium">
-                    <i class="fa-solid fa-trash-can mr-1"></i><span x-text="t('clearStorage')"></span>
-                </button>
+                <a :href="homeUrl" class="text-gray-600 hover:underline font-medium"><i class="fa-solid fa-house mr-1"></i><span x-text="t('home')"></span></a>
+                <button type="button" @click="clearStorage()" class="text-rose-600 hover:underline font-medium"><i class="fa-solid fa-trash-can mr-1"></i><span x-text="t('clearStorage')"></span></button>
             </div>
         </footer>
     </div>
@@ -858,16 +900,13 @@
                 <h3 class="text-base sm:text-lg font-bold text-gray-900">
                     <span x-text="isEditMode ? t('modalEditTitle') : t('modalAddTitle')"></span> <span x-text="activeModule"></span>
                 </h3>
-                <button type="button" @click="closeAssetModal()" class="text-gray-400 hover:text-gray-600 p-1 rounded-lg">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
+                <button type="button" @click="closeAssetModal()" class="text-gray-400 hover:text-gray-600 p-1 rounded-lg"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
-
             <form @submit.prevent="saveAsset" class="space-y-4">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('colCategory')"></label>
-                        <select x-model="assetForm.category" @change="onCategoryChange()" required class="w-full min-h-[40px] px-3.5 py-2 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500">
+                        <select x-model="assetForm.category" @change="onCategoryChange()" required class="w-full min-h-[40px] px-3.5 py-2 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl">
                             <option value="" x-text="t('selectCategoryPlaceholder')"></option>
                             <template x-for="cat in moduleCategories[activeModule]" :key="cat">
                                 <option :value="cat" x-text="getCategoryLabel(cat)"></option>
@@ -876,23 +915,17 @@
                     </div>
                     <div>
                         <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('fieldCode')"></label>
-                        <input type="text" x-model="assetForm.code" required maxlength="50"
-                               :placeholder="activeModule === 'IT' ? 'cth: LP-001' : 'cth: VH-001'"
-                               class="w-full min-h-[40px] px-3.5 py-2 text-xs sm:text-sm font-mono bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500">
+                        <input type="text" x-model="assetForm.code" required maxlength="50" class="w-full min-h-[40px] px-3.5 py-2 text-xs sm:text-sm font-mono bg-gray-50 border border-gray-300 rounded-xl">
                     </div>
                 </div>
-
                 <div>
                     <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('fieldName')"></label>
-                    <input type="text" x-model="assetForm.name" required maxlength="120"
-                           :placeholder="activeModule === 'IT' ? 'cth: MacBook Pro M2 14-inch' : 'cth: Toyota Avanza / Kursi Kantor'"
-                           class="w-full min-h-[40px] px-3.5 py-2 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500">
+                    <input type="text" x-model="assetForm.name" required maxlength="120" class="w-full min-h-[40px] px-3.5 py-2 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl">
                 </div>
-
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('colCondition')"></label>
-                        <select x-model="assetForm.condition" required class="w-full min-h-[40px] px-3.5 py-2 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500">
+                        <select x-model="assetForm.condition" required class="w-full min-h-[40px] px-3.5 py-2 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl">
                             <option value="good" x-text="getConditionLabel('good')"></option>
                             <option value="needs_service" x-text="getConditionLabel('needs_service')"></option>
                             <option value="damaged" x-text="getConditionLabel('damaged')"></option>
@@ -902,12 +935,11 @@
                         <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('fieldStatus')"></label>
                         <template x-if="!isEditMode">
                             <div class="w-full min-h-[40px] px-3.5 py-2 text-xs sm:text-sm bg-blue-50 border border-blue-200 text-blue-800 rounded-xl flex items-center justify-between font-medium">
-                                <span x-text="getStatusLabel('available')"></span>
-                                <i class="fa-solid fa-lock text-xs text-blue-500"></i>
+                                <span x-text="getStatusLabel('available')"></span><i class="fa-solid fa-lock text-xs text-blue-500"></i>
                             </div>
                         </template>
                         <template x-if="isEditMode">
-                            <select x-model="assetForm.status" required class="w-full min-h-[40px] px-3.5 py-2 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500">
+                            <select x-model="assetForm.status" required class="w-full min-h-[40px] px-3.5 py-2 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl">
                                 <option value="available" x-text="getStatusLabel('available')"></option>
                                 <option value="in_use" x-text="getStatusLabel('in_use')"></option>
                                 <option value="maintenance" x-text="getStatusLabel('maintenance')"></option>
@@ -916,109 +948,234 @@
                         </template>
                     </div>
                 </div>
-
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('colLocation')"></label>
-                        <input type="text" x-model="assetForm.location" required maxlength="120"
-                               :placeholder="activeModule === 'IT' ? 'cth: Gudang IT Lt. 2' : 'cth: Parkir / Gedung GA'"
-                               class="w-full min-h-[40px] px-3.5 py-2 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500">
+                        <input type="text" x-model="assetForm.location" required maxlength="120" class="w-full min-h-[40px] px-3.5 py-2 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl">
                     </div>
                     <div>
                         <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('colHolder')"></label>
-                        <input type="text" x-model="assetForm.holder" required maxlength="100"
-                               :placeholder="activeModule === 'IT' ? 'cth: Tim IT Support' : 'cth: Tim General Affairs'"
-                               class="w-full min-h-[40px] px-3.5 py-2 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500">
+                        <input type="text" x-model="assetForm.holder" required maxlength="100" class="w-full min-h-[40px] px-3.5 py-2 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl">
                     </div>
                 </div>
-
-                <div class="pt-4 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 sm:space-x-3 border-t border-gray-100">
-                    <button type="button" @click="closeAssetModal()" class="min-h-[40px] px-4 py-2 text-xs sm:text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors" x-text="t('cancel')"></button>
-                    <button type="submit"
-                            :class="activeModule === 'IT' ? 'bg-indigo-600 hover:bg-indigo-700' : 'bg-teal-600 hover:bg-teal-700'"
-                            class="min-h-[40px] px-5 py-2 text-xs sm:text-sm font-medium text-white rounded-xl shadow-sm transition-colors"
-                            x-text="isEditMode ? t('saveChanges') : t('addAsset')"></button>
+                <div class="pt-4 flex flex-col-reverse sm:flex-row justify-end gap-2 border-t border-gray-100">
+                    <button type="button" @click="closeAssetModal()" class="min-h-[40px] px-4 py-2 text-xs sm:text-sm font-medium text-gray-700 bg-gray-100 rounded-xl" x-text="t('cancel')"></button>
+                    <button type="submit" :class="activeModule === 'IT' ? 'bg-indigo-600 hover:bg-indigo-700' : 'bg-teal-600 hover:bg-teal-700'" class="min-h-[40px] px-5 py-2 text-xs sm:text-sm font-medium text-white rounded-xl" x-text="isEditMode ? t('saveChanges') : t('addAsset')"></button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- MODAL LABEL QR CODE ASSET (STANDAR CETAK LABEL) -->
+    <!-- MODAL LABEL QR CODE -->
     <div id="barcode-print-portal" x-show="barcodeModal.open" class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-50 flex items-center justify-center p-3 sm:p-4" x-cloak>
         <div class="modal-card bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-xl border border-gray-200 space-y-4" @click.away="closeBarcodeModal()">
             <div class="flex items-center justify-between pb-3 border-b border-gray-100 no-print">
                 <h3 class="text-base sm:text-lg font-bold text-gray-900 flex items-center gap-2">
-                    <i class="fa-solid fa-tag text-indigo-600"></i>
-                    <span x-text="t('barcodeModalTitle')"></span>
+                    <i class="fa-solid fa-tag text-indigo-600"></i><span x-text="t('barcodeModalTitle')"></span>
                 </h3>
-                <button type="button" @click="closeBarcodeModal()" class="text-gray-400 hover:text-gray-600 p-1 rounded-lg">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
+                <button type="button" @click="closeBarcodeModal()" class="text-gray-400 hover:text-gray-600 p-1 rounded-lg"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
-
-            <!-- Pilihan Ukuran Label Standar -->
             <div class="flex items-center justify-between gap-2 bg-gray-50 p-2.5 rounded-xl border border-gray-200 no-print">
-                <label class="text-xs font-semibold text-gray-700 flex items-center gap-1.5">
-                    <i class="fa-solid fa-ruler-combined text-gray-500"></i>
-                    <span x-text="t('labelSize')"></span>
-                </label>
-                <select x-model="labelSize" class="px-2.5 py-1.5 text-xs font-semibold bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <label class="text-xs font-semibold text-gray-700" x-text="t('labelSize')"></label>
+                <select x-model="labelSize" class="px-2.5 py-1.5 text-xs font-semibold bg-white border border-gray-300 rounded-lg">
                     <option value="size-60x40">60 × 40 mm (Standar)</option>
                     <option value="size-50x30">50 × 30 mm (Kecil)</option>
                     <option value="size-70x50">70 × 50 mm (Besar)</option>
                 </select>
             </div>
-
-            <!-- Area Stiker Label Aset -->
             <div class="py-1">
                 <div class="asset-label-sheet" :class="labelSize">
-                    <div class="asset-label-header">
-                        <span>ASSET INVENTORY</span>
-                        <span class="asset-label-badge" x-text="activeModule"></span>
-                    </div>
-
+                    <div class="asset-label-header"><span>ASSET INVENTORY</span><span class="asset-label-badge" x-text="activeModule"></span></div>
                     <div class="asset-label-body">
-                        <div class="asset-label-qr-wrap">
-                            <div id="asset-qrcode-box"></div>
-                        </div>
-
+                        <div class="asset-label-qr-wrap"><div id="asset-qrcode-box"></div></div>
                         <div class="asset-label-info">
                             <div class="asset-label-code" x-text="barcodeModal.asset?.code || '-'"></div>
-
-                            <div class="asset-label-row">
-                                <span class="asset-label-key" x-text="t('barcodeItemName')"></span>
-                                <span class="asset-label-val" x-text="barcodeModal.asset?.name || '-'"></span>
-                            </div>
-
-                            <div class="asset-label-row">
-                                <span class="asset-label-key" x-text="t('colHolder')"></span>
-                                <span class="asset-label-val" x-text="barcodeModal.asset?.holder || '-'"></span>
-                            </div>
-
-                            <div class="asset-label-row">
-                                <span class="asset-label-key" x-text="t('barcodeItemLocation')"></span>
-                                <span class="asset-label-val" x-text="barcodeModal.asset?.location || '-'"></span>
-                            </div>
+                            <div class="asset-label-row"><span class="asset-label-key" x-text="t('barcodeItemName')"></span><span class="asset-label-val" x-text="barcodeModal.asset?.name || '-'"></span></div>
+                            <div class="asset-label-row"><span class="asset-label-key" x-text="t('colHolder')"></span><span class="asset-label-val" x-text="barcodeModal.asset?.holder || '-'"></span></div>
+                            <div class="asset-label-row"><span class="asset-label-key" x-text="t('barcodeItemLocation')"></span><span class="asset-label-val" x-text="barcodeModal.asset?.location || '-'"></span></div>
                         </div>
                     </div>
-
                     <div class="asset-label-footer" x-text="t('qrScanHint')"></div>
                 </div>
             </div>
-
             <div class="pt-2 flex items-center justify-end gap-2 no-print">
-                <button type="button" @click="closeBarcodeModal()" class="min-h-[40px] px-4 py-2 text-xs sm:text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors" x-text="t('close')"></button>
-                <button type="button" @click="printBarcodeLabel()"
-                        :class="activeModule === 'IT' ? 'bg-indigo-600 hover:bg-indigo-700' : 'bg-teal-600 hover:bg-teal-700'"
-                        class="min-h-[40px] px-4 py-2 text-xs sm:text-sm font-medium text-white rounded-xl shadow-sm transition-colors flex items-center gap-2">
-                    <i class="fa-solid fa-print"></i>
-                    <span x-text="t('printLabel')"></span>
+                <button type="button" @click="closeBarcodeModal()" class="min-h-[40px] px-4 py-2 text-xs sm:text-sm font-medium text-gray-700 bg-gray-100 rounded-xl" x-text="t('close')"></button>
+                <button type="button" @click="printBarcodeLabel()" :class="activeModule === 'IT' ? 'bg-indigo-600 hover:bg-indigo-700' : 'bg-teal-600 hover:bg-teal-700'" class="min-h-[40px] px-4 py-2 text-xs sm:text-sm font-medium text-white rounded-xl flex items-center gap-2">
+                    <i class="fa-solid fa-print"></i><span x-text="t('printLabel')"></span>
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- Alpine.js & Logic Script -->
+    <!-- MODAL PRINT FORM PERPINDAHAN & PENGEMBALIAN (MODERN BAST) -->
+    <div id="bast-print-portal" x-show="bastModal.open" class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-50 flex items-start justify-center p-3 sm:p-6" x-cloak>
+        <div class="bast-modal-card bg-white rounded-2xl max-w-3xl w-full p-4 sm:p-6 shadow-2xl border border-gray-200 my-auto space-y-4" @click.away="closeBastModal()">
+            <!-- Action Bar (Hidden when Printing) -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-gray-200 no-print">
+                <span class="text-xs sm:text-sm font-bold text-slate-800">
+                    <i class="fa-solid fa-file-contract mr-1.5 text-indigo-600"></i>
+                    Pratinjau Dokumen Resmi (<span x-text="bastModal.docType === 'TRANSFER' ? 'Perpindahan Aset' : 'Pengembalian Aset'"></span>)
+                </span>
+                <div class="flex items-center gap-2">
+                    <button type="button" @click="closeBastModal()" class="px-3.5 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs sm:text-sm font-medium">Tutup</button>
+                    <button type="button" @click="printBastDocument()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold flex items-center gap-2">
+                        <i class="fa-solid fa-print"></i><span>Cetak Form (PDF / Print)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Lembar Dokumen Modern -->
+            <div class="bast-sheet space-y-5">
+                <div class="bast-letterhead">
+                    <div>
+                        <p class="text-[11px] font-bold uppercase tracking-widest text-slate-500">
+                            DEPARTEMEN <span x-text="activeModule === 'IT' ? 'INFORMATION TECHNOLOGY (IT)' : 'GENERAL AFFAIRS (GA)'"></span>
+                        </p>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5"
+                            x-text="bastModal.docType === 'TRANSFER' ? 'BERITA ACARA PERPINDAHAN ASET' : 'BERITA ACARA PENGEMBALIAN ASET'"></h2>
+                        <p class="text-xs text-slate-600 mt-0.5">Dokumen Kendali Inventaris & Tanggung Jawab Pemegang Aset</p>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <div class="text-[10px] uppercase font-semibold text-slate-500 mb-1">Nomor Surat</div>
+                        <div class="bast-doc-no" x-text="bastModal.data.letterNumber || generateDocumentNumber(bastModal.docType === 'TRANSFER' ? 'TRF' : 'RET')"></div>
+                        <div class="text-[11px] text-slate-600 mt-1">Tanggal: <strong x-text="bastModal.data.dateFormatted || getTodayFormatted()"></strong></div>
+                    </div>
+                </div>
+
+                <p class="text-xs sm:text-sm leading-relaxed text-slate-700">
+                    <template x-if="bastModal.docType === 'TRANSFER'">
+                        <span>Pada hari ini, <strong><span x-text="bastModal.data.dateFormatted || getTodayFormatted()"></span></strong>, telah dilaksanakan serah terima / perpindahan aset inventaris perusahaan dengan rincian sebagai berikut:</span>
+                    </template>
+                    <template x-if="bastModal.docType === 'RETURN'">
+                        <span>Pada hari ini, <strong><span x-text="bastModal.data.dateFormatted || getTodayFormatted()"></span></strong>, telah dilaksanakan pengembalian aset inventaris perusahaan dari pemegang/pengguna kepada unit pengelola dengan rincian sebagai berikut:</span>
+                    </template>
+                </p>
+
+                <!-- Tabel Spesifikasi Aset & Mutasi -->
+                <div class="overflow-hidden border border-slate-300 rounded-lg">
+                    <table class="min-w-full divide-y divide-slate-300 text-xs sm:text-sm">
+                        <tbody class="divide-y divide-slate-200">
+                            <tr>
+                                <td class="px-3.5 py-2 font-semibold bg-slate-50 w-1/3">Kode / ID Aset</td>
+                                <td class="px-3.5 py-2 font-mono font-bold" x-text="bastModal.data.assetCode || '-'"></td>
+                            </tr>
+                            <tr>
+                                <td class="px-3.5 py-2 font-semibold bg-slate-50">Nama / Deskripsi Aset</td>
+                                <td class="px-3.5 py-2 font-semibold" x-text="bastModal.data.assetName || '-'"></td>
+                            </tr>
+                            <tr>
+                                <td class="px-3.5 py-2 font-semibold bg-slate-50">Kategori & Kondisi</td>
+                                <td class="px-3.5 py-2">
+                                    <span x-text="getCategoryLabel(bastModal.data.category) || '-'"></span> —
+                                    <strong><span x-text="getConditionLabel(bastModal.data.condition) || '-'"></span></strong>
+                                </td>
+                            </tr>
+                            <template x-if="bastModal.docType === 'TRANSFER'">
+                                <tr>
+                                    <td class="px-3.5 py-2 font-semibold bg-slate-50">Perpindahan Lokasi</td>
+                                    <td class="px-3.5 py-2">
+                                        <span x-text="bastModal.data.oldLocation || '-'"></span>
+                                        <i class="fa-solid fa-arrow-right mx-2 text-slate-400"></i>
+                                        <strong x-text="bastModal.data.newLocation || '-'"></strong>
+                                    </td>
+                                </tr>
+                            </template>
+                            <template x-if="bastModal.docType === 'TRANSFER'">
+                                <tr>
+                                    <td class="px-3.5 py-2 font-semibold bg-slate-50">Perpindahan Penanggung Jawab</td>
+                                    <td class="px-3.5 py-2">
+                                        <span x-text="bastModal.data.oldHolder || '-'"></span>
+                                        <i class="fa-solid fa-arrow-right mx-2 text-slate-400"></i>
+                                        <strong x-text="bastModal.data.newHolder || '-'"></strong>
+                                    </td>
+                                </tr>
+                            </template>
+                            <template x-if="bastModal.docType === 'RETURN'">
+                                <tr>
+                                    <td class="px-3.5 py-2 font-semibold bg-slate-50">Dikembalikan Oleh (User)</td>
+                                    <td class="px-3.5 py-2 font-semibold" x-text="bastModal.data.currentHolder || '-'"></td>
+                                </tr>
+                            </template>
+                            <template x-if="bastModal.docType === 'RETURN'">
+                                <tr>
+                                    <td class="px-3.5 py-2 font-semibold bg-slate-50">Tujuan & Kelengkapan</td>
+                                    <td class="px-3.5 py-2">
+                                        Tujuan: <strong x-text="bastModal.data.targetLocation || (activeModule === 'IT' ? 'Gudang IT Pusat' : 'Gudang GA Pusat')"></strong>
+                                        <span x-if="bastModal.data.accessories"> | Kelengkapan: <span x-text="bastModal.data.accessories"></span></span>
+                                    </td>
+                                </tr>
+                            </template>
+                            <tr>
+                                <td class="px-3.5 py-2 font-semibold bg-slate-50">Catatan / Keterangan</td>
+                                <td class="px-3.5 py-2" x-text="bastModal.data.notes || '-'"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Ketentuan Standar Umum -->
+                <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-300 text-[11px] sm:text-xs text-slate-700 space-y-1">
+                    <div class="font-bold text-slate-900 uppercase tracking-wide"
+                         x-text="bastModal.docType === 'TRANSFER' ? 'Ketentuan Standar Umum Perpindahan & Penggunaan Aset:' : 'Ketentuan Standar Umum Pengembalian Aset:'"></div>
+                    <ul class="list-disc pl-5 space-y-0.5">
+                        <template x-for="rule in (bastModal.docType === 'TRANSFER' ? transferStandardRules : returnStandardRules)" :key="rule">
+                            <li x-text="rule"></li>
+                        </template>
+                    </ul>
+                </div>
+
+                <!-- Kolom Tanda Tangan IT & User -->
+                <div class="grid grid-cols-2 gap-6 pt-4 text-center text-xs sm:text-sm">
+                    <div class="border border-slate-300 rounded-lg p-3 flex flex-col justify-between min-h-[145px]">
+                        <div class="font-semibold text-slate-800">
+                            <span x-text="bastModal.docType === 'TRANSFER' ? 'Mengetahui / Petugas IT & Pengelola' : 'Pihak Yang Mengembalikan (User)'"></span>
+                        </div>
+                        <div class="my-6 text-[11px] text-slate-400 italic">( Tanda Tangan & Cap / Nama )</div>
+                        <div class="border-t border-slate-400 pt-1.5 font-bold text-slate-900"
+                             x-text="bastModal.docType === 'TRANSFER' ? (bastModal.data.itSigner || 'Tim IT / Asset Admin') : (bastModal.data.currentHolder || 'User / Pemegang Aset')"></div>
+                    </div>
+                    <div class="border border-slate-300 rounded-lg p-3 flex flex-col justify-between min-h-[145px]">
+                        <div class="font-semibold text-slate-800">
+                            <span x-text="bastModal.docType === 'TRANSFER' ? 'Penerima / Penanggung Jawab (User)' : 'Penerima Retur / Petugas IT & Gudang'"></span>
+                        </div>
+                        <div class="my-6 text-[11px] text-slate-400 italic">( Tanda Tangan & Cap / Nama )</div>
+                        <div class="border-t border-slate-400 pt-1.5 font-bold text-slate-900"
+                             x-text="bastModal.docType === 'TRANSFER' ? (bastModal.data.userSigner || bastModal.data.newHolder || 'User Penerima') : (bastModal.data.receiverSigner || 'Petugas IT / Gudang')"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PREVIEW LAMPIRAN DOKUMEN (PDF / JPG) -->
+    <div x-show="attachmentModal.open" class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-60 flex items-center justify-center p-3 sm:p-6" x-cloak>
+        <div class="bg-white rounded-2xl max-w-3xl w-full p-4 sm:p-6 shadow-2xl border border-gray-200 space-y-4" @click.away="attachmentModal.open = false">
+            <div class="flex items-center justify-between pb-3 border-b border-gray-200">
+                <div class="min-w-0">
+                    <h3 class="text-sm sm:text-base font-bold text-gray-900 truncate" x-text="attachmentModal.file?.name || 'Lampiran Dokumen'"></h3>
+                    <p class="text-xs text-gray-500" x-text="attachmentModal.file ? formatFileSize(attachmentModal.file.size) : ''"></p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <template x-if="attachmentModal.file">
+                        <a :href="attachmentModal.file.dataUrl" :download="attachmentModal.file.name"
+                           class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-semibold">
+                            <i class="fa-solid fa-download mr-1"></i>Unduh
+                        </a>
+                    </template>
+                    <button type="button" @click="attachmentModal.open = false" class="text-gray-400 hover:text-gray-600 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+                </div>
+            </div>
+            <div class="bg-gray-100 rounded-xl p-3 min-h-[320px] flex items-center justify-center">
+                <template x-if="attachmentModal.file && attachmentModal.file.mime.startsWith('image/')">
+                    <img :src="attachmentModal.file.dataUrl" alt="Lampiran Dokumen" class="max-h-[70vh] w-auto rounded-lg shadow">
+                </template>
+                <template x-if="attachmentModal.file && attachmentModal.file.mime === 'application/pdf'">
+                    <iframe :src="attachmentModal.file.dataUrl" class="w-full h-[70vh] rounded-lg bg-white border border-gray-200"></iframe>
+                </template>
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
     <script>
         const STORAGE_KEYS = Object.freeze({
@@ -1032,64 +1189,37 @@
         const VALID_CONDITIONS = Object.freeze(['good', 'needs_service', 'damaged']);
         const VALID_HISTORY_TYPES = Object.freeze(['ADD', 'TRANSFER', 'RETURN', 'DELETE']);
         const VALID_LANGS = Object.freeze(['id', 'en', 'zh']);
+        const ALLOWED_ATTACHMENT_MIMES = Object.freeze(['application/pdf', 'image/jpeg']);
+        const MAX_ATTACHMENT_BYTES = 1_500_000; // 1.5 MB agar aman untuk localStorage
 
         const CATEGORY_PREFIX = Object.freeze({
-            'Laptop': 'LP',
-            'PC Desktop': 'PC',
-            'Monitor': 'MN',
-            'Printer': 'PR',
-            'Networking': 'NW',
-            'Server': 'SV',
-            'Kendaraan Operasional': 'VH',
-            'Furnitur Kantor': 'FN',
-            'AC & Elektronik': 'AC',
-            'Peralatan Gedung': 'BG',
-            'Keamanan': 'SC',
-            'Lainnya': 'OT'
+            'Laptop': 'LP', 'PC Desktop': 'PC', 'Monitor': 'MN', 'Printer': 'PR', 'Networking': 'NW', 'Server': 'SV',
+            'Kendaraan Operasional': 'VH', 'Furnitur Kantor': 'FN', 'AC & Elektronik': 'AC', 'Peralatan Gedung': 'BG', 'Keamanan': 'SC', 'Lainnya': 'OT'
         });
 
         const SecurityGuard = Object.freeze({
             sanitizeText(value, maxLength = 150) {
                 if (typeof value !== 'string') return '';
-                return value
-                    .replace(/[\u0000-\u001F\u007F<>]/g, '')
-                    .replace(/\s+/g, ' ')
-                    .trim()
-                    .slice(0, maxLength);
+                return value.replace(/[\u0000-\u001F\u007F<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, maxLength);
             },
-
             sanitizeMultiline(value, maxLength = 300) {
                 if (typeof value !== 'string') return '';
-                return value
-                    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F<>]/g, '')
-                    .trim()
-                    .slice(0, maxLength);
+                return value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F<>]/g, '').trim().slice(0, maxLength);
             },
-
             sanitizeSpreadsheetCell(value) {
                 const str = this.sanitizeText(String(value ?? ''), 300);
-                if (/^[=+\-@\t\r]/.test(str)) {
-                    return `'${str}`;
-                }
-                return str;
+                return /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
             },
-
             isSafeRelativeUrl(url) {
                 if (typeof url !== 'string') return false;
                 const trimmed = url.trim();
-                if (!trimmed) return false;
-                if (/^(javascript|data|vbscript|file):/i.test(trimmed)) return false;
-                if (trimmed.startsWith('//')) return false;
+                if (!trimmed || /^(javascript|data|vbscript|file):/i.test(trimmed) || trimmed.startsWith('//')) return false;
                 return /^[a-zA-Z0-9_./-]+(?:\?[a-zA-Z0-9_=&%-]*)?$/.test(trimmed);
             },
-
             generateSafeId(prefix = 'id') {
-                if (window.crypto && typeof window.crypto.randomUUID === 'function') {
-                    return `${prefix}_${window.crypto.randomUUID()}`;
-                }
+                if (window.crypto && typeof window.crypto.randomUUID === 'function') return `${prefix}_${window.crypto.randomUUID()}`;
                 return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
             },
-
             hasDangerousKeys(obj) {
                 if (!obj || typeof obj !== 'object') return false;
                 const forbidden = ['__proto__', 'constructor', 'prototype'];
@@ -1107,11 +1237,8 @@
                 }
                 return false;
             },
-
             validateAsset(raw, allowedCategories = []) {
-                if (!raw || typeof raw !== 'object' || this.hasDangerousKeys(raw)) {
-                    return { valid: false, errorKey: 'errInvalidPayload' };
-                }
+                if (!raw || typeof raw !== 'object' || this.hasDangerousKeys(raw)) return { valid: false, errorKey: 'errInvalidPayload' };
                 const code = this.sanitizeText(raw.code, 50).toUpperCase();
                 const name = this.sanitizeText(raw.name, 120);
                 const category = this.sanitizeText(raw.category, 60);
@@ -1119,414 +1246,146 @@
                 const status = VALID_STATUSES.includes(raw.status) ? raw.status : 'available';
                 const location = this.sanitizeText(raw.location, 120);
                 const holder = this.sanitizeText(raw.holder, 100);
-
-                if (!code || !name || !category || !location || !holder) {
-                    return { valid: false, errorKey: 'errRequiredFields' };
-                }
-                if (allowedCategories.length > 0 && !allowedCategories.includes(category)) {
-                    return { valid: false, errorKey: 'errInvalidCategory' };
-                }
-                if (!/^[A-Za-z0-9._/-]+$/.test(code)) {
-                    return { valid: false, errorKey: 'errInvalidCode' };
-                }
-
-                return {
-                    valid: true,
-                    data: {
-                        id: raw.id || this.generateSafeId('ast'),
-                        code,
-                        name,
-                        category,
-                        condition,
-                        status,
-                        location,
-                        holder
-                    }
-                };
+                if (!code || !name || !category || !location || !holder) return { valid: false, errorKey: 'errRequiredFields' };
+                if (allowedCategories.length > 0 && !allowedCategories.includes(category)) return { valid: false, errorKey: 'errInvalidCategory' };
+                if (!/^[A-Za-z0-9._/-]+$/.test(code)) return { valid: false, errorKey: 'errInvalidCode' };
+                return { valid: true, data: { id: raw.id || this.generateSafeId('ast'), code, name, category, condition, status, location, holder } };
             },
-
             safeReadJson(key, fallback) {
                 try {
                     const raw = localStorage.getItem(key);
-                    if (!raw || raw.length > 2_000_000) return fallback;
+                    if (!raw || raw.length > 8_000_000) return fallback;
                     const parsed = JSON.parse(raw);
-                    if (this.hasDangerousKeys(parsed)) return fallback;
-                    return parsed;
-                } catch {
-                    return fallback;
-                }
+                    return this.hasDangerousKeys(parsed) ? fallback : parsed;
+                } catch { return fallback; }
             },
-
             safeWriteJson(key, value) {
                 try {
                     if (this.hasDangerousKeys(value)) return false;
                     const serialized = JSON.stringify(value);
-                    if (serialized.length > 2_000_000) return false;
+                    if (serialized.length > 8_000_000) return false;
                     localStorage.setItem(key, serialized);
                     return true;
-                } catch {
-                    return false;
-                }
+                } catch { return false; }
             }
         });
 
         const I18N = Object.freeze({
             id: {
-                docTitle: 'Manajemen Asset IT & GA',
-                home: 'Home',
-                backToHome: 'Kembali ke Halaman Utama (index.html)',
-                appTitleIT: 'IT Asset Manager',
-                appTitleGA: 'GA Asset Manager',
-                appSubtitle: 'Pencatatan, Tracking & Histori Inventaris',
-                moduleGroupLabel: 'Pilihan Modul Aset',
-                langGroupLabel: 'Pilihan Bahasa',
-                mainNavLabel: 'Navigasi Utama',
-                tabAssets: 'Daftar Asset',
-                tabTransfer: 'Perpindahan',
-                tabTransferShort: 'Pindah',
-                tabReturn: 'Pengembalian',
-                tabReturnShort: 'Kembali',
-                tabHistory: 'Histori Aktivitas',
-                tabHistoryShort: 'Histori',
-                clearStorage: 'Clear Storage',
-                clearStorageTitle: 'Hapus seluruh data localStorage',
-                addAsset: 'Tambah Asset',
-                statTotal: 'Total Asset',
-                statInUse: 'Asset Digunakan',
-                statAvailable: 'Tersedia di Gudang',
-                statIssue: 'Perbaikan / Rusak',
-                searchPlaceholder: 'Cari nama, kode asset, PJ...',
-                allCategories: 'Semua Kategori',
-                allStatuses: 'Semua Status',
-                pdfPrint: 'PDF / Print',
-                noDataExport: 'Tidak ada data untuk diexport',
-                colCode: 'ID / Kode Asset',
-                colName: 'Nama Asset',
-                colCategory: 'Kategori',
-                colCondition: 'Kondisi',
-                colLocation: 'Lokasi',
-                colHolder: 'Penanggung Jawab',
-                colStatus: 'Status',
-                colActions: 'Aksi',
-                viewBarcode: 'Lihat Label QR Code',
-                edit: 'Edit',
-                delete: 'Hapus',
+                docTitle: 'Manajemen Asset IT & GA', home: 'Home', backToHome: 'Kembali ke Halaman Utama',
+                appTitleIT: 'IT Asset Manager', appTitleGA: 'GA Asset Manager', appSubtitle: 'Pencatatan, Tracking & Histori Inventaris',
+                tabAssets: 'Daftar Asset', tabTransfer: 'Perpindahan', tabTransferShort: 'Pindah',
+                tabReturn: 'Pengembalian', tabReturnShort: 'Kembali', tabHistory: 'Histori Aktivitas', tabHistoryShort: 'Histori',
+                clearStorage: 'Clear Storage', clearStorageTitle: 'Hapus seluruh data localStorage', addAsset: 'Tambah Asset',
+                statTotal: 'Total Asset', statInUse: 'Asset Digunakan', statAvailable: 'Tersedia di Gudang', statIssue: 'Perbaikan / Rusak',
+                searchPlaceholder: 'Cari nama, kode asset, PJ...', allCategories: 'Semua Kategori', allStatuses: 'Semua Status',
+                pdfPrint: 'PDF / Print', noDataExport: 'Tidak ada data untuk diexport',
+                colCode: 'ID / Kode Asset', colName: 'Nama Asset', colCategory: 'Kategori', colCondition: 'Kondisi',
+                colLocation: 'Lokasi', colHolder: 'Penanggung Jawab', colStatus: 'Status', colActions: 'Aksi',
+                viewBarcode: 'Lihat Label QR Code', edit: 'Edit', delete: 'Hapus',
                 emptyAssets: 'Belum ada data asset. Klik "Tambah Asset" untuk memulai.',
-                showing: 'Menampilkan',
-                to: 'sampai',
-                of: 'dari',
-                assetRecords: 'data asset',
-                first: 'First',
-                prev: 'Prev',
-                next: 'Next',
-                last: 'Last',
-                transferFormTitle: 'Formulir Perpindahan Asset',
-                transferFormDesc: 'Pindahkan lokasi atau ganti penanggung jawab asset',
-                selectAsset: 'Pilih Asset',
-                selectAssetPlaceholder: '-- Pilih Asset --',
-                locationShort: 'Lokasi',
-                holderShort: 'PJ',
-                oldLocation: 'Lokasi Asal',
-                newLocation: 'Lokasi Tujuan Baru',
-                newLocationPlaceholder: 'cth: Ruang Server Lt. 3',
-                oldHolder: 'Penanggung Jawab Lama',
-                newHolder: 'Penanggung Jawab Baru',
-                newHolderPlaceholder: 'cth: Budi Santoso',
-                transferNotes: 'Catatan / Alasan Perpindahan',
-                transferNotesPlaceholder: 'cth: Mutasi divisi atau peremajaan ruangan...',
-                submitTransfer: 'Proses Perpindahan',
-                returnFormTitle: 'Formulir Pengembalian Asset',
-                returnFormDesc: 'Kembalikan asset dari peminjam ke inventaris pusat / gudang',
-                selectReturnAsset: 'Pilih Asset yang Dikembalikan',
-                currentHolder: 'Peminjam / PJ Saat Ini',
-                returnCondition: 'Kondisi Saat Kembali',
-                returnNotes: 'Catatan Pengembalian',
-                returnNotesPlaceholder: 'cth: Selesai proyek, perlengkapan lengkap...',
-                confirmReturn: 'Konfirmasi Pengembalian',
-                historyTitle: 'Log Histori & Aktivitas Asset',
-                historyDesc: 'Rekam jejak seluruh penambahan, perpindahan, dan pengembalian asset',
-                exportHistory: 'Excel Histori',
-                clearLog: 'Bersihkan Log',
-                colTime: 'Waktu',
-                colActivityType: 'Tipe Aktivitas',
-                colAssetCode: 'Kode / Asset',
-                colDetail: 'Keterangan / Detail',
-                colNotes: 'Catatan',
-                emptyHistory: 'Belum ada catatan histori aktivitas.',
+                showing: 'Menampilkan', to: 'sampai', of: 'dari', assetRecords: 'data asset',
+                first: 'First', prev: 'Prev', next: 'Next', last: 'Last',
+                transferFormTitle: 'Formulir Perpindahan Asset', selectAsset: 'Pilih Asset', selectAssetPlaceholder: '-- Pilih Asset --',
+                holderShort: 'PJ', oldLocation: 'Lokasi Asal', newLocation: 'Lokasi Tujuan Baru', newLocationPlaceholder: 'cth: Ruang Server Lt. 3',
+                oldHolder: 'Penanggung Jawab Lama', newHolder: 'Penanggung Jawab Baru', newHolderPlaceholder: 'cth: Budi Santoso',
+                transferNotes: 'Catatan / Alasan Perpindahan', transferNotesPlaceholder: 'cth: Mutasi divisi atau peremajaan ruangan...',
+                submitTransfer: 'Proses Perpindahan', returnFormTitle: 'Formulir Pengembalian Asset',
+                selectReturnAsset: 'Pilih Asset yang Dikembalikan', currentHolder: 'Peminjam / PJ Saat Ini',
+                returnCondition: 'Kondisi Saat Kembali', returnNotes: 'Catatan Pengembalian',
+                returnNotesPlaceholder: 'cth: Selesai proyek, perlengkapan lengkap...', confirmReturn: 'Konfirmasi Pengembalian',
+                historyTitle: 'Log Histori & Aktivitas Asset', historyDesc: 'Rekam jejak penambahan, perpindahan, pengembalian & dokumen lampiran',
+                exportHistory: 'Excel Histori', clearLog: 'Bersihkan Log', colTime: 'Waktu', colActivityType: 'Tipe Aktivitas',
+                colAssetCode: 'Kode / Asset', colDetail: 'Keterangan / Detail', emptyHistory: 'Belum ada catatan histori aktivitas.',
                 footerCopyright: '© 2026 IT & GA Asset Management System. All rights reserved.',
-                modalAddTitle: 'Tambah Asset Baru',
-                modalEditTitle: 'Edit Asset',
-                fieldCode: 'ID Asset',
-                selectCategoryPlaceholder: '-- Pilih Kategori --',
-                fieldName: 'Nama Asset / Merk & Tipe',
-                fieldStatus: 'Status Asset',
-                cancel: 'Batal',
-                close: 'Tutup',
-                saveChanges: 'Simpan Perubahan',
-                barcodeModalTitle: 'Label Stiker Asset',
-                labelSize: 'Ukuran Label:',
-                qrScanHint: 'Scan QR Code untuk Info Asset',
-                barcodeItemName: 'Nama Asset',
-                barcodeItemLocation: 'Lokasi Asset',
-                printLabel: 'Print Label',
+                modalAddTitle: 'Tambah Asset Baru', modalEditTitle: 'Edit Asset', fieldCode: 'ID Asset',
+                selectCategoryPlaceholder: '-- Pilih Kategori --', fieldName: 'Nama Asset / Merk & Tipe', fieldStatus: 'Status Asset',
+                cancel: 'Batal', close: 'Tutup', saveChanges: 'Simpan Perubahan', barcodeModalTitle: 'Label Stiker Asset',
+                labelSize: 'Ukuran Label:', qrScanHint: 'Scan QR Code untuk Info Asset', barcodeItemName: 'Nama Asset',
+                barcodeItemLocation: 'Lokasi Asset', printLabel: 'Print Label',
                 confirmClearStorage: 'Hapus seluruh data tersimpan di storage (Asset & Histori IT & GA)?',
-                storageCleared: 'Storage berhasil dibersihkan. Data kosong.',
-                assetUpdated: 'Asset berhasil diperbarui!',
-                assetAdded: 'Asset baru berhasil ditambahkan (Status: Tersedia)!',
-                confirmDeleteAsset: 'Apakah Anda yakin ingin menghapus asset ini dari sistem?',
-                assetDeleted: 'Asset berhasil dihapus.',
-                transferSuccess: 'Perpindahan asset berhasil dicatat!',
-                returnSuccess: 'Pengembalian asset berhasil diproses!',
-                confirmClearHistory: 'Yakin ingin menghapus seluruh histori aktivitas?',
-                historyCleared: 'Histori aktivitas dibersihkan.',
-                excelExported: 'Laporan berhasil diunduh ke Excel!',
-                historyExported: 'Histori berhasil diunduh ke Excel!',
-                errInvalidPayload: 'Data tidak valid.',
-                errRequiredFields: 'Harap lengkapi semua kolom wajib.',
-                errInvalidCategory: 'Kategori tidak valid untuk modul ini.',
-                errInvalidCode: 'Kode hanya boleh berisi huruf, angka, titik, strip, atau garis miring.',
+                storageCleared: 'Storage berhasil dibersihkan.', assetUpdated: 'Asset berhasil diperbarui!',
+                assetAdded: 'Asset baru berhasil ditambahkan (Status: Tersedia)!', confirmDeleteAsset: 'Yakin ingin menghapus asset ini?',
+                assetDeleted: 'Asset berhasil dihapus.', transferSuccess: 'Perpindahan asset berhasil dicatat!',
+                returnSuccess: 'Pengembalian asset berhasil diproses!', confirmClearHistory: 'Yakin ingin menghapus seluruh histori?',
+                historyCleared: 'Histori aktivitas dibersihkan.', excelExported: 'Laporan berhasil diunduh ke Excel!',
+                historyExported: 'Histori berhasil diunduh ke Excel!', errInvalidPayload: 'Data tidak valid.',
+                errRequiredFields: 'Harap lengkapi semua kolom wajib.', errInvalidCategory: 'Kategori tidak valid.',
+                errInvalidCode: 'Kode hanya boleh huruf, angka, titik, strip, atau garis miring.',
                 errDuplicateCode: 'Kode asset sudah digunakan pada modul ini.',
-                errTransferFields: 'Lengkapi lokasi tujuan, penanggung jawab baru, dan pilih asset.',
+                errTransferFields: 'Pilih asset serta lengkapi lokasi tujuan dan penanggung jawab baru.',
                 errReturnAsset: 'Pilih asset yang sedang digunakan untuk dikembalikan.',
-                errStorageWrite: 'Gagal menyimpan data ke penyimpanan lokal.'
+                errStorageWrite: 'Gagal menyimpan data ke penyimpanan lokal (cek ukuran lampiran).'
             },
             en: {
-                docTitle: 'IT & GA Asset Management',
-                home: 'Home',
-                backToHome: 'Back to Home Page (index.html)',
-                appTitleIT: 'IT Asset Manager',
-                appTitleGA: 'GA Asset Manager',
-                appSubtitle: 'Inventory Tracking, Transfers & Activity History',
-                moduleGroupLabel: 'Asset Module Switcher',
-                langGroupLabel: 'Language Selector',
-                mainNavLabel: 'Main Navigation',
-                tabAssets: 'Asset List',
-                tabTransfer: 'Transfers',
-                tabTransferShort: 'Transfer',
-                tabReturn: 'Returns',
-                tabReturnShort: 'Return',
-                tabHistory: 'Activity History',
-                tabHistoryShort: 'History',
-                clearStorage: 'Clear Storage',
-                clearStorageTitle: 'Delete all localStorage data',
-                addAsset: 'Add Asset',
-                statTotal: 'Total Assets',
-                statInUse: 'In Use',
-                statAvailable: 'Available in Warehouse',
-                statIssue: 'Maintenance / Damaged',
-                searchPlaceholder: 'Search name, asset ID, holder...',
-                allCategories: 'All Categories',
-                allStatuses: 'All Statuses',
-                pdfPrint: 'PDF / Print',
-                noDataExport: 'No data available to export',
-                colCode: 'Asset ID / Code',
-                colName: 'Asset Name',
-                colCategory: 'Category',
-                colCondition: 'Condition',
-                colLocation: 'Location',
-                colHolder: 'Custodian',
-                colStatus: 'Status',
-                colActions: 'Actions',
-                viewBarcode: 'View QR Label',
-                edit: 'Edit',
-                delete: 'Delete',
-                emptyAssets: 'No asset records yet. Click "Add Asset" to get started.',
-                showing: 'Showing',
-                to: 'to',
-                of: 'of',
-                assetRecords: 'asset records',
-                first: 'First',
-                prev: 'Prev',
-                next: 'Next',
-                last: 'Last',
-                transferFormTitle: 'Asset Transfer Form',
-                transferFormDesc: 'Move asset location or reassign custodian',
-                selectAsset: 'Select Asset',
-                selectAssetPlaceholder: '-- Select Asset --',
-                locationShort: 'Loc',
-                holderShort: 'Holder',
-                oldLocation: 'Current Location',
-                newLocation: 'New Destination Location',
-                newLocationPlaceholder: 'e.g., Server Room Fl. 3',
-                oldHolder: 'Previous Custodian',
-                newHolder: 'New Custodian',
-                newHolderPlaceholder: 'e.g., John Doe',
-                transferNotes: 'Transfer Notes / Reason',
-                transferNotesPlaceholder: 'e.g., Department transfer or room refresh...',
-                submitTransfer: 'Submit Transfer',
-                returnFormTitle: 'Asset Return Form',
-                returnFormDesc: 'Return asset from custodian to central inventory / warehouse',
-                selectReturnAsset: 'Select Returned Asset',
-                currentHolder: 'Current Borrower / Custodian',
-                returnCondition: 'Condition Upon Return',
-                returnNotes: 'Return Notes',
-                returnNotesPlaceholder: 'e.g., Project completed, accessories complete...',
-                confirmReturn: 'Confirm Return',
-                historyTitle: 'Asset Activity & History Log',
-                historyDesc: 'Audit trail of all asset additions, transfers, and returns',
-                exportHistory: 'History Excel',
-                clearLog: 'Clear Log',
-                colTime: 'Timestamp',
-                colActivityType: 'Activity Type',
-                colAssetCode: 'Code / Asset',
-                colDetail: 'Details',
-                colNotes: 'Notes',
-                emptyHistory: 'No activity history recorded yet.',
-                footerCopyright: '© 2026 IT & GA Asset Management System. All rights reserved.',
-                modalAddTitle: 'Add New Asset',
-                modalEditTitle: 'Edit Asset',
-                fieldCode: 'Asset ID',
-                selectCategoryPlaceholder: '-- Select Category --',
-                fieldName: 'Asset Name / Brand & Model',
-                fieldStatus: 'Asset Status',
-                cancel: 'Cancel',
-                close: 'Close',
-                saveChanges: 'Save Changes',
-                barcodeModalTitle: 'Asset Sticker Label',
-                labelSize: 'Label Size:',
-                qrScanHint: 'Scan QR Code for Asset Info',
-                barcodeItemName: 'Asset Name',
-                barcodeItemLocation: 'Asset Location',
-                printLabel: 'Print Label',
-                confirmClearStorage: 'Delete all data stored in storage (IT & GA Assets and History)?',
-                storageCleared: 'Storage cleared. Data is now empty.',
-                assetUpdated: 'Asset updated successfully!',
-                assetAdded: 'New asset added (Status: Available)!',
-                confirmDeleteAsset: 'Are you sure you want to delete this asset from the system?',
-                assetDeleted: 'Asset deleted.',
-                transferSuccess: 'Asset transfer recorded!',
-                returnSuccess: 'Asset return processed!',
-                confirmClearHistory: 'Are you sure you want to clear all activity history?',
-                historyCleared: 'Activity history cleared.',
-                excelExported: 'Report exported to Excel!',
-                historyExported: 'History exported to Excel!',
-                errInvalidPayload: 'Invalid data payload.',
-                errRequiredFields: 'Please fill in all required fields.',
-                errInvalidCategory: 'Invalid category for this module.',
-                errInvalidCode: 'Code may only contain letters, numbers, dots, hyphens, or slashes.',
-                errDuplicateCode: 'Asset code is already in use in this module.',
-                errTransferFields: 'Select an asset and fill in the new location and custodian.',
-                errReturnAsset: 'Select an in-use asset to return.',
-                errStorageWrite: 'Failed to save data to local storage.'
+                docTitle: 'IT & GA Asset Management', home: 'Home', backToHome: 'Back to Home',
+                appTitleIT: 'IT Asset Manager', appTitleGA: 'GA Asset Manager', appSubtitle: 'Inventory Tracking, Transfers & History',
+                tabAssets: 'Asset List', tabTransfer: 'Transfers', tabTransferShort: 'Transfer',
+                tabReturn: 'Returns', tabReturnShort: 'Return', tabHistory: 'Activity History', tabHistoryShort: 'History',
+                clearStorage: 'Clear Storage', clearStorageTitle: 'Clear localStorage', addAsset: 'Add Asset',
+                statTotal: 'Total Assets', statInUse: 'In Use', statAvailable: 'Available', statIssue: 'Maintenance / Damaged',
+                searchPlaceholder: 'Search name, ID, holder...', allCategories: 'All Categories', allStatuses: 'All Statuses',
+                pdfPrint: 'PDF / Print', noDataExport: 'No data to export', colCode: 'Code', colName: 'Name', colCategory: 'Category',
+                colCondition: 'Condition', colLocation: 'Location', colHolder: 'Holder', colStatus: 'Status', colActions: 'Actions',
+                viewBarcode: 'View QR Label', edit: 'Edit', delete: 'Delete', emptyAssets: 'No assets yet.',
+                showing: 'Showing', to: 'to', of: 'of', assetRecords: 'records', first: 'First', prev: 'Prev', next: 'Next', last: 'Last',
+                transferFormTitle: 'Asset Transfer Form', selectAsset: 'Select Asset', selectAssetPlaceholder: '-- Select Asset --',
+                holderShort: 'Holder', oldLocation: 'Old Location', newLocation: 'New Location', newLocationPlaceholder: 'e.g. Server Room Fl. 3',
+                oldHolder: 'Old Holder', newHolder: 'New Holder', newHolderPlaceholder: 'e.g. John Doe',
+                transferNotes: 'Transfer Notes', transferNotesPlaceholder: 'e.g. Department transfer...',
+                submitTransfer: 'Process Transfer', returnFormTitle: 'Asset Return Form',
+                selectReturnAsset: 'Select Asset to Return', currentHolder: 'Current Holder',
+                returnCondition: 'Return Condition', returnNotes: 'Return Notes', returnNotesPlaceholder: 'e.g. Completed...',
+                confirmReturn: 'Confirm Return', historyTitle: 'Asset Activity History', historyDesc: 'Audit log of additions, transfers & returns',
+                exportHistory: 'History Excel', clearLog: 'Clear Log', colTime: 'Time', colActivityType: 'Type',
+                colAssetCode: 'Code / Asset', colDetail: 'Detail', emptyHistory: 'No history yet.',
+                footerCopyright: '© 2026 IT & GA Asset Management System.', modalAddTitle: 'Add Asset', modalEditTitle: 'Edit Asset',
+                fieldCode: 'Asset ID', selectCategoryPlaceholder: '-- Select Category --', fieldName: 'Asset Name', fieldStatus: 'Status',
+                cancel: 'Cancel', close: 'Close', saveChanges: 'Save Changes', barcodeModalTitle: 'Asset Sticker Label',
+                labelSize: 'Label Size:', qrScanHint: 'Scan QR Code for Asset Info', barcodeItemName: 'Asset Name',
+                barcodeItemLocation: 'Location', printLabel: 'Print Label', confirmClearStorage: 'Clear all stored data?',
+                storageCleared: 'Storage cleared.', assetUpdated: 'Asset updated!', assetAdded: 'Asset added!',
+                confirmDeleteAsset: 'Delete this asset?', assetDeleted: 'Asset deleted.', transferSuccess: 'Transfer recorded!',
+                returnSuccess: 'Return processed!', confirmClearHistory: 'Clear all history?', historyCleared: 'History cleared.',
+                excelExported: 'Exported to Excel!', historyExported: 'History exported!', errInvalidPayload: 'Invalid payload.',
+                errRequiredFields: 'Fill required fields.', errInvalidCategory: 'Invalid category.', errInvalidCode: 'Invalid code format.',
+                errDuplicateCode: 'Duplicate code.', errTransferFields: 'Select asset, new location & new holder.',
+                errReturnAsset: 'Select an in-use asset.', errStorageWrite: 'Failed saving to storage (check attachment size).'
             },
             zh: {
-                docTitle: 'IT 与行政资产管理系统',
-                home: '首页',
-                backToHome: '返回首页 (index.html)',
-                appTitleIT: 'IT 资产管理',
-                appTitleGA: '行政资产管理',
-                appSubtitle: '资产登记、调拨追踪与操作历史',
-                moduleGroupLabel: '资产模块切换',
-                langGroupLabel: '语言切换',
-                mainNavLabel: '主导航',
-                tabAssets: '资产列表',
-                tabTransfer: '资产调拨',
-                tabTransferShort: '调拨',
-                tabReturn: '资产归还',
-                tabReturnShort: '归还',
-                tabHistory: '操作历史',
-                tabHistoryShort: '历史',
-                clearStorage: '清除存储',
-                clearStorageTitle: '清除所有 localStorage 数据',
-                addAsset: '添加资产',
-                statTotal: '资产总数',
-                statInUse: '使用中',
-                statAvailable: '仓库可用',
-                statIssue: '维修 / 损坏',
-                searchPlaceholder: '搜索名称、编号、负责人...',
-                allCategories: '全部分类',
-                allStatuses: '全部状态',
-                pdfPrint: 'PDF / 打印',
-                noDataExport: '暂无可导出的数据',
-                colCode: '资产 ID / 编号',
-                colName: '资产名称',
-                colCategory: '分类',
-                colCondition: '成色状况',
-                colLocation: '所在位置',
-                colHolder: '负责人',
-                colStatus: '状态',
-                colActions: '操作',
-                viewBarcode: '查看二维码标签',
-                edit: '编辑',
-                delete: '删除',
-                emptyAssets: '暂无资产数据，请点击“添加资产”开始录入。',
-                showing: '显示第',
-                to: '至',
-                of: '条，共',
-                assetRecords: '条资产记录',
-                first: '首页',
-                prev: '上一页',
-                next: '下一页',
-                last: '末页',
-                transferFormTitle: '资产调拨表单',
-                transferFormDesc: '变更资产位置或更换保管负责人',
-                selectAsset: '选择资产',
-                selectAssetPlaceholder: '-- 请选择资产 --',
-                locationShort: '位置',
-                holderShort: '负责人',
-                oldLocation: '原位置',
-                newLocation: '新目标位置',
-                newLocationPlaceholder: '例如：3楼机房',
-                oldHolder: '原负责人',
-                newHolder: '新负责人',
-                newHolderPlaceholder: '例如：张三',
-                transferNotes: '调拨说明 / 原因',
-                transferNotesPlaceholder: '例如：部门调动或办公区调整...',
-                submitTransfer: '提交调拨',
-                returnFormTitle: '资产归还表单',
-                returnFormDesc: '将借用或使用中的资产归还至中心库存 / 仓库',
-                selectReturnAsset: '选择归还资产',
-                currentHolder: '当前借用人 / 负责人',
-                returnCondition: '归还时成色',
-                returnNotes: '归还备注',
-                returnNotesPlaceholder: '例如：项目结束，配件齐全...',
-                confirmReturn: '确认归还',
-                historyTitle: '资产操作与历史记录',
-                historyDesc: '记录所有新增、调拨与归还操作明细',
-                exportHistory: '导出历史 Excel',
-                clearLog: '清空记录',
-                colTime: '时间',
-                colActivityType: '操作类型',
-                colAssetCode: '编号 / 资产',
-                colDetail: '详情说明',
-                colNotes: '备注',
-                emptyHistory: '暂无操作历史记录。',
-                footerCopyright: '© 2026 IT 与行政资产管理系统。保留所有权利。',
-                modalAddTitle: '添加新资产',
-                modalEditTitle: '编辑资产',
-                fieldCode: '资产 ID',
-                selectCategoryPlaceholder: '-- 请选择分类 --',
-                fieldName: '资产名称 / 品牌型号',
-                fieldStatus: '资产状态',
-                cancel: '取消',
-                close: '关闭',
-                saveChanges: '保存更改',
-                barcodeModalTitle: '资产二维码标签',
-                labelSize: '标签尺寸：',
-                qrScanHint: '扫描二维码查看资产信息',
-                barcodeItemName: '资产名称',
-                barcodeItemLocation: '资产位置',
-                printLabel: '打印标签',
-                confirmClearStorage: '确定删除本地存储中的所有数据（IT 与 GA 资产及历史记录）吗？',
-                storageCleared: '本地存储已清除，当前无数据。',
-                assetUpdated: '资产信息已更新！',
-                assetAdded: '新资产已添加（状态：可用）！',
-                confirmDeleteAsset: '确定要从系统中删除此资产吗？',
-                assetDeleted: '资产已删除。',
-                transferSuccess: '资产调拨已记录！',
-                returnSuccess: '资产归还已处理！',
-                confirmClearHistory: '确定要清空所有操作历史记录吗？',
-                historyCleared: '操作历史已清空。',
-                excelExported: '报表已导出为 Excel！',
-                historyExported: '历史记录已导出为 Excel！',
-                errInvalidPayload: '数据格式无效。',
-                errRequiredFields: '请填写所有必填项。',
-                errInvalidCategory: '所选分类对此模块无效。',
-                errInvalidCode: '编号仅支持字母、数字、点、短横线或斜杠。',
-                errDuplicateCode: '该模块中已存在相同的资产编号。',
-                errTransferFields: '请选择资产并填写新位置与新负责人。',
-                errReturnAsset: '请选择正在使用中的资产进行归还。',
-                errStorageWrite: '保存到本地存储失败。'
+                docTitle: 'IT 与行政资产管理系统', home: '首页', backToHome: '返回首页',
+                appTitleIT: 'IT 资产管理', appTitleGA: '行政资产管理', appSubtitle: '资产登记、调拨追踪与操作历史',
+                tabAssets: '资产列表', tabTransfer: '资产调拨', tabTransferShort: '调拨',
+                tabReturn: '资产归还', tabReturnShort: '归还', tabHistory: '操作历史', tabHistoryShort: '历史',
+                clearStorage: '清除存储', clearStorageTitle: '清除本地存储', addAsset: '添加资产',
+                statTotal: '资产总数', statInUse: '使用中', statAvailable: '可用', statIssue: '维修 / 损坏',
+                searchPlaceholder: '搜索名称、编号、负责人...', allCategories: '全部分类', allStatuses: '全部状态',
+                pdfPrint: 'PDF / 打印', noDataExport: '暂无可导出数据', colCode: '编号', colName: '名称', colCategory: '分类',
+                colCondition: '成色', colLocation: '位置', colHolder: '负责人', colStatus: '状态', colActions: '操作',
+                viewBarcode: '查看二维码', edit: '编辑', delete: '删除', emptyAssets: '暂无资产数据。',
+                showing: '显示', to: '至', of: '共', assetRecords: '条', first: '首页', prev: '上一页', next: '下一页', last: '末页',
+                transferFormTitle: '资产调拨表单', selectAsset: '选择资产', selectAssetPlaceholder: '-- 请选择资产 --',
+                holderShort: '负责人', oldLocation: '原位置', newLocation: '新位置', newLocationPlaceholder: '例如：3楼机房',
+                oldHolder: '原负责人', newHolder: '新负责人', newHolderPlaceholder: '例如：张三',
+                transferNotes: '调拨说明', transferNotesPlaceholder: '例如：部门调动...',
+                submitTransfer: '提交调拨', returnFormTitle: '资产归还表单',
+                selectReturnAsset: '选择归还资产', currentHolder: '当前负责人',
+                returnCondition: '归还成色', returnNotes: '归还备注', returnNotesPlaceholder: '例如：配件齐全...',
+                confirmReturn: '确认归还', historyTitle: '操作历史记录', historyDesc: '记录新增、调拨、归还与签收附件',
+                exportHistory: '导出历史', clearLog: '清空记录', colTime: '时间', colActivityType: '类型',
+                colAssetCode: '编号 / 资产', colDetail: '详情', emptyHistory: '暂无历史记录。',
+                footerCopyright: '© 2026 IT 与行政资产管理系统。', modalAddTitle: '添加资产', modalEditTitle: '编辑资产',
+                fieldCode: '资产 ID', selectCategoryPlaceholder: '-- 请选择分类 --', fieldName: '资产名称', fieldStatus: '状态',
+                cancel: '取消', close: '关闭', saveChanges: '保存更改', barcodeModalTitle: '资产二维码标签',
+                labelSize: '标签尺寸：', qrScanHint: '扫描二维码查看资产信息', barcodeItemName: '资产名称',
+                barcodeItemLocation: '位置', printLabel: '打印标签', confirmClearStorage: '确定清除所有本地数据？',
+                storageCleared: '本地存储已清除。', assetUpdated: '资产已更新！', assetAdded: '资产已添加！',
+                confirmDeleteAsset: '确定删除此资产？', assetDeleted: '资产已删除。', transferSuccess: '调拨已记录！',
+                returnSuccess: '归还已处理！', confirmClearHistory: '确定清空历史？', historyCleared: '历史已清空。',
+                excelExported: '已导出 Excel！', historyExported: '历史已导出！', errInvalidPayload: '数据无效。',
+                errRequiredFields: '请填写必填项。', errInvalidCategory: '分类无效。', errInvalidCode: '编号格式无效。',
+                errDuplicateCode: '编号已存在。', errTransferFields: '请选择资产并填写新位置与新负责人。',
+                errReturnAsset: '请选择使用中的资产。', errStorageWrite: '保存失败（请检查附件大小）。'
             }
         });
 
@@ -1578,116 +1437,254 @@
                 itemsPerPage: 6,
                 labelSize: 'size-60x40',
 
+                transferStandardRules: Object.freeze([
+                    'Aset adalah milik perusahaan dan wajib digunakan untuk kepentingan operasional resmi.',
+                    'Pemegang/penerima aset wajib menjaga keutuhan fisik, kelengkapan aksesori, serta keamanan data/dokumen.',
+                    'Dilarang memindahtangankan, menyewakan, membongkar, atau memodifikasi aset tanpa persetujuan unit terkait.',
+                    'Setiap perpindahan lokasi atau penggantian penanggung jawab wajib tercatat dan ditandatangani kedua belah pihak.'
+                ]),
+
+                returnStandardRules: Object.freeze([
+                    'Aset dikembalikan dalam keadaan bersih beserta seluruh kelengkapan/aksesori bawaan sesuai serah terima awal.',
+                    'Untuk perangkat IT, pengguna wajib mencadangkan (backup) data pribadi dan logout dari akun sebelum dikembalikan.',
+                    'Pemeriksaan kondisi fisik & fungsi dilakukan oleh petugas IT/GA/Gudang; kerusakan akibat kelalaian dapat ditindaklanjuti sesuai kebijakan perusahaan.',
+                    'Formulir pengembalian yang telah ditandatangani (beserta salinan PDF/JPG bila ada) menjadi bukti sah pelepasan tanggung jawab aset.'
+                ]),
+
                 moduleCategories: Object.freeze({
                     IT: ['Laptop', 'PC Desktop', 'Monitor', 'Printer', 'Networking', 'Server', 'Lainnya'],
                     GA: ['Kendaraan Operasional', 'Furnitur Kantor', 'AC & Elektronik', 'Peralatan Gedung', 'Keamanan', 'Lainnya']
                 }),
 
-                toast: {
-                    show: false,
-                    message: '',
-                    type: 'success'
-                },
-
-                assetsByModule: {
-                    IT: [],
-                    GA: []
-                },
-
-                historiesByModule: {
-                    IT: [],
-                    GA: []
-                },
+                toast: { show: false, message: '', type: 'success' },
+                assetsByModule: { IT: [], GA: [] },
+                historiesByModule: { IT: [], GA: [] },
 
                 isAssetModalOpen: false,
                 isEditMode: false,
-                assetForm: {
-                    id: null,
-                    code: '',
-                    name: '',
-                    category: '',
-                    condition: 'good',
-                    location: '',
-                    holder: '',
-                    status: 'available'
-                },
+                assetForm: { id: null, code: '', name: '', category: '', condition: 'good', location: '', holder: '', status: 'available' },
 
-                barcodeModal: {
-                    open: false,
-                    asset: null
-                },
-
+                barcodeModal: { open: false, asset: null },
                 _qrInstance: null,
 
+                bastModal: { open: false, docType: 'TRANSFER', data: {} },
+                attachmentModal: { open: false, file: null },
+
                 transferForm: {
+                    letterNumber: '',
                     assetId: '',
                     oldLocation: '',
                     newLocation: '',
                     oldHolder: '',
                     newHolder: '',
-                    notes: ''
+                    itSigner: '',
+                    userSigner: '',
+                    notes: '',
+                    attachment: null
                 },
 
                 returnForm: {
+                    letterNumber: '',
                     assetId: '',
                     currentHolder: '',
                     condition: 'good',
-                    notes: ''
+                    receiverSigner: '',
+                    accessories: '',
+                    notes: '',
+                    attachment: null
                 },
 
                 t(key) {
                     const dict = I18N[this.currentLang] || I18N.id;
                     return dict[key] || I18N.id[key] || key;
                 },
-
-                getCategoryLabel(cat) {
-                    const entry = CATEGORY_LABELS[cat];
-                    if (!entry) return cat;
-                    return entry[this.currentLang] || entry.id;
-                },
-
-                getStatusLabel(status) {
-                    const entry = STATUS_LABELS[status];
-                    if (!entry) return status;
-                    return entry[this.currentLang] || entry.id;
-                },
-
-                getConditionLabel(cond) {
-                    const entry = CONDITION_LABELS[cond];
-                    if (!entry) return cond;
-                    return entry[this.currentLang] || entry.id;
-                },
-
-                getHistoryTypeLabel(type) {
-                    const entry = HISTORY_TYPE_LABELS[type];
-                    if (!entry) return type;
-                    return entry[this.currentLang] || entry.id;
-                },
+                getCategoryLabel(cat) { return (CATEGORY_LABELS[cat] && (CATEGORY_LABELS[cat][this.currentLang] || CATEGORY_LABELS[cat].id)) || cat; },
+                getStatusLabel(st) { return (STATUS_LABELS[st] && (STATUS_LABELS[st][this.currentLang] || STATUS_LABELS[st].id)) || st; },
+                getConditionLabel(cd) { return (CONDITION_LABELS[cd] && (CONDITION_LABELS[cd][this.currentLang] || CONDITION_LABELS[cd].id)) || cd; },
+                getHistoryTypeLabel(tp) { return (HISTORY_TYPE_LABELS[tp] && (HISTORY_TYPE_LABELS[tp][this.currentLang] || HISTORY_TYPE_LABELS[tp].id)) || tp; },
 
                 setLanguage(lang) {
                     if (!VALID_LANGS.includes(lang)) return;
                     this.currentLang = lang;
                     document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
                     document.title = this.t('docTitle');
-                    try {
-                        localStorage.setItem(STORAGE_KEYS.LANG, lang);
-                    } catch {
-                        // Ignore storage quota issues on preference
+                    try { localStorage.setItem(STORAGE_KEYS.LANG, lang); } catch {}
+                },
+
+                getTodayFormatted() {
+                    const now = new Date();
+                    const dd = String(now.getDate()).padStart(2, '0');
+                    const mm = String(now.getMonth() + 1).padStart(2, '0');
+                    const yyyy = now.getFullYear();
+                    return `${dd}/${mm}/${yyyy}`;
+                },
+
+                generateDocumentNumber(codePrefix = 'TRF') {
+                    const datePart = this.getTodayFormatted(); // dd/mm/yyyy
+                    const seq = String((this.currentHistories?.length || 0) + 1).padStart(3, '0');
+                    return `BAST-${codePrefix}/${this.activeModule}/${datePart}/${seq}`;
+                },
+
+                prepareTransferDefaults() {
+                    if (!this.transferForm.letterNumber) {
+                        this.transferForm.letterNumber = this.generateDocumentNumber('TRF');
                     }
                 },
 
-                initApp() {
-                    const savedLang = SecurityGuard.safeReadJson(STORAGE_KEYS.LANG, null);
-                    if (typeof savedLang === 'string' && VALID_LANGS.includes(savedLang)) {
-                        this.setLanguage(savedLang);
-                    } else {
-                        const rawLang = localStorage.getItem(STORAGE_KEYS.LANG);
-                        if (rawLang && VALID_LANGS.includes(rawLang)) {
-                            this.setLanguage(rawLang);
-                        } else {
-                            this.setLanguage('id');
-                        }
+                prepareReturnDefaults() {
+                    if (!this.returnForm.letterNumber) {
+                        this.returnForm.letterNumber = this.generateDocumentNumber('RET');
                     }
+                },
+
+                formatFileSize(bytes) {
+                    if (!bytes) return '0 KB';
+                    if (bytes < 1024) return `${bytes} B`;
+                    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+                    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+                },
+
+                handleSignedAttachment(event, targetForm) {
+                    const file = event.target?.files?.[0];
+                    if (!file) return;
+
+                    const mime = (file.type || '').toLowerCase();
+                    const lowerName = (file.name || '').toLowerCase();
+                    const isPdf = mime === 'application/pdf' || lowerName.endsWith('.pdf');
+                    const isJpg = mime === 'image/jpeg' || lowerName.endsWith('.jpg') || lowerName.endsWith('.jpeg');
+
+                    if (!isPdf && !isJpg) {
+                        this.showToast('Hanya file PDF atau JPG/JPEG yang diperbolehkan.', 'error');
+                        event.target.value = '';
+                        return;
+                    }
+                    if (file.size > MAX_ATTACHMENT_BYTES) {
+                        this.showToast('Ukuran file maksimal 1.5 MB agar aman disimpan.', 'error');
+                        event.target.value = '';
+                        return;
+                    }
+
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                        const attachmentObj = {
+                            name: SecurityGuard.sanitizeText(file.name, 120),
+                            mime: isPdf ? 'application/pdf' : 'image/jpeg',
+                            size: file.size,
+                            dataUrl: String(reader.result || '')
+                        };
+                        if (targetForm === 'transfer') {
+                            this.transferForm.attachment = attachmentObj;
+                        } else {
+                            this.returnForm.attachment = attachmentObj;
+                        }
+                        this.showToast(`Dokumen "${attachmentObj.name}" berhasil dilampirkan.`, 'success');
+                    };
+                    reader.readAsDataURL(file);
+                    event.target.value = '';
+                },
+
+                openAttachmentPreview(file) {
+                    if (!file || !file.dataUrl) return;
+                    this.attachmentModal = { open: true, file };
+                },
+
+                previewTransferBast() {
+                    const selected = this.currentAssets.find(a => String(a.id) === String(this.transferForm.assetId));
+                    const letterNumber = SecurityGuard.sanitizeText(this.transferForm.letterNumber, 80) || this.generateDocumentNumber('TRF');
+                    this.bastModal = {
+                        open: true,
+                        docType: 'TRANSFER',
+                        data: {
+                            letterNumber,
+                            dateFormatted: this.getTodayFormatted(),
+                            assetCode: selected?.code || '-',
+                            assetName: selected?.name || '-',
+                            category: selected?.category || '',
+                            condition: selected?.condition || 'good',
+                            oldLocation: selected?.location || this.transferForm.oldLocation || '-',
+                            newLocation: this.transferForm.newLocation || '-',
+                            oldHolder: selected?.holder || this.transferForm.oldHolder || '-',
+                            newHolder: this.transferForm.newHolder || '-',
+                            itSigner: this.transferForm.itSigner || `Tim ${this.activeModule}`,
+                            userSigner: this.transferForm.userSigner || this.transferForm.newHolder || 'User Penerima',
+                            notes: this.transferForm.notes || ''
+                        }
+                    };
+                },
+
+                previewReturnBast() {
+                    const selected = this.currentAssets.find(a => String(a.id) === String(this.returnForm.assetId));
+                    const letterNumber = SecurityGuard.sanitizeText(this.returnForm.letterNumber, 80) || this.generateDocumentNumber('RET');
+                    this.bastModal = {
+                        open: true,
+                        docType: 'RETURN',
+                        data: {
+                            letterNumber,
+                            dateFormatted: this.getTodayFormatted(),
+                            assetCode: selected?.code || '-',
+                            assetName: selected?.name || '-',
+                            category: selected?.category || '',
+                            condition: this.returnForm.condition || selected?.condition || 'good',
+                            currentHolder: selected?.holder || this.returnForm.currentHolder || '-',
+                            targetLocation: this.activeModule === 'IT' ? 'Gudang IT Pusat' : 'Gudang GA Pusat',
+                            receiverSigner: this.returnForm.receiverSigner || `Petugas ${this.activeModule} & Gudang`,
+                            accessories: this.returnForm.accessories || '',
+                            notes: this.returnForm.notes || ''
+                        }
+                    };
+                },
+
+                quickPrintTransferForAsset(asset) {
+                    this.transferForm.assetId = asset.id;
+                    this.onTransferAssetSelect();
+                    this.transferForm.letterNumber = this.generateDocumentNumber('TRF');
+                    this.previewTransferBast();
+                },
+
+                openBastFromHistory(log) {
+                    const meta = log.bastMeta || {};
+                    this.bastModal = {
+                        open: true,
+                        docType: log.type === 'RETURN' ? 'RETURN' : 'TRANSFER',
+                        data: {
+                            letterNumber: log.letterNumber || this.generateDocumentNumber(log.type === 'RETURN' ? 'RET' : 'TRF'),
+                            dateFormatted: meta.dateFormatted || this.getTodayFormatted(),
+                            assetCode: log.code,
+                            assetName: log.assetName,
+                            category: meta.category || '',
+                            condition: meta.condition || 'good',
+                            oldLocation: meta.oldLocation || '-',
+                            newLocation: meta.newLocation || '-',
+                            oldHolder: meta.oldHolder || '-',
+                            newHolder: meta.newHolder || '-',
+                            currentHolder: meta.currentHolder || '-',
+                            targetLocation: meta.targetLocation || (this.activeModule === 'IT' ? 'Gudang IT Pusat' : 'Gudang GA Pusat'),
+                            itSigner: meta.itSigner || `Tim ${this.activeModule}`,
+                            userSigner: meta.userSigner || meta.newHolder || 'User Penerima',
+                            receiverSigner: meta.receiverSigner || `Petugas ${this.activeModule} & Gudang`,
+                            accessories: meta.accessories || '',
+                            notes: log.notes || ''
+                        }
+                    };
+                },
+
+                closeBastModal() {
+                    this.bastModal.open = false;
+                    document.body.classList.remove('printing-bast');
+                },
+
+                printBastDocument() {
+                    document.body.classList.add('printing-bast');
+                    window.print();
+                    setTimeout(() => {
+                        document.body.classList.remove('printing-bast');
+                    }, 300);
+                },
+
+                initApp() {
+                    const rawLang = localStorage.getItem(STORAGE_KEYS.LANG);
+                    if (rawLang && VALID_LANGS.includes(rawLang)) this.setLanguage(rawLang);
+                    else this.setLanguage('id');
 
                     const savedAssets = SecurityGuard.safeReadJson(STORAGE_KEYS.ASSETS, null);
                     const savedHistories = SecurityGuard.safeReadJson(STORAGE_KEYS.HISTORIES, null);
@@ -1704,26 +1701,21 @@
                             GA: Array.isArray(savedHistories.GA) ? savedHistories.GA.slice(0, 5000) : []
                         };
                     }
+                    this.prepareTransferDefaults();
+                    this.prepareReturnDefaults();
                 },
 
                 generateCategoryCode(category) {
                     const prefix = CATEGORY_PREFIX[category] || 'AST';
-                    const existing = this.currentAssets || [];
                     let maxSeq = 0;
-
-                    for (const item of existing) {
-                        const rawCode = String(item.code || '').toUpperCase().trim();
-                        const match = rawCode.match(new RegExp(`^${prefix}-(\\d+)$`));
+                    for (const item of (this.currentAssets || [])) {
+                        const match = String(item.code || '').toUpperCase().trim().match(new RegExp(`^${prefix}-(\\d+)$`));
                         if (match) {
                             const num = parseInt(match[1], 10);
-                            if (!Number.isNaN(num) && num > maxSeq) {
-                                maxSeq = num;
-                            }
+                            if (!Number.isNaN(num) && num > maxSeq) maxSeq = num;
                         }
                     }
-
-                    const nextNum = String(maxSeq + 1).padStart(3, '0');
-                    return `${prefix}-${nextNum}`;
+                    return `${prefix}-${String(maxSeq + 1).padStart(3, '0')}`;
                 },
 
                 onCategoryChange() {
@@ -1733,9 +1725,9 @@
                 },
 
                 saveToStorage() {
-                    const okAssets = SecurityGuard.safeWriteJson(STORAGE_KEYS.ASSETS, this.assetsByModule);
-                    const okHist = SecurityGuard.safeWriteJson(STORAGE_KEYS.HISTORIES, this.historiesByModule);
-                    if (!okAssets || !okHist) {
+                    const ok = SecurityGuard.safeWriteJson(STORAGE_KEYS.ASSETS, this.assetsByModule) &&
+                               SecurityGuard.safeWriteJson(STORAGE_KEYS.HISTORIES, this.historiesByModule);
+                    if (!ok) {
                         this.showToast(this.t('errStorageWrite'), 'error');
                         return false;
                     }
@@ -1747,9 +1739,7 @@
                         try {
                             localStorage.removeItem(STORAGE_KEYS.ASSETS);
                             localStorage.removeItem(STORAGE_KEYS.HISTORIES);
-                        } catch {
-                            // Fallback state reset
-                        }
+                        } catch {}
                         this.assetsByModule = { IT: [], GA: [] };
                         this.historiesByModule = { IT: [], GA: [] };
                         this.currentPage = 1;
@@ -1760,11 +1750,19 @@
                 },
 
                 resetTransferForm() {
-                    this.transferForm = { assetId: '', oldLocation: '', newLocation: '', oldHolder: '', newHolder: '', notes: '' };
+                    this.transferForm = {
+                        letterNumber: this.generateDocumentNumber('TRF'),
+                        assetId: '', oldLocation: '', newLocation: '', oldHolder: '', newHolder: '',
+                        itSigner: '', userSigner: '', notes: '', attachment: null
+                    };
                 },
 
                 resetReturnForm() {
-                    this.returnForm = { assetId: '', currentHolder: '', condition: 'good', notes: '' };
+                    this.returnForm = {
+                        letterNumber: this.generateDocumentNumber('RET'),
+                        assetId: '', currentHolder: '', condition: 'good',
+                        receiverSigner: '', accessories: '', notes: '', attachment: null
+                    };
                 },
 
                 showToast(message, type = 'success') {
@@ -1772,18 +1770,11 @@
                     this.toast.type = type === 'error' ? 'error' : 'success';
                     this.toast.show = true;
                     clearTimeout(this._toastTimer);
-                    this._toastTimer = setTimeout(() => {
-                        this.toast.show = false;
-                    }, 3500);
+                    this._toastTimer = setTimeout(() => { this.toast.show = false; }, 3500);
                 },
 
-                get currentAssets() {
-                    return this.assetsByModule[this.activeModule] || [];
-                },
-
-                get currentHistories() {
-                    return this.historiesByModule[this.activeModule] || [];
-                },
+                get currentAssets() { return this.assetsByModule[this.activeModule] || []; },
+                get currentHistories() { return this.historiesByModule[this.activeModule] || []; },
 
                 switchModule(mod) {
                     if (!VALID_MODULES.includes(mod)) return;
@@ -1798,99 +1789,52 @@
 
                 openAssetModal() {
                     this.isEditMode = false;
-                    this.assetForm = {
-                        id: null,
-                        code: '',
-                        name: '',
-                        category: '',
-                        condition: 'good',
-                        location: '',
-                        holder: '',
-                        status: 'available'
-                    };
+                    this.assetForm = { id: null, code: '', name: '', category: '', condition: 'good', location: '', holder: '', status: 'available' };
                     this.isAssetModalOpen = true;
                 },
 
                 editAsset(asset) {
-                    if (!asset || typeof asset !== 'object') return;
+                    if (!asset) return;
                     this.isEditMode = true;
-                    this.assetForm = {
-                        id: asset.id,
-                        code: asset.code,
-                        name: asset.name,
-                        category: asset.category,
-                        condition: VALID_CONDITIONS.includes(asset.condition) ? asset.condition : 'good',
-                        location: asset.location,
-                        holder: asset.holder,
-                        status: VALID_STATUSES.includes(asset.status) ? asset.status : 'available'
-                    };
+                    this.assetForm = { ...asset };
                     this.isAssetModalOpen = true;
                 },
 
-                closeAssetModal() {
-                    this.isAssetModalOpen = false;
-                },
+                closeAssetModal() { this.isAssetModalOpen = false; },
 
                 isDuplicateCode(code, excludeId = null) {
-                    const normalized = String(code || '').toUpperCase().trim();
-                    return this.currentAssets.some(item =>
-                        String(item.code || '').toUpperCase().trim() === normalized &&
-                        (!excludeId || item.id !== excludeId)
-                    );
+                    const norm = String(code || '').toUpperCase().trim();
+                    return this.currentAssets.some(item => String(item.code || '').toUpperCase().trim() === norm && (!excludeId || item.id !== excludeId));
                 },
 
                 saveAsset() {
-                    const payload = {
-                        ...this.assetForm,
-                        status: this.isEditMode ? this.assetForm.status : 'available'
-                    };
-                    const allowedCats = this.moduleCategories[this.activeModule] || [];
-                    const check = SecurityGuard.validateAsset(payload, allowedCats);
+                    const payload = { ...this.assetForm, status: this.isEditMode ? this.assetForm.status : 'available' };
+                    const check = SecurityGuard.validateAsset(payload, this.moduleCategories[this.activeModule] || []);
                     if (!check.valid) {
                         this.showToast(this.t(check.errorKey), 'error');
                         return;
                     }
-
                     const cleanAsset = check.data;
-                    const excludeId = this.isEditMode ? this.assetForm.id : null;
-                    if (this.isDuplicateCode(cleanAsset.code, excludeId)) {
+                    if (this.isDuplicateCode(cleanAsset.code, this.isEditMode ? this.assetForm.id : null)) {
                         this.showToast(this.t('errDuplicateCode'), 'error');
                         return;
                     }
-
                     const list = this.assetsByModule[this.activeModule];
-
                     if (this.isEditMode) {
-                        const index = list.findIndex(a => a.id === this.assetForm.id);
-                        if (index !== -1) {
-                            cleanAsset.id = list[index].id;
-                            list[index] = cleanAsset;
-                            this.addHistory(
-                                'TRANSFER',
-                                cleanAsset.code,
-                                cleanAsset.name,
-                                `Location: ${cleanAsset.location}, Holder: ${cleanAsset.holder}`,
-                                'Manual edit'
-                            );
-                            if (this.saveToStorage()) {
-                                this.showToast(this.t('assetUpdated'), 'success');
-                            }
+                        const idx = list.findIndex(a => a.id === this.assetForm.id);
+                        if (idx !== -1) {
+                            cleanAsset.id = list[idx].id;
+                            list[idx] = cleanAsset;
+                            this.addHistory('TRANSFER', cleanAsset.code, cleanAsset.name, `Location: ${cleanAsset.location}, Holder: ${cleanAsset.holder}`, 'Manual edit', { letterNumber: '-' });
+                            if (this.saveToStorage()) this.showToast(this.t('assetUpdated'), 'success');
                             this.closeAssetModal();
                         }
                     } else {
                         cleanAsset.id = SecurityGuard.generateSafeId('ast');
                         cleanAsset.status = 'available';
                         list.push(cleanAsset);
-                        this.addHistory(
-                            'ADD',
-                            cleanAsset.code,
-                            cleanAsset.name,
-                            `Registered to ${this.activeModule} (${cleanAsset.location})`,
-                            'New entry (Available)'
-                        );
-                        if (this.saveToStorage()) {
-                            this.showToast(this.t('assetAdded'), 'success');
-                        }
+                        this.addHistory('ADD', cleanAsset.code, cleanAsset.name, `Registered to ${this.activeModule} (${cleanAsset.location})`, 'New entry (Available)', { letterNumber: '-' });
+                        if (this.saveToStorage()) this.showToast(this.t('assetAdded'), 'success');
                         this.closeAssetModal();
                         this.openBarcodeModal(cleanAsset);
                     }
@@ -1900,9 +1844,7 @@
                     if (!asset) return;
                     this.barcodeModal.asset = { ...asset };
                     this.barcodeModal.open = true;
-                    this.$nextTick(() => {
-                        this.renderQRCode(asset);
-                    });
+                    this.$nextTick(() => this.renderQRCode(asset));
                 },
 
                 closeBarcodeModal() {
@@ -1912,54 +1854,30 @@
                 },
 
                 buildScanPayload(asset) {
-                    const idAsset = SecurityGuard.sanitizeText(asset?.code || '', 50);
-                    const namaAsset = SecurityGuard.sanitizeText(asset?.name || '', 120);
-                    const penanggungJawab = SecurityGuard.sanitizeText(asset?.holder || '', 100);
-                    const lokasiAsset = SecurityGuard.sanitizeText(asset?.location || '', 120);
-
-                    return `Id asset = ${idAsset}, Nama Asset =${namaAsset}, Penanggung jawab asset =${penanggungJawab}, lokasi asset =${lokasiAsset}`;
+                    return `Id asset = ${SecurityGuard.sanitizeText(asset?.code || '', 50)}, Nama Asset =${SecurityGuard.sanitizeText(asset?.name || '', 120)}, Penanggung jawab asset =${SecurityGuard.sanitizeText(asset?.holder || '', 100)}, lokasi asset =${SecurityGuard.sanitizeText(asset?.location || '', 120)}`;
                 },
 
                 renderQRCode(asset) {
                     const container = document.getElementById('asset-qrcode-box');
                     if (!container || typeof QRCode === 'undefined') return;
                     container.innerHTML = '';
-                    this._qrInstance = null;
-
-                    const payload = this.buildScanPayload(asset);
-
                     try {
-                        this._qrInstance = new QRCode(container, {
-                            text: payload,
-                            width: 112,
-                            height: 112,
-                            colorDark: '#000000',
-                            colorLight: '#ffffff',
-                            correctLevel: QRCode.CorrectLevel.M
-                        });
-                    } catch {
-                        // Fallback if QR payload is unsupported
-                    }
+                        new QRCode(container, { text: this.buildScanPayload(asset), width: 112, height: 112, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+                    } catch {}
                 },
 
                 printBarcodeLabel() {
                     document.body.classList.add('printing-barcode');
                     window.print();
-                    setTimeout(() => {
-                        document.body.classList.remove('printing-barcode');
-                    }, 300);
+                    setTimeout(() => document.body.classList.remove('printing-barcode'), 300);
                 },
 
                 deleteAsset(id) {
                     if (!confirm(this.t('confirmDeleteAsset'))) return;
                     const asset = this.currentAssets.find(a => a.id === id);
-                    if (asset) {
-                        this.addHistory('DELETE', asset.code, asset.name, 'Removed from inventory', 'Deleted');
-                    }
+                    if (asset) this.addHistory('DELETE', asset.code, asset.name, 'Removed from inventory', 'Deleted', { letterNumber: '-' });
                     this.assetsByModule[this.activeModule] = this.currentAssets.filter(a => a.id !== id);
-                    if (this.saveToStorage()) {
-                        this.showToast(this.t('assetDeleted'), 'success');
-                    }
+                    if (this.saveToStorage()) this.showToast(this.t('assetDeleted'), 'success');
                 },
 
                 onTransferAssetSelect() {
@@ -1979,6 +1897,7 @@
                     const asset = this.currentAssets.find(a => String(a.id) === String(this.transferForm.assetId));
                     const newLocation = SecurityGuard.sanitizeText(this.transferForm.newLocation, 120);
                     const newHolder = SecurityGuard.sanitizeText(this.transferForm.newHolder, 100);
+                    const letterNumber = SecurityGuard.sanitizeText(this.transferForm.letterNumber, 80) || this.generateDocumentNumber('TRF');
                     const notes = SecurityGuard.sanitizeMultiline(this.transferForm.notes, 300);
 
                     if (!asset || !newLocation || !newHolder) {
@@ -1986,16 +1905,31 @@
                         return;
                     }
 
-                    const detailText = `[${asset.location} / ${asset.holder}] -> [${newLocation} / ${newHolder}]`;
+                    const oldLocation = asset.location;
+                    const oldHolder = asset.holder;
+                    const detailText = `[${oldLocation} / ${oldHolder}] -> [${newLocation} / ${newHolder}]`;
+
                     asset.location = newLocation;
                     asset.holder = newHolder;
                     asset.status = 'in_use';
 
-                    this.addHistory('TRANSFER', asset.code, asset.name, detailText, notes);
-                    if (this.saveToStorage()) {
-                        this.showToast(this.t('transferSuccess'), 'success');
-                    }
+                    this.addHistory('TRANSFER', asset.code, asset.name, detailText, notes, {
+                        letterNumber,
+                        attachment: this.transferForm.attachment,
+                        bastMeta: {
+                            dateFormatted: this.getTodayFormatted(),
+                            category: asset.category,
+                            condition: asset.condition,
+                            oldLocation,
+                            newLocation,
+                            oldHolder,
+                            newHolder,
+                            itSigner: SecurityGuard.sanitizeText(this.transferForm.itSigner, 100) || `Tim ${this.activeModule}`,
+                            userSigner: SecurityGuard.sanitizeText(this.transferForm.userSigner, 100) || newHolder
+                        }
+                    });
 
+                    if (this.saveToStorage()) this.showToast(this.t('transferSuccess'), 'success');
                     this.resetTransferForm();
                     this.currentTab = 'assets';
                 },
@@ -2013,25 +1947,38 @@
                     }
 
                     const condition = VALID_CONDITIONS.includes(this.returnForm.condition) ? this.returnForm.condition : 'good';
+                    const letterNumber = SecurityGuard.sanitizeText(this.returnForm.letterNumber, 80) || this.generateDocumentNumber('RET');
                     const notes = SecurityGuard.sanitizeMultiline(this.returnForm.notes, 300);
                     const prevHolder = asset.holder;
+                    const targetLocation = this.activeModule === 'IT' ? 'Gudang IT Pusat' : 'Gudang GA Pusat';
 
-                    asset.location = this.activeModule === 'IT' ? 'Gudang IT Pusat' : 'Gudang GA Pusat';
+                    asset.location = targetLocation;
                     asset.holder = this.activeModule === 'IT' ? 'Tim IT Support' : 'Tim General Affairs';
                     asset.status = condition === 'damaged' ? 'damaged' : 'available';
                     asset.condition = condition;
 
-                    const detailText = `${prevHolder} -> ${asset.location} (${this.getConditionLabel(condition)})`;
-                    this.addHistory('RETURN', asset.code, asset.name, detailText, notes);
-                    if (this.saveToStorage()) {
-                        this.showToast(this.t('returnSuccess'), 'success');
-                    }
+                    const detailText = `${prevHolder} -> ${targetLocation} (${this.getConditionLabel(condition)})`;
 
+                    this.addHistory('RETURN', asset.code, asset.name, detailText, notes, {
+                        letterNumber,
+                        attachment: this.returnForm.attachment,
+                        bastMeta: {
+                            dateFormatted: this.getTodayFormatted(),
+                            category: asset.category,
+                            condition,
+                            currentHolder: prevHolder,
+                            targetLocation,
+                            receiverSigner: SecurityGuard.sanitizeText(this.returnForm.receiverSigner, 100) || `Petugas ${this.activeModule} & Gudang`,
+                            accessories: SecurityGuard.sanitizeText(this.returnForm.accessories, 150)
+                        }
+                    });
+
+                    if (this.saveToStorage()) this.showToast(this.t('returnSuccess'), 'success');
                     this.resetReturnForm();
                     this.currentTab = 'assets';
                 },
 
-                addHistory(type, code, assetName, detail, notes) {
+                addHistory(type, code, assetName, detail, notes, extra = {}) {
                     if (!VALID_HISTORY_TYPES.includes(type)) return;
                     const now = new Date();
                     const timestamp = now.toISOString().slice(0, 10) + ' ' + now.toTimeString().slice(0, 5);
@@ -2039,10 +1986,13 @@
                         id: SecurityGuard.generateSafeId('hst'),
                         timestamp,
                         type,
+                        letterNumber: extra.letterNumber || '-',
                         code: SecurityGuard.sanitizeText(code, 50),
                         assetName: SecurityGuard.sanitizeText(assetName, 120),
                         detail: SecurityGuard.sanitizeText(detail, 240),
-                        notes: SecurityGuard.sanitizeMultiline(notes, 300)
+                        notes: SecurityGuard.sanitizeMultiline(notes, 300),
+                        attachment: extra.attachment || null,
+                        bastMeta: extra.bastMeta || null
                     });
                 },
 
@@ -2050,9 +2000,7 @@
                     if (this.currentHistories.length === 0) return;
                     if (confirm(this.t('confirmClearHistory'))) {
                         this.historiesByModule[this.activeModule] = [];
-                        if (this.saveToStorage()) {
-                            this.showToast(this.t('historyCleared'), 'success');
-                        }
+                        if (this.saveToStorage()) this.showToast(this.t('historyCleared'), 'success');
                     }
                 },
 
@@ -2066,34 +2014,20 @@
                             String(asset.holder || '').toLowerCase().includes(q) ||
                             String(asset.location || '').toLowerCase().includes(q) ||
                             catLabel.includes(q);
-                        const matchCategory = this.filterCategory === '' || asset.category === this.filterCategory;
-                        const matchStatus = this.filterStatus === '' || asset.status === this.filterStatus;
-                        return matchSearch && matchCategory && matchStatus;
+                        return matchSearch && (!this.filterCategory || asset.category === this.filterCategory) && (!this.filterStatus || asset.status === this.filterStatus);
                     });
                 },
 
-                get totalPages() {
-                    return Math.ceil(this.filteredAssets.length / this.itemsPerPage);
-                },
-
-                get paginatedAssets() {
-                    const start = (this.currentPage - 1) * this.itemsPerPage;
-                    const end = start + this.itemsPerPage;
-                    return this.filteredAssets.slice(start, end);
-                },
-
+                get totalPages() { return Math.ceil(this.filteredAssets.length / this.itemsPerPage); },
+                get paginatedAssets() { return this.filteredAssets.slice((this.currentPage - 1) * this.itemsPerPage, this.currentPage * this.itemsPerPage); },
                 firstPage() { this.currentPage = 1; },
                 prevPage() { if (this.currentPage > 1) this.currentPage--; },
                 nextPage() { if (this.currentPage < this.totalPages) this.currentPage++; },
                 lastPage() { this.currentPage = this.totalPages || 1; },
 
                 exportToExcel() {
-                    if (this.filteredAssets.length === 0 || typeof XLSX === 'undefined') {
-                        this.showToast(this.t('noDataExport'), 'error');
-                        return;
-                    }
-
-                    const dataToExport = this.filteredAssets.map(a => ({
+                    if (this.filteredAssets.length === 0 || typeof XLSX === 'undefined') return;
+                    const ws = XLSX.utils.json_to_sheet(this.filteredAssets.map(a => ({
                         [this.t('colCode')]: SecurityGuard.sanitizeSpreadsheetCell(a.code),
                         [this.t('colName')]: SecurityGuard.sanitizeSpreadsheetCell(a.name),
                         [this.t('colCategory')]: SecurityGuard.sanitizeSpreadsheetCell(this.getCategoryLabel(a.category)),
@@ -2101,43 +2035,33 @@
                         [this.t('colLocation')]: SecurityGuard.sanitizeSpreadsheetCell(a.location),
                         [this.t('colHolder')]: SecurityGuard.sanitizeSpreadsheetCell(a.holder),
                         [this.t('colStatus')]: SecurityGuard.sanitizeSpreadsheetCell(this.getStatusLabel(a.status))
-                    }));
-
-                    const worksheet = XLSX.utils.json_to_sheet(dataToExport);
-                    const workbook = XLSX.utils.book_new();
-                    XLSX.utils.book_append_sheet(workbook, worksheet, `Assets_${this.activeModule}`);
-                    XLSX.writeFile(workbook, `Asset_${this.activeModule}.xlsx`);
+                    })));
+                    const wb = XLSX.utils.book_new();
+                    XLSX.utils.book_append_sheet(wb, ws, `Assets_${this.activeModule}`);
+                    XLSX.writeFile(wb, `Asset_${this.activeModule}.xlsx`);
                     this.showToast(this.t('excelExported'), 'success');
                 },
 
                 exportHistoryToExcel() {
-                    if (this.currentHistories.length === 0 || typeof XLSX === 'undefined') {
-                        this.showToast(this.t('noDataExport'), 'error');
-                        return;
-                    }
-
-                    const dataToExport = this.currentHistories.map(h => ({
+                    if (this.currentHistories.length === 0 || typeof XLSX === 'undefined') return;
+                    const ws = XLSX.utils.json_to_sheet(this.currentHistories.map(h => ({
                         [this.t('colTime')]: SecurityGuard.sanitizeSpreadsheetCell(h.timestamp),
+                        'No. Surat': SecurityGuard.sanitizeSpreadsheetCell(h.letterNumber || '-'),
                         [this.t('colActivityType')]: SecurityGuard.sanitizeSpreadsheetCell(this.getHistoryTypeLabel(h.type)),
                         [this.t('colCode')]: SecurityGuard.sanitizeSpreadsheetCell(h.code),
                         [this.t('colName')]: SecurityGuard.sanitizeSpreadsheetCell(h.assetName),
                         [this.t('colDetail')]: SecurityGuard.sanitizeSpreadsheetCell(h.detail),
-                        [this.t('colNotes')]: SecurityGuard.sanitizeSpreadsheetCell(h.notes || '-')
-                    }));
-
-                    const worksheet = XLSX.utils.json_to_sheet(dataToExport);
-                    const workbook = XLSX.utils.book_new();
-                    XLSX.utils.book_append_sheet(workbook, worksheet, `History_${this.activeModule}`);
-                    XLSX.writeFile(workbook, `History_${this.activeModule}.xlsx`);
+                        'Lampiran': SecurityGuard.sanitizeSpreadsheetCell(h.attachment?.name || '-')
+                    })));
+                    const wb = XLSX.utils.book_new();
+                    XLSX.utils.book_append_sheet(wb, ws, `History_${this.activeModule}`);
+                    XLSX.writeFile(wb, `History_${this.activeModule}.xlsx`);
                     this.showToast(this.t('historyExported'), 'success');
                 },
 
                 exportToPDF() {
-                    if (this.filteredAssets.length === 0) {
-                        this.showToast(this.t('noDataExport'), 'error');
-                        return;
-                    }
-                    document.body.classList.remove('printing-barcode');
+                    if (this.filteredAssets.length === 0) return;
+                    document.body.classList.remove('printing-barcode', 'printing-bast');
                     window.print();
                 }
             };
