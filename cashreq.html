@@ -198,34 +198,9 @@
       color: var(--text);
     }
 
-    .notif-banner {
-      display: none;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      padding: 12px 16px;
-      border-radius: 12px;
-      background: var(--primary-soft);
-      border: 1.5px solid var(--primary-border);
-      color: var(--text);
-      margin-bottom: 18px;
-      font-size: 0.86rem;
-    }
-
-    .notif-banner.show {
-      display: flex;
-    }
-
-    .notif-banner.alert {
-      background: var(--danger-soft);
-      border-color: var(--danger);
-      color: var(--danger-text);
-    }
-
     .main-layout {
       display: grid;
-      grid-template-columns: minmax(340px, 430px) minmax(0, 1fr);
+      grid-template-columns: minmax(340px, 440px) minmax(0, 1fr);
       gap: 18px;
       align-items: start;
     }
@@ -405,24 +380,25 @@
       background: var(--success-hover);
     }
 
-    .btn-danger {
-      padding: 8px 13px;
-      border-radius: 9px;
-      border: none;
-      background: var(--danger);
-      color: #ffffff;
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
+    .budget-controls {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
-    .btn-danger:hover {
-      background: var(--danger-hover);
+    .budget-toolbar-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
     }
 
     .budget-table-wrap {
       overflow-x: auto;
-      margin-top: 12px;
+      margin-top: 10px;
     }
 
     table {
@@ -472,6 +448,7 @@
       padding-bottom: 14px;
       margin-bottom: 14px;
       border-bottom: 1px solid var(--border);
+      position: relative;
     }
 
     .toolbar-row {
@@ -482,9 +459,105 @@
       gap: 10px;
     }
 
+    .dept-notif-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      position: relative;
+    }
+
+    .notif-toggle-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .notif-toggle-btn:hover {
+      background: var(--surface-elevated);
+      border-color: var(--primary);
+    }
+
+    .notif-badge {
+      display: none;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--danger);
+      color: #ffffff;
+      font-size: 0.7rem;
+      font-weight: 800;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .notif-badge.has-unread {
+      display: inline-flex;
+    }
+
+    .notif-popover {
+      display: none;
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: min(380px, 90vw);
+      max-height: 320px;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1.5px solid var(--primary-border);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      z-index: 90;
+    }
+
+    .notif-popover.open {
+      display: block;
+    }
+
+    .notif-popover-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
+    .notif-item {
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      margin-bottom: 7px;
+    }
+
+    .notif-item.unread {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+    }
+
+    .notif-item:last-child {
+      margin-bottom: 0;
+    }
+
     .search-wrap {
       position: relative;
-      flex: 1 1 240px;
+      flex: 1 1 220px;
     }
 
     .search-wrap input {
@@ -595,17 +668,17 @@
 
     .stepper {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 8px;
       margin: 10px 0 12px;
     }
 
     .step-item {
-      padding: 7px 9px;
+      padding: 7px 10px;
       border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--surface-subtle);
-      font-size: 0.75rem;
+      font-size: 0.76rem;
     }
 
     .step-item.done {
@@ -700,6 +773,12 @@
       background: var(--surface-elevated);
     }
 
+    .btn-xs.active-all {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
     .btn-xs.approve {
       background: var(--success);
       border-color: var(--success);
@@ -742,10 +821,10 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
-      margin-top: 16px;
+      margin-top: 14px;
       padding-top: 12px;
       border-top: 1px solid var(--border);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--muted);
     }
 
@@ -761,14 +840,14 @@
     }
 
     .page-btn {
-      min-width: 32px;
-      height: 32px;
-      padding: 0 9px;
+      min-width: 30px;
+      height: 30px;
+      padding: 0 8px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--surface-subtle);
       color: var(--text);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -883,7 +962,7 @@
         <a href="Halaman Utama.html" class="home-link">🏠 Menu Utama</a>
         <div>
           <h1>💸 Permintaan Kas (Cash Request)</h1>
-          <p>Pengajuan kas, persetujuan bertingkat, realisasi &amp; pengembalian sisa kas</p>
+          <p>Pengajuan kas, persetujuan bertahap, realisasi &amp; pengembalian sisa kas</p>
         </div>
       </div>
       <div class="header-right">
@@ -907,25 +986,9 @@
         <strong id="sumRemaining">Rp 0</strong>
       </div>
       <div class="stat-card">
-        <span>Menunggu Approval / Cair</span>
+        <span>Proses Berjalan / Cair</span>
         <strong id="sumPendingCount">0</strong>
       </div>
-    </div>
-
-    <div class="notif-banner" id="notifBanner" role="status" aria-live="polite">
-      <span id="notifBannerText"></span>
-      <div style="display:flex; gap:8px;">
-        <button type="button" class="btn-xs" id="toggleNotifLogBtn">Log Notifikasi (0)</button>
-        <button type="button" class="btn-xs" id="dismissBannerBtn">Tutup</button>
-      </div>
-    </div>
-
-    <div class="card" id="notifLogCard" style="display:none; margin-bottom:18px;">
-      <div class="card-title">
-        <span>🔔 Riwayat Notifikasi Sistem</span>
-        <button type="button" class="btn-xs" id="closeNotifLogBtn">Sembunyikan</button>
-      </div>
-      <div id="notifLogList" style="font-size:0.8rem; color:var(--text-secondary);"></div>
     </div>
 
     <div class="main-layout">
@@ -958,11 +1021,11 @@
               </div>
 
               <div class="form-group">
-                <label for="roleSelect">Jenjang Pengaju</label>
-                <select id="roleSelect" required>
-                  <option value="staff">Staff</option>
-                  <option value="spv">SPV</option>
-                  <option value="manager">Manager</option>
+                <label for="levelSelect">Tingkat Pengaju</label>
+                <select id="levelSelect" required>
+                  <option value="staff">Staff (Approval s/d SPV)</option>
+                  <option value="spv">SPV (Approval s/d Manager)</option>
+                  <option value="manager">Manager (Approval s/d Direktur)</option>
                 </select>
               </div>
             </div>
@@ -999,7 +1062,7 @@
               Atur anggaran departemen &amp; kebutuhan oleh Admin Finance terlebih dahulu sebelum mengajukan kas.
             </div>
 
-            <button type="submit" class="btn-primary" id="submitReqBtn" disabled>Ajukan Permintaan Kas</button>
+            <button type="submit" class="btn-primary" id="submitReqBtn" disabled>Submit</button>
           </form>
         </div>
 
@@ -1035,18 +1098,41 @@
             <button type="submit" class="btn-success" style="width:100%;">Simpan / Perbarui Anggaran</button>
           </form>
 
-          <div class="budget-table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Divisi &amp; Kebutuhan</th>
-                  <th>Anggaran</th>
-                  <th>Terpakai</th>
-                  <th>Sisa Saldo</th>
-                </tr>
-              </thead>
-              <tbody id="budgetTableBody"></tbody>
-            </table>
+          <!-- Pencarian Modern + Tombol Semua + Pagination Modern -->
+          <div class="budget-controls">
+            <div class="budget-toolbar-row">
+              <div class="search-wrap" style="flex:1 1 170px;">
+                <input type="search" id="budgetSearchInput" placeholder="Cari divisi atau kebutuhan..." />
+                <button type="button" class="search-clear" id="budgetSearchClearBtn">✕</button>
+              </div>
+              <button type="button" class="btn-xs active-all" id="budgetAllBtn">Semua</button>
+            </div>
+
+            <div class="budget-table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Divisi &amp; Kebutuhan</th>
+                    <th>Anggaran</th>
+                    <th>Terpakai</th>
+                    <th>Sisa Saldo</th>
+                  </tr>
+                </thead>
+                <tbody id="budgetTableBody"></tbody>
+              </table>
+            </div>
+
+            <div class="pagination" id="budgetPaginationBar">
+              <span id="budgetPageInfo"></span>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <select id="budgetPageSizeSelect" style="width:auto; padding:3px 7px; font-size:0.75rem;">
+                  <option value="3">3</option>
+                  <option value="5" selected>5</option>
+                  <option value="10">10</option>
+                </select>
+                <div class="page-btns" id="budgetPageBtns"></div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -1059,17 +1145,32 @@
               <input type="search" id="searchInput" placeholder="Cari ID, nama, departemen, kebutuhan, atau catatan..." />
               <button type="button" class="search-clear" id="searchClearBtn">✕</button>
             </div>
-            <select id="deptFilter" style="width:auto; min-width:170px;">
-              <option value="ALL">Semua Departemen</option>
-            </select>
+
+            <!-- Dropdown Departemen + Notifikasi di sebelahnya (buka-tutup & informasi baru terlihat saat diklik) -->
+            <div class="dept-notif-group">
+              <select id="deptFilter" style="width:auto; min-width:170px;">
+                <option value="ALL">Semua Departemen</option>
+              </select>
+
+              <button type="button" class="notif-toggle-btn" id="notifToggleBtn" aria-expanded="false">
+                <span>🔔 Notifikasi</span>
+                <span class="notif-badge" id="notifBadge">0</span>
+              </button>
+
+              <div class="notif-popover" id="notifPopover">
+                <div class="notif-popover-header">
+                  <span>Informasi Notifikasi</span>
+                  <button type="button" class="btn-xs" id="notifCloseBtn">Tutup</button>
+                </div>
+                <div id="notifPopoverBody"></div>
+              </div>
+            </div>
           </div>
 
           <div class="toolbar-row">
             <div class="tabs" id="statusTabs">
               <button type="button" class="tab-btn active" data-status="ALL">Semua</button>
-              <button type="button" class="tab-btn" data-status="PENDING_STAFF">Menunggu Staff</button>
-              <button type="button" class="tab-btn" data-status="PENDING_SPV">Menunggu SPV</button>
-              <button type="button" class="tab-btn" data-status="PENDING_MANAGER">Menunggu Manager</button>
+              <button type="button" class="tab-btn" data-status="IN_REVIEW">Berjalan</button>
               <button type="button" class="tab-btn" data-status="APPROVED">Approved</button>
               <button type="button" class="tab-btn" data-status="DISBURSED">Dicairkan</button>
               <button type="button" class="tab-btn" data-status="SETTLED">Selesai/Realisasi</button>
@@ -1148,20 +1249,28 @@
 
   <script>
     const STORAGE_KEYS = {
-      budgets: 'cashreq_budgets_v1',
-      requests: 'cashreq_items_v1',
-      notifications: 'cashreq_notifications_v1',
-      theme: 'cashreq_theme_v1'
+      budgets: 'cashreq_budgets_v2',
+      requests: 'cashreq_items_v2',
+      notifications: 'cashreq_notifications_v2',
+      theme: 'cashreq_theme_v2'
     };
 
-    // Batas plafon nominal per jenjang (hanya di script, tidak ditampilkan di UI)
-    const ROLE_CEILING_LIMITS = Object.freeze({
+    // Batas plafon nominal internal per tingkat pengaju (tidak ditampilkan di UI)
+    const LEVEL_CEILING_LIMITS = Object.freeze({
       staff: 1500000,
       spv: 3500000,
       manager: 6000000
     });
 
-    const APPROVAL_STAGES = ['staff', 'spv', 'manager'];
+    // Rantai persetujuan:
+    // staff   -> sampai spv
+    // spv     -> sampai manager
+    // manager -> sampai direktur
+    const APPROVAL_CHAINS = Object.freeze({
+      staff: ['spv'],
+      spv: ['manager'],
+      manager: ['direktur']
+    });
 
     let budgets = loadJson(STORAGE_KEYS.budgets, []);
     let requests = loadJson(STORAGE_KEYS.requests, []);
@@ -1177,6 +1286,13 @@
     let searchQuery = '';
     let currentPage = 1;
     let pageSize = 10;
+
+    let budgetSearchQuery = '';
+    let budgetShowAll = true;
+    let budgetPage = 1;
+    let budgetPageSize = 5;
+
+    let notifOpen = false;
 
     function loadJson(key, fallback) {
       try {
@@ -1230,46 +1346,94 @@
         currentTheme === 'dark' ? '☀️ Mode Terang' : '🌙 Mode Gelap';
     }
 
+    // ==================== NOTIFIKASI BUKA-TUTUP & TERSEMBUNYI SAMPAI DIKLIK ====================
     function pushNotification(text, isAlert = false) {
       const item = {
         id: 'NTF-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
         text,
         isAlert,
+        unread: true,
         timestamp: Date.now()
       };
       notifications.unshift(item);
       notifications = notifications.slice(0, 60);
       saveJson(STORAGE_KEYS.notifications, notifications);
-
-      const banner = document.getElementById('notifBanner');
-      document.getElementById('notifBannerText').textContent = text;
-      banner.classList.toggle('alert', Boolean(isAlert));
-      banner.classList.add('show');
-      renderNotificationLog();
+      renderNotificationUI();
     }
 
-    function renderNotificationLog() {
-      document.getElementById('toggleNotifLogBtn').textContent = `Log Notifikasi (${notifications.length})`;
-      const container = document.getElementById('notifLogList');
-      if (!notifications.length) {
-        container.innerHTML = '<div style="color:var(--muted);">Belum ada notifikasi.</div>';
+    function markAllNotificationsRead() {
+      let changed = false;
+      notifications.forEach(n => {
+        if (n.unread) {
+          n.unread = false;
+          changed = true;
+        }
+      });
+      if (changed) saveJson(STORAGE_KEYS.notifications, notifications);
+      renderNotificationUI();
+    }
+
+    function renderNotificationUI() {
+      const unreadCount = notifications.filter(n => n.unread).length;
+      const badge = document.getElementById('notifBadge');
+      badge.textContent = String(unreadCount);
+      badge.classList.toggle('has-unread', unreadCount > 0);
+
+      const popover = document.getElementById('notifPopover');
+      const btn = document.getElementById('notifToggleBtn');
+      popover.classList.toggle('open', notifOpen);
+      btn.setAttribute('aria-expanded', String(notifOpen));
+
+      const body = document.getElementById('notifPopoverBody');
+      if (!notifOpen) {
+        body.innerHTML = '';
         return;
       }
-      container.innerHTML = notifications
+
+      if (!notifications.length) {
+        body.innerHTML = '<div style="color:var(--muted); font-size:0.78rem; padding:6px 0;">Belum ada notifikasi.</div>';
+        return;
+      }
+
+      body.innerHTML = notifications
         .map(n => `
-          <div style="padding:7px 0; border-bottom:1px dashed var(--border);">
-            <strong>[${escapeHtml(formatDateTime(n.timestamp))}]</strong> ${escapeHtml(n.text)}
+          <div class="notif-item ${n.unread ? 'unread' : ''}">
+            <div style="font-weight:700; color:var(--text);">${escapeHtml(n.text)}</div>
+            <div style="font-size:0.7rem; color:var(--muted); margin-top:2px;">${escapeHtml(formatDateTime(n.timestamp))}</div>
           </div>
         `)
         .join('');
     }
 
+    document.getElementById('notifToggleBtn').addEventListener('click', function (e) {
+      e.stopPropagation();
+      notifOpen = !notifOpen;
+      if (notifOpen) {
+        markAllNotificationsRead();
+      } else {
+        renderNotificationUI();
+      }
+    });
+
+    document.getElementById('notifCloseBtn').addEventListener('click', function (e) {
+      e.stopPropagation();
+      notifOpen = false;
+      renderNotificationUI();
+    });
+
+    document.addEventListener('click', function (e) {
+      if (notifOpen && !document.getElementById('notifPopover').contains(e.target) && !document.getElementById('notifToggleBtn').contains(e.target)) {
+        notifOpen = false;
+        renderNotificationUI();
+      }
+    });
+
+    // ==================== ANGGARAN & KEBIJAKAN ====================
     function findBudget(dept, need) {
       const key = makeBudgetKey(dept, need);
       return budgets.find(b => makeBudgetKey(b.department, b.need) === key) || null;
     }
 
-    // Pemakaian aktual: jika sudah realisasi, pakai realizedAmount; jika sudah cair tapi belum realisasi, pakai amount; jika approved/pending pakai amount terikat
     function computeBudgetUsage(budget) {
       const key = makeBudgetKey(budget.department, budget.need);
       let committedOrUsed = 0;
@@ -1289,14 +1453,10 @@
       return { allocated, used: committedOrUsed, remaining };
     }
 
-    function getRoleCeiling(role) {
-      return ROLE_CEILING_LIMITS[role] ?? 0;
-    }
-
     function validateSubmissionPolicy() {
       const dept = document.getElementById('deptInput').value.trim();
       const need = document.getElementById('needInput').value.trim();
-      const role = document.getElementById('roleSelect').value;
+      const level = document.getElementById('levelSelect').value;
       const amount = Number(document.getElementById('amountInput').value || 0);
 
       const box = document.getElementById('policyBox');
@@ -1305,17 +1465,17 @@
       box.classList.remove('ok', 'warn');
 
       if (!dept || !need) {
-        box.textContent = 'Isi Departemen & Kebutuhan. Pengajuan hanya aktif untuk kombinasi yang sudah ditetapkan anggarannya oleh Admin Finance.';
+        box.textContent = 'Isi Departemen & Kebutuhan. Pengajuan hanya aktif untuk anggaran yang sudah diatur Admin Finance.';
         submitBtn.disabled = true;
-        return { valid: false, reason: 'missing_budget_key' };
+        return { valid: false };
       }
 
       const budget = findBudget(dept, need);
       if (!budget || Number(budget.allocated) <= 0) {
         box.classList.add('warn');
-        box.textContent = `Anggaran untuk "${dept} - ${need}" belum diatur oleh Admin Finance. Hubungi Admin Finance untuk menetapkan anggaran terlebih dahulu.`;
+        box.textContent = `Anggaran untuk "${dept} - ${need}" belum diatur oleh Admin Finance.`;
         submitBtn.disabled = true;
-        return { valid: false, reason: 'no_budget_configured' };
+        return { valid: false };
       }
 
       const usage = computeBudgetUsage(budget);
@@ -1323,7 +1483,7 @@
         box.classList.add('warn');
         box.textContent = `Sisa saldo anggaran "${dept} - ${need}" sudah habis (${formatRp(usage.remaining)}).`;
         submitBtn.disabled = true;
-        return { valid: false, reason: 'budget_depleted' };
+        return { valid: false };
       }
 
       if (amount > 0) {
@@ -1331,20 +1491,21 @@
           box.classList.add('warn');
           box.textContent = `Nominal melebihi sisa saldo anggaran (${formatRp(usage.remaining)}).`;
           submitBtn.disabled = true;
-          return { valid: false, reason: 'exceeds_budget' };
+          return { valid: false };
         }
 
-        const roleLimit = getRoleCeiling(role);
-        if (roleLimit > 0 && amount > roleLimit) {
+        const limit = LEVEL_CEILING_LIMITS[level] ?? 0;
+        if (limit > 0 && amount > limit) {
           box.classList.add('warn');
-          box.textContent = 'Nominal pengajuan tidak sesuai dengan kebijakan batas pengajuan untuk jenjang yang dipilih.';
+          box.textContent = 'Nominal pengajuan melebihi batas ketentuan yang berlaku.';
           submitBtn.disabled = true;
-          return { valid: false, reason: 'exceeds_role_policy' };
+          return { valid: false };
         }
       }
 
+      const targetApprover = (APPROVAL_CHAINS[level] || ['spv']).slice(-1)[0].toUpperCase();
       box.classList.add('ok');
-      box.textContent = `Anggaran tersedia (${formatRp(usage.remaining)} dari ${formatRp(usage.allocated)}). Siap diajukan melalui alur Staff → SPV → Manager.`;
+      box.textContent = `Anggaran tersedia (${formatRp(usage.remaining)}). Alur persetujuan hingga ${targetApprover}.`;
       submitBtn.disabled = false;
       return { valid: true, budget, usage };
     }
@@ -1370,28 +1531,81 @@
           .join('');
     }
 
+    // ==================== PENCARIAN MODERN & PAGINATION SETTING ANGGARAN ====================
+    function editDistance(a, b) {
+      const m = a.length;
+      const n = b.length;
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+        }
+      }
+      return dp[m][n];
+    }
+
+    function matchesModernQuery(haystackStr, q) {
+      const query = String(q || '').trim().toLowerCase();
+      if (!query) return true;
+      const hay = haystackStr.toLowerCase();
+      if (hay.includes(query)) return true;
+
+      const words = hay.split(/[^a-z0-9]+/).filter(Boolean);
+      const tokens = query.split(/\s+/).filter(Boolean);
+
+      return tokens.every(tok =>
+        words.some(w => {
+          if (w.includes(tok)) return true;
+          const maxTol = tok.length <= 4 ? 1 : 2;
+          return Math.abs(w.length - tok.length) <= maxTol && editDistance(tok, w) <= maxTol;
+        })
+      );
+    }
+
+    function getFilteredBudgets() {
+      if (budgetShowAll && !budgetSearchQuery.trim()) {
+        return budgets;
+      }
+      return budgets.filter(b =>
+        matchesModernQuery(`${b.department} ${b.need} ${b.updatedBy || ''} ${b.allocated}`, budgetSearchQuery)
+      );
+    }
+
     function renderBudgetsAndSummary() {
       const tbody = document.getElementById('budgetTableBody');
       let totalAllocated = 0;
       let totalUsed = 0;
       let totalRemaining = 0;
 
-      if (!budgets.length) {
+      for (const b of budgets) {
+        const u = computeBudgetUsage(b);
+        totalAllocated += u.allocated;
+        totalUsed += u.used;
+        totalRemaining += u.remaining;
+      }
+
+      const filteredBudgets = getFilteredBudgets();
+      const totalPages = Math.max(1, Math.ceil(filteredBudgets.length / budgetPageSize));
+      if (budgetPage > totalPages) budgetPage = totalPages;
+
+      const start = (budgetPage - 1) * budgetPageSize;
+      const pageBudgets = filteredBudgets.slice(start, start + budgetPageSize);
+
+      if (!pageBudgets.length) {
         tbody.innerHTML = `
           <tr>
             <td colspan="4" style="text-align:center; color:var(--muted); padding:16px;">
-              Belum ada anggaran yang ditetapkan oleh Admin Finance.
+              ${budgets.length ? 'Tidak ada anggaran yang cocok dengan pencarian.' : 'Belum ada anggaran yang ditetapkan oleh Admin Finance.'}
             </td>
           </tr>
         `;
       } else {
-        tbody.innerHTML = budgets
+        tbody.innerHTML = pageBudgets
           .map(b => {
             const u = computeBudgetUsage(b);
-            totalAllocated += u.allocated;
-            totalUsed += u.used;
-            totalRemaining += u.remaining;
-
             const pct = u.allocated > 0 ? Math.min(100, Math.max(0, Math.round((u.used / u.allocated) * 100))) : 0;
             const highClass = pct >= 85 || u.remaining < 0 ? 'high' : '';
 
@@ -1415,17 +1629,75 @@
           .join('');
       }
 
-      const pendingCount = requests.filter(r =>
-        ['PENDING_STAFF', 'PENDING_SPV', 'PENDING_MANAGER', 'APPROVED'].includes(r.status)
+      const bar = document.getElementById('budgetPaginationBar');
+      const btnsEl = document.getElementById('budgetPageBtns');
+      if (!filteredBudgets.length) {
+        bar.classList.remove('show');
+      } else {
+        bar.classList.add('show');
+        const bStart = (budgetPage - 1) * budgetPageSize + 1;
+        const bEnd = Math.min(filteredBudgets.length, budgetPage * budgetPageSize);
+        document.getElementById('budgetPageInfo').textContent = `${bStart}–${bEnd} dari ${filteredBudgets.length}`;
+
+        let html = `<button type="button" class="page-btn" ${budgetPage === 1 ? 'disabled' : ''} onclick="changeBudgetPage(${budgetPage - 1})">‹</button>`;
+        for (let p = 1; p <= totalPages; p++) {
+          html += `<button type="button" class="page-btn ${p === budgetPage ? 'active' : ''}" onclick="changeBudgetPage(${p})">${p}</button>`;
+        }
+        html += `<button type="button" class="page-btn" ${budgetPage === totalPages ? 'disabled' : ''} onclick="changeBudgetPage(${budgetPage + 1})">›</button>`;
+        btnsEl.innerHTML = html;
+      }
+
+      const activeCount = requests.filter(r =>
+        ['IN_REVIEW', 'APPROVED'].includes(r.status)
       ).length;
 
       document.getElementById('sumAllocated').textContent = formatRp(totalAllocated);
       document.getElementById('sumUsed').textContent = formatRp(totalUsed);
       document.getElementById('sumRemaining').textContent = formatRp(totalRemaining);
-      document.getElementById('sumPendingCount').textContent = String(pendingCount);
+      document.getElementById('sumPendingCount').textContent = String(activeCount);
     }
 
-    // ==================== ADMIN FINANCE BUDGET ====================
+    function changeBudgetPage(p) {
+      budgetPage = Math.max(1, p);
+      renderBudgetsAndSummary();
+    }
+
+    document.getElementById('budgetSearchInput').addEventListener('input', function () {
+      budgetSearchQuery = this.value;
+      budgetShowAll = budgetSearchQuery.trim().length === 0;
+      document.getElementById('budgetSearchClearBtn').classList.toggle('visible', budgetSearchQuery.trim().length > 0);
+      document.getElementById('budgetAllBtn').classList.toggle('active-all', budgetShowAll);
+      budgetPage = 1;
+      renderBudgetsAndSummary();
+    });
+
+    document.getElementById('budgetSearchClearBtn').addEventListener('click', function () {
+      budgetSearchQuery = '';
+      budgetShowAll = true;
+      document.getElementById('budgetSearchInput').value = '';
+      this.classList.remove('visible');
+      document.getElementById('budgetAllBtn').classList.add('active-all');
+      budgetPage = 1;
+      renderBudgetsAndSummary();
+    });
+
+    document.getElementById('budgetAllBtn').addEventListener('click', function () {
+      budgetSearchQuery = '';
+      budgetShowAll = true;
+      document.getElementById('budgetSearchInput').value = '';
+      document.getElementById('budgetSearchClearBtn').classList.remove('visible');
+      this.classList.add('active-all');
+      budgetPage = 1;
+      renderBudgetsAndSummary();
+    });
+
+    document.getElementById('budgetPageSizeSelect').addEventListener('change', function () {
+      budgetPageSize = Number(this.value) || 5;
+      budgetPage = 1;
+      renderBudgetsAndSummary();
+    });
+
+    // ==================== ADMIN FINANCE BUDGET SUBMIT ====================
     document.getElementById('budgetForm').addEventListener('submit', function (e) {
       e.preventDefault();
       const department = document.getElementById('budgetDeptInput').value.trim();
@@ -1462,7 +1734,7 @@
       validateSubmissionPolicy();
     });
 
-    // ==================== CASH REQUEST SUBMISSION ====================
+    // ==================== SUBMIT PENGAJUAN KAS ====================
     document.getElementById('reqPhotoInput').addEventListener('change', function (e) {
       const file = e.target.files[0];
       if (!file) return;
@@ -1476,7 +1748,7 @@
       reader.readAsDataURL(file);
     });
 
-    ['deptInput', 'needInput', 'roleSelect', 'amountInput'].forEach(id => {
+    ['deptInput', 'needInput', 'levelSelect', 'amountInput'].forEach(id => {
       document.getElementById(id).addEventListener('input', validateSubmissionPolicy);
       document.getElementById(id).addEventListener('change', validateSubmissionPolicy);
     });
@@ -1485,36 +1757,35 @@
       e.preventDefault();
       const check = validateSubmissionPolicy();
       if (!check.valid) {
-        pushNotification('Pengajuan ditolak karena belum memenuhi ketentuan anggaran atau kebijakan.', true);
+        pushNotification('Pengajuan gagal disubmit karena belum memenuhi ketentuan anggaran.', true);
         return;
       }
 
       const department = document.getElementById('deptInput').value.trim();
       const need = document.getElementById('needInput').value.trim();
       const requester = document.getElementById('requesterInput').value.trim();
-      const applicantRole = document.getElementById('roleSelect').value;
+      const level = document.getElementById('levelSelect').value;
       const amount = Number(document.getElementById('amountInput').value);
       const neededDate = document.getElementById('neededDateInput').value;
       const purpose = document.getElementById('purposeInput').value.trim();
       const now = Date.now();
+
+      const chain = APPROVAL_CHAINS[level] || ['spv'];
 
       const newReq = {
         id: 'CR-' + Math.floor(10000 + Math.random() * 90000),
         department,
         need,
         requester,
-        applicantRole,
+        level,
+        approvalChain: chain,
+        stepIndex: 0,
+        completedApprovals: [],
         amount,
         neededDate,
         purpose,
         photo: reqPhotoData,
-        status: 'PENDING_STAFF',
-        currentStage: 'staff',
-        approvals: {
-          staff: null,
-          spv: null,
-          manager: null
-        },
+        status: 'IN_REVIEW',
         disbursedAt: null,
         settlement: null,
         realizedAmount: null,
@@ -1524,7 +1795,7 @@
           {
             timestamp: now,
             actor: requester,
-            detail: `Pengajuan kas ${formatRp(amount)} untuk "${department} - ${need}" dibuat (alur Staff → SPV → Manager).`
+            detail: `Submit permintaan kas ${formatRp(amount)} untuk "${department} - ${need}".`
           }
         ]
       };
@@ -1533,7 +1804,7 @@
       currentPage = 1;
       saveJson(STORAGE_KEYS.requests, requests);
 
-      pushNotification(`Pengajuan ${newReq.id} (${formatRp(amount)}) oleh ${requester} masuk ke tahap persetujuan Staff.`);
+      pushNotification(`Pengajuan ${newReq.id} (${formatRp(amount)}) disubmit oleh ${requester} (${department}).`);
 
       this.reset();
       reqPhotoData = null;
@@ -1542,60 +1813,59 @@
       renderAll();
     });
 
-    // ==================== APPROVAL & DISBURSEMENT ====================
-    function approveStage(reqId, stage) {
+    // ==================== APPROVAL & REJECT (TANPA JABATAN DI UI) ====================
+    function approveRequest(reqId) {
       const req = requests.find(r => r.id === reqId);
-      if (!req || req.currentStage !== stage) return;
+      if (!req || req.status !== 'IN_REVIEW') return;
 
-      const actorName = prompt(`Nama penyetuju (${stage.toUpperCase()}) untuk ${req.id}:`) || stage.toUpperCase();
+      const chain = req.approvalChain || ['spv'];
+      const currentApproverRole = chain[req.stepIndex] || chain[chain.length - 1];
+      const approverName = (prompt(`Nama penyetuju untuk ${req.id}:`) || 'Penyetuju').trim();
       const now = Date.now();
 
-      req.approvals[stage] = {
-        by: actorName.trim(),
+      req.completedApprovals = req.completedApprovals || [];
+      req.completedApprovals.push({
+        role: currentApproverRole,
+        by: approverName,
         at: now
-      };
+      });
 
       req.audit.push({
         timestamp: now,
-        actor: actorName.trim(),
-        detail: `Disetujui pada tahap ${stage.toUpperCase()}.`
+        actor: approverName,
+        detail: `Permintaan kas disetujui.`
       });
 
-      if (stage === 'staff') {
-        req.currentStage = 'spv';
-        req.status = 'PENDING_SPV';
-        pushNotification(`${req.id} disetujui Staff oleh ${actorName.trim()}, lanjut ke SPV.`);
-      } else if (stage === 'spv') {
-        req.currentStage = 'manager';
-        req.status = 'PENDING_MANAGER';
-        pushNotification(`${req.id} disetujui SPV oleh ${actorName.trim()}, lanjut ke Manager.`);
-      } else if (stage === 'manager') {
-        req.currentStage = null;
+      if (req.stepIndex + 1 < chain.length) {
+        req.stepIndex += 1;
+        req.status = 'IN_REVIEW';
+        pushNotification(`${req.id} disetujui dan dilanjutkan ke tahap berikutnya.`);
+      } else {
+        req.stepIndex = chain.length;
         req.status = 'APPROVED';
-        pushNotification(`${req.id} disetujui penuh oleh Manager (${actorName.trim()}) dan siap dicairkan.`);
+        pushNotification(`${req.id} telah disetujui penuh dan siap dicairkan.`);
       }
 
       saveJson(STORAGE_KEYS.requests, requests);
       renderAll();
     }
 
-    function rejectRequest(reqId, stage) {
+    function rejectRequest(reqId) {
       const req = requests.find(r => r.id === reqId);
-      if (!req) return;
+      if (!req || req.status !== 'IN_REVIEW') return;
 
-      const reason = prompt(`Alasan penolakan ${req.id} pada tahap ${stage.toUpperCase()}:`) || 'Tidak memenuhi ketentuan';
+      const reason = (prompt(`Alasan penolakan ${req.id}:`) || 'Tidak memenuhi ketentuan').trim();
       const now = Date.now();
 
       req.status = 'REJECTED';
-      req.currentStage = null;
       req.audit.push({
         timestamp: now,
-        actor: stage.toUpperCase(),
-        detail: `Ditolak pada tahap ${stage.toUpperCase()}: ${reason.trim()}`
+        actor: 'Reviewer',
+        detail: `Permintaan kas ditolak: ${reason}`
       });
 
       saveJson(STORAGE_KEYS.requests, requests);
-      pushNotification(`${req.id} ditolak pada tahap ${stage.toUpperCase()}.`, true);
+      pushNotification(`${req.id} ditolak (${reason}).`, true);
       renderAll();
     }
 
@@ -1603,14 +1873,14 @@
       const req = requests.find(r => r.id === reqId);
       if (!req || req.status !== 'APPROVED') return;
 
-      const cashier = prompt(`Nama petugas kasir/finance pencair dana untuk ${req.id}:`) || 'Finance';
+      const cashier = (prompt(`Nama petugas pencair dana untuk ${req.id}:`) || 'Finance').trim();
       const now = Date.now();
 
       req.status = 'DISBURSED';
       req.disbursedAt = now;
       req.audit.push({
         timestamp: now,
-        actor: cashier.trim(),
+        actor: cashier,
         detail: `Dana kas sebesar ${formatRp(req.amount)} telah dicairkan.`
       });
 
@@ -1619,7 +1889,7 @@
       renderAll();
     }
 
-    // ==================== SETTLEMENT & RETURN ====================
+    // ==================== REALISASI & PENGEMBALIAN SISA KAS ====================
     document.getElementById('settlePhotoInput').addEventListener('change', function (e) {
       const file = e.target.files[0];
       if (!file) return;
@@ -1669,15 +1939,12 @@
       const note = document.getElementById('settleNoteInput').value.trim();
       const now = Date.now();
 
-      const diff = Number(req.amount) - (realizedAmount + returnedAmount);
-
       req.status = 'SETTLED';
       req.realizedAmount = realizedAmount;
       req.returnedAmount = returnedAmount;
       req.settlement = {
         realizedAmount,
         returnedAmount,
-        diff,
         note,
         photo: settlePhotoData,
         settledAt: now
@@ -1697,91 +1964,66 @@
       renderAll();
     });
 
-    // ==================== MODERN SEARCH & PAGINATION ====================
-    function editDistance(a, b) {
-      const m = a.length;
-      const n = b.length;
-      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
-      for (let i = 0; i <= m; i++) dp[i][0] = i;
-      for (let j = 0; j <= n; j++) dp[0][j] = j;
-      for (let i = 1; i <= m; i++) {
-        for (let j = 1; j <= n; j++) {
-          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
-        }
-      }
-      return dp[m][n];
-    }
-
-    function matchesSearch(req, q) {
-      const query = q.trim().toLowerCase();
-      if (!query) return true;
-
-      const hay = [
-        req.id,
-        req.department,
-        req.need,
-        req.requester,
-        req.purpose,
-        req.status,
-        String(req.amount),
-        req.settlement?.note || ''
-      ]
-        .join(' ')
-        .toLowerCase();
-
-      if (hay.includes(query)) return true;
-
-      const words = hay.split(/[^a-z0-9]+/).filter(Boolean);
-      const tokens = query.split(/\s+/).filter(Boolean);
-
-      return tokens.every(tok =>
-        words.some(w => {
-          if (w.includes(tok)) return true;
-          const maxTol = tok.length <= 4 ? 1 : 2;
-          return Math.abs(w.length - tok.length) <= maxTol && editDistance(tok, w) <= maxTol;
-        })
-      );
-    }
-
+    // ==================== FILTER, PENCARIAN & RENDER DAFTAR ====================
     function getFilteredRequests() {
       return requests.filter(r => {
-        const matchStatus = statusFilter === 'ALL' || r.status === statusFilter;
+        const matchStatus =
+          statusFilter === 'ALL'
+            ? true
+            : statusFilter === 'IN_REVIEW'
+            ? r.status === 'IN_REVIEW'
+            : r.status === statusFilter;
+
         const matchDept = deptFilter === 'ALL' || r.department === deptFilter;
-        const matchQ = matchesSearch(r, searchQuery);
+        const hay = [
+          r.id,
+          r.department,
+          r.need,
+          r.requester,
+          r.purpose,
+          r.status,
+          String(r.amount),
+          r.settlement?.note || ''
+        ].join(' ');
+        const matchQ = matchesModernQuery(hay, searchQuery);
+
         return matchStatus && matchDept && matchQ;
       });
     }
 
     function renderStepper(req) {
+      const chain = req.approvalChain || ['spv'];
+      const totalSteps = chain.length;
+
       if (req.status === 'REJECTED') {
         return `
-          <div class="stepper">
-            <div class="step-item rejected">1. Staff • Ditolak / Dihentikan</div>
-            <div class="step-item">2. SPV</div>
-            <div class="step-item">3. Manager</div>
+          <div class="stepper" style="grid-template-columns: repeat(${totalSteps}, 1fr);">
+            ${chain
+              .map((_, idx) => `
+                <div class="step-item ${idx === req.stepIndex ? 'rejected' : ''}">
+                  Tahap ${idx + 1} • ${idx === req.stepIndex ? 'Ditolak' : 'Dihentikan'}
+                </div>
+              `)
+              .join('')}
           </div>
         `;
       }
 
-      const stageState = stage => {
-        if (req.approvals?.[stage]) return 'done';
-        if (req.currentStage === stage) return 'active';
-        return '';
-      };
-
-      const labelText = (stage, title) => {
-        const app = req.approvals?.[stage];
-        if (app) return `${title} • ${app.by}`;
-        if (req.currentStage === stage) return `${title} • Menunggu`;
-        return title;
-      };
-
       return `
-        <div class="stepper">
-          <div class="step-item ${stageState('staff')}">1. ${escapeHtml(labelText('staff', 'Staff'))}</div>
-          <div class="step-item ${stageState('spv')}">2. ${escapeHtml(labelText('spv', 'SPV'))}</div>
-          <div class="step-item ${stageState('manager')}">3. ${escapeHtml(labelText('manager', 'Manager'))}</div>
+        <div class="stepper" style="grid-template-columns: repeat(${totalSteps}, 1fr);">
+          ${chain
+            .map((_, idx) => {
+              const doneItem = req.completedApprovals?.[idx];
+              const isActive = req.status === 'IN_REVIEW' && idx === req.stepIndex;
+              const cls = doneItem ? 'done' : isActive ? 'active' : '';
+              const label = doneItem
+                ? `Tahap ${idx + 1} • Disetujui (${doneItem.by})`
+                : isActive
+                ? `Tahap ${idx + 1} • Proses Approval`
+                : `Tahap ${idx + 1}`;
+              return `<div class="step-item ${cls}">${escapeHtml(label)}</div>`;
+            })
+            .join('')}
         </div>
       `;
     }
@@ -1813,8 +2055,7 @@
               ? 'approved'
               : 'pending';
 
-          const stg = req.currentStage;
-          const canApprove = stg && !['REJECTED', 'APPROVED', 'DISBURSED', 'SETTLED'].includes(req.status);
+          const canApprove = req.status === 'IN_REVIEW';
 
           const settleHtml = req.settlement
             ? `
@@ -1866,8 +2107,8 @@
                   ${
                     canApprove
                       ? `
-                    <button type="button" class="btn-xs approve" onclick="approveStage('${req.id}', '${stg}')">Approve (${stg.toUpperCase()})</button>
-                    <button type="button" class="btn-xs reject" onclick="rejectRequest('${req.id}', '${stg}')">Reject</button>
+                    <button type="button" class="btn-xs approve" onclick="approveRequest('${req.id}')">Approve</button>
+                    <button type="button" class="btn-xs reject" onclick="rejectRequest('${req.id}')">Reject</button>
                   `
                       : ''
                   }
@@ -1928,7 +2169,7 @@
       document.getElementById('imgModal').classList.add('active');
     }
 
-    // ==================== EXPORT EXCEL & CLEAR STORAGE ====================
+    // ==================== EXPORT & CLEAR STORAGE ====================
     function exportToExcel() {
       if (!requests.length) {
         alert('Belum ada data permintaan kas untuk diekspor.');
@@ -1980,26 +2221,14 @@
       budgets = [];
       requests = [];
       notifications = [];
+      notifOpen = false;
       currentPage = 1;
-      document.getElementById('notifBanner').classList.remove('show');
+      budgetPage = 1;
       renderAll();
     });
 
     document.getElementById('themeBtn').addEventListener('click', () => {
       applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
-    });
-
-    document.getElementById('toggleNotifLogBtn').addEventListener('click', () => {
-      const card = document.getElementById('notifLogCard');
-      card.style.display = card.style.display === 'none' ? 'block' : 'none';
-    });
-
-    document.getElementById('closeNotifLogBtn').addEventListener('click', () => {
-      document.getElementById('notifLogCard').style.display = 'none';
-    });
-
-    document.getElementById('dismissBannerBtn').addEventListener('click', () => {
-      document.getElementById('notifBanner').classList.remove('show');
     });
 
     document.getElementById('searchInput').addEventListener('input', function () {
@@ -2043,7 +2272,7 @@
       syncDatalistsAndFilters();
       renderBudgetsAndSummary();
       renderRequests();
-      renderNotificationLog();
+      renderNotificationUI();
       validateSubmissionPolicy();
     }
 
