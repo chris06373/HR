@@ -2232,6 +2232,30 @@
 
                 printLetterForAsset(asset) {
                     if (!asset) return;
+                    if (asset.status === 'borrowed') {
+                        const log = this.currentHistories.find(h => h.type === 'LOAN' && h.code === asset.code);
+                        if (log) return this.openBastFromHistory(log);
+                        this.bastModal = {
+                            open: true,
+                            docType: 'LOAN',
+                            data: {
+                                letterNumber: this.generateDocumentNumber('LOAN'),
+                                dateFormatted: this.getTodayFormatted(),
+                                assetCode: asset.code,
+                                assetName: asset.name,
+                                category: asset.category,
+                                condition: asset.condition,
+                                borrowerName: asset.holder,
+                                loanLocation: asset.location,
+                                borrowDate: this.getTodayIsoDate(),
+                                dueDate: '-',
+                                itSigner: this.t('defaultItSigner'),
+                                userSigner: asset.holder,
+                                notes: ''
+                            }
+                        };
+                        return;
+                    },
                     if (asset.status === 'transferred') {
                         const log = this.currentHistories.find(h => h.type === 'TRANSFER' && h.code === asset.code);
                         if (log) return this.openBastFromHistory(log);
@@ -2413,6 +2437,7 @@
                         };
                     }
                     this.prepareTransferDefaults();
+                    this.prepareLoanDefaults();
                     this.prepareReturnDefaults();
                 },
 
@@ -2455,6 +2480,7 @@
                         this.historiesByModule = { IT: [], GA: [] };
                         this.currentPage = 1;
                         this.resetTransferForm();
+                        this.resetLoanForm();
                         this.resetReturnForm();
                         this.showToast(this.t('storageCleared'), 'success');
                     }
