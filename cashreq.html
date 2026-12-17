@@ -20,6 +20,7 @@
       --success-hover: #166534;
       --success-soft: #dcfce7;
       --success-text: #14532d;
+      --warning: #d97706;
       --warning-soft: #fef3c7;
       --warning-text: #92400e;
       --danger: #dc2626;
@@ -54,6 +55,7 @@
       --success-hover: #22c55e;
       --success-soft: rgba(34, 197, 94, 0.2);
       --success-text: #86efac;
+      --warning: #f59e0b;
       --warning-soft: rgba(245, 158, 11, 0.2);
       --warning-text: #fcd34d;
       --danger: #ef4444;
@@ -161,10 +163,40 @@
       font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.15s ease, background-color 0.2s ease;
     }
 
     .btn-header:hover {
       background: rgba(255, 255, 255, 0.22);
+      transform: translateY(-1px);
+    }
+
+    .btn-guide {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.35), rgba(16, 185, 129, 0.28));
+      border-color: rgba(147, 197, 253, 0.55);
+    }
+
+    .overdue-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: var(--danger-soft);
+      border: 1.5px solid var(--danger);
+      color: var(--danger-text);
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+      font-size: 0.84rem;
+    }
+
+    .overdue-banner.show {
+      display: flex;
     }
 
     .summary-grid {
@@ -485,6 +517,13 @@
       background: var(--danger);
     }
 
+    .row-actions {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-top: 5px;
+    }
+
     .toolbar {
       display: flex;
       flex-direction: column;
@@ -662,6 +701,11 @@
       background: var(--surface);
     }
 
+    .req-card.overdue {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.15);
+    }
+
     .req-top {
       display: flex;
       justify-content: space-between;
@@ -699,9 +743,26 @@
       color: var(--success-text);
     }
 
-    .badge.rejected {
+    .badge.rejected,
+    .badge.overdue {
       background: var(--danger-soft);
       color: var(--danger-text);
+    }
+
+    .badge.period {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .overdue-alert-box {
+      padding: 9px 12px;
+      border-radius: 9px;
+      background: var(--danger-soft);
+      border-left: 3.5px solid var(--danger);
+      color: var(--danger-text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 8px;
     }
 
     .amount-highlight {
@@ -964,6 +1025,61 @@
       border-radius: 16px;
       padding: 20px;
       box-shadow: var(--shadow);
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .guide-dialog {
+      max-width: 680px;
+    }
+
+    .guide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .guide-pill {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .guide-item {
+      padding: 13px;
+      border-radius: 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .guide-item h4 {
+      font-size: 0.88rem;
+      font-weight: 800;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+
+    .guide-item p {
+      font-size: 0.79rem;
+      color: var(--text-secondary);
+      line-height: 1.48;
     }
 
     .dialog-title {
@@ -1003,7 +1119,8 @@
 
       .summary-grid,
       .form-grid-2,
-      .stepper {
+      .stepper,
+      .guide-grid {
         grid-template-columns: 1fr;
       }
 
@@ -1030,15 +1147,25 @@
         <a href="Halaman Utama.html" class="home-link">🏠 Menu Utama</a>
         <div>
           <h1>💸 Permintaan Kas (Cash Request)</h1>
-          <p>Pengajuan kas, persetujuan bertahap, realisasi &amp; pengembalian sisa kas</p>
+          <p>Pengajuan kas, persetujuan bertahap, periode anggaran, realisasi &amp; pengembalian sisa kas</p>
         </div>
       </div>
       <div class="header-right">
         <button type="button" class="btn-header" id="themeBtn">🌙 Mode Gelap</button>
+        <button type="button" class="btn-header btn-guide" id="guideBtn" aria-haspopup="dialog" aria-controls="guideModal">✨ Panduan Fitur</button>
         <button type="button" class="btn-header" id="exportBtn">📊 Export Excel</button>
         <button type="button" class="btn-header" id="clearBtn">🗑️ Clear Storage</button>
       </div>
     </header>
+
+    <!-- Banner Peringatan Batas Waktu Realisasi (Overdue Settlement) -->
+    <div class="overdue-banner" id="overdueBanner" role="alert">
+      <div>
+        <strong>⚠️ Peringatan Batas Waktu Realisasi (Overdue Settlement):</strong>
+        <span id="overdueBannerText"></span>
+      </div>
+      <button type="button" class="btn-xs reject" id="filterOverdueBtn">Lihat Pengajuan Overdue</button>
+    </div>
 
     <div class="summary-grid">
       <div class="stat-card">
@@ -1054,7 +1181,7 @@
         <strong id="sumRemaining">Rp 0</strong>
       </div>
       <div class="stat-card">
-        <span>Proses Berjalan / Cair</span>
+        <span>Proses Berjalan / Overdue</span>
         <strong id="sumPendingCount">0</strong>
       </div>
     </div>
@@ -1079,6 +1206,22 @@
                 <label for="needInput">Kebutuhan</label>
                 <input type="text" id="needInput" list="needSuggestions" maxlength="100" placeholder="Contoh: Perjalanan Dinas" required />
                 <datalist id="needSuggestions"></datalist>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="reqPeriodTypeSelect">Jenis Periode Anggaran</label>
+                <select id="reqPeriodTypeSelect">
+                  <option value="MONTHLY">Bulanan</option>
+                  <option value="QUARTERLY">Triwulanan</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="reqPeriodKeyInput">Kode Periode</label>
+                <input type="text" id="reqPeriodKeyInput" list="periodSuggestions" maxlength="20" placeholder="Contoh: 2026-12 / 2026-Q4" required />
+                <datalist id="periodSuggestions"></datalist>
               </div>
             </div>
 
@@ -1128,7 +1271,7 @@
             </div>
 
             <div class="policy-box" id="policyBox">
-              Atur anggaran departemen &amp; kebutuhan oleh Admin Finance terlebih dahulu sebelum mengajukan kas.
+              Atur anggaran departemen, kebutuhan &amp; periode oleh Admin Finance terlebih dahulu sebelum mengajukan kas.
             </div>
 
             <button type="submit" class="btn-primary" id="submitReqBtn" disabled>Submit</button>
@@ -1155,6 +1298,21 @@
 
             <div class="form-grid-2">
               <div class="form-group">
+                <label for="budgetPeriodTypeSelect">Periode Anggaran</label>
+                <select id="budgetPeriodTypeSelect">
+                  <option value="MONTHLY">Bulanan</option>
+                  <option value="QUARTERLY">Triwulanan</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="budgetPeriodKeyInput">Kode Periode</label>
+                <input type="text" id="budgetPeriodKeyInput" maxlength="20" placeholder="Contoh: 2026-12 / 2026-Q4" required />
+                <div class="field-hint" id="periodKeyHint">Format Bulanan: YYYY-MM • Triwulanan: YYYY-Qn</div>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
                 <label for="budgetAmountInput">Pagu Anggaran (Rp)</label>
                 <input type="number" id="budgetAmountInput" min="1" max="10000000000" step="1" placeholder="Contoh: 10000000" required />
               </div>
@@ -1170,14 +1328,14 @@
             </div>
           </form>
 
-          <!-- Pencarian Divisi/Kebutuhan & Pencarian Admin Finance + Tombol Semua + Pagination -->
+          <!-- Pencarian Divisi/Kebutuhan, Periode & Pencarian Admin Finance + Tombol Semua + Pagination -->
           <div class="budget-controls">
             <div class="budget-toolbar-row">
-              <div class="search-wrap" style="flex:1 1 150px;">
-                <input type="search" id="budgetSearchInput" maxlength="100" placeholder="Cari divisi / kebutuhan..." />
+              <div class="search-wrap" style="flex:1 1 140px;">
+                <input type="search" id="budgetSearchInput" maxlength="100" placeholder="Cari divisi / kebutuhan / periode..." />
                 <button type="button" class="search-clear" id="budgetSearchClearBtn" aria-label="Hapus pencarian anggaran">✕</button>
               </div>
-              <div class="search-wrap" style="flex:1 1 150px;">
+              <div class="search-wrap" style="flex:1 1 140px;">
                 <input type="search" id="financeAdminSearchInput" list="financeAdminSuggestions" maxlength="80" placeholder="Cari Admin Finance..." />
                 <datalist id="financeAdminSuggestions"></datalist>
                 <button type="button" class="search-clear" id="financeAdminSearchClearBtn" aria-label="Hapus pencarian admin finance">✕</button>
@@ -1189,7 +1347,7 @@
               <table>
                 <thead>
                   <tr>
-                    <th>Divisi, Kebutuhan &amp; Admin</th>
+                    <th>Divisi, Kebutuhan &amp; Periode</th>
                     <th>Anggaran</th>
                     <th>Terpakai</th>
                     <th>Sisa Saldo &amp; Aksi</th>
@@ -1219,7 +1377,7 @@
         <div class="toolbar">
           <div class="toolbar-row">
             <div class="search-wrap">
-              <input type="search" id="searchInput" maxlength="120" placeholder="Cari ID, nama, departemen, kebutuhan, relasi, atau catatan..." />
+              <input type="search" id="searchInput" maxlength="120" placeholder="Cari ID, nama, departemen, kebutuhan, periode, atau catatan..." />
               <button type="button" class="search-clear" id="searchClearBtn" aria-label="Hapus pencarian">✕</button>
             </div>
 
@@ -1249,6 +1407,7 @@
               <button type="button" class="tab-btn" data-status="IN_REVIEW">Berjalan</button>
               <button type="button" class="tab-btn" data-status="APPROVED">Approved</button>
               <button type="button" class="tab-btn" data-status="DISBURSED">Dicairkan</button>
+              <button type="button" class="tab-btn" data-status="OVERDUE">Overdue Realisasi</button>
               <button type="button" class="tab-btn" data-status="SETTLED">Selesai/Realisasi</button>
               <button type="button" class="tab-btn" data-status="REJECTED">Ditolak</button>
             </div>
@@ -1257,6 +1416,7 @@
 
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px; font-size:0.8rem; color:var(--muted);">
           <span id="resultCountText">0 pengajuan ditampilkan</span>
+          <span id="settlementPolicyText">Batas waktu realisasi: 7 hari sejak pencairan</span>
         </div>
 
         <div class="req-list" id="requestList"></div>
@@ -1275,6 +1435,43 @@
             <div class="page-btns" id="pageBtns"></div>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Panduan Singkat Fitur (Baru terlihat kalau diklik) -->
+  <div class="modal" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+    <div class="dialog guide-dialog">
+      <div class="guide-header">
+        <div>
+          <div class="guide-pill">Panduan Penggunaan</div>
+          <div class="dialog-title" id="guideModalTitle">✨ Panduan Singkat Fitur Permintaan Kas</div>
+          <div class="dialog-sub" style="margin-bottom:0;">Ringkasan alur kerja, kebijakan anggaran, dan pemantauan realisasi kas.</div>
+        </div>
+        <button type="button" class="btn-xs" id="guideCloseTopBtn" aria-label="Tutup panduan">✕</button>
+      </div>
+
+      <div class="guide-grid">
+        <div class="guide-item">
+          <h4>1. Periode Anggaran &amp; Reset Saldo</h4>
+          <p>Atur pagu <strong>Bulanan</strong> (<code>YYYY-MM</code>) atau <strong>Triwulanan</strong> (<code>YYYY-Qn</code>). Gunakan <strong>Edit</strong> untuk mengubah pagu/admin, atau <strong>Reset Saldo</strong> untuk mereset saldo periode berjalan dan mengarsipkan pemakaian sebelumnya ke riwayat reset.</p>
+        </div>
+        <div class="guide-item">
+          <h4>2. Pengajuan &amp; Persetujuan Bertahap</h4>
+          <p>Pilih departemen, kebutuhan, dan periode yang sudah memiliki saldo anggaran. Setiap pengajuan melalui alur approval sesuai tingkat pengaju sebelum berstatus <code>APPROVED</code>.</p>
+        </div>
+        <div class="guide-item">
+          <h4>3. Pencairan &amp; Kecocokan Nama Finance</h4>
+          <p>Saat mencairkan dana (<code>DISBURSED</code>), nama petugas Finance harus sama dengan nama Admin Finance yang menetapkan/mengedit anggaran departemen, kebutuhan, dan periode tersebut.</p>
+        </div>
+        <div class="guide-item">
+          <h4>4. Realisasi &amp; Peringatan Overdue</h4>
+          <p>Dana yang dicairkan wajib direalisasikan beserta pengembalian sisa kas dalam <strong>7 hari</strong>. Jika melewati batas waktu, pengajuan ditandai <strong>OVERDUE</strong> pada daftar, banner peringatan, dan notifikasi.</p>
+        </div>
+      </div>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn-primary" id="guideCloseBtn" style="width:auto; padding:9px 18px;">Mengerti</button>
       </div>
     </div>
   </div>
@@ -1349,10 +1546,10 @@
 
   <script>
     const STORAGE_KEYS = Object.freeze({
-      budgets: 'cashreq_budgets_v3',
-      requests: 'cashreq_items_v3',
-      notifications: 'cashreq_notifications_v3',
-      theme: 'cashreq_theme_v3'
+      budgets: 'cashreq_budgets_v4',
+      requests: 'cashreq_items_v4',
+      notifications: 'cashreq_notifications_v4',
+      theme: 'cashreq_theme_v4'
     });
 
     const SECURITY_CONFIG = Object.freeze({
@@ -1376,6 +1573,9 @@
       spv: ['manager'],
       manager: ['direktur']
     });
+
+    const SETTLEMENT_DEADLINE_DAYS = 7;
+    const SETTLEMENT_DEADLINE_MS = SETTLEMENT_DEADLINE_DAYS * 24 * 60 * 60 * 1000;
 
     let budgets = loadJson(STORAGE_KEYS.budgets, []);
     let requests = loadJson(STORAGE_KEYS.requests, []);
@@ -1401,6 +1601,7 @@
     let budgetPageSize = 5;
 
     let notifOpen = false;
+    const alertedOverdueIds = new Set();
 
     // ==================== SECURITY & SANITIZATION HELPERS ====================
     function loadJson(key, fallback) {
@@ -1452,6 +1653,23 @@
       const m = String(now.getMonth() + 1).padStart(2, '0');
       const d = String(now.getDate()).padStart(2, '0');
       return `${y}-${m}-${d}`;
+    }
+
+    function getDefaultPeriodKey(periodType = 'MONTHLY') {
+      const now = new Date();
+      const y = now.getFullYear();
+      if (periodType === 'QUARTERLY') {
+        const q = Math.floor(now.getMonth() / 3) + 1;
+        return `${y}-Q${q}`;
+      }
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      return `${y}-${m}`;
+    }
+
+    function formatPeriodLabel(periodType, periodKey) {
+      const typeLabel = periodType === 'QUARTERLY' ? 'Triwulanan' : 'Bulanan';
+      const key = cleanText(periodKey, 20) || getDefaultPeriodKey(periodType);
+      return `${typeLabel} (${key})`;
     }
 
     function enforceNonPastNeededDate(showAlertIfPast = false) {
@@ -1657,13 +1875,15 @@
       }
     });
 
-    // ==================== CORE UTILS ====================
+    // ==================== CORE UTILS & OVERDUE SETTLEMENT ====================
     function normalizeKeyPart(str) {
       return String(str || '').trim().toLowerCase().replace(/\s+/g, ' ');
     }
 
-    function makeBudgetKey(dept, need) {
-      return `${normalizeKeyPart(dept)}::${normalizeKeyPart(need)}`;
+    function makeBudgetKey(dept, need, periodType = 'MONTHLY', periodKey = '') {
+      const pType = normalizeKeyPart(periodType || 'MONTHLY');
+      const pKey = normalizeKeyPart(periodKey || getDefaultPeriodKey(periodType));
+      return `${normalizeKeyPart(dept)}::${normalizeKeyPart(need)}::${pType}::${pKey}`;
     }
 
     function formatRp(num) {
@@ -1684,6 +1904,48 @@
       });
     }
 
+    function getOverdueInfo(req) {
+      if (req.status !== 'DISBURSED' || !req.disbursedAt) {
+        return { isOverdue: false, daysOverdue: 0, deadlineTs: null };
+      }
+      const deadlineTs = Number(req.disbursedAt) + SETTLEMENT_DEADLINE_MS;
+      const now = Date.now();
+      const diffMs = now - deadlineTs;
+      if (diffMs > 0) {
+        const daysOverdue = Math.max(1, Math.ceil(diffMs / (24 * 60 * 60 * 1000)));
+        return { isOverdue: true, daysOverdue, deadlineTs };
+      }
+      return { isOverdue: false, daysOverdue: 0, deadlineTs };
+    }
+
+    function evaluateOverdueSettlements() {
+      const overdueItems = requests.filter(r => getOverdueInfo(r).isOverdue);
+      const banner = document.getElementById('overdueBanner');
+      const bannerText = document.getElementById('overdueBannerText');
+
+      if (!overdueItems.length) {
+        banner.classList.remove('show');
+        return overdueItems;
+      }
+
+      banner.classList.add('show');
+      const sampleIds = overdueItems.slice(0, 3).map(r => r.id).join(', ');
+      bannerText.textContent = ` Terdapat ${overdueItems.length} pencairan kas melewati batas realisasi ${SETTLEMENT_DEADLINE_DAYS} hari (${sampleIds}${overdueItems.length > 3 ? ', ...' : ''}).`;
+
+      for (const item of overdueItems) {
+        if (!alertedOverdueIds.has(item.id)) {
+          alertedOverdueIds.add(item.id);
+          const info = getOverdueInfo(item);
+          pushNotification(
+            `OVERDUE: Pengajuan ${item.id} (${item.requester}) terlambat realisasi ${info.daysOverdue} hari sejak dicairkan.`,
+            true
+          );
+        }
+      }
+
+      return overdueItems;
+    }
+
     function applyTheme(theme) {
       currentTheme = theme === 'dark' ? 'dark' : 'light';
       document.documentElement.setAttribute('data-theme', currentTheme);
@@ -1693,6 +1955,22 @@
       document.getElementById('themeBtn').textContent =
         currentTheme === 'dark' ? '☀️ Mode Terang' : '🌙 Mode Gelap';
     }
+
+    // ==================== MODAL PANDUAN (BARU TERLIHAT JIKA DIKLIK) ====================
+    function openGuideModal() {
+      document.getElementById('guideModal').classList.add('active');
+    }
+
+    function closeGuideModal() {
+      document.getElementById('guideModal').classList.remove('active');
+    }
+
+    document.getElementById('guideBtn').addEventListener('click', openGuideModal);
+    document.getElementById('guideCloseBtn').addEventListener('click', closeGuideModal);
+    document.getElementById('guideCloseTopBtn').addEventListener('click', closeGuideModal);
+    document.getElementById('guideModal').addEventListener('click', function (e) {
+      if (e.target === this) closeGuideModal();
+    });
 
     // ==================== NOTIFIKASI ====================
     function pushNotification(text, isAlert = false) {
@@ -1780,19 +2058,32 @@
       }
     });
 
-    // ==================== ANGGARAN, EDIT ANGGARAN & KEBIJAKAN ====================
-    function findBudget(dept, need) {
-      const key = makeBudgetKey(dept, need);
-      return budgets.find(b => makeBudgetKey(b.department, b.need) === key) || null;
+    // ==================== ANGGARAN, PERIODE, RESET SALDO & KEBIJAKAN ====================
+    function findBudget(dept, need, periodType = 'MONTHLY', periodKey = '') {
+      const key = makeBudgetKey(dept, need, periodType, periodKey);
+      return (
+        budgets.find(
+          b => makeBudgetKey(b.department, b.need, b.periodType || 'MONTHLY', b.periodKey || '') === key
+        ) || null
+      );
     }
 
     function computeBudgetUsage(budget) {
-      const key = makeBudgetKey(budget.department, budget.need);
+      const pType = budget.periodType || 'MONTHLY';
+      const pKey = budget.periodKey || getDefaultPeriodKey(pType);
+      const key = makeBudgetKey(budget.department, budget.need, pType, pKey);
+      const resetAt = Number(budget.lastResetAt || 0);
       let committedOrUsed = 0;
 
       for (const req of requests) {
-        if (makeBudgetKey(req.department, req.need) !== key) continue;
         if (req.status === 'REJECTED') continue;
+        if (Number(req.createdAt || 0) < resetAt) continue;
+
+        const reqPType = req.periodType || pType;
+        const reqPKey = req.periodKey || pKey;
+        const reqKey = makeBudgetKey(req.department, req.need, reqPType, reqPKey);
+        if (reqKey !== key) continue;
+
         if (req.status === 'SETTLED') {
           committedOrUsed += Number(req.realizedAmount || 0);
         } else {
@@ -1813,6 +2104,8 @@
         document.getElementById('budgetCancelEditBtn').style.display = 'none';
         document.getElementById('budgetDeptInput').value = '';
         document.getElementById('budgetNeedInput').value = '';
+        const defaultType = document.getElementById('budgetPeriodTypeSelect').value || 'MONTHLY';
+        document.getElementById('budgetPeriodKeyInput').value = getDefaultPeriodKey(defaultType);
         document.getElementById('budgetAmountInput').value = '';
         document.getElementById('adminNameInput').value = '';
         return;
@@ -1824,18 +2117,58 @@
       document.getElementById('budgetCancelEditBtn').style.display = 'inline-block';
       document.getElementById('budgetDeptInput').value = budget.department;
       document.getElementById('budgetNeedInput').value = budget.need;
+      document.getElementById('budgetPeriodTypeSelect').value = budget.periodType || 'MONTHLY';
+      document.getElementById('budgetPeriodKeyInput').value =
+        budget.periodKey || getDefaultPeriodKey(budget.periodType || 'MONTHLY');
       document.getElementById('budgetAmountInput').value = budget.allocated;
       document.getElementById('adminNameInput').value = budget.updatedBy || '';
       document.getElementById('budgetDeptInput').focus();
     }
 
+    document.getElementById('budgetPeriodTypeSelect').addEventListener('change', function () {
+      if (!editingBudgetId) {
+        document.getElementById('budgetPeriodKeyInput').value = getDefaultPeriodKey(this.value);
+      }
+    });
+
+    document.getElementById('reqPeriodTypeSelect').addEventListener('change', function () {
+      document.getElementById('reqPeriodKeyInput').value = getDefaultPeriodKey(this.value);
+      validateSubmissionPolicy();
+    });
+
     document.getElementById('budgetCancelEditBtn').addEventListener('click', function () {
       setBudgetEditMode(null);
     });
 
+    function resetBudgetBalance(budgetId) {
+      const budget = budgets.find(b => b.id === budgetId);
+      if (!budget) return;
+
+      const usage = computeBudgetUsage(budget);
+      const periodText = formatPeriodLabel(budget.periodType || 'MONTHLY', budget.periodKey || '');
+      const ok = confirm(
+        `Reset saldo anggaran "${budget.department} - ${budget.need}" (${periodText})?\n` +
+        `Pemakaian aktif saat ini (${formatRp(usage.used)}) akan diarsipkan sebagai siklus reset baru sehingga sisa saldo kembali penuh (${formatRp(budget.allocated)}).`
+      );
+      if (!ok) return;
+
+      const now = Date.now();
+      budget.lastResetAt = now;
+      budget.resetCount = Number(budget.resetCount || 0) + 1;
+      budget.updatedAt = now;
+
+      saveJson(STORAGE_KEYS.budgets, budgets);
+      pushNotification(
+        `Saldo anggaran "${budget.department} - ${budget.need}" (${periodText}) telah di-reset oleh ${budget.updatedBy || 'Admin Finance'}.`
+      );
+      renderAll();
+    }
+
     function validateSubmissionPolicy() {
       const dept = cleanText(document.getElementById('deptInput').value, 80);
       const need = cleanText(document.getElementById('needInput').value, 100);
+      const periodType = document.getElementById('reqPeriodTypeSelect').value || 'MONTHLY';
+      const periodKey = cleanText(document.getElementById('reqPeriodKeyInput').value, 20) || getDefaultPeriodKey(periodType);
       const level = document.getElementById('levelSelect').value;
       const amount = Number(document.getElementById('amountInput').value || 0);
 
@@ -1845,15 +2178,15 @@
       box.classList.remove('ok', 'warn');
 
       if (!dept || !need) {
-        box.textContent = 'Isi Departemen & Kebutuhan. Pengajuan hanya aktif untuk anggaran yang sudah diatur Admin Finance.';
+        box.textContent = 'Isi Departemen, Kebutuhan & Periode. Pengajuan hanya aktif untuk anggaran yang sudah diatur Admin Finance.';
         submitBtn.disabled = true;
         return { valid: false };
       }
 
-      const budget = findBudget(dept, need);
+      const budget = findBudget(dept, need, periodType, periodKey);
       if (!budget || Number(budget.allocated) <= 0) {
         box.classList.add('warn');
-        box.textContent = `Anggaran untuk "${dept} - ${need}" belum diatur oleh Admin Finance.`;
+        box.textContent = `Anggaran untuk "${dept} - ${need}" periode ${formatPeriodLabel(periodType, periodKey)} belum diatur oleh Admin Finance.`;
         submitBtn.disabled = true;
         return { valid: false };
       }
@@ -1861,7 +2194,7 @@
       const usage = computeBudgetUsage(budget);
       if (usage.remaining <= 0) {
         box.classList.add('warn');
-        box.textContent = `Sisa saldo anggaran "${dept} - ${need}" sudah habis (${formatRp(usage.remaining)}).`;
+        box.textContent = `Sisa saldo anggaran "${dept} - ${need}" (${formatPeriodLabel(periodType, periodKey)}) sudah habis (${formatRp(usage.remaining)}).`;
         submitBtn.disabled = true;
         return { valid: false };
       }
@@ -1885,7 +2218,7 @@
 
       const targetApprover = (APPROVAL_CHAINS[level] || ['spv']).slice(-1)[0].toUpperCase();
       box.classList.add('ok');
-      box.textContent = `Anggaran tersedia (${formatRp(usage.remaining)}). Alur persetujuan hingga ${targetApprover}.`;
+      box.textContent = `Saldo ${formatPeriodLabel(periodType, periodKey)} tersedia (${formatRp(usage.remaining)}). Alur persetujuan hingga ${targetApprover}.`;
       submitBtn.disabled = false;
       return { valid: true, budget, usage };
     }
@@ -1894,6 +2227,11 @@
       const deptSet = new Set(budgets.map(b => cleanText(b.department, 80)).filter(Boolean));
       const needSet = new Set(budgets.map(b => cleanText(b.need, 100)).filter(Boolean));
       const adminSet = new Set(budgets.map(b => cleanText(b.updatedBy, 80)).filter(Boolean));
+      const periodSet = new Set([
+        getDefaultPeriodKey('MONTHLY'),
+        getDefaultPeriodKey('QUARTERLY'),
+        ...budgets.map(b => cleanText(b.periodKey, 20)).filter(Boolean)
+      ]);
 
       document.getElementById('deptSuggestions').innerHTML = [...deptSet]
         .map(d => `<option value="${escapeHtml(d)}"></option>`)
@@ -1905,6 +2243,10 @@
 
       document.getElementById('financeAdminSuggestions').innerHTML = [...adminSet]
         .map(a => `<option value="${escapeHtml(a)}"></option>`)
+        .join('');
+
+      document.getElementById('periodSuggestions').innerHTML = [...periodSet]
+        .map(p => `<option value="${escapeHtml(p)}"></option>`)
         .join('');
 
       const filterSel = document.getElementById('deptFilter');
@@ -1938,7 +2280,7 @@
       const hay = haystackStr.toLowerCase();
       if (hay.includes(query)) return true;
 
-      const words = hay.split(/[^a-z0-9]+/).filter(Boolean);
+      const words = hay.split(/[^a-z0-9-]+/).filter(Boolean);
       const tokens = query.split(/\s+/).filter(Boolean);
 
       return tokens.every(tok =>
@@ -1959,7 +2301,8 @@
       }
 
       return budgets.filter(b => {
-        const topicHay = `${b.department} ${b.need} ${b.allocated}`;
+        const periodLabel = formatPeriodLabel(b.periodType || 'MONTHLY', b.periodKey || '');
+        const topicHay = `${b.department} ${b.need} ${periodLabel} ${b.periodKey || ''} ${b.allocated}`;
         const adminHay = `${b.updatedBy || ''}`;
         return matchesModernQuery(topicHay, budgetSearchQuery) && matchesModernQuery(adminHay, financeAdminSearchQuery);
       });
@@ -2000,13 +2343,15 @@
             const pct = u.allocated > 0 ? Math.min(100, Math.max(0, Math.round((u.used / u.allocated) * 100))) : 0;
             const highClass = pct >= 85 || u.remaining < 0 ? 'high' : '';
             const isEditing = editingBudgetId === b.id;
+            const periodLabel = formatPeriodLabel(b.periodType || 'MONTHLY', b.periodKey || '');
 
             return `
               <tr>
                 <td>
                   <strong>${escapeHtml(b.department)}</strong><br>
                   <span style="color:var(--muted); font-size:0.77rem;">${escapeHtml(b.need)}</span><br>
-                  <span style="color:var(--primary); font-size:0.73rem; font-weight:700;">Admin: ${escapeHtml(b.updatedBy || '-')}</span>
+                  <span class="badge period" style="margin-top:3px; display:inline-block;">${escapeHtml(periodLabel)}</span><br>
+                  <span style="color:var(--primary); font-size:0.72rem; font-weight:700;">Admin: ${escapeHtml(b.updatedBy || '-')}</span>
                 </td>
                 <td>${formatRp(u.allocated)}</td>
                 <td>
@@ -2017,9 +2362,14 @@
                   <div style="font-weight:700; color:${u.remaining < 0 ? 'var(--danger)' : 'var(--text)'};">
                     ${formatRp(u.remaining)}
                   </div>
-                  <button type="button" class="btn-xs" style="margin-top:5px;" data-edit-budget="${escapeHtml(b.id)}">
-                    ${isEditing ? 'Sedang Diedit' : '✏️ Edit'}
-                  </button>
+                  <div class="row-actions">
+                    <button type="button" class="btn-xs" data-edit-budget="${escapeHtml(b.id)}">
+                      ${isEditing ? 'Diedit' : '✏️ Edit'}
+                    </button>
+                    <button type="button" class="btn-xs" data-reset-budget="${escapeHtml(b.id)}" title="Reset saldo periode ini">
+                      🔄 Reset Saldo
+                    </button>
+                  </div>
                 </td>
               </tr>
             `;
@@ -2045,22 +2395,32 @@
         btnsEl.innerHTML = html;
       }
 
+      const overdueCount = requests.filter(r => getOverdueInfo(r).isOverdue).length;
       const activeCount = requests.filter(r => ['IN_REVIEW', 'APPROVED'].includes(r.status)).length;
 
       document.getElementById('sumAllocated').textContent = formatRp(totalAllocated);
       document.getElementById('sumUsed').textContent = formatRp(totalUsed);
       document.getElementById('sumRemaining').textContent = formatRp(totalRemaining);
-      document.getElementById('sumPendingCount').textContent = String(activeCount);
+      document.getElementById('sumPendingCount').textContent =
+        overdueCount > 0 ? `${activeCount} (${overdueCount} Overdue)` : String(activeCount);
     }
 
     document.getElementById('budgetTableBody').addEventListener('click', function (e) {
       const editBtn = e.target.closest('[data-edit-budget]');
-      if (!editBtn) return;
-      const id = editBtn.getAttribute('data-edit-budget');
-      const target = budgets.find(b => b.id === id);
-      if (target) {
-        setBudgetEditMode(target);
-        renderBudgetsAndSummary();
+      if (editBtn) {
+        const id = editBtn.getAttribute('data-edit-budget');
+        const target = budgets.find(b => b.id === id);
+        if (target) {
+          setBudgetEditMode(target);
+          renderBudgetsAndSummary();
+        }
+        return;
+      }
+
+      const resetBtn = e.target.closest('[data-reset-budget]');
+      if (resetBtn) {
+        const id = resetBtn.getAttribute('data-reset-budget');
+        resetBudgetBalance(id);
       }
     });
 
@@ -2123,15 +2483,18 @@
       e.preventDefault();
       const department = cleanText(document.getElementById('budgetDeptInput').value, 80);
       const need = cleanText(document.getElementById('budgetNeedInput').value, 100);
+      const periodType = document.getElementById('budgetPeriodTypeSelect').value || 'MONTHLY';
+      const periodKey = cleanText(document.getElementById('budgetPeriodKeyInput').value, 20) || getDefaultPeriodKey(periodType);
       const allocated = Number(document.getElementById('budgetAmountInput').value);
       const adminName = cleanText(document.getElementById('adminNameInput').value, 80);
 
-      if (!department || !need || !adminName || !Number.isFinite(allocated) || allocated <= 0) {
-        pushNotification('Lengkapi Departemen, Kebutuhan, Pagu Anggaran (> 0), dan Nama Admin Finance.', true);
+      if (!department || !need || !periodKey || !adminName || !Number.isFinite(allocated) || allocated <= 0) {
+        pushNotification('Lengkapi Departemen, Kebutuhan, Periode, Pagu Anggaran (> 0), dan Nama Admin Finance.', true);
         return;
       }
 
       const now = Date.now();
+      const periodLabel = formatPeriodLabel(periodType, periodKey);
 
       if (editingBudgetId) {
         const target = budgets.find(b => b.id === editingBudgetId);
@@ -2142,10 +2505,13 @@
         }
 
         const duplicate = budgets.find(
-          b => b.id !== target.id && makeBudgetKey(b.department, b.need) === makeBudgetKey(department, need)
+          b =>
+            b.id !== target.id &&
+            makeBudgetKey(b.department, b.need, b.periodType || 'MONTHLY', b.periodKey || '') ===
+              makeBudgetKey(department, need, periodType, periodKey)
         );
         if (duplicate) {
-          pushNotification(`Kombinasi "${department} - ${need}" sudah ada di anggaran lain.`, true);
+          pushNotification(`Kombinasi "${department} - ${need}" (${periodLabel}) sudah ada di anggaran lain.`, true);
           return;
         }
 
@@ -2161,17 +2527,19 @@
         const prevAllocated = target.allocated;
         target.department = department;
         target.need = need;
+        target.periodType = periodType;
+        target.periodKey = periodKey;
         target.allocated = allocated;
         target.updatedBy = adminName;
         target.updatedAt = now;
 
         saveJson(STORAGE_KEYS.budgets, budgets);
         pushNotification(
-          `Anggaran "${department} - ${need}" diedit dari ${formatRp(prevAllocated)} menjadi ${formatRp(allocated)} oleh ${adminName}.`
+          `Anggaran "${department} - ${need}" (${periodLabel}) diedit dari ${formatRp(prevAllocated)} menjadi ${formatRp(allocated)} oleh ${adminName}.`
         );
         setBudgetEditMode(null);
       } else {
-        const existing = findBudget(department, need);
+        const existing = findBudget(department, need, periodType, periodKey);
         if (existing) {
           const usage = computeBudgetUsage(existing);
           if (allocated < usage.used) {
@@ -2184,17 +2552,21 @@
           existing.allocated = allocated;
           existing.updatedBy = adminName;
           existing.updatedAt = now;
-          pushNotification(`Anggaran "${department} - ${need}" diperbarui menjadi ${formatRp(allocated)} oleh ${adminName}.`);
+          pushNotification(`Anggaran "${department} - ${need}" (${periodLabel}) diperbarui menjadi ${formatRp(allocated)} oleh ${adminName}.`);
         } else {
           budgets.unshift({
             id: 'BDG-' + now + '-' + Math.random().toString(36).slice(2, 5),
             department,
             need,
+            periodType,
+            periodKey,
             allocated,
             updatedBy: adminName,
-            updatedAt: now
+            updatedAt: now,
+            lastResetAt: 0,
+            resetCount: 0
           });
-          pushNotification(`Anggaran baru "${department} - ${need}" (${formatRp(allocated)}) ditetapkan oleh ${adminName}.`);
+          pushNotification(`Anggaran baru "${department} - ${need}" (${periodLabel}, ${formatRp(allocated)}) ditetapkan oleh ${adminName}.`);
         }
 
         saveJson(STORAGE_KEYS.budgets, budgets);
@@ -2207,7 +2579,7 @@
     });
 
     // ==================== SUBMIT PENGAJUAN KAS ====================
-    ['deptInput', 'needInput', 'levelSelect', 'amountInput'].forEach(id => {
+    ['deptInput', 'needInput', 'reqPeriodKeyInput', 'levelSelect', 'amountInput'].forEach(id => {
       document.getElementById(id).addEventListener('input', validateSubmissionPolicy);
       document.getElementById(id).addEventListener('change', validateSubmissionPolicy);
     });
@@ -2227,11 +2599,11 @@
 
       const department = cleanText(document.getElementById('deptInput').value, 80);
       const need = cleanText(document.getElementById('needInput').value, 100);
+      const periodType = document.getElementById('reqPeriodTypeSelect').value || 'MONTHLY';
+      const periodKey = cleanText(document.getElementById('reqPeriodKeyInput').value, 20) || getDefaultPeriodKey(periodType);
       const requester = cleanText(document.getElementById('requesterInput').value, 80);
       const level = document.getElementById('levelSelect').value;
       const amount = Number(document.getElementById('amountInput').value);
-      const relEl = document.getElementById('relationNoteInput');
-      const relationNote = relEl ? cleanText(relEl.value, 160) : '';
       const purpose = cleanText(document.getElementById('purposeInput').value, 600);
 
       if (!requester || !purpose || !Number.isFinite(amount) || amount <= 0) {
@@ -2249,6 +2621,8 @@
         id: 'CR-' + Math.floor(10000 + Math.random() * 90000),
         department,
         need,
+        periodType,
+        periodKey,
         requester,
         level,
         approvalChain: chain,
@@ -2256,7 +2630,6 @@
         completedApprovals: [],
         amount,
         neededDate,
-        relationNote,
         purpose,
         photos: safePhotos.map(p => p.dataUrl),
         status: 'IN_REVIEW',
@@ -2270,7 +2643,7 @@
           {
             timestamp: now,
             actor: requester,
-            detail: `Submit permintaan kas ${formatRp(amount)} untuk "${department} - ${need}" (Tgl dibutuhkan: ${neededDate}).`
+            detail: `Submit permintaan kas ${formatRp(amount)} untuk "${department} - ${need}" [${formatPeriodLabel(periodType, periodKey)}] (Tgl dibutuhkan: ${neededDate}).`
           }
         ]
       };
@@ -2281,7 +2654,10 @@
 
       pushNotification(`Pengajuan ${newReq.id} (${formatRp(amount)}) disubmit oleh ${requester} (${department}).`);
 
+      const currentType = document.getElementById('reqPeriodTypeSelect').value;
       this.reset();
+      document.getElementById('reqPeriodTypeSelect').value = currentType;
+      document.getElementById('reqPeriodKeyInput').value = getDefaultPeriodKey(currentType);
       reqPhotos = [];
       renderReqPhotoGallery();
       enforceNonPastNeededDate(false);
@@ -2328,15 +2704,15 @@
         submitBtn.style.padding = '8px 13px';
         submitBtn.style.fontSize = '0.82rem';
       } else if (type === 'DISBURSE') {
-        const budget = findBudget(req.department, req.need);
+        const budget = findBudget(req.department, req.need, req.periodType || 'MONTHLY', req.periodKey || '');
         const expectedFinance = cleanText(budget?.updatedBy || '', 80);
         titleEl.textContent = `Cairkan Dana ${req.id}`;
-        subEl.textContent = `Penerima: ${req.requester} • Nominal: ${formatRp(req.amount)}`;
+        subEl.textContent = `Penerima: ${req.requester} • Nominal: ${formatRp(req.amount)} • Batas Realisasi: ${SETTLEMENT_DEADLINE_DAYS} hari`;
         labelEl.textContent = 'Nama Petugas Finance (Harus Sama dengan Admin Setting Anggaran)';
         if (expectedFinance) {
           actorInput.value = expectedFinance;
           actorHint.style.display = 'block';
-          actorHint.textContent = `Admin Finance penyetting anggaran "${req.department} - ${req.need}": ${expectedFinance}`;
+          actorHint.textContent = `Admin Finance penyetting anggaran: ${expectedFinance}`;
         } else {
           actorHint.style.display = 'block';
           actorHint.textContent = 'Peringatan: Nama Admin Finance penyetting anggaran belum ditemukan.';
@@ -2396,7 +2772,7 @@
         req.audit.push({ timestamp: now, actor, detail: `Permintaan kas ditolak: ${reason}` });
         pushNotification(`${req.id} ditolak oleh ${actor} (${reason}).`, true);
       } else if (type === 'DISBURSE' && req.status === 'APPROVED') {
-        const budget = findBudget(req.department, req.need);
+        const budget = findBudget(req.department, req.need, req.periodType || 'MONTHLY', req.periodKey || '');
         const budgetAdmin = cleanText(budget?.updatedBy || '', 80);
 
         if (!budget || !budgetAdmin) {
@@ -2415,15 +2791,17 @@
           return;
         }
 
+        const dueDateStr = formatDateTime(now + SETTLEMENT_DEADLINE_MS);
         req.status = 'DISBURSED';
         req.disbursedAt = now;
         req.disbursedBy = budgetAdmin;
+        req.settlementDueAt = now + SETTLEMENT_DEADLINE_MS;
         req.audit.push({
           timestamp: now,
           actor: budgetAdmin,
-          detail: `Dana kas sebesar ${formatRp(req.amount)} dicairkan oleh ${budgetAdmin} (sesuai Admin Finance penyetting anggaran).`
+          detail: `Dana kas sebesar ${formatRp(req.amount)} dicairkan oleh ${budgetAdmin}. Batas realisasi: ${dueDateStr}.`
         });
-        pushNotification(`Dana ${req.id} sebesar ${formatRp(req.amount)} dicairkan oleh ${budgetAdmin}.`);
+        pushNotification(`Dana ${req.id} sebesar ${formatRp(req.amount)} dicairkan oleh ${budgetAdmin} (batas realisasi ${SETTLEMENT_DEADLINE_DAYS} hari).`);
       }
 
       saveJson(STORAGE_KEYS.requests, requests);
@@ -2439,8 +2817,9 @@
       activeSettleId = reqId;
       settlePhoto = null;
       renderSettlePhotoGallery();
+      const overdue = getOverdueInfo(req);
       document.getElementById('settleModalInfo').textContent =
-        `${req.id} • ${req.requester} (${req.department} - ${req.need}) • Dana Cair: ${formatRp(req.amount)}`;
+        `${req.id} • ${req.requester} (${req.department} - ${req.need}) • Dana Cair: ${formatRp(req.amount)}${overdue.isOverdue ? ` • TERLAMBAT ${overdue.daysOverdue} HARI` : ''}`;
       document.getElementById('realizedAmountInput').value = req.amount;
       document.getElementById('returnedAmountInput').value = 0;
       document.getElementById('settleNoteInput').value = '';
@@ -2475,6 +2854,7 @@
 
       const now = Date.now();
       const safeSettlePhoto = settlePhoto && isSafeImageDataUrl(settlePhoto.dataUrl) ? settlePhoto.dataUrl : null;
+      const overdue = getOverdueInfo(req);
 
       req.status = 'SETTLED';
       req.realizedAmount = realizedAmount;
@@ -2484,13 +2864,15 @@
         returnedAmount,
         note,
         photo: safeSettlePhoto,
-        settledAt: now
+        settledAt: now,
+        wasOverdue: overdue.isOverdue,
+        daysOverdue: overdue.daysOverdue
       };
 
       req.audit.push({
         timestamp: now,
         actor: req.requester,
-        detail: `Realisasi ${formatRp(realizedAmount)}, pengembalian sisa kas ${formatRp(returnedAmount)}${note ? ` (${note})` : ''}.`
+        detail: `Realisasi ${formatRp(realizedAmount)}, pengembalian sisa kas ${formatRp(returnedAmount)}${overdue.isOverdue ? ` (terlambat ${overdue.daysOverdue} hari)` : ''}${note ? ` (${note})` : ''}.`
       });
 
       saveJson(STORAGE_KEYS.requests, requests);
@@ -2502,17 +2884,27 @@
     // ==================== FILTER, PENCARIAN & RENDER DAFTAR ====================
     function getFilteredRequests() {
       return requests.filter(r => {
-        const matchStatus = statusFilter === 'ALL' ? true : r.status === statusFilter;
+        const overdue = getOverdueInfo(r);
+        let matchStatus = true;
+        if (statusFilter === 'OVERDUE') {
+          matchStatus = overdue.isOverdue;
+        } else if (statusFilter !== 'ALL') {
+          matchStatus = r.status === statusFilter;
+        }
+
         const matchDept = deptFilter === 'ALL' || r.department === deptFilter;
+        const periodStr = formatPeriodLabel(r.periodType || 'MONTHLY', r.periodKey || '');
         const hay = [
           r.id,
           r.department,
           r.need,
+          periodStr,
+          r.periodKey || '',
           r.requester,
           r.disbursedBy || '',
-          r.relationNote || '',
           r.purpose,
           r.status,
+          overdue.isOverdue ? 'overdue terlambat' : '',
           String(r.amount),
           r.settlement?.note || ''
         ].join(' ');
@@ -2578,6 +2970,7 @@
 
       listEl.innerHTML = pageItems
         .map(req => {
+          const overdue = getOverdueInfo(req);
           const badgeClass =
             req.status === 'REJECTED'
               ? 'rejected'
@@ -2587,6 +2980,7 @@
 
           const canApprove = req.status === 'IN_REVIEW';
           const reqIdSafe = escapeHtml(req.id);
+          const periodLabel = formatPeriodLabel(req.periodType || 'MONTHLY', req.periodKey || '');
 
           const photoList = Array.isArray(req.photos)
             ? req.photos.filter(isSafeImageDataUrl)
@@ -2607,8 +3001,10 @@
             `
             : '';
 
-          const relationHtml = req.relationNote
-            ? `<div class="req-relation"><strong>Catatan Relasi:</strong> ${escapeHtml(req.relationNote)}</div>`
+          const overdueBoxHtml = overdue.isOverdue
+            ? `<div class="overdue-alert-box">⏰ Peringatan Overdue: Melewati batas waktu realisasi ${SETTLEMENT_DEADLINE_DAYS} hari (terlambat ${overdue.daysOverdue} hari sejak dicairkan pada ${escapeHtml(formatDateTime(req.disbursedAt))}). Segera catat realisasi &amp; pengembalian sisa kas.</div>`
+            : req.status === 'DISBURSED' && overdue.deadlineTs
+            ? `<div class="req-meta" style="color:var(--muted);">Batas waktu realisasi: <strong>${escapeHtml(formatDateTime(overdue.deadlineTs))}</strong></div>`
             : '';
 
           const disbursedByHtml = req.disbursedBy
@@ -2621,6 +3017,7 @@
               <div class="settlement-box">
                 <strong>Realisasi:</strong> ${formatRp(req.settlement.realizedAmount)} •
                 <strong>Sisa Dikembalikan:</strong> ${formatRp(req.settlement.returnedAmount)}
+                ${req.settlement.wasOverdue ? ` • <span style="color:var(--danger); font-weight:700;">Tercatat Terlambat ${req.settlement.daysOverdue} Hari</span>` : ''}
                 ${req.settlement.note ? `<br><em>Catatan: ${escapeHtml(req.settlement.note)}</em>` : ''}
                 ${
                   hasSettlePhoto
@@ -2639,13 +3036,15 @@
             .join('');
 
           return `
-            <div class="req-card">
+            <div class="req-card ${overdue.isOverdue ? 'overdue' : ''}">
               <div class="req-top">
                 <div class="req-badges">
                   <span class="badge" style="color:var(--primary);">${reqIdSafe}</span>
                   <span class="badge ${badgeClass}">${escapeHtml(req.status)}</span>
+                  ${overdue.isOverdue ? `<span class="badge overdue">OVERDUE +${overdue.daysOverdue}h</span>` : ''}
                   <span class="badge">${escapeHtml(req.department)}</span>
                   <span class="badge">${escapeHtml(req.need)}</span>
+                  <span class="badge period">${escapeHtml(periodLabel)}</span>
                 </div>
                 <div class="amount-highlight">${formatRp(req.amount)}</div>
               </div>
@@ -2658,7 +3057,7 @@
                     Pemohon: <strong>${escapeHtml(req.requester)}</strong> • Tanggal Dibutuhkan: <strong>${escapeHtml(req.neededDate || '-')}</strong>
                   </div>
                   ${disbursedByHtml}
-                  ${relationHtml}
+                  ${overdueBoxHtml}
                   <div class="req-desc">${escapeHtml(req.purpose)}</div>
                   ${settleHtml}
                 </div>
@@ -2683,7 +3082,7 @@
                   }
                   ${
                     req.status === 'DISBURSED'
-                      ? `<button type="button" class="btn-xs" style="border-color:var(--primary); color:var(--primary);" data-action="SETTLE" data-id="${reqIdSafe}">Catat Realisasi &amp; Sisa</button>`
+                      ? `<button type="button" class="btn-xs ${overdue.isOverdue ? 'reject' : ''}" style="${overdue.isOverdue ? '' : 'border-color:var(--primary); color:var(--primary);'}" data-action="SETTLE" data-id="${reqIdSafe}">Catat Realisasi &amp; Sisa</button>`
                       : ''
                   }
                   <button type="button" class="btn-xs" data-toggle-audit="${reqIdSafe}">Riwayat Audit (${(req.audit || []).length})</button>
@@ -2761,6 +3160,20 @@
       renderRequests();
     });
 
+    function setStatusTab(nextStatus) {
+      statusFilter = nextStatus;
+      document.querySelectorAll('#statusTabs .tab-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.status === nextStatus);
+      });
+      currentPage = 1;
+      renderRequests();
+    }
+
+    document.getElementById('filterOverdueBtn').addEventListener('click', function () {
+      setStatusTab('OVERDUE');
+      document.getElementById('requestList').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+
     // ==================== EXPORT & CLEAR STORAGE ====================
     function sanitizeSpreadsheetCell(val) {
       const str = String(val ?? '');
@@ -2776,26 +3189,30 @@
         return;
       }
 
-      const rows = requests.map(r => ({
-        'ID Pengajuan': sanitizeSpreadsheetCell(r.id),
-        'Departemen': sanitizeSpreadsheetCell(r.department),
-        'Kebutuhan': sanitizeSpreadsheetCell(r.need),
-        'Pemohon': sanitizeSpreadsheetCell(r.requester),
-        'Finance Pencair': sanitizeSpreadsheetCell(r.disbursedBy || '-'),
-        'Nominal Pengajuan': Number(r.amount) || 0,
-        'Status': sanitizeSpreadsheetCell(r.status),
-        'Tanggal Dibutuhkan': sanitizeSpreadsheetCell(r.neededDate || '-'),
-        'Catatan Relasi': sanitizeSpreadsheetCell(r.relationNote || '-'),
-        'Uraian': sanitizeSpreadsheetCell(r.purpose),
-        'Jumlah Foto': Array.isArray(r.photos) ? r.photos.length : r.photo ? 1 : 0,
-        'Realisasi': r.realizedAmount ?? '-',
-        'Pengembalian Sisa': r.returnedAmount ?? 0,
-        'Catatan Realisasi': sanitizeSpreadsheetCell(r.settlement?.note || '-'),
-        'Dibuat': sanitizeSpreadsheetCell(formatDateTime(r.createdAt)),
-        'Riwayat Audit': sanitizeSpreadsheetCell(
-          (r.audit || []).map(a => `[${formatDateTime(a.timestamp)}] ${a.actor}: ${a.detail}`).join(' | ')
-        )
-      }));
+      const rows = requests.map(r => {
+        const overdue = getOverdueInfo(r);
+        return {
+          'ID Pengajuan': sanitizeSpreadsheetCell(r.id),
+          'Departemen': sanitizeSpreadsheetCell(r.department),
+          'Kebutuhan': sanitizeSpreadsheetCell(r.need),
+          'Periode': sanitizeSpreadsheetCell(formatPeriodLabel(r.periodType || 'MONTHLY', r.periodKey || '')),
+          'Pemohon': sanitizeSpreadsheetCell(r.requester),
+          'Finance Pencair': sanitizeSpreadsheetCell(r.disbursedBy || '-'),
+          'Nominal Pengajuan': Number(r.amount) || 0,
+          'Status': sanitizeSpreadsheetCell(r.status),
+          'Overdue Realisasi': overdue.isOverdue ? `Ya (+${overdue.daysOverdue} hari)` : 'Tidak',
+          'Tanggal Dibutuhkan': sanitizeSpreadsheetCell(r.neededDate || '-'),
+          'Uraian': sanitizeSpreadsheetCell(r.purpose),
+          'Jumlah Foto': Array.isArray(r.photos) ? r.photos.length : r.photo ? 1 : 0,
+          'Realisasi': r.realizedAmount ?? '-',
+          'Pengembalian Sisa': r.returnedAmount ?? 0,
+          'Catatan Realisasi': sanitizeSpreadsheetCell(r.settlement?.note || '-'),
+          'Dibuat': sanitizeSpreadsheetCell(formatDateTime(r.createdAt)),
+          'Riwayat Audit': sanitizeSpreadsheetCell(
+            (r.audit || []).map(a => `[${formatDateTime(a.timestamp)}] ${a.actor}: ${a.detail}`).join(' | ')
+          )
+        };
+      });
 
       const stamp = new Date().toISOString().slice(0, 10);
 
@@ -2832,6 +3249,7 @@
       budgets = [];
       requests = [];
       notifications = [];
+      alertedOverdueIds.clear();
       editingBudgetId = null;
       reqPhotos = [];
       settlePhoto = null;
@@ -2870,11 +3288,7 @@
 
     document.querySelectorAll('#statusTabs .tab-btn').forEach(btn => {
       btn.addEventListener('click', function () {
-        document.querySelectorAll('#statusTabs .tab-btn').forEach(b => b.classList.remove('active'));
-        this.classList.add('active');
-        statusFilter = this.dataset.status;
-        currentPage = 1;
-        renderRequests();
+        setStatusTab(this.dataset.status);
       });
     });
 
@@ -2885,6 +3299,7 @@
     });
 
     function renderAll() {
+      evaluateOverdueSettlements();
       syncDatalistsAndFilters();
       renderBudgetsAndSummary();
       renderRequests();
@@ -2892,6 +3307,8 @@
       validateSubmissionPolicy();
     }
 
+    document.getElementById('budgetPeriodKeyInput').value = getDefaultPeriodKey('MONTHLY');
+    document.getElementById('reqPeriodKeyInput').value = getDefaultPeriodKey('MONTHLY');
     enforceNonPastNeededDate(false);
     applyTheme(currentTheme);
     renderAll();
