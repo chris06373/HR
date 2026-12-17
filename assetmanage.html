@@ -388,20 +388,20 @@
             </div>
 
             <!-- Mobile Nav -->
-            <div class="grid grid-cols-4 lg:hidden bg-gray-100 p-1 border-t border-gray-200 gap-1">
-                <button type="button" @click="currentTab = 'assets'" :class="currentTab === 'assets' ? (activeModule === 'IT' ? 'bg-white text-indigo-600 shadow-sm' : 'bg-white text-teal-600 shadow-sm') : 'text-gray-600'" class="min-h-[40px] py-2 px-1.5 text-[11px] font-medium rounded-lg truncate flex items-center justify-center gap-1">
+            <div class="grid grid-cols-5 lg:hidden bg-gray-100 p-1 border-t border-gray-200 gap-1">
+                <button type="button" @click="currentTab = 'assets'" :class="currentTab === 'assets' ? (activeModule === 'IT' ? 'bg-white text-indigo-600 shadow-sm' : 'bg-white text-teal-600 shadow-sm') : 'text-gray-600'" class="min-h-[40px] py-2 px-1 text-[11px] font-medium rounded-lg truncate flex items-center justify-center gap-1">
                     <i class="fa-solid fa-laptop"></i><span x-text="t('tabAssets')"></span>
                 </button>
                 <button type="button" @click="currentTab = 'loan'; prepareLoanDefaults()" :class="currentTab === 'loan' ? (activeModule === 'IT' ? 'bg-white text-indigo-600 shadow-sm' : 'bg-white text-teal-600 shadow-sm') : 'text-gray-600'" class="min-h-[40px] py-2 px-1 text-[11px] font-medium rounded-lg truncate flex items-center justify-center gap-1">
                     <i class="fa-solid fa-hand-holding"></i><span x-text="t('tabLoanShort')"></span>
                 </button>
-                <button type="button" @click="currentTab = 'transfer'; prepareTransferDefaults()" :class="currentTab === 'transfer' ? (activeModule === 'IT' ? 'bg-white text-indigo-600 shadow-sm' : 'bg-white text-teal-600 shadow-sm') : 'text-gray-600'" class="min-h-[40px] py-2 px-1.5 text-[11px] font-medium rounded-lg truncate flex items-center justify-center gap-1">
+                <button type="button" @click="currentTab = 'transfer'; prepareTransferDefaults()" :class="currentTab === 'transfer' ? (activeModule === 'IT' ? 'bg-white text-indigo-600 shadow-sm' : 'bg-white text-teal-600 shadow-sm') : 'text-gray-600'" class="min-h-[40px] py-2 px-1 text-[11px] font-medium rounded-lg truncate flex items-center justify-center gap-1">
                     <i class="fa-solid fa-right-left"></i><span x-text="t('tabTransferShort')"></span>
                 </button>
-                <button type="button" @click="currentTab = 'return'; prepareReturnDefaults()" :class="currentTab === 'return' ? (activeModule === 'IT' ? 'bg-white text-indigo-600 shadow-sm' : 'bg-white text-teal-600 shadow-sm') : 'text-gray-600'" class="min-h-[40px] py-2 px-1.5 text-[11px] font-medium rounded-lg truncate flex items-center justify-center gap-1">
+                <button type="button" @click="currentTab = 'return'; prepareReturnDefaults()" :class="currentTab === 'return' ? (activeModule === 'IT' ? 'bg-white text-indigo-600 shadow-sm' : 'bg-white text-teal-600 shadow-sm') : 'text-gray-600'" class="min-h-[40px] py-2 px-1 text-[11px] font-medium rounded-lg truncate flex items-center justify-center gap-1">
                     <i class="fa-solid fa-rotate-left"></i><span x-text="t('tabReturnShort')"></span>
                 </button>
-                <button type="button" @click="currentTab = 'history'" :class="currentTab === 'history' ? (activeModule === 'IT' ? 'bg-white text-indigo-600 shadow-sm' : 'bg-white text-teal-600 shadow-sm') : 'text-gray-600'" class="min-h-[40px] py-2 px-1.5 text-[11px] font-medium rounded-lg truncate flex items-center justify-center gap-1">
+                <button type="button" @click="currentTab = 'history'" :class="currentTab === 'history' ? (activeModule === 'IT' ? 'bg-white text-indigo-600 shadow-sm' : 'bg-white text-teal-600 shadow-sm') : 'text-gray-600'" class="min-h-[40px] py-2 px-1 text-[11px] font-medium rounded-lg truncate flex items-center justify-center gap-1">
                     <i class="fa-solid fa-clock-rotate-left"></i><span x-text="t('tabHistoryShort')"></span>
                 </button>
             </div>
@@ -412,7 +412,7 @@
 
             <!-- TAB 1: DAFTAR ASSET -->
             <div x-show="currentTab === 'assets'" class="space-y-4 sm:space-y-6">
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 no-print">
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 no-print">
                     <div class="bg-white p-3.5 sm:p-5 rounded-2xl border border-gray-200 shadow-sm flex items-center justify-between gap-2">
                         <div>
                             <p class="text-[11px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider"><span x-text="t('statTotal')"></span> <span x-text="activeModule"></span></p>
@@ -424,20 +424,29 @@
                     </div>
                     <div class="bg-white p-3.5 sm:p-5 rounded-2xl border border-gray-200 shadow-sm flex items-center justify-between gap-2">
                         <div>
-                            <p class="text-[11px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider" x-text="t('statTransferred')"></p>
-                            <h3 class="text-xl sm:text-2xl font-bold text-amber-600 mt-1" x-text="currentAssets.filter(a => a.status === 'transferred').length">0</h3>
-                        </div>
-                        <div class="w-10 h-10 sm:w-12 sm:h-12 bg-amber-50 rounded-xl flex items-center justify-center text-amber-600">
-                            <i class="fa-solid fa-right-left text-base sm:text-xl"></i>
-                        </div>
-                    </div>
-                    <div class="bg-white p-3.5 sm:p-5 rounded-2xl border border-gray-200 shadow-sm flex items-center justify-between gap-2">
-                        <div>
                             <p class="text-[11px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider" x-text="t('statAvailable')"></p>
                             <h3 class="text-xl sm:text-2xl font-bold text-blue-600 mt-1" x-text="currentAssets.filter(a => a.status === 'available').length">0</h3>
                         </div>
                         <div class="w-10 h-10 sm:w-12 sm:h-12 bg-blue-50 rounded-xl flex items-center justify-center text-blue-600">
                             <i class="fa-solid fa-warehouse text-base sm:text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white p-3.5 sm:p-5 rounded-2xl border border-gray-200 shadow-sm flex items-center justify-between gap-2">
+                        <div>
+                            <p class="text-[11px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider" x-text="t('statBorrowed')"></p>
+                            <h3 class="text-xl sm:text-2xl font-bold text-purple-600 mt-1" x-text="currentAssets.filter(a => a.status === 'borrowed').length">0</h3>
+                        </div>
+                        <div class="w-10 h-10 sm:w-12 sm:h-12 bg-purple-50 rounded-xl flex items-center justify-center text-purple-600">
+                            <i class="fa-solid fa-hand-holding text-base sm:text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white p-3.5 sm:p-5 rounded-2xl border border-gray-200 shadow-sm flex items-center justify-between gap-2">
+                        <div>
+                            <p class="text-[11px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider" x-text="t('statTransferred')"></p>
+                            <h3 class="text-xl sm:text-2xl font-bold text-amber-600 mt-1" x-text="currentAssets.filter(a => a.status === 'transferred').length">0</h3>
+                        </div>
+                        <div class="w-10 h-10 sm:w-12 sm:h-12 bg-amber-50 rounded-xl flex items-center justify-center text-amber-600">
+                            <i class="fa-solid fa-right-left text-base sm:text-xl"></i>
                         </div>
                     </div>
                     <div class="bg-white p-3.5 sm:p-5 rounded-2xl border border-gray-200 shadow-sm flex items-center justify-between gap-2">
@@ -470,6 +479,7 @@
                         <select x-model="filterStatus" @change="currentPage = 1" class="w-full min-h-[40px] px-3 py-2 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl">
                             <option value="" x-text="t('allStatuses')"></option>
                             <option value="available" x-text="getStatusLabel('available')"></option>
+                            <option value="borrowed" x-text="getStatusLabel('borrowed')"></option>
                             <option value="transferred" x-text="getStatusLabel('transferred')"></option>
                             <option value="returned" x-text="getStatusLabel('returned')"></option>
                         </select>
@@ -521,10 +531,11 @@
                                             <span class="px-2.5 py-1 text-xs rounded-full font-semibold inline-flex items-center gap-1"
                                                   :class="{
                                                       'bg-blue-100 text-blue-800': asset.status === 'available',
+                                                      'bg-purple-100 text-purple-800': asset.status === 'borrowed',
                                                       'bg-amber-100 text-amber-800': asset.status === 'transferred',
                                                       'bg-emerald-100 text-emerald-800': asset.status === 'returned'
                                                   }">
-                                                <i x-show="asset.status === 'transferred' || asset.status === 'returned'" class="fa-solid fa-lock text-[10px]"></i>
+                                                <i x-show="isLockedStatus(asset.status)" class="fa-solid fa-lock text-[10px]"></i>
                                                 <span x-text="getStatusLabel(asset.status)"></span>
                                             </span>
                                         </td>
@@ -607,7 +618,139 @@
                 </div>
             </div>
 
-            <!-- TAB 2: PERPINDAHAN ASSET -->
+            <!-- TAB PEMINJAMAN ASSET -->
+            <div x-show="currentTab === 'loan'" class="max-w-3xl mx-auto space-y-6">
+                <div class="bg-white p-4 sm:p-8 rounded-2xl border border-gray-200 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-bold shrink-0">
+                                <i class="fa-solid fa-hand-holding"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-base sm:text-lg font-bold text-gray-900">
+                                    <span x-text="t('loanFormTitle')"></span> <span x-text="activeModule"></span>
+                                </h2>
+                                <p class="text-xs text-gray-500" x-text="t('loanLockedHint')"></p>
+                            </div>
+                        </div>
+
+                        <button type="button" @click="previewLoanBast()"
+                                class="min-h-[38px] px-4 py-2 rounded-xl border border-purple-200 bg-purple-50 hover:bg-purple-100 text-purple-800 text-xs sm:text-sm font-semibold flex items-center gap-2 transition-colors">
+                            <i class="fa-solid fa-print"></i>
+                            <span x-text="t('printLoanLetter')"></span>
+                        </button>
+                    </div>
+
+                    <form @submit.prevent="submitLoan" class="space-y-4">
+                        <!-- Nomor Surat Peminjaman -->
+                        <div>
+                            <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('loanLetterNoLabel')"></label>
+                            <div class="flex gap-2">
+                                <input type="text" x-model="loanForm.letterNumber" required maxlength="80"
+                                       class="w-full min-h-[42px] px-3.5 py-2.5 text-xs sm:text-sm font-mono bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500">
+                                <button type="button" @click="loanForm.letterNumber = generateDocumentNumber('LOAN')" :title="t('regenerateDocNo')"
+                                        class="px-3 rounded-xl border border-gray-300 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs">
+                                    <i class="fa-solid fa-rotate"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Pilih Asset & Status Terkunci -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+                            <div>
+                                <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('selectLoanAsset')"></label>
+                                <select x-model="loanForm.assetId" @change="onLoanAssetSelect" required class="w-full min-h-[42px] px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500">
+                                    <option value="" x-text="t('selectAssetPlaceholder')"></option>
+                                    <template x-for="asset in currentAssets.filter(a => a.status === 'available')" :key="asset.id">
+                                        <option :value="asset.id" x-text="asset.code + ' - ' + asset.name + ' (' + asset.location + ')'"></option>
+                                    </template>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('fieldStatus')"></label>
+                                <div class="w-full min-h-[42px] px-3.5 py-2.5 text-xs sm:text-sm bg-purple-50 border border-purple-200 text-purple-900 rounded-xl flex items-center justify-between font-semibold">
+                                    <span x-text="getStatusLabel('borrowed')"></span>
+                                    <i class="fa-solid fa-lock text-xs text-purple-700"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Peminjam & Lokasi Pakai -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('borrowerName')"></label>
+                                <input type="text" x-model="loanForm.borrowerName" required maxlength="100" :placeholder="t('borrowerNamePlaceholder')"
+                                       class="w-full min-h-[42px] px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('loanLocationLabel')"></label>
+                                <input type="text" x-model="loanForm.loanLocation" required maxlength="120" :placeholder="t('loanLocationPlaceholder')"
+                                       class="w-full min-h-[42px] px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500">
+                            </div>
+                        </div>
+
+                        <!-- Tanggal Pinjam & Rencana Kembali -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('borrowDateLabel')"></label>
+                                <input type="date" x-model="loanForm.borrowDate" required
+                                       class="w-full min-h-[42px] px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('dueDateLabel')"></label>
+                                <input type="date" x-model="loanForm.dueDate"
+                                       class="w-full min-h-[42px] px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500">
+                            </div>
+                        </div>
+
+                        <!-- Penandatangan TTD -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1" x-text="t('itSignerLabel')"></label>
+                                <input type="text" x-model="loanForm.itSigner" required maxlength="100" :placeholder="t('itSignerPlaceholder')"
+                                       class="w-full min-h-[40px] px-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-purple-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1" x-text="t('userSignerLabel')"></label>
+                                <input type="text" x-model="loanForm.userSigner" maxlength="100" :placeholder="t('borrowerNamePlaceholder')"
+                                       class="w-full min-h-[40px] px-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-purple-500">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('loanNotes')"></label>
+                            <textarea x-model="loanForm.notes" rows="2" maxlength="300" :placeholder="t('loanNotesPlaceholder')"
+                                      class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500"></textarea>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-purple-50/70 border border-purple-200 text-xs text-purple-950 space-y-1.5">
+                            <p class="font-bold flex items-center gap-1.5">
+                                <i class="fa-solid fa-shield-halved text-purple-700"></i>
+                                <span x-text="t('loanRulesTitle')"></span>
+                            </p>
+                            <ul class="list-disc pl-5 space-y-1 text-[11px] sm:text-xs">
+                                <template x-for="rule in getRules('loan')" :key="rule">
+                                    <li x-text="rule"></li>
+                                </template>
+                            </ul>
+                        </div>
+
+                        <div class="pt-2 flex flex-wrap items-center justify-end gap-3">
+                            <button type="button" @click="previewLoanBast()"
+                                    class="min-h-[42px] px-4 py-2.5 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-gray-800 text-xs sm:text-sm font-semibold flex items-center gap-2">
+                                <i class="fa-solid fa-file-lines"></i>
+                                <span x-text="t('printLetterBtn')"></span>
+                            </button>
+                            <button type="submit" class="min-h-[42px] bg-purple-600 hover:bg-purple-700 text-white px-6 py-2.5 rounded-xl text-xs sm:text-sm font-medium shadow-sm flex items-center gap-2">
+                                <i class="fa-solid fa-check"></i>
+                                <span x-text="t('submitLoan')"></span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- TAB PERPINDAHAN ASSET -->
             <div x-show="currentTab === 'transfer'" class="max-w-3xl mx-auto space-y-6">
                 <div class="bg-white p-4 sm:p-8 rounded-2xl border border-gray-200 shadow-sm">
                     <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
@@ -737,139 +880,7 @@
                 </div>
             </div>
 
-            <!-- TAB PEMINJAMAN ASSET -->
-<div x-show="currentTab === 'loan'" class="max-w-3xl mx-auto space-y-6">
-    <div class="bg-white p-4 sm:p-8 rounded-2xl border border-gray-200 shadow-sm">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
-            <div class="flex items-center space-x-3">
-                <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-bold shrink-0">
-                    <i class="fa-solid fa-hand-holding"></i>
-                </div>
-                <div>
-                    <h2 class="text-base sm:text-lg font-bold text-gray-900">
-                        <span x-text="t('loanFormTitle')"></span> <span x-text="activeModule"></span>
-                    </h2>
-                    <p class="text-xs text-gray-500" x-text="t('loanLockedHint')"></p>
-                </div>
-            </div>
-
-            <button type="button" @click="previewLoanBast()"
-                    class="min-h-[38px] px-4 py-2 rounded-xl border border-purple-200 bg-purple-50 hover:bg-purple-100 text-purple-800 text-xs sm:text-sm font-semibold flex items-center gap-2 transition-colors">
-                <i class="fa-solid fa-print"></i>
-                <span x-text="t('printLoanLetter')"></span>
-            </button>
-        </div>
-
-        <form @submit.prevent="submitLoan" class="space-y-4">
-            <!-- Nomor Surat Peminjaman -->
-            <div>
-                <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('loanLetterNoLabel')"></label>
-                <div class="flex gap-2">
-                    <input type="text" x-model="loanForm.letterNumber" required maxlength="80"
-                           class="w-full min-h-[42px] px-3.5 py-2.5 text-xs sm:text-sm font-mono bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500">
-                    <button type="button" @click="loanForm.letterNumber = generateDocumentNumber('LOAN')" :title="t('regenerateDocNo')"
-                            class="px-3 rounded-xl border border-gray-300 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs">
-                        <i class="fa-solid fa-rotate"></i>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Pilih Asset & Status Terkunci -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
-                <div>
-                    <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('selectLoanAsset')"></label>
-                    <select x-model="loanForm.assetId" @change="onLoanAssetSelect" required class="w-full min-h-[42px] px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500">
-                        <option value="" x-text="t('selectAssetPlaceholder')"></option>
-                        <template x-for="asset in currentAssets.filter(a => a.status === 'available')" :key="asset.id">
-                            <option :value="asset.id" x-text="asset.code + ' - ' + asset.name + ' (' + asset.location + ')'"></option>
-                        </template>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('fieldStatus')"></label>
-                    <div class="w-full min-h-[42px] px-3.5 py-2.5 text-xs sm:text-sm bg-purple-50 border border-purple-200 text-purple-900 rounded-xl flex items-center justify-between font-semibold">
-                        <span x-text="getStatusLabel('borrowed')"></span>
-                        <i class="fa-solid fa-lock text-xs text-purple-700"></i>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Peminjam & Lokasi Pakai -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('borrowerName')"></label>
-                    <input type="text" x-model="loanForm.borrowerName" required maxlength="100" :placeholder="t('borrowerNamePlaceholder')"
-                           class="w-full min-h-[42px] px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500">
-                </div>
-                <div>
-                    <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('loanLocationLabel')"></label>
-                    <input type="text" x-model="loanForm.loanLocation" required maxlength="120" :placeholder="t('loanLocationPlaceholder')"
-                           class="w-full min-h-[42px] px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500">
-                </div>
-            </div>
-
-            <!-- Tanggal Pinjam & Rencana Kembali -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('borrowDateLabel')"></label>
-                    <input type="date" x-model="loanForm.borrowDate" required
-                           class="w-full min-h-[42px] px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500">
-                </div>
-                <div>
-                    <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('dueDateLabel')"></label>
-                    <input type="date" x-model="loanForm.dueDate"
-                           class="w-full min-h-[42px] px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500">
-                </div>
-            </div>
-
-            <!-- Penandatangan TTD -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1" x-text="t('itSignerLabel')"></label>
-                    <input type="text" x-model="loanForm.itSigner" required maxlength="100" :placeholder="t('itSignerPlaceholder')"
-                           class="w-full min-h-[40px] px-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-purple-500">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1" x-text="t('userSignerLabel')"></label>
-                    <input type="text" x-model="loanForm.userSigner" maxlength="100" :placeholder="t('borrowerNamePlaceholder')"
-                           class="w-full min-h-[40px] px-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-purple-500">
-                </div>
-            </div>
-
-            <div>
-                <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('loanNotes')"></label>
-                <textarea x-model="loanForm.notes" rows="2" maxlength="300" :placeholder="t('loanNotesPlaceholder')"
-                          class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500"></textarea>
-            </div>
-
-            <div class="p-4 rounded-xl bg-purple-50/70 border border-purple-200 text-xs text-purple-950 space-y-1.5">
-                <p class="font-bold flex items-center gap-1.5">
-                    <i class="fa-solid fa-shield-halved text-purple-700"></i>
-                    <span x-text="t('loanRulesTitle')"></span>
-                </p>
-                <ul class="list-disc pl-5 space-y-1 text-[11px] sm:text-xs">
-                    <template x-for="rule in getRules('loan')" :key="rule">
-                        <li x-text="rule"></li>
-                    </template>
-                </ul>
-            </div>
-
-            <div class="pt-2 flex flex-wrap items-center justify-end gap-3">
-                <button type="button" @click="previewLoanBast()"
-                        class="min-h-[42px] px-4 py-2.5 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-gray-800 text-xs sm:text-sm font-semibold flex items-center gap-2">
-                    <i class="fa-solid fa-file-lines"></i>
-                    <span x-text="t('printLetterBtn')"></span>
-                </button>
-                <button type="submit" class="min-h-[42px] bg-purple-600 hover:bg-purple-700 text-white px-6 py-2.5 rounded-xl text-xs sm:text-sm font-medium shadow-sm flex items-center gap-2">
-                    <i class="fa-solid fa-check"></i>
-                    <span x-text="t('submitLoan')"></span>
-                </button>
-            </div>
-        </form>
-    </div>
-</div>
-
-            <!-- TAB 3: PENGEMBALIAN ASSET -->
+            <!-- TAB PENGEMBALIAN ASSET -->
             <div x-show="currentTab === 'return'" class="max-w-3xl mx-auto space-y-6">
                 <div class="bg-white p-4 sm:p-8 rounded-2xl border border-gray-200 shadow-sm">
                     <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
@@ -947,7 +958,7 @@
                             </div>
                         </div>
 
-                        <!-- Baris 4: Petugas IT / Pengelola Aset (TTD) [sinkron Peminjam / PJ Saat Ini & bisa diedit] & User / Penerima Aset (TTD) -->
+                        <!-- Baris 4: Petugas IT / Pengelola Aset (TTD) & User / Penerima Aset (TTD) -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 mb-1" x-text="t('itSignerLabel')"></label>
@@ -997,7 +1008,7 @@
                 </div>
             </div>
 
-            <!-- TAB 4: HISTORI ASSET -->
+            <!-- TAB HISTORI ASSET -->
             <div x-show="currentTab === 'history'" class="space-y-4 sm:space-y-6">
                 <div class="bg-white p-4 rounded-2xl border border-gray-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
@@ -1038,6 +1049,7 @@
                                             <span class="px-2.5 py-1 text-xs rounded-full font-semibold"
                                                   :class="{
                                                       'bg-indigo-100 text-indigo-800': log.type === 'ADD',
+                                                      'bg-purple-100 text-purple-800': log.type === 'LOAN',
                                                       'bg-amber-100 text-amber-800': log.type === 'TRANSFER',
                                                       'bg-emerald-100 text-emerald-800': log.type === 'RETURN',
                                                       'bg-rose-100 text-rose-800': log.type === 'DELETE'
@@ -1051,7 +1063,7 @@
                                             <div class="text-gray-400 italic" x-text="log.notes || ''"></div>
                                         </td>
                                         <td class="px-4 sm:px-6 py-3.5 whitespace-nowrap text-right">
-                                            <template x-if="log.type === 'ADD' || log.type === 'TRANSFER' || log.type === 'RETURN'">
+                                            <template x-if="log.type === 'ADD' || log.type === 'LOAN' || log.type === 'TRANSFER' || log.type === 'RETURN'">
                                                 <button type="button" @click="openBastFromHistory(log)" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-1">
                                                     <i class="fa-solid fa-print"></i>
                                                     <span x-text="t('printLetterBtn')"></span>
@@ -1216,7 +1228,7 @@
                 <span class="text-xs sm:text-sm font-bold text-slate-800">
                     <i class="fa-solid fa-file-contract mr-1.5 text-indigo-600"></i>
                     <span x-text="t('bastModalTitlePrefix')"></span> —
-                    <span x-text="bastModal.docType === 'RECEIPT' ? t('docReceipt') : (bastModal.docType === 'TRANSFER' ? t('docTransfer') : t('docReturn'))"></span>
+                    <span x-text="bastModal.docType === 'RECEIPT' ? t('docReceipt') : (bastModal.docType === 'LOAN' ? t('docLoan') : (bastModal.docType === 'TRANSFER' ? t('docTransfer') : t('docReturn')))"></span>
                     <span class="ml-1.5 px-2 py-0.5 rounded-md text-[11px] bg-slate-100 text-slate-600 font-medium" x-text="getDevicePrintBadge()"></span>
                 </span>
                 <div class="flex items-center gap-2">
@@ -1235,12 +1247,12 @@
                             <span x-text="activeModule === 'IT' ? 'INFORMATION TECHNOLOGY (IT)' : 'GENERAL AFFAIRS (GA)'"></span>
                         </p>
                         <h2 class="text-base sm:text-xl font-extrabold text-slate-900 mt-0.5"
-                            x-text="bastModal.docType === 'RECEIPT' ? t('bastTitleReceipt') : (bastModal.docType === 'TRANSFER' ? t('bastTitleTransfer') : t('bastTitleReturn'))"></h2>
+                            x-text="bastModal.docType === 'RECEIPT' ? t('bastTitleReceipt') : (bastModal.docType === 'LOAN' ? t('bastTitleLoan') : (bastModal.docType === 'TRANSFER' ? t('bastTitleTransfer') : t('bastTitleReturn')))"></h2>
                         <p class="text-xs text-slate-600 mt-0.5" x-text="t('bastSubtitle')"></p>
                     </div>
                     <div class="text-right shrink-0">
                         <div class="text-[10px] uppercase font-semibold text-slate-500 mb-1" x-text="t('bastDocNoLabel')"></div>
-                        <div class="bast-doc-no" x-text="bastModal.data.letterNumber || generateDocumentNumber(bastModal.docType === 'RECEIPT' ? 'RCV' : (bastModal.docType === 'TRANSFER' ? 'TRF' : 'RET'))"></div>
+                        <div class="bast-doc-no" x-text="bastModal.data.letterNumber || generateDocumentNumber(bastModal.docType === 'RECEIPT' ? 'RCV' : (bastModal.docType === 'LOAN' ? 'LOAN' : (bastModal.docType === 'TRANSFER' ? 'TRF' : 'RET')))"></div>
                         <div class="text-[11px] text-slate-600 mt-1"><span x-text="t('bastDateLabel')"></span>: <strong x-text="bastModal.data.dateFormatted || getTodayFormatted()"></strong></div>
                     </div>
                 </div>
@@ -1248,6 +1260,9 @@
                 <p class="text-xs sm:text-sm leading-relaxed text-slate-700">
                     <template x-if="bastModal.docType === 'RECEIPT'">
                         <span><span x-text="t('bastIntroPrefix')"></span> <strong><span x-text="bastModal.data.dateFormatted || getTodayFormatted()"></span></strong>, <span x-text="t('bastIntroReceipt')"></span></span>
+                    </template>
+                    <template x-if="bastModal.docType === 'LOAN'">
+                        <span><span x-text="t('bastIntroPrefix')"></span> <strong><span x-text="bastModal.data.dateFormatted || getTodayFormatted()"></span></strong>, <span x-text="t('bastIntroLoan')"></span></span>
                     </template>
                     <template x-if="bastModal.docType === 'TRANSFER'">
                         <span><span x-text="t('bastIntroPrefix')"></span> <strong><span x-text="bastModal.data.dateFormatted || getTodayFormatted()"></span></strong>, <span x-text="t('bastIntroTransfer')"></span></span>
@@ -1282,6 +1297,25 @@
                                     <td class="px-3.5 py-2">
                                         <span x-text="t('colLocation')"></span>: <strong x-text="bastModal.data.location || '-'"></strong> |
                                         <span x-text="t('holderShort')"></span>: <strong x-text="bastModal.data.holder || '-'"></strong>
+                                    </td>
+                                </tr>
+                            </template>
+
+                            <template x-if="bastModal.docType === 'LOAN'">
+                                <tr>
+                                    <td class="px-3.5 py-2 font-semibold bg-slate-50" x-text="t('bastRowLoanBorrower')"></td>
+                                    <td class="px-3.5 py-2">
+                                        <strong x-text="bastModal.data.borrowerName || '-'"></strong> — <span x-text="bastModal.data.loanLocation || '-'"></span>
+                                    </td>
+                                </tr>
+                            </template>
+                            <template x-if="bastModal.docType === 'LOAN'">
+                                <tr>
+                                    <td class="px-3.5 py-2 font-semibold bg-slate-50" x-text="t('bastRowLoanPeriod')"></td>
+                                    <td class="px-3.5 py-2">
+                                        <span x-text="bastModal.data.borrowDate || '-'"></span>
+                                        <i class="fa-solid fa-arrow-right mx-2 text-slate-400"></i>
+                                        <strong x-text="bastModal.data.dueDate || '-'"></strong>
                                     </td>
                                 </tr>
                             </template>
@@ -1327,9 +1361,9 @@
                 <!-- Ketentuan Standar Umum -->
                 <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-300 text-[11px] sm:text-xs text-slate-700 space-y-1">
                     <div class="font-bold text-slate-900 uppercase tracking-wide"
-                         x-text="bastModal.docType === 'RECEIPT' ? t('receiptRulesTitle') : (bastModal.docType === 'TRANSFER' ? t('transferRulesTitle') : t('returnRulesTitle'))"></div>
+                         x-text="bastModal.docType === 'RECEIPT' ? t('receiptRulesTitle') : (bastModal.docType === 'LOAN' ? t('loanRulesTitle') : (bastModal.docType === 'TRANSFER' ? t('transferRulesTitle') : t('returnRulesTitle')))"></div>
                     <ul class="list-disc pl-5 space-y-0.5">
-                        <template x-for="rule in getRules(bastModal.docType === 'RECEIPT' ? 'receipt' : (bastModal.docType === 'TRANSFER' ? 'transfer' : 'return'))" :key="rule">
+                        <template x-for="rule in getRules(bastModal.docType === 'RECEIPT' ? 'receipt' : (bastModal.docType === 'LOAN' ? 'loan' : (bastModal.docType === 'TRANSFER' ? 'transfer' : 'return')))" :key="rule">
                             <li x-text="rule"></li>
                         </template>
                     </ul>
@@ -1347,7 +1381,7 @@
                         <div class="font-semibold text-slate-800" x-text="t('userSignerLabel')"></div>
                         <div class="my-4 text-[11px] text-slate-400 italic" x-text="t('signPlaceholder')"></div>
                         <div class="border-t border-slate-400 pt-1.5 font-bold text-slate-900"
-                             x-text="bastModal.data.userSigner || bastModal.data.newHolder || bastModal.data.currentHolder || bastModal.data.holder || t('defaultUserSigner')"></div>
+                             x-text="bastModal.data.userSigner || bastModal.data.borrowerName || bastModal.data.newHolder || bastModal.data.currentHolder || bastModal.data.holder || t('defaultUserSigner')"></div>
                     </div>
                 </div>
             </div>
@@ -1392,10 +1426,10 @@
         });
 
         const VALID_MODULES = Object.freeze(['IT', 'GA']);
-        const VALID_STATUSES = Object.freeze(['available', 'transferred', 'borrowed', 'returned']);
-        const LOCKED_STATUSES = Object.freeze(['transferred', 'borrowed', 'returned']);
+        const VALID_STATUSES = Object.freeze(['available', 'borrowed', 'transferred', 'returned']);
+        const LOCKED_STATUSES = Object.freeze(['borrowed', 'transferred', 'returned']);
         const VALID_CONDITIONS = Object.freeze(['good', 'needs_service', 'damaged']);
-        const VALID_HISTORY_TYPES = Object.freeze(['ADD', 'TRANSFER', 'LOAN', 'RETURN', 'DELETE']);
+        const VALID_HISTORY_TYPES = Object.freeze(['ADD', 'LOAN', 'TRANSFER', 'RETURN', 'DELETE']);
         const VALID_LANGS = Object.freeze(['id', 'en', 'zh']);
         const MAX_ATTACHMENT_BYTES = 1_500_000;
 
@@ -1568,10 +1602,11 @@
             id: {
                 docTitle: 'Manajemen Asset IT & GA', home: 'Home', backToHome: 'Kembali ke Halaman Utama',
                 appTitleIT: 'IT Asset Manager', appTitleGA: 'GA Asset Manager', appSubtitle: 'Pencatatan, Tracking & Histori Inventaris',
-                tabAssets: 'Daftar Asset', tabTransfer: 'Perpindahan', tabTransferShort: 'Pindah',
+                tabAssets: 'Daftar Asset', tabLoan: 'Peminjaman', tabLoanShort: 'Pinjam',
+                tabTransfer: 'Perpindahan', tabTransferShort: 'Pindah',
                 tabReturn: 'Pengembalian', tabReturnShort: 'Kembali', tabHistory: 'Histori Aktivitas', tabHistoryShort: 'Histori',
                 clearStorage: 'Clear Storage', clearStorageTitle: 'Hapus seluruh data localStorage', addAsset: 'Tambah Asset',
-                statTotal: 'Total Asset', statTransferred: 'Status Pindah', statAvailable: 'Tersedia', statReturned: 'Status Pengembalian',
+                statTotal: 'Total Asset', statAvailable: 'Tersedia', statBorrowed: 'Dipinjam', statTransferred: 'Status Pindah', statReturned: 'Status Pengembalian',
                 searchPlaceholder: 'Cari nama, kode asset, PJ...', allCategories: 'Semua Kategori', allStatuses: 'Semua Status',
                 pdfPrint: 'PDF / Print', colCode: 'ID / Kode Asset', colName: 'Nama Asset', colCategory: 'Kategori', colCondition: 'Kondisi',
                 colLocation: 'Lokasi', colHolder: 'Penanggung Jawab', colStatus: 'Status', colActions: 'Aksi',
@@ -1581,6 +1616,24 @@
                 emptyAssets: 'Belum ada data asset. Klik "Tambah Asset" untuk memulai.',
                 showing: 'Menampilkan', to: 'sampai', of: 'dari', assetRecords: 'data asset',
                 first: 'First', prev: 'Prev', next: 'Next', last: 'Last',
+                loanFormTitle: 'Formulir Peminjaman Asset',
+                loanLockedHint: 'Status setelah dipinjam: Dipinjam (terkunci / tidak bisa diubah)',
+                printLoanLetter: 'Cetak Surat Peminjaman',
+                loanLetterNoLabel: 'Nomor Surat Peminjaman (dd/mm/yyyy)',
+                selectLoanAsset: 'Pilih Asset yang Dipinjam',
+                borrowerName: 'Nama Peminjam', borrowerNamePlaceholder: 'cth: Rina Wijaya',
+                loanLocationLabel: 'Lokasi / Unit Pemakaian', loanLocationPlaceholder: 'cth: Ruang Meeting Lt. 2',
+                borrowDateLabel: 'Tanggal Pinjam', dueDateLabel: 'Rencana Tanggal Kembali',
+                loanNotes: 'Keperluan / Catatan Peminjaman', loanNotesPlaceholder: 'cth: Keperluan presentasi klien / proyek...',
+                submitLoan: 'Proses Peminjaman',
+                loanRulesTitle: 'Ketentuan Standar Umum Peminjaman Aset:',
+                docLoan: 'Peminjaman Aset',
+                bastTitleLoan: 'BERITA ACARA PEMINJAMAN ASET',
+                bastIntroLoan: 'telah dilaksanakan peminjaman aset inventaris dengan rincian berikut:',
+                bastRowLoanBorrower: 'Peminjam & Lokasi Pakai',
+                bastRowLoanPeriod: 'Periode Pinjam & Jatuh Tempo',
+                loanSuccess: 'Peminjaman asset berhasil dicatat (Status: Dipinjam & terkunci)!',
+                errLoanFields: 'Pilih asset serta lengkapi nama peminjam dan lokasi pemakaian.',
                 transferFormTitle: 'Formulir Perpindahan Asset',
                 transferLockedHint: 'Status setelah dipindah: Pindah (terkunci / tidak bisa diubah)',
                 printTransferLetter: 'Cetak Surat Perpindahan',
@@ -1631,7 +1684,7 @@
                 bastRowReturnLoc: 'User & Lokasi Kembali', bastFrom: 'Dari', bastRowNotes: 'Catatan / Alasan',
                 defaultReceiptNote: 'Penerimaan barang / aset baru',
                 colLetterNo: 'No. Surat',
-                historyTitle: 'Log Histori & Aktivitas Asset', historyDesc: 'Rekam jejak penambahan, perpindahan & pengembalian aset',
+                historyTitle: 'Log Histori & Aktivitas Asset', historyDesc: 'Rekam jejak penambahan, peminjaman, perpindahan & pengembalian aset',
                 exportHistory: 'Excel Histori', clearLog: 'Bersihkan Log', colTime: 'Waktu', colActivityType: 'Tipe Aktivitas',
                 colAssetCode: 'Kode / Asset', colDetail: 'Keterangan / Detail', emptyHistory: 'Belum ada catatan histori aktivitas.',
                 footerCopyright: '© 2026 IT & GA Asset Management System. All rights reserved.',
@@ -1656,35 +1709,16 @@
                 errDuplicateCode: 'Kode asset sudah digunakan pada modul ini.',
                 errTransferFields: 'Pilih asset serta lengkapi lokasi tujuan dan penanggung jawab baru.',
                 errReturnAsset: 'Pilih asset yang valid untuk dikembalikan.',
-                errStorageWrite: 'Gagal menyimpan data ke penyimpanan lokal.',
-                tabLoan: 'Peminjaman', tabLoanShort: 'Pinjam',
-                statBorrowed: 'Dipinjam',
-                loanFormTitle: 'Formulir Peminjaman Asset',
-                loanLockedHint: 'Status setelah dipinjam: Dipinjam (terkunci / tidak bisa diubah)',
-                printLoanLetter: 'Cetak Surat Peminjaman',
-                loanLetterNoLabel: 'Nomor Surat Peminjaman (dd/mm/yyyy)',
-                selectLoanAsset: 'Pilih Asset yang Dipinjam',
-                borrowerName: 'Nama Peminjam', borrowerNamePlaceholder: 'cth: Rina Wijaya',
-                loanLocationLabel: 'Lokasi / Unit Pemakaian', loanLocationPlaceholder: 'cth: Ruang Meeting Lt. 2',
-                borrowDateLabel: 'Tanggal Pinjam', dueDateLabel: 'Rencana Tanggal Kembali',
-                loanNotes: 'Keperluan / Catatan Peminjaman', loanNotesPlaceholder: 'cth: Keperluan presentasi klien / proyek...',
-                submitLoan: 'Proses Peminjaman',
-                loanRulesTitle: 'Ketentuan Standar Umum Peminjaman Aset:',
-                docLoan: 'Peminjaman Aset',
-                bastTitleLoan: 'BERITA ACARA PEMINJAMAN ASET',
-                bastIntroLoan: 'telah dilaksanakan peminjaman aset inventaris dengan rincian berikut:',
-                bastRowLoanBorrower: 'Peminjam & Lokasi Pakai',
-                bastRowLoanPeriod: 'Periode Pinjam & Jatuh Tempo',
-                loanSuccess: 'Peminjaman asset berhasil dicatat (Status: Dipinjam & terkunci)!',
-                errLoanFields: 'Pilih asset serta lengkapi nama peminjam dan lokasi pemakaian.'
+                errStorageWrite: 'Gagal menyimpan data ke penyimpanan lokal.'
             },
             en: {
                 docTitle: 'IT & GA Asset Management', home: 'Home', backToHome: 'Back to Home',
-                appTitleIT: 'IT Asset Manager', appTitleGA: 'GA Asset Manager', appSubtitle: 'Inventory Tracking, Transfers & History',
-                tabAssets: 'Asset List', tabTransfer: 'Transfers', tabTransferShort: 'Transfer',
+                appTitleIT: 'IT Asset Manager', appTitleGA: 'GA Asset Manager', appSubtitle: 'Inventory Tracking, Loans, Transfers & History',
+                tabAssets: 'Asset List', tabLoan: 'Loans', tabLoanShort: 'Loan',
+                tabTransfer: 'Transfers', tabTransferShort: 'Transfer',
                 tabReturn: 'Returns', tabReturnShort: 'Return', tabHistory: 'Activity History', tabHistoryShort: 'History',
                 clearStorage: 'Clear Storage', clearStorageTitle: 'Clear localStorage', addAsset: 'Add Asset',
-                statTotal: 'Total Assets', statTransferred: 'Transferred', statAvailable: 'Available', statReturned: 'Returned',
+                statTotal: 'Total Assets', statAvailable: 'Available', statBorrowed: 'Borrowed', statTransferred: 'Transferred', statReturned: 'Returned',
                 searchPlaceholder: 'Search name, ID, holder...', allCategories: 'All Categories', allStatuses: 'All Statuses',
                 pdfPrint: 'PDF / Print', colCode: 'Code', colName: 'Name', colCategory: 'Category',
                 colCondition: 'Condition', colLocation: 'Location', colHolder: 'Holder', colStatus: 'Status', colActions: 'Actions',
@@ -1693,6 +1727,24 @@
                 replaceAttachment: 'Replace Attachment', viewAttachment: 'View Attachment',
                 emptyAssets: 'No assets yet.',
                 showing: 'Showing', to: 'to', of: 'of', assetRecords: 'records', first: 'First', prev: 'Prev', next: 'Next', last: 'Last',
+                loanFormTitle: 'Asset Loan Form',
+                loanLockedHint: 'Status after loan: Borrowed (locked / cannot be changed)',
+                printLoanLetter: 'Print Loan Letter',
+                loanLetterNoLabel: 'Loan Letter Number (dd/mm/yyyy)',
+                selectLoanAsset: 'Select Asset to Borrow',
+                borrowerName: 'Borrower Name', borrowerNamePlaceholder: 'e.g. Rina Wijaya',
+                loanLocationLabel: 'Usage Location / Unit', loanLocationPlaceholder: 'e.g. Meeting Room Fl. 2',
+                borrowDateLabel: 'Borrow Date', dueDateLabel: 'Expected Return Date',
+                loanNotes: 'Purpose / Loan Notes', loanNotesPlaceholder: 'e.g. Client presentation / project...',
+                submitLoan: 'Process Loan',
+                loanRulesTitle: 'Standard Asset Loan Terms:',
+                docLoan: 'Asset Loan',
+                bastTitleLoan: 'ASSET LOAN HANDOVER REPORT',
+                bastIntroLoan: 'an asset loan has been recorded with the following details:',
+                bastRowLoanBorrower: 'Borrower & Usage Location',
+                bastRowLoanPeriod: 'Borrow Date & Due Date',
+                loanSuccess: 'Loan recorded!',
+                errLoanFields: 'Select asset, borrower name & usage location.',
                 transferFormTitle: 'Asset Transfer Form',
                 transferLockedHint: 'Status after transfer: Transferred (locked / cannot be changed)',
                 printTransferLetter: 'Print Transfer Letter',
@@ -1743,7 +1795,7 @@
                 bastRowReturnLoc: 'User & Return Location', bastFrom: 'From', bastRowNotes: 'Notes / Reason',
                 defaultReceiptNote: 'New asset/goods receipt',
                 colLetterNo: 'Letter No.',
-                historyTitle: 'Asset Activity History', historyDesc: 'Audit log of additions, transfers & returns',
+                historyTitle: 'Asset Activity History', historyDesc: 'Audit log of additions, loans, transfers & returns',
                 exportHistory: 'History Excel', clearLog: 'Clear Log', colTime: 'Time', colActivityType: 'Type',
                 colAssetCode: 'Code / Asset', colDetail: 'Detail', emptyHistory: 'No history yet.',
                 footerCopyright: '© 2026 IT & GA Asset Management System.', modalAddTitle: 'Add Asset', modalEditTitle: 'Edit Asset',
@@ -1762,35 +1814,16 @@
                 excelExported: 'Exported to Excel!', historyExported: 'History exported!', errInvalidPayload: 'Invalid payload.',
                 errRequiredFields: 'Fill required fields.', errInvalidCategory: 'Invalid category.', errInvalidCode: 'Invalid code format.',
                 errDuplicateCode: 'Duplicate code.', errTransferFields: 'Select asset, new location & new holder.',
-                errReturnAsset: 'Select an asset to return.', errStorageWrite: 'Failed saving to storage.',
-                tabLoan: 'Loans', tabLoanShort: 'Loan',
-                statBorrowed: 'Borrowed',
-                loanFormTitle: 'Asset Loan Form',
-                loanLockedHint: 'Status after loan: Borrowed (locked / cannot be changed)',
-                printLoanLetter: 'Print Loan Letter',
-                loanLetterNoLabel: 'Loan Letter Number (dd/mm/yyyy)',
-                selectLoanAsset: 'Select Asset to Borrow',
-                borrowerName: 'Borrower Name', borrowerNamePlaceholder: 'e.g. Rina Wijaya',
-                loanLocationLabel: 'Usage Location / Unit', loanLocationPlaceholder: 'e.g. Meeting Room Fl. 2',
-                borrowDateLabel: 'Borrow Date', dueDateLabel: 'Expected Return Date',
-                loanNotes: 'Purpose / Loan Notes', loanNotesPlaceholder: 'e.g. Client presentation / project...',
-                submitLoan: 'Process Loan',
-                loanRulesTitle: 'Standard Asset Loan Terms:',
-                docLoan: 'Asset Loan',
-                bastTitleLoan: 'ASSET LOAN HANDOVER REPORT',
-                bastIntroLoan: 'an asset loan has been recorded with the following details:',
-                bastRowLoanBorrower: 'Borrower & Usage Location',
-                bastRowLoanPeriod: 'Borrow Date & Due Date',
-                loanSuccess: 'Loan recorded!',
-                errLoanFields: 'Select asset, borrower name & usage location.'
+                errReturnAsset: 'Select an asset to return.', errStorageWrite: 'Failed saving to storage.'
             },
             zh: {
                 docTitle: 'IT 与行政资产管理系统', home: '首页', backToHome: '返回首页',
-                appTitleIT: 'IT 资产管理', appTitleGA: '行政资产管理', appSubtitle: '资产登记、调拨追踪与操作历史',
-                tabAssets: '资产列表', tabTransfer: '资产调拨', tabTransferShort: '调拨',
+                appTitleIT: 'IT 资产管理', appTitleGA: '行政资产管理', appSubtitle: '资产登记、借用、调拨追踪与操作历史',
+                tabAssets: '资产列表', tabLoan: '资产借用', tabLoanShort: '借用',
+                tabTransfer: '资产调拨', tabTransferShort: '调拨',
                 tabReturn: '资产归还', tabReturnShort: '归还', tabHistory: '操作历史', tabHistoryShort: '历史',
                 clearStorage: '清除存储', clearStorageTitle: '清除本地存储', addAsset: '添加资产',
-                statTotal: '资产总数', statTransferred: '已调拨', statAvailable: '可用', statReturned: '已归还',
+                statTotal: '资产总数', statAvailable: '可用', statBorrowed: '已借用', statTransferred: '已调拨', statReturned: '已归还',
                 searchPlaceholder: '搜索名称、编号、负责人...', allCategories: '全部分类', allStatuses: '全部状态',
                 pdfPrint: 'PDF / 打印', colCode: '编号', colName: '名称', colCategory: '分类',
                 colCondition: '成色', colLocation: '位置', colHolder: '负责人', colStatus: '状态', colActions: '操作',
@@ -1799,6 +1832,24 @@
                 replaceAttachment: '更换附件', viewAttachment: '查看附件',
                 emptyAssets: '暂无资产数据。',
                 showing: '显示', to: '至', of: '共', assetRecords: '条', first: '首页', prev: '上一页', next: '下一页', last: '末页',
+                loanFormTitle: '资产借用表单',
+                loanLockedHint: '借用后状态：已借用（已锁定，不可修改）',
+                printLoanLetter: '打印借用单',
+                loanLetterNoLabel: '借用单号 (dd/mm/yyyy)',
+                selectLoanAsset: '选择借用资产',
+                borrowerName: '借用人姓名', borrowerNamePlaceholder: '例如：王丽',
+                loanLocationLabel: '使用位置 / 部门', loanLocationPlaceholder: '例如：2楼会议室',
+                borrowDateLabel: '借出日期', dueDateLabel: '预计归还日期',
+                loanNotes: '借用用途 / 备注', loanNotesPlaceholder: '例如：客户演示 / 项目使用...',
+                submitLoan: '提交借用',
+                loanRulesTitle: '资产借用通用条款：',
+                docLoan: '资产借用单',
+                bastTitleLoan: '资产借用交接单',
+                bastIntroLoan: '办理资产借用手续，明细如下：',
+                bastRowLoanBorrower: '借用人与使用位置',
+                bastRowLoanPeriod: '借出日期与预计归还日',
+                loanSuccess: '借用已记录！',
+                errLoanFields: '请选择资产并填写借用人姓名与使用位置。',
                 transferFormTitle: '资产调拨表单',
                 transferLockedHint: '调拨后状态：已调拨（已锁定，不可修改）',
                 printTransferLetter: '打印调拨单',
@@ -1849,7 +1900,7 @@
                 bastRowReturnLoc: '归还人与目标位置', bastFrom: '原负责人', bastRowNotes: '备注 / 原因',
                 defaultReceiptNote: '新增资产/物品入库',
                 colLetterNo: '单据编号',
-                historyTitle: '操作历史记录', historyDesc: '记录新增、调拨与归还历史',
+                historyTitle: '操作历史记录', historyDesc: '记录新增、借用、调拨与归还历史',
                 exportHistory: '导出历史', clearLog: '清空记录', colTime: '时间', colActivityType: '类型',
                 colAssetCode: '编号 / 资产', colDetail: '详情', emptyHistory: '暂无历史记录。',
                 footerCopyright: '© 2026 IT 与行政资产管理系统。', modalAddTitle: '添加资产', modalEditTitle: '编辑资产',
@@ -1868,27 +1919,7 @@
                 excelExported: '已导出 Excel！', historyExported: '历史已导出！', errInvalidPayload: '数据无效。',
                 errRequiredFields: '请填写必填项。', errInvalidCategory: '分类无效。', errInvalidCode: '编号格式无效。',
                 errDuplicateCode: '编号已存在。', errTransferFields: '请选择资产并填写新位置与新负责人。',
-                errReturnAsset: '请选择归还资产。', errStorageWrite: '保存失败。',
-                tabLoan: '资产借用', tabLoanShort: '借用',
-                statBorrowed: '已借用',
-                loanFormTitle: '资产借用表单',
-                loanLockedHint: '借用后状态：已借用（已锁定，不可修改）',
-                printLoanLetter: '打印借用单',
-                loanLetterNoLabel: '借用单号 (dd/mm/yyyy)',
-                selectLoanAsset: '选择借用资产',
-                borrowerName: '借用人姓名', borrowerNamePlaceholder: '例如：王丽',
-                loanLocationLabel: '使用位置 / 部门', loanLocationPlaceholder: '例如：2楼会议室',
-                borrowDateLabel: '借出日期', dueDateLabel: '预计归还日期',
-                loanNotes: '借用用途 / 备注', loanNotesPlaceholder: '例如：客户演示 / 项目使用...',
-                submitLoan: '提交借用',
-                loanRulesTitle: '资产借用通用条款：',
-                docLoan: '资产借用单',
-                bastTitleLoan: '资产借用交接单',
-                bastIntroLoan: '办理资产借用手续，明细如下：',
-                bastRowLoanBorrower: '借用人与使用位置',
-                bastRowLoanPeriod: '借出日期与预计归还日',
-                loanSuccess: '借用已记录！',
-                errLoanFields: '请选择资产并填写借用人姓名与使用位置。'
+                errReturnAsset: '请选择归还资产。', errStorageWrite: '保存失败。'
             }
         });
 
@@ -1922,8 +1953,8 @@
 
         const HISTORY_TYPE_LABELS = Object.freeze({
             ADD: { id: 'INPUT BARU', en: 'NEW INPUT', zh: '新增' },
-            TRANSFER: { id: 'PINDAH', en: 'TRANSFER', zh: '调拨' },
             LOAN: { id: 'PEMINJAMAN', en: 'LOAN', zh: '借用' },
+            TRANSFER: { id: 'PINDAH', en: 'TRANSFER', zh: '调拨' },
             RETURN: { id: 'PENGEMBALIAN', en: 'RETURN', zh: '归还' },
             DELETE: { id: 'HAPUS', en: 'DELETE', zh: '删除' }
         });
@@ -1942,132 +1973,6 @@
                 labelSize: 'size-60x40',
                 _pendingAttachAssetId: null,
                 isMobileViewport: false,
-                loanForm: {
-                    letterNumber: '',
-                    assetId: '',
-                    borrowerName: '',
-                    loanLocation: '',
-                    borrowDate: '',
-                    dueDate: '',
-                    itSigner: '',
-                    userSigner: '',
-                    notes: ''
-                },
-                
-                // 2. Helper tanggal ISO (YYYY-MM-DD) untuk input type="date"
-                getTodayIsoDate() {
-                    const now = new Date();
-                    const yyyy = now.getFullYear();
-                    const mm = String(now.getMonth() + 1).padStart(2, '0');
-                    const dd = String(now.getDate()).padStart(2, '0');
-                    return `${yyyy}-${mm}-${dd}`;
-                },
-                
-                prepareLoanDefaults() {
-                    if (!this.loanForm.letterNumber) {
-                        this.loanForm.letterNumber = this.generateDocumentNumber('LOAN');
-                    }
-                    if (!this.loanForm.borrowDate) {
-                        this.loanForm.borrowDate = this.getTodayIsoDate();
-                    }
-                },
-                
-                resetLoanForm() {
-                    this.loanForm = {
-                        letterNumber: this.generateDocumentNumber('LOAN'),
-                        assetId: '',
-                        borrowerName: '',
-                        loanLocation: '',
-                        borrowDate: this.getTodayIsoDate(),
-                        dueDate: '',
-                        itSigner: '',
-                        userSigner: '',
-                        notes: ''
-                    };
-                },
-                
-                onLoanAssetSelect() {
-                    const selected = this.currentAssets.find(a => String(a.id) === String(this.loanForm.assetId));
-                    if (selected) {
-                        if (!this.loanForm.loanLocation) {
-                            this.loanForm.loanLocation = selected.location || '';
-                        }
-                        if (!this.loanForm.borrowDate) {
-                            this.loanForm.borrowDate = this.getTodayIsoDate();
-                        }
-                    }
-                },
-                
-                previewLoanBast() {
-                    const selected = this.currentAssets.find(a => String(a.id) === String(this.loanForm.assetId));
-                    const letterNumber = SecurityGuard.sanitizeText(this.loanForm.letterNumber, 80) || this.generateDocumentNumber('LOAN');
-                    const borrower = SecurityGuard.sanitizeText(this.loanForm.borrowerName, 100) || '-';
-                    const location = SecurityGuard.sanitizeText(this.loanForm.loanLocation, 120) || selected?.location || '-';
-                
-                    this.bastModal = {
-                        open: true,
-                        docType: 'LOAN',
-                        data: {
-                            letterNumber,
-                            dateFormatted: this.getTodayFormatted(),
-                            assetCode: selected?.code || '-',
-                            assetName: selected?.name || '-',
-                            category: selected?.category || '',
-                            condition: selected?.condition || 'good',
-                            borrowerName: borrower,
-                            loanLocation: location,
-                            borrowDate: this.loanForm.borrowDate || this.getTodayIsoDate(),
-                            dueDate: this.loanForm.dueDate || '-',
-                            itSigner: this.loanForm.itSigner || this.t('defaultItSigner'),
-                            userSigner: this.loanForm.userSigner || borrower,
-                            notes: this.loanForm.notes || ''
-                        }
-                    };
-                },
-                
-                submitLoan() {
-                    const asset = this.currentAssets.find(a => String(a.id) === String(this.loanForm.assetId));
-                    const borrowerName = SecurityGuard.sanitizeText(this.loanForm.borrowerName, 100);
-                    const loanLocation = SecurityGuard.sanitizeText(this.loanForm.loanLocation, 120);
-                    const letterNumber = SecurityGuard.sanitizeText(this.loanForm.letterNumber, 80) || this.generateDocumentNumber('LOAN');
-                    const borrowDate = SecurityGuard.sanitizeText(this.loanForm.borrowDate, 20) || this.getTodayIsoDate();
-                    const dueDate = SecurityGuard.sanitizeText(this.loanForm.dueDate, 20) || '-';
-                    const notes = SecurityGuard.sanitizeMultiline(this.loanForm.notes, 300);
-                
-                    if (!asset || !borrowerName || !loanLocation) {
-                        this.showToast(this.t('errLoanFields'), 'error');
-                        return;
-                    }
-                
-                    const prevHolder = asset.holder;
-                    const prevLocation = asset.location;
-                    const detailText = `${borrowerName} @ ${loanLocation} (${borrowDate} s/d ${dueDate})`;
-                
-                    asset.holder = borrowerName;
-                    asset.location = loanLocation;
-                    asset.status = 'borrowed';
-                
-                    this.addHistory('LOAN', asset.code, asset.name, detailText, notes, {
-                        letterNumber,
-                        bastMeta: {
-                            dateFormatted: this.getTodayFormatted(),
-                            category: asset.category,
-                            condition: asset.condition,
-                            prevHolder,
-                            prevLocation,
-                            borrowerName,
-                            loanLocation,
-                            borrowDate,
-                            dueDate,
-                            itSigner: SecurityGuard.sanitizeText(this.loanForm.itSigner, 100) || this.t('defaultItSigner'),
-                            userSigner: SecurityGuard.sanitizeText(this.loanForm.userSigner, 100) || borrowerName
-                        }
-                    });
-                
-                    if (this.saveToStorage()) this.showToast(this.t('loanSuccess'), 'success');
-                    this.resetLoanForm();
-                    this.currentTab = 'assets';
-                },
 
                 moduleCategories: Object.freeze({
                     IT: ['Laptop', 'PC Desktop', 'Monitor', 'Printer', 'Networking', 'Server', 'Lainnya'],
@@ -2087,6 +1992,18 @@
 
                 bastModal: { open: false, docType: 'RECEIPT', data: {} },
                 attachmentModal: { open: false, file: null },
+
+                loanForm: {
+                    letterNumber: '',
+                    assetId: '',
+                    borrowerName: '',
+                    loanLocation: '',
+                    borrowDate: '',
+                    dueDate: '',
+                    itSigner: '',
+                    userSigner: '',
+                    notes: ''
+                },
 
                 transferForm: {
                     letterNumber: '',
@@ -2153,10 +2070,27 @@
                     return `${dd}/${mm}/${yyyy}`;
                 },
 
+                getTodayIsoDate() {
+                    const now = new Date();
+                    const yyyy = now.getFullYear();
+                    const mm = String(now.getMonth() + 1).padStart(2, '0');
+                    const dd = String(now.getDate()).padStart(2, '0');
+                    return `${yyyy}-${mm}-${dd}`;
+                },
+
                 generateDocumentNumber(codePrefix = 'TRF') {
                     const datePart = this.getTodayFormatted();
                     const seq = String((this.currentHistories?.length || 0) + 1).padStart(3, '0');
                     return `BAST-${codePrefix}/${this.activeModule}/${datePart}/${seq}`;
+                },
+
+                prepareLoanDefaults() {
+                    if (!this.loanForm.letterNumber) {
+                        this.loanForm.letterNumber = this.generateDocumentNumber('LOAN');
+                    }
+                    if (!this.loanForm.borrowDate) {
+                        this.loanForm.borrowDate = this.getTodayIsoDate();
+                    }
                 },
 
                 prepareTransferDefaults() {
@@ -2232,6 +2166,31 @@
 
                 printLetterForAsset(asset) {
                     if (!asset) return;
+                    if (asset.status === 'borrowed') {
+                        const log = this.currentHistories.find(h => h.type === 'LOAN' && h.code === asset.code);
+                        if (log) return this.openBastFromHistory(log);
+                        this.bastModal = {
+                            open: true,
+                            docType: 'LOAN',
+                            data: {
+                                letterNumber: this.generateDocumentNumber('LOAN'),
+                                dateFormatted: this.getTodayFormatted(),
+                                assetCode: asset.code,
+                                assetName: asset.name,
+                                category: asset.category,
+                                condition: asset.condition,
+                                borrowerName: asset.holder,
+                                loanLocation: asset.location,
+                                borrowDate: this.getTodayIsoDate(),
+                                dueDate: '-',
+                                itSigner: this.t('defaultItSigner'),
+                                userSigner: asset.holder,
+                                notes: ''
+                            }
+                        };
+                        return;
+                    }
+
                     if (asset.status === 'transferred') {
                         const log = this.currentHistories.find(h => h.type === 'TRANSFER' && h.code === asset.code);
                         if (log) return this.openBastFromHistory(log);
@@ -2299,6 +2258,33 @@
                     };
                 },
 
+                previewLoanBast() {
+                    const selected = this.currentAssets.find(a => String(a.id) === String(this.loanForm.assetId));
+                    const letterNumber = SecurityGuard.sanitizeText(this.loanForm.letterNumber, 80) || this.generateDocumentNumber('LOAN');
+                    const borrower = SecurityGuard.sanitizeText(this.loanForm.borrowerName, 100) || '-';
+                    const location = SecurityGuard.sanitizeText(this.loanForm.loanLocation, 120) || selected?.location || '-';
+
+                    this.bastModal = {
+                        open: true,
+                        docType: 'LOAN',
+                        data: {
+                            letterNumber,
+                            dateFormatted: this.getTodayFormatted(),
+                            assetCode: selected?.code || '-',
+                            assetName: selected?.name || '-',
+                            category: selected?.category || '',
+                            condition: selected?.condition || 'good',
+                            borrowerName: borrower,
+                            loanLocation: location,
+                            borrowDate: this.loanForm.borrowDate || this.getTodayIsoDate(),
+                            dueDate: this.loanForm.dueDate || '-',
+                            itSigner: this.loanForm.itSigner || this.t('defaultItSigner'),
+                            userSigner: this.loanForm.userSigner || borrower,
+                            notes: this.loanForm.notes || ''
+                        }
+                    };
+                },
+
                 previewTransferBast() {
                     const selected = this.currentAssets.find(a => String(a.id) === String(this.transferForm.assetId));
                     const letterNumber = SecurityGuard.sanitizeText(this.transferForm.letterNumber, 80) || this.generateDocumentNumber('TRF');
@@ -2348,12 +2334,14 @@
 
                 openBastFromHistory(log) {
                     const meta = log.bastMeta || {};
-                    const docType = log.type === 'ADD' ? 'RECEIPT' : (log.type === 'RETURN' ? 'RETURN' : 'TRANSFER');
+                    const docType = log.type === 'ADD'
+                        ? 'RECEIPT'
+                        : (log.type === 'LOAN' ? 'LOAN' : (log.type === 'RETURN' ? 'RETURN' : 'TRANSFER'));
                     this.bastModal = {
                         open: true,
                         docType,
                         data: {
-                            letterNumber: log.letterNumber || this.generateDocumentNumber(docType === 'RECEIPT' ? 'RCV' : (docType === 'RETURN' ? 'RET' : 'TRF')),
+                            letterNumber: log.letterNumber || this.generateDocumentNumber(docType === 'RECEIPT' ? 'RCV' : (docType === 'LOAN' ? 'LOAN' : (docType === 'RETURN' ? 'RET' : 'TRF'))),
                             dateFormatted: meta.dateFormatted || this.getTodayFormatted(),
                             assetCode: log.code,
                             assetName: log.assetName,
@@ -2361,6 +2349,10 @@
                             condition: meta.condition || 'good',
                             location: meta.location || '-',
                             holder: meta.holder || '-',
+                            borrowerName: meta.borrowerName || '-',
+                            loanLocation: meta.loanLocation || '-',
+                            borrowDate: meta.borrowDate || '-',
+                            dueDate: meta.dueDate || '-',
                             oldLocation: meta.oldLocation || '-',
                             newLocation: meta.newLocation || '-',
                             oldHolder: meta.oldHolder || '-',
@@ -2368,7 +2360,7 @@
                             currentHolder: meta.currentHolder || '-',
                             targetLocation: meta.targetLocation || (this.activeModule === 'IT' ? 'Gudang IT Pusat' : 'Gudang GA Pusat'),
                             itSigner: meta.itSigner || this.t('defaultItSigner'),
-                            userSigner: meta.userSigner || meta.newHolder || meta.currentHolder || meta.holder || this.t('defaultUserSigner'),
+                            userSigner: meta.userSigner || meta.borrowerName || meta.newHolder || meta.currentHolder || meta.holder || this.t('defaultUserSigner'),
                             receiverSigner: meta.receiverSigner || meta.currentHolder || this.t('defaultItSigner'),
                             notes: log.notes || ''
                         }
@@ -2412,6 +2404,7 @@
                             GA: Array.isArray(savedHistories.GA) ? savedHistories.GA.slice(0, 5000) : []
                         };
                     }
+                    this.prepareLoanDefaults();
                     this.prepareTransferDefaults();
                     this.prepareReturnDefaults();
                 },
@@ -2454,10 +2447,25 @@
                         this.assetsByModule = { IT: [], GA: [] };
                         this.historiesByModule = { IT: [], GA: [] };
                         this.currentPage = 1;
+                        this.resetLoanForm();
                         this.resetTransferForm();
                         this.resetReturnForm();
                         this.showToast(this.t('storageCleared'), 'success');
                     }
+                },
+
+                resetLoanForm() {
+                    this.loanForm = {
+                        letterNumber: this.generateDocumentNumber('LOAN'),
+                        assetId: '',
+                        borrowerName: '',
+                        loanLocation: '',
+                        borrowDate: this.getTodayIsoDate(),
+                        dueDate: '',
+                        itSigner: '',
+                        userSigner: '',
+                        notes: ''
+                    };
                 },
 
                 resetTransferForm() {
@@ -2495,6 +2503,7 @@
                     this.filterCategory = '';
                     this.filterStatus = '';
                     this.currentPage = 1;
+                    this.resetLoanForm();
                     this.resetTransferForm();
                     this.resetReturnForm();
                 },
@@ -2617,6 +2626,62 @@
                     if (asset) this.addHistory('DELETE', asset.code, asset.name, 'Removed from inventory', 'Deleted', { letterNumber: '-' });
                     this.assetsByModule[this.activeModule] = this.currentAssets.filter(a => a.id !== id);
                     if (this.saveToStorage()) this.showToast(this.t('assetDeleted'), 'success');
+                },
+
+                onLoanAssetSelect() {
+                    const selected = this.currentAssets.find(a => String(a.id) === String(this.loanForm.assetId));
+                    if (selected) {
+                        if (!this.loanForm.loanLocation) {
+                            this.loanForm.loanLocation = selected.location || '';
+                        }
+                        if (!this.loanForm.borrowDate) {
+                            this.loanForm.borrowDate = this.getTodayIsoDate();
+                        }
+                    }
+                },
+
+                submitLoan() {
+                    const asset = this.currentAssets.find(a => String(a.id) === String(this.loanForm.assetId));
+                    const borrowerName = SecurityGuard.sanitizeText(this.loanForm.borrowerName, 100);
+                    const loanLocation = SecurityGuard.sanitizeText(this.loanForm.loanLocation, 120);
+                    const letterNumber = SecurityGuard.sanitizeText(this.loanForm.letterNumber, 80) || this.generateDocumentNumber('LOAN');
+                    const borrowDate = SecurityGuard.sanitizeText(this.loanForm.borrowDate, 20) || this.getTodayIsoDate();
+                    const dueDate = SecurityGuard.sanitizeText(this.loanForm.dueDate, 20) || '-';
+                    const notes = SecurityGuard.sanitizeMultiline(this.loanForm.notes, 300);
+
+                    if (!asset || !borrowerName || !loanLocation) {
+                        this.showToast(this.t('errLoanFields'), 'error');
+                        return;
+                    }
+
+                    const prevHolder = asset.holder;
+                    const prevLocation = asset.location;
+                    const detailText = `${borrowerName} @ ${loanLocation} (${borrowDate} s/d ${dueDate})`;
+
+                    asset.holder = borrowerName;
+                    asset.location = loanLocation;
+                    asset.status = 'borrowed';
+
+                    this.addHistory('LOAN', asset.code, asset.name, detailText, notes, {
+                        letterNumber,
+                        bastMeta: {
+                            dateFormatted: this.getTodayFormatted(),
+                            category: asset.category,
+                            condition: asset.condition,
+                            prevHolder,
+                            prevLocation,
+                            borrowerName,
+                            loanLocation,
+                            borrowDate,
+                            dueDate,
+                            itSigner: SecurityGuard.sanitizeText(this.loanForm.itSigner, 100) || this.t('defaultItSigner'),
+                            userSigner: SecurityGuard.sanitizeText(this.loanForm.userSigner, 100) || borrowerName
+                        }
+                    });
+
+                    if (this.saveToStorage()) this.showToast(this.t('loanSuccess'), 'success');
+                    this.resetLoanForm();
+                    this.currentTab = 'assets';
                 },
 
                 onTransferAssetSelect() {
