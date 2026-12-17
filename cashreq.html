@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <title>Permintaan Kas</title>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
@@ -248,6 +249,12 @@
       color: var(--text);
     }
 
+    .field-hint {
+      font-size: 0.73rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
     input[type="text"],
     input[type="number"],
     input[type="search"],
@@ -273,7 +280,7 @@
 
     textarea {
       resize: vertical;
-      min-height: 76px;
+      min-height: 72px;
     }
 
     .policy-box {
@@ -319,14 +326,45 @@
       display: none;
     }
 
+    .preview-gallery {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      justify-content: center;
+    }
+
+    .preview-item {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
     .img-preview {
-      display: none;
-      max-height: 130px;
-      max-width: 100%;
-      margin: 10px auto 0;
+      width: 84px;
+      height: 84px;
       border-radius: 8px;
       border: 1px solid var(--border);
       object-fit: cover;
+      background: var(--surface);
+    }
+
+    .btn-remove-img {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      border: none;
+      background: var(--danger);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+      line-height: 1;
     }
 
     .btn-primary {
@@ -714,6 +752,17 @@
       margin-bottom: 5px;
     }
 
+    .req-relation {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      margin-bottom: 7px;
+      word-break: break-word;
+    }
+
     .req-desc {
       font-size: 0.9rem;
       color: var(--text);
@@ -731,9 +780,17 @@
       margin-top: 6px;
     }
 
+    .thumb-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      max-width: 180px;
+    }
+
     .thumb-img {
-      width: 84px;
-      height: 84px;
+      width: 82px;
+      height: 82px;
       object-fit: cover;
       border-radius: 9px;
       border: 1px solid var(--border);
@@ -948,9 +1005,14 @@
         grid-template-columns: 1fr;
       }
 
+      .thumb-group {
+        max-width: 100%;
+        justify-content: flex-start;
+      }
+
       .thumb-img {
-        width: 100%;
-        height: 170px;
+        width: 92px;
+        height: 92px;
       }
     }
   </style>
@@ -999,17 +1061,17 @@
             <span>📝 Form Pengajuan Kas</span>
           </div>
 
-          <form id="cashReqForm">
+          <form id="cashReqForm" novalidate>
             <div class="form-grid-2">
               <div class="form-group">
                 <label for="deptInput">Departemen / Divisi</label>
-                <input type="text" id="deptInput" list="deptSuggestions" placeholder="Contoh: Operasional" required />
+                <input type="text" id="deptInput" list="deptSuggestions" maxlength="80" placeholder="Contoh: Operasional" required />
                 <datalist id="deptSuggestions"></datalist>
               </div>
 
               <div class="form-group">
                 <label for="needInput">Kebutuhan</label>
-                <input type="text" id="needInput" list="needSuggestions" placeholder="Contoh: Perjalanan Dinas" required />
+                <input type="text" id="needInput" list="needSuggestions" maxlength="100" placeholder="Contoh: Perjalanan Dinas" required />
                 <datalist id="needSuggestions"></datalist>
               </div>
             </div>
@@ -1017,7 +1079,7 @@
             <div class="form-grid-2">
               <div class="form-group">
                 <label for="requesterInput">Nama Pemohon</label>
-                <input type="text" id="requesterInput" placeholder="Contoh: Rina Wijaya" required />
+                <input type="text" id="requesterInput" maxlength="80" placeholder="Contoh: Rina Wijaya" required />
               </div>
 
               <div class="form-group">
@@ -1033,28 +1095,34 @@
             <div class="form-grid-2">
               <div class="form-group">
                 <label for="amountInput">Nominal Pengajuan (Rp)</label>
-                <input type="number" id="amountInput" min="1" step="1" placeholder="Contoh: 1200000" required />
+                <input type="number" id="amountInput" min="1" max="1000000000" step="1" placeholder="Contoh: 1200000" required />
               </div>
 
               <div class="form-group">
                 <label for="neededDateInput">Tanggal Dibutuhkan</label>
                 <input type="date" id="neededDateInput" required />
+                <div class="field-hint" id="neededDateHint">Tidak boleh mundur dari tanggal hari ini.</div>
               </div>
             </div>
 
             <div class="form-group">
+              <label for="relationNoteInput">Catatan Relasi (Vendor / Klien / Proyek / No. PO)</label>
+              <input type="text" id="relationNoteInput" maxlength="160" placeholder="Contoh: PT Maju Jaya / Proyek Cabang Barat / PO-2026-14" />
+            </div>
+
+            <div class="form-group">
               <label for="purposeInput">Uraian / Keterangan Kebutuhan</label>
-              <textarea id="purposeInput" placeholder="Jelaskan rincian penggunaan kas..." required></textarea>
+              <textarea id="purposeInput" maxlength="600" placeholder="Jelaskan rincian penggunaan kas..." required></textarea>
             </div>
 
             <div class="form-group">
               <label>Unggah Foto Pendukung / Dokumen</label>
               <label class="upload-drop" for="reqPhotoInput">
                 <div style="font-size:1.3rem;">📷</div>
-                <div style="font-size:0.82rem; font-weight:700;">Klik untuk pilih / ambil foto</div>
-                <div style="font-size:0.74rem; color:var(--muted);">JPG, PNG, WEBP</div>
-                <input type="file" id="reqPhotoInput" accept="image/*" />
-                <img id="reqPhotoPreview" class="img-preview" alt="Preview Foto Pengajuan" />
+                <div style="font-size:0.82rem; font-weight:700;">Klik untuk pilih / ambil foto (bisa lebih dari 1)</div>
+                <div style="font-size:0.74rem; color:var(--muted);">JPG, PNG, WEBP • Maks 2 MB/file • Otomatis dinormalkan ukurannya</div>
+                <input type="file" id="reqPhotoInput" accept="image/jpeg,image/png,image/webp" multiple />
+                <div id="reqPhotoPreviewGallery" class="preview-gallery"></div>
               </label>
             </div>
 
@@ -1072,38 +1140,43 @@
             <span>🛡️ Setting Anggaran (Admin Finance)</span>
           </div>
 
-          <form id="budgetForm">
+          <form id="budgetForm" novalidate>
             <div class="form-grid-2">
               <div class="form-group">
                 <label for="budgetDeptInput">Departemen / Divisi</label>
-                <input type="text" id="budgetDeptInput" placeholder="Contoh: Operasional" required />
+                <input type="text" id="budgetDeptInput" maxlength="80" placeholder="Contoh: Operasional" required />
               </div>
               <div class="form-group">
                 <label for="budgetNeedInput">Jenis Kebutuhan</label>
-                <input type="text" id="budgetNeedInput" placeholder="Contoh: Perjalanan Dinas" required />
+                <input type="text" id="budgetNeedInput" maxlength="100" placeholder="Contoh: Perjalanan Dinas" required />
               </div>
             </div>
 
             <div class="form-grid-2">
               <div class="form-group">
                 <label for="budgetAmountInput">Pagu Anggaran (Rp)</label>
-                <input type="number" id="budgetAmountInput" min="1" step="1" placeholder="Contoh: 10000000" required />
+                <input type="number" id="budgetAmountInput" min="1" max="10000000000" step="1" placeholder="Contoh: 10000000" required />
               </div>
               <div class="form-group">
                 <label for="adminNameInput">Nama Admin Finance</label>
-                <input type="text" id="adminNameInput" placeholder="Contoh: Andi Finance" required />
+                <input type="text" id="adminNameInput" maxlength="80" placeholder="Contoh: Andi Finance" required />
               </div>
             </div>
 
             <button type="submit" class="btn-success" style="width:100%;">Submit</button>
           </form>
 
-          <!-- Pencarian Modern + Tombol Semua + Pagination Modern -->
+          <!-- Pencarian Divisi/Kebutuhan & Pencarian Admin Finance + Tombol Semua + Pagination -->
           <div class="budget-controls">
             <div class="budget-toolbar-row">
-              <div class="search-wrap" style="flex:1 1 170px;">
-                <input type="search" id="budgetSearchInput" placeholder="Cari divisi atau kebutuhan..." />
-                <button type="button" class="search-clear" id="budgetSearchClearBtn">✕</button>
+              <div class="search-wrap" style="flex:1 1 150px;">
+                <input type="search" id="budgetSearchInput" maxlength="100" placeholder="Cari divisi / kebutuhan..." />
+                <button type="button" class="search-clear" id="budgetSearchClearBtn" aria-label="Hapus pencarian anggaran">✕</button>
+              </div>
+              <div class="search-wrap" style="flex:1 1 150px;">
+                <input type="search" id="financeAdminSearchInput" list="financeAdminSuggestions" maxlength="80" placeholder="Cari Admin Finance..." />
+                <datalist id="financeAdminSuggestions"></datalist>
+                <button type="button" class="search-clear" id="financeAdminSearchClearBtn" aria-label="Hapus pencarian admin finance">✕</button>
               </div>
               <button type="button" class="btn-xs active-all" id="budgetAllBtn">Semua</button>
             </div>
@@ -1112,7 +1185,7 @@
               <table>
                 <thead>
                   <tr>
-                    <th>Divisi &amp; Kebutuhan</th>
+                    <th>Divisi, Kebutuhan &amp; Admin</th>
                     <th>Anggaran</th>
                     <th>Terpakai</th>
                     <th>Sisa Saldo</th>
@@ -1142,11 +1215,10 @@
         <div class="toolbar">
           <div class="toolbar-row">
             <div class="search-wrap">
-              <input type="search" id="searchInput" placeholder="Cari ID, nama, departemen, kebutuhan, atau catatan..." />
-              <button type="button" class="search-clear" id="searchClearBtn">✕</button>
+              <input type="search" id="searchInput" maxlength="120" placeholder="Cari ID, nama, departemen, kebutuhan, relasi, atau catatan..." />
+              <button type="button" class="search-clear" id="searchClearBtn" aria-label="Hapus pencarian">✕</button>
             </div>
 
-            <!-- Dropdown Departemen + Notifikasi di sebelahnya (buka-tutup & informasi baru terlihat saat diklik) -->
             <div class="dept-notif-group">
               <select id="deptFilter" style="width:auto; min-width:170px;">
                 <option value="ALL">Semua Departemen</option>
@@ -1204,17 +1276,17 @@
   </div>
 
   <!-- Modal Gambar -->
-  <div class="modal" id="imgModal" onclick="this.classList.remove('active')">
+  <div class="modal" id="imgModal">
     <img id="modalImg" src="" alt="Lampiran Foto" />
   </div>
 
   <!-- Modal Realisasi & Pengembalian Sisa Kas -->
   <div class="modal" id="settleModal" role="dialog" aria-modal="true">
-    <div class="dialog" onclick="event.stopPropagation()">
+    <div class="dialog">
       <div class="dialog-title">🧾 Pencatatan Realisasi &amp; Pengembalian Sisa Kas</div>
       <div class="dialog-sub" id="settleModalInfo"></div>
 
-      <form id="settleForm">
+      <form id="settleForm" novalidate>
         <div class="form-group">
           <label for="realizedAmountInput">Nominal Realisasi Penggunaan (Rp)</label>
           <input type="number" id="realizedAmountInput" min="0" step="1" required />
@@ -1227,15 +1299,16 @@
 
         <div class="form-group">
           <label for="settleNoteInput">Catatan Realisasi / Rincian Nota</label>
-          <textarea id="settleNoteInput" placeholder="Contoh: Biaya transport & konsumsi rapat sesuai struk"></textarea>
+          <textarea id="settleNoteInput" maxlength="400" placeholder="Contoh: Biaya transport & konsumsi rapat sesuai struk"></textarea>
         </div>
 
         <div class="form-group">
           <label>Foto Bukti Nota / Struk Realisasi</label>
           <label class="upload-drop" for="settlePhotoInput">
             <div style="font-size:0.82rem; font-weight:700;">Klik untuk unggah foto bukti realisasi</div>
-            <input type="file" id="settlePhotoInput" accept="image/*" />
-            <img id="settlePhotoPreview" class="img-preview" alt="Preview Realisasi" />
+            <div style="font-size:0.73rem; color:var(--muted);">JPG, PNG, WEBP • Maks 2 MB</div>
+            <input type="file" id="settlePhotoInput" accept="image/jpeg,image/png,image/webp" />
+            <div id="settlePhotoPreviewGallery" class="preview-gallery"></div>
           </label>
         </div>
 
@@ -1247,25 +1320,52 @@
     </div>
   </div>
 
-  <script>
-    const STORAGE_KEYS = {
-      budgets: 'cashreq_budgets_v2',
-      requests: 'cashreq_items_v2',
-      notifications: 'cashreq_notifications_v2',
-      theme: 'cashreq_theme_v2'
-    };
+  <!-- Modal Aksi Persetujuan / Penolakan / Pencairan (Aman dari prompt injection / spoofing) -->
+  <div class="modal" id="actionModal" role="dialog" aria-modal="true">
+    <div class="dialog">
+      <div class="dialog-title" id="actionModalTitle">Konfirmasi Tindakan</div>
+      <div class="dialog-sub" id="actionModalSub"></div>
+      <form id="actionModalForm" novalidate>
+        <div class="form-group">
+          <label for="actionActorInput" id="actionActorLabel">Nama Petugas</label>
+          <input type="text" id="actionActorInput" maxlength="80" required />
+        </div>
+        <div class="form-group" id="actionReasonGroup" style="display:none;">
+          <label for="actionReasonInput">Alasan Penolakan</label>
+          <textarea id="actionReasonInput" maxlength="300" placeholder="Jelaskan alasan penolakan..."></textarea>
+        </div>
+        <div class="dialog-actions">
+          <button type="button" class="btn-secondary" id="actionModalCancelBtn">Batal</button>
+          <button type="submit" class="btn-success" id="actionModalSubmitBtn">Konfirmasi</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
-    // Batas plafon nominal internal per tingkat pengaju (tidak ditampilkan di UI)
+  <script>
+    const STORAGE_KEYS = Object.freeze({
+      budgets: 'cashreq_budgets_v3',
+      requests: 'cashreq_items_v3',
+      notifications: 'cashreq_notifications_v3',
+      theme: 'cashreq_theme_v3'
+    });
+
+    const SECURITY_CONFIG = Object.freeze({
+      maxUploadBytes: 2 * 1024 * 1024, // 2 MB per file asli
+      maxPhotosPerRequest: 4,
+      maxImageDimension: 1280,        // mencegah gambar raksasa
+      minImageDimension: 160,         // mencegah gambar terlalu kecil/terpotong
+      jpegQuality: 0.82,
+      allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
+      maxItemsInStorage: 500
+    });
+
     const LEVEL_CEILING_LIMITS = Object.freeze({
       staff: 1500000,
       spv: 3500000,
       manager: 6000000
     });
 
-    // Rantai persetujuan:
-    // staff   -> sampai spv
-    // spv     -> sampai manager
-    // manager -> sampai direktur
     const APPROVAL_CHAINS = Object.freeze({
       staff: ['spv'],
       spv: ['manager'],
@@ -1277,9 +1377,10 @@
     let notifications = loadJson(STORAGE_KEYS.notifications, []);
     let currentTheme = localStorage.getItem(STORAGE_KEYS.theme) || 'light';
 
-    let reqPhotoData = null;
-    let settlePhotoData = null;
+    let reqPhotos = [];
+    let settlePhoto = null;
     let activeSettleId = null;
+    let pendingAction = null;
 
     let statusFilter = 'ALL';
     let deptFilter = 'ALL';
@@ -1288,25 +1389,278 @@
     let pageSize = 10;
 
     let budgetSearchQuery = '';
+    let financeAdminSearchQuery = '';
     let budgetShowAll = true;
     let budgetPage = 1;
     let budgetPageSize = 5;
 
     let notifOpen = false;
 
+    // ==================== SECURITY & SANITIZATION HELPERS ====================
     function loadJson(key, fallback) {
       try {
         const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed.slice(0, SECURITY_CONFIG.maxItemsInStorage) : fallback;
       } catch {
         return fallback;
       }
     }
 
     function saveJson(key, value) {
-      localStorage.setItem(key, JSON.stringify(value));
+      try {
+        const capped = Array.isArray(value) ? value.slice(0, SECURITY_CONFIG.maxItemsInStorage) : value;
+        localStorage.setItem(key, JSON.stringify(capped));
+        return true;
+      } catch (err) {
+        pushNotification('Penyimpanan browser penuh. Kurangi lampiran foto atau bersihkan data lama.', true);
+        return false;
+      }
     }
 
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function cleanText(str, maxLen = 200) {
+      return String(str ?? '')
+        .replace(/[\u0000-\u001F\u007F]/g, ' ')
+        .trim()
+        .slice(0, maxLen);
+    }
+
+    function isSafeImageDataUrl(url) {
+      if (typeof url !== 'string') return false;
+      return /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(url);
+    }
+
+    function getTodayDateString() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function enforceNonPastNeededDate(showAlertIfPast = false) {
+      const input = document.getElementById('neededDateInput');
+      const todayStr = getTodayDateString();
+      input.min = todayStr;
+
+      if (!input.value) {
+        input.value = todayStr;
+        return todayStr;
+      }
+
+      if (input.value < todayStr) {
+        input.value = todayStr;
+        if (showAlertIfPast) {
+          pushNotification('Tanggal Dibutuhkan tidak boleh mundur; otomatis disesuaikan ke hari ini.', true);
+        }
+      }
+      return input.value;
+    }
+
+    // ==================== VALIDASI & NORMALISASI GAMBAR ====================
+    async function hasValidImageHeader(file) {
+      try {
+        const buf = await file.slice(0, 16).arrayBuffer();
+        const b = new Uint8Array(buf);
+        if (b.length < 4) return false;
+        // JPEG: FF D8 FF
+        const isJpeg = b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
+        // PNG: 89 50 4E 47
+        const isPng = b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47;
+        // WEBP: RIFF .... WEBP
+        const isWebp =
+          b.length >= 12 &&
+          b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 &&
+          b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50;
+        return isJpeg || isPng || isWebp;
+      } catch {
+        return false;
+      }
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('Gagal membaca file'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function loadImageElement(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error('Format gambar tidak valid'));
+        img.src = src;
+      });
+    }
+
+    /**
+     * Menormalkan ukuran gambar agar tidak kebesaran maupun kekecilan:
+     * - Menolak gambar terlalu kecil (< 160px) agar tidak pecah/buram
+     * - Men-downscale gambar terlalu besar (> 1280px) secara proporsional
+     * - Mengompres menjadi JPEG/WEBP yang stabil di localStorage
+     */
+    async function normalizeImageFile(file) {
+      if (!SECURITY_CONFIG.allowedMimeTypes.includes(file.type)) {
+        throw new Error(`Format "${file.name}" tidak didukung. Gunakan JPG, PNG, atau WEBP.`);
+      }
+      if (file.size > SECURITY_CONFIG.maxUploadBytes) {
+        throw new Error(`Ukuran "${file.name}" melebihi batas 2 MB.`);
+      }
+      const validHeader = await hasValidImageHeader(file);
+      if (!validHeader) {
+        throw new Error(`Isi file "${file.name}" bukan gambar asli yang valid.`);
+      }
+
+      const rawDataUrl = await readFileAsDataUrl(file);
+      const img = await loadImageElement(rawDataUrl);
+
+      const origW = img.naturalWidth || img.width;
+      const origH = img.naturalHeight || img.height;
+
+      if (origW < SECURITY_CONFIG.minImageDimension || origH < SECURITY_CONFIG.minImageDimension) {
+        throw new Error(
+          `Resolusi "${file.name}" terlalu kecil (${origW}x${origH}px). Minimal ${SECURITY_CONFIG.minImageDimension}px agar terbaca jelas.`
+        );
+      }
+
+      let targetW = origW;
+      let targetH = origH;
+      const maxDim = SECURITY_CONFIG.maxImageDimension;
+
+      if (targetW > maxDim || targetH > maxDim) {
+        const scale = Math.min(maxDim / targetW, maxDim / targetH);
+        targetW = Math.max(SECURITY_CONFIG.minImageDimension, Math.round(targetW * scale));
+        targetH = Math.max(SECURITY_CONFIG.minImageDimension, Math.round(targetH * scale));
+      }
+
+      const canvas = document.createElement('canvas');
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, 0, 0, targetW, targetH);
+
+      const mimeOut = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+      const normalizedUrl =
+        mimeOut === 'image/png'
+          ? canvas.toDataURL('image/png')
+          : canvas.toDataURL('image/jpeg', SECURITY_CONFIG.jpegQuality);
+
+      if (!isSafeImageDataUrl(normalizedUrl)) {
+        throw new Error('Hasil pemrosesan gambar tidak lolos validasi keamanan.');
+      }
+
+      return {
+        dataUrl: normalizedUrl,
+        name: cleanText(file.name, 80),
+        width: targetW,
+        height: targetH
+      };
+    }
+
+    function renderReqPhotoGallery() {
+      const gallery = document.getElementById('reqPhotoPreviewGallery');
+      gallery.innerHTML = reqPhotos
+        .map((p, idx) => {
+          if (!isSafeImageDataUrl(p.dataUrl)) return '';
+          return `
+            <div class="preview-item">
+              <img src="${p.dataUrl}" class="img-preview" alt="${escapeHtml(p.name)}" />
+              <button type="button" class="btn-remove-img" data-remove-req-photo="${idx}" title="Hapus gambar">✕</button>
+              <span style="font-size:0.68rem; color:var(--muted);">${p.width}×${p.height}</span>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function renderSettlePhotoGallery() {
+      const gallery = document.getElementById('settlePhotoPreviewGallery');
+      if (!settlePhoto || !isSafeImageDataUrl(settlePhoto.dataUrl)) {
+        gallery.innerHTML = '';
+        return;
+      }
+      gallery.innerHTML = `
+        <div class="preview-item">
+          <img src="${settlePhoto.dataUrl}" class="img-preview" alt="${escapeHtml(settlePhoto.name)}" />
+          <button type="button" class="btn-remove-img" id="removeSettlePhotoBtn" title="Hapus gambar">✕</button>
+          <span style="font-size:0.68rem; color:var(--muted);">${settlePhoto.width}×${settlePhoto.height}</span>
+        </div>
+      `;
+    }
+
+    document.getElementById('reqPhotoInput').addEventListener('change', async function (e) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+
+      const availableSlots = SECURITY_CONFIG.maxPhotosPerRequest - reqPhotos.length;
+      if (availableSlots <= 0) {
+        pushNotification(`Maksimal ${SECURITY_CONFIG.maxPhotosPerRequest} foto pendukung per pengajuan.`, true);
+        e.target.value = '';
+        return;
+      }
+
+      for (const file of files.slice(0, availableSlots)) {
+        try {
+          const norm = await normalizeImageFile(file);
+          reqPhotos.push(norm);
+        } catch (err) {
+          pushNotification(err.message || 'Gagal memproses gambar.', true);
+        }
+      }
+
+      e.target.value = '';
+      renderReqPhotoGallery();
+    });
+
+    document.getElementById('reqPhotoPreviewGallery').addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const btn = e.target.closest('[data-remove-req-photo]');
+      if (!btn) return;
+      const idx = Number(btn.getAttribute('data-remove-req-photo'));
+      if (Number.isInteger(idx) && idx >= 0 && idx < reqPhotos.length) {
+        reqPhotos.splice(idx, 1);
+        renderReqPhotoGallery();
+      }
+    });
+
+    document.getElementById('settlePhotoInput').addEventListener('change', async function (e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        settlePhoto = await normalizeImageFile(file);
+        renderSettlePhotoGallery();
+      } catch (err) {
+        pushNotification(err.message || 'Gagal memproses foto realisasi.', true);
+      }
+      e.target.value = '';
+    });
+
+    document.getElementById('settlePhotoPreviewGallery').addEventListener('click', function (e) {
+      if (e.target.closest('#removeSettlePhotoBtn')) {
+        e.preventDefault();
+        e.stopPropagation();
+        settlePhoto = null;
+        renderSettlePhotoGallery();
+      }
+    });
+
+    // ==================== CORE UTILS ====================
     function normalizeKeyPart(str) {
       return String(str || '').trim().toLowerCase().replace(/\s+/g, ' ');
     }
@@ -1316,12 +1670,15 @@
     }
 
     function formatRp(num) {
-      const n = Number(num) || 0;
+      const n = Number(num);
+      if (!Number.isFinite(n)) return 'Rp 0';
       return 'Rp ' + Math.round(n).toLocaleString('id-ID');
     }
 
     function formatDateTime(ts) {
-      return new Date(ts || Date.now()).toLocaleString('id-ID', {
+      const d = new Date(Number(ts) || Date.now());
+      if (Number.isNaN(d.getTime())) return '-';
+      return d.toLocaleString('id-ID', {
         day: '2-digit',
         month: 'short',
         year: 'numeric',
@@ -1330,28 +1687,22 @@
       });
     }
 
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
     function applyTheme(theme) {
       currentTheme = theme === 'dark' ? 'dark' : 'light';
       document.documentElement.setAttribute('data-theme', currentTheme);
-      localStorage.setItem(STORAGE_KEYS.theme, currentTheme);
+      try {
+        localStorage.setItem(STORAGE_KEYS.theme, currentTheme);
+      } catch {}
       document.getElementById('themeBtn').textContent =
         currentTheme === 'dark' ? '☀️ Mode Terang' : '🌙 Mode Gelap';
     }
 
-    // ==================== NOTIFIKASI BUKA-TUTUP & TERSEMBUNYI SAMPAI DIKLIK ====================
+    // ==================== NOTIFIKASI ====================
     function pushNotification(text, isAlert = false) {
       const item = {
         id: 'NTF-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-        text,
-        isAlert,
+        text: cleanText(text, 240),
+        isAlert: Boolean(isAlert),
         unread: true,
         timestamp: Date.now()
       };
@@ -1422,7 +1773,11 @@
     });
 
     document.addEventListener('click', function (e) {
-      if (notifOpen && !document.getElementById('notifPopover').contains(e.target) && !document.getElementById('notifToggleBtn').contains(e.target)) {
+      if (
+        notifOpen &&
+        !document.getElementById('notifPopover').contains(e.target) &&
+        !document.getElementById('notifToggleBtn').contains(e.target)
+      ) {
         notifOpen = false;
         renderNotificationUI();
       }
@@ -1454,8 +1809,8 @@
     }
 
     function validateSubmissionPolicy() {
-      const dept = document.getElementById('deptInput').value.trim();
-      const need = document.getElementById('needInput').value.trim();
+      const dept = cleanText(document.getElementById('deptInput').value, 80);
+      const need = cleanText(document.getElementById('needInput').value, 100);
       const level = document.getElementById('levelSelect').value;
       const amount = Number(document.getElementById('amountInput').value || 0);
 
@@ -1487,7 +1842,7 @@
       }
 
       if (amount > 0) {
-        if (amount > usage.remaining) {
+        if (!Number.isFinite(amount) || amount > usage.remaining) {
           box.classList.add('warn');
           box.textContent = `Nominal melebihi sisa saldo anggaran (${formatRp(usage.remaining)}).`;
           submitBtn.disabled = true;
@@ -1511,8 +1866,9 @@
     }
 
     function syncDatalistsAndFilters() {
-      const deptSet = new Set(budgets.map(b => b.department.trim()).filter(Boolean));
-      const needSet = new Set(budgets.map(b => b.need.trim()).filter(Boolean));
+      const deptSet = new Set(budgets.map(b => cleanText(b.department, 80)).filter(Boolean));
+      const needSet = new Set(budgets.map(b => cleanText(b.need, 100)).filter(Boolean));
+      const adminSet = new Set(budgets.map(b => cleanText(b.updatedBy, 80)).filter(Boolean));
 
       document.getElementById('deptSuggestions').innerHTML = [...deptSet]
         .map(d => `<option value="${escapeHtml(d)}"></option>`)
@@ -1520,6 +1876,10 @@
 
       document.getElementById('needSuggestions').innerHTML = [...needSet]
         .map(n => `<option value="${escapeHtml(n)}"></option>`)
+        .join('');
+
+      document.getElementById('financeAdminSuggestions').innerHTML = [...adminSet]
+        .map(a => `<option value="${escapeHtml(a)}"></option>`)
         .join('');
 
       const filterSel = document.getElementById('deptFilter');
@@ -1531,7 +1891,7 @@
           .join('');
     }
 
-    // ==================== PENCARIAN MODERN & PAGINATION SETTING ANGGARAN ====================
+    // ==================== PENCARIAN & PAGINATION SETTING ANGGARAN ====================
     function editDistance(a, b) {
       const m = a.length;
       const n = b.length;
@@ -1566,12 +1926,18 @@
     }
 
     function getFilteredBudgets() {
-      if (budgetShowAll && !budgetSearchQuery.trim()) {
+      const hasTopicQuery = budgetSearchQuery.trim().length > 0;
+      const hasAdminQuery = financeAdminSearchQuery.trim().length > 0;
+
+      if (budgetShowAll && !hasTopicQuery && !hasAdminQuery) {
         return budgets;
       }
-      return budgets.filter(b =>
-        matchesModernQuery(`${b.department} ${b.need} ${b.updatedBy || ''} ${b.allocated}`, budgetSearchQuery)
-      );
+
+      return budgets.filter(b => {
+        const topicHay = `${b.department} ${b.need} ${b.allocated}`;
+        const adminHay = `${b.updatedBy || ''}`;
+        return matchesModernQuery(topicHay, budgetSearchQuery) && matchesModernQuery(adminHay, financeAdminSearchQuery);
+      });
     }
 
     function renderBudgetsAndSummary() {
@@ -1613,7 +1979,8 @@
               <tr>
                 <td>
                   <strong>${escapeHtml(b.department)}</strong><br>
-                  <span style="color:var(--muted); font-size:0.77rem;">${escapeHtml(b.need)}</span>
+                  <span style="color:var(--muted); font-size:0.77rem;">${escapeHtml(b.need)}</span><br>
+                  <span style="color:var(--primary); font-size:0.73rem; font-weight:700;">Admin: ${escapeHtml(b.updatedBy || '-')}</span>
                 </td>
                 <td>${formatRp(u.allocated)}</td>
                 <td>
@@ -1639,17 +2006,15 @@
         const bEnd = Math.min(filteredBudgets.length, budgetPage * budgetPageSize);
         document.getElementById('budgetPageInfo').textContent = `${bStart}–${bEnd} dari ${filteredBudgets.length}`;
 
-        let html = `<button type="button" class="page-btn" ${budgetPage === 1 ? 'disabled' : ''} onclick="changeBudgetPage(${budgetPage - 1})">‹</button>`;
+        let html = `<button type="button" class="page-btn" data-bpage="${budgetPage - 1}" ${budgetPage === 1 ? 'disabled' : ''}>‹</button>`;
         for (let p = 1; p <= totalPages; p++) {
-          html += `<button type="button" class="page-btn ${p === budgetPage ? 'active' : ''}" onclick="changeBudgetPage(${p})">${p}</button>`;
+          html += `<button type="button" class="page-btn ${p === budgetPage ? 'active' : ''}" data-bpage="${p}">${p}</button>`;
         }
-        html += `<button type="button" class="page-btn" ${budgetPage === totalPages ? 'disabled' : ''} onclick="changeBudgetPage(${budgetPage + 1})">›</button>`;
+        html += `<button type="button" class="page-btn" data-bpage="${budgetPage + 1}" ${budgetPage === totalPages ? 'disabled' : ''}>›</button>`;
         btnsEl.innerHTML = html;
       }
 
-      const activeCount = requests.filter(r =>
-        ['IN_REVIEW', 'APPROVED'].includes(r.status)
-      ).length;
+      const activeCount = requests.filter(r => ['IN_REVIEW', 'APPROVED'].includes(r.status)).length;
 
       document.getElementById('sumAllocated').textContent = formatRp(totalAllocated);
       document.getElementById('sumUsed').textContent = formatRp(totalUsed);
@@ -1657,38 +2022,52 @@
       document.getElementById('sumPendingCount').textContent = String(activeCount);
     }
 
-    function changeBudgetPage(p) {
-      budgetPage = Math.max(1, p);
+    document.getElementById('budgetPageBtns').addEventListener('click', function (e) {
+      const btn = e.target.closest('[data-bpage]');
+      if (!btn || btn.disabled) return;
+      budgetPage = Math.max(1, Number(btn.getAttribute('data-bpage')));
+      renderBudgetsAndSummary();
+    });
+
+    function syncBudgetFilterState() {
+      const hasTopic = budgetSearchQuery.trim().length > 0;
+      const hasAdmin = financeAdminSearchQuery.trim().length > 0;
+      budgetShowAll = !hasTopic && !hasAdmin;
+      document.getElementById('budgetSearchClearBtn').classList.toggle('visible', hasTopic);
+      document.getElementById('financeAdminSearchClearBtn').classList.toggle('visible', hasAdmin);
+      document.getElementById('budgetAllBtn').classList.toggle('active-all', budgetShowAll);
+      budgetPage = 1;
       renderBudgetsAndSummary();
     }
 
     document.getElementById('budgetSearchInput').addEventListener('input', function () {
       budgetSearchQuery = this.value;
-      budgetShowAll = budgetSearchQuery.trim().length === 0;
-      document.getElementById('budgetSearchClearBtn').classList.toggle('visible', budgetSearchQuery.trim().length > 0);
-      document.getElementById('budgetAllBtn').classList.toggle('active-all', budgetShowAll);
-      budgetPage = 1;
-      renderBudgetsAndSummary();
+      syncBudgetFilterState();
     });
 
     document.getElementById('budgetSearchClearBtn').addEventListener('click', function () {
       budgetSearchQuery = '';
-      budgetShowAll = true;
       document.getElementById('budgetSearchInput').value = '';
-      this.classList.remove('visible');
-      document.getElementById('budgetAllBtn').classList.add('active-all');
-      budgetPage = 1;
-      renderBudgetsAndSummary();
+      syncBudgetFilterState();
+    });
+
+    document.getElementById('financeAdminSearchInput').addEventListener('input', function () {
+      financeAdminSearchQuery = this.value;
+      syncBudgetFilterState();
+    });
+
+    document.getElementById('financeAdminSearchClearBtn').addEventListener('click', function () {
+      financeAdminSearchQuery = '';
+      document.getElementById('financeAdminSearchInput').value = '';
+      syncBudgetFilterState();
     });
 
     document.getElementById('budgetAllBtn').addEventListener('click', function () {
       budgetSearchQuery = '';
-      budgetShowAll = true;
+      financeAdminSearchQuery = '';
       document.getElementById('budgetSearchInput').value = '';
-      document.getElementById('budgetSearchClearBtn').classList.remove('visible');
-      this.classList.add('active-all');
-      budgetPage = 1;
-      renderBudgetsAndSummary();
+      document.getElementById('financeAdminSearchInput').value = '';
+      syncBudgetFilterState();
     });
 
     document.getElementById('budgetPageSizeSelect').addEventListener('change', function () {
@@ -1700,12 +2079,15 @@
     // ==================== ADMIN FINANCE BUDGET SUBMIT ====================
     document.getElementById('budgetForm').addEventListener('submit', function (e) {
       e.preventDefault();
-      const department = document.getElementById('budgetDeptInput').value.trim();
-      const need = document.getElementById('budgetNeedInput').value.trim();
+      const department = cleanText(document.getElementById('budgetDeptInput').value, 80);
+      const need = cleanText(document.getElementById('budgetNeedInput').value, 100);
       const allocated = Number(document.getElementById('budgetAmountInput').value);
-      const adminName = document.getElementById('adminNameInput').value.trim();
+      const adminName = cleanText(document.getElementById('adminNameInput').value, 80);
 
-      if (!department || !need || !Number.isFinite(allocated) || allocated <= 0) return;
+      if (!department || !need || !adminName || !Number.isFinite(allocated) || allocated <= 0) {
+        pushNotification('Lengkapi Departemen, Kebutuhan, Pagu Anggaran (> 0), dan Nama Admin Finance.', true);
+        return;
+      }
 
       const existing = findBudget(department, need);
       const now = Date.now();
@@ -1735,42 +2117,42 @@
     });
 
     // ==================== SUBMIT PENGAJUAN KAS ====================
-    document.getElementById('reqPhotoInput').addEventListener('change', function (e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = evt => {
-        reqPhotoData = evt.target.result;
-        const img = document.getElementById('reqPhotoPreview');
-        img.src = reqPhotoData;
-        img.style.display = 'block';
-      };
-      reader.readAsDataURL(file);
-    });
-
     ['deptInput', 'needInput', 'levelSelect', 'amountInput'].forEach(id => {
       document.getElementById(id).addEventListener('input', validateSubmissionPolicy);
       document.getElementById(id).addEventListener('change', validateSubmissionPolicy);
     });
 
+    document.getElementById('neededDateInput').addEventListener('change', function () {
+      enforceNonPastNeededDate(true);
+    });
+
     document.getElementById('cashReqForm').addEventListener('submit', function (e) {
       e.preventDefault();
+      const neededDate = enforceNonPastNeededDate(true);
       const check = validateSubmissionPolicy();
       if (!check.valid) {
         pushNotification('Pengajuan gagal disubmit karena belum memenuhi ketentuan anggaran.', true);
         return;
       }
 
-      const department = document.getElementById('deptInput').value.trim();
-      const need = document.getElementById('needInput').value.trim();
-      const requester = document.getElementById('requesterInput').value.trim();
+      const department = cleanText(document.getElementById('deptInput').value, 80);
+      const need = cleanText(document.getElementById('needInput').value, 100);
+      const requester = cleanText(document.getElementById('requesterInput').value, 80);
       const level = document.getElementById('levelSelect').value;
       const amount = Number(document.getElementById('amountInput').value);
-      const neededDate = document.getElementById('neededDateInput').value;
-      const purpose = document.getElementById('purposeInput').value.trim();
-      const now = Date.now();
+      const relationNote = cleanText(document.getElementById('relationNoteInput').value, 160);
+      const purpose = cleanText(document.getElementById('purposeInput').value, 600);
 
+      if (!requester || !purpose || !Number.isFinite(amount) || amount <= 0) {
+        pushNotification('Nama Pemohon, Nominal (> 0), dan Uraian Kebutuhan wajib diisi.', true);
+        return;
+      }
+
+      const now = Date.now();
       const chain = APPROVAL_CHAINS[level] || ['spv'];
+      const safePhotos = reqPhotos
+        .filter(p => isSafeImageDataUrl(p.dataUrl))
+        .slice(0, SECURITY_CONFIG.maxPhotosPerRequest);
 
       const newReq = {
         id: 'CR-' + Math.floor(10000 + Math.random() * 90000),
@@ -1783,8 +2165,9 @@
         completedApprovals: [],
         amount,
         neededDate,
+        relationNote,
         purpose,
-        photo: reqPhotoData,
+        photos: safePhotos.map(p => p.dataUrl),
         status: 'IN_REVIEW',
         disbursedAt: null,
         settlement: null,
@@ -1795,7 +2178,7 @@
           {
             timestamp: now,
             actor: requester,
-            detail: `Submit permintaan kas ${formatRp(amount)} untuk "${department} - ${need}".`
+            detail: `Submit permintaan kas ${formatRp(amount)} untuk "${department} - ${need}" (Tgl dibutuhkan: ${neededDate}).`
           }
         ]
       };
@@ -1807,110 +2190,128 @@
       pushNotification(`Pengajuan ${newReq.id} (${formatRp(amount)}) disubmit oleh ${requester} (${department}).`);
 
       this.reset();
-      reqPhotoData = null;
-      document.getElementById('reqPhotoPreview').style.display = 'none';
-      document.getElementById('neededDateInput').valueAsDate = new Date();
+      reqPhotos = [];
+      renderReqPhotoGallery();
+      enforceNonPastNeededDate(false);
       renderAll();
     });
 
-    // ==================== APPROVAL & REJECT (TANPA JABATAN DI UI) ====================
-    function approveRequest(reqId) {
+    // ==================== MODAL AKSI APPROVAL / REJECT / DISBURSE ====================
+    function openActionModal(type, reqId) {
       const req = requests.find(r => r.id === reqId);
-      if (!req || req.status !== 'IN_REVIEW') return;
+      if (!req) return;
 
-      const chain = req.approvalChain || ['spv'];
-      const currentApproverRole = chain[req.stepIndex] || chain[chain.length - 1];
-      const approverName = (prompt(`Nama penyetuju untuk ${req.id}:`) || 'Penyetuju').trim();
+      pendingAction = { type, reqId };
+      const modal = document.getElementById('actionModal');
+      const titleEl = document.getElementById('actionModalTitle');
+      const subEl = document.getElementById('actionModalSub');
+      const labelEl = document.getElementById('actionActorLabel');
+      const actorInput = document.getElementById('actionActorInput');
+      const reasonGroup = document.getElementById('actionReasonGroup');
+      const reasonInput = document.getElementById('actionReasonInput');
+      const submitBtn = document.getElementById('actionModalSubmitBtn');
+
+      actorInput.value = '';
+      reasonInput.value = '';
+      reasonGroup.style.display = 'none';
+      submitBtn.className = 'btn-success';
+
+      if (type === 'APPROVE') {
+        titleEl.textContent = `Setujui Pengajuan ${req.id}`;
+        subEl.textContent = `${req.requester} • ${req.department} - ${req.need} • ${formatRp(req.amount)}`;
+        labelEl.textContent = 'Nama Penyetuju';
+        submitBtn.textContent = 'Approve';
+      } else if (type === 'REJECT') {
+        titleEl.textContent = `Tolak Pengajuan ${req.id}`;
+        subEl.textContent = `${req.requester} • ${req.department} - ${req.need} • ${formatRp(req.amount)}`;
+        labelEl.textContent = 'Nama Reviewer';
+        reasonGroup.style.display = 'block';
+        submitBtn.textContent = 'Reject';
+        submitBtn.className = 'btn-xs reject';
+        submitBtn.style.padding = '8px 13px';
+        submitBtn.style.fontSize = '0.82rem';
+      } else if (type === 'DISBURSE') {
+        titleEl.textContent = `Cairkan Dana ${req.id}`;
+        subEl.textContent = `Penerima: ${req.requester} • Nominal: ${formatRp(req.amount)}`;
+        labelEl.textContent = 'Nama Petugas Finance / Kasir';
+        submitBtn.textContent = 'Konfirmasi Pencairan';
+      }
+
+      modal.classList.add('active');
+      actorInput.focus();
+    }
+
+    function closeActionModal() {
+      pendingAction = null;
+      document.getElementById('actionModal').classList.remove('active');
+    }
+
+    document.getElementById('actionModalCancelBtn').addEventListener('click', closeActionModal);
+    document.getElementById('actionModal').addEventListener('click', function (e) {
+      if (e.target === this) closeActionModal();
+    });
+
+    document.getElementById('actionModalForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!pendingAction) return;
+
+      const { type, reqId } = pendingAction;
+      const req = requests.find(r => r.id === reqId);
+      if (!req) return closeActionModal();
+
+      const actor = cleanText(document.getElementById('actionActorInput').value, 80);
+      if (!actor) {
+        pushNotification('Nama petugas wajib diisi.', true);
+        return;
+      }
+
       const now = Date.now();
 
-      req.completedApprovals = req.completedApprovals || [];
-      req.completedApprovals.push({
-        role: currentApproverRole,
-        by: approverName,
-        at: now
-      });
+      if (type === 'APPROVE' && req.status === 'IN_REVIEW') {
+        const chain = req.approvalChain || ['spv'];
+        const currentApproverRole = chain[req.stepIndex] || chain[chain.length - 1];
+        req.completedApprovals = req.completedApprovals || [];
+        req.completedApprovals.push({ role: currentApproverRole, by: actor, at: now });
+        req.audit.push({ timestamp: now, actor, detail: 'Permintaan kas disetujui.' });
 
-      req.audit.push({
-        timestamp: now,
-        actor: approverName,
-        detail: `Permintaan kas disetujui.`
-      });
-
-      if (req.stepIndex + 1 < chain.length) {
-        req.stepIndex += 1;
-        req.status = 'IN_REVIEW';
-        pushNotification(`${req.id} disetujui dan dilanjutkan ke tahap berikutnya.`);
-      } else {
-        req.stepIndex = chain.length;
-        req.status = 'APPROVED';
-        pushNotification(`${req.id} telah disetujui penuh dan siap dicairkan.`);
+        if (req.stepIndex + 1 < chain.length) {
+          req.stepIndex += 1;
+          req.status = 'IN_REVIEW';
+          pushNotification(`${req.id} disetujui oleh ${actor} dan dilanjutkan ke tahap berikutnya.`);
+        } else {
+          req.stepIndex = chain.length;
+          req.status = 'APPROVED';
+          pushNotification(`${req.id} telah disetujui penuh dan siap dicairkan.`);
+        }
+      } else if (type === 'REJECT' && req.status === 'IN_REVIEW') {
+        const reason = cleanText(document.getElementById('actionReasonInput').value, 300) || 'Tidak memenuhi ketentuan';
+        req.status = 'REJECTED';
+        req.audit.push({ timestamp: now, actor, detail: `Permintaan kas ditolak: ${reason}` });
+        pushNotification(`${req.id} ditolak oleh ${actor} (${reason}).`, true);
+      } else if (type === 'DISBURSE' && req.status === 'APPROVED') {
+        req.status = 'DISBURSED';
+        req.disbursedAt = now;
+        req.audit.push({
+          timestamp: now,
+          actor,
+          detail: `Dana kas sebesar ${formatRp(req.amount)} telah dicairkan.`
+        });
+        pushNotification(`Dana ${req.id} sebesar ${formatRp(req.amount)} dicairkan oleh ${actor}.`);
       }
 
       saveJson(STORAGE_KEYS.requests, requests);
+      closeActionModal();
       renderAll();
-    }
-
-    function rejectRequest(reqId) {
-      const req = requests.find(r => r.id === reqId);
-      if (!req || req.status !== 'IN_REVIEW') return;
-
-      const reason = (prompt(`Alasan penolakan ${req.id}:`) || 'Tidak memenuhi ketentuan').trim();
-      const now = Date.now();
-
-      req.status = 'REJECTED';
-      req.audit.push({
-        timestamp: now,
-        actor: 'Reviewer',
-        detail: `Permintaan kas ditolak: ${reason}`
-      });
-
-      saveJson(STORAGE_KEYS.requests, requests);
-      pushNotification(`${req.id} ditolak (${reason}).`, true);
-      renderAll();
-    }
-
-    function disburseCash(reqId) {
-      const req = requests.find(r => r.id === reqId);
-      if (!req || req.status !== 'APPROVED') return;
-
-      const cashier = (prompt(`Nama petugas pencair dana untuk ${req.id}:`) || 'Finance').trim();
-      const now = Date.now();
-
-      req.status = 'DISBURSED';
-      req.disbursedAt = now;
-      req.audit.push({
-        timestamp: now,
-        actor: cashier,
-        detail: `Dana kas sebesar ${formatRp(req.amount)} telah dicairkan.`
-      });
-
-      saveJson(STORAGE_KEYS.requests, requests);
-      pushNotification(`Dana ${req.id} sebesar ${formatRp(req.amount)} telah dicairkan.`);
-      renderAll();
-    }
-
-    // ==================== REALISASI & PENGEMBALIAN SISA KAS ====================
-    document.getElementById('settlePhotoInput').addEventListener('change', function (e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = evt => {
-        settlePhotoData = evt.target.result;
-        const img = document.getElementById('settlePhotoPreview');
-        img.src = settlePhotoData;
-        img.style.display = 'block';
-      };
-      reader.readAsDataURL(file);
     });
 
+    // ==================== REALISASI & PENGEMBALIAN SISA KAS ====================
     function openSettleModal(reqId) {
       const req = requests.find(r => r.id === reqId);
       if (!req || req.status !== 'DISBURSED') return;
 
       activeSettleId = reqId;
-      settlePhotoData = null;
-      document.getElementById('settlePhotoPreview').style.display = 'none';
-      document.getElementById('settlePhotoInput').value = '';
+      settlePhoto = null;
+      renderSettlePhotoGallery();
       document.getElementById('settleModalInfo').textContent =
         `${req.id} • ${req.requester} (${req.department} - ${req.need}) • Dana Cair: ${formatRp(req.amount)}`;
       document.getElementById('realizedAmountInput').value = req.amount;
@@ -1919,14 +2320,16 @@
       document.getElementById('settleModal').classList.add('active');
     }
 
-    document.getElementById('settleCancelBtn').addEventListener('click', () => {
+    function closeSettleModal() {
       activeSettleId = null;
+      settlePhoto = null;
+      renderSettlePhotoGallery();
       document.getElementById('settleModal').classList.remove('active');
-    });
+    }
 
-    document.getElementById('settleModal').addEventListener('click', () => {
-      activeSettleId = null;
-      document.getElementById('settleModal').classList.remove('active');
+    document.getElementById('settleCancelBtn').addEventListener('click', closeSettleModal);
+    document.getElementById('settleModal').addEventListener('click', function (e) {
+      if (e.target === this) closeSettleModal();
     });
 
     document.getElementById('settleForm').addEventListener('submit', function (e) {
@@ -1934,10 +2337,17 @@
       const req = requests.find(r => r.id === activeSettleId);
       if (!req) return;
 
-      const realizedAmount = Math.max(0, Number(document.getElementById('realizedAmountInput').value || 0));
-      const returnedAmount = Math.max(0, Number(document.getElementById('returnedAmountInput').value || 0));
-      const note = document.getElementById('settleNoteInput').value.trim();
+      const realizedAmount = Number(document.getElementById('realizedAmountInput').value);
+      const returnedAmount = Number(document.getElementById('returnedAmountInput').value);
+      const note = cleanText(document.getElementById('settleNoteInput').value, 400);
+
+      if (!Number.isFinite(realizedAmount) || realizedAmount < 0 || !Number.isFinite(returnedAmount) || returnedAmount < 0) {
+        pushNotification('Nominal realisasi dan pengembalian sisa kas harus berupa angka valid (>= 0).', true);
+        return;
+      }
+
       const now = Date.now();
+      const safeSettlePhoto = settlePhoto && isSafeImageDataUrl(settlePhoto.dataUrl) ? settlePhoto.dataUrl : null;
 
       req.status = 'SETTLED';
       req.realizedAmount = realizedAmount;
@@ -1946,7 +2356,7 @@
         realizedAmount,
         returnedAmount,
         note,
-        photo: settlePhotoData,
+        photo: safeSettlePhoto,
         settledAt: now
       };
 
@@ -1957,9 +2367,7 @@
       });
 
       saveJson(STORAGE_KEYS.requests, requests);
-      document.getElementById('settleModal').classList.remove('active');
-      activeSettleId = null;
-
+      closeSettleModal();
       pushNotification(`Realisasi & pengembalian sisa kas untuk ${req.id} telah dicatat.`);
       renderAll();
     });
@@ -1967,26 +2375,20 @@
     // ==================== FILTER, PENCARIAN & RENDER DAFTAR ====================
     function getFilteredRequests() {
       return requests.filter(r => {
-        const matchStatus =
-          statusFilter === 'ALL'
-            ? true
-            : statusFilter === 'IN_REVIEW'
-            ? r.status === 'IN_REVIEW'
-            : r.status === statusFilter;
-
+        const matchStatus = statusFilter === 'ALL' ? true : r.status === statusFilter;
         const matchDept = deptFilter === 'ALL' || r.department === deptFilter;
         const hay = [
           r.id,
           r.department,
           r.need,
           r.requester,
+          r.relationNote || '',
           r.purpose,
           r.status,
           String(r.amount),
           r.settlement?.note || ''
         ].join(' ');
         const matchQ = matchesModernQuery(hay, searchQuery);
-
         return matchStatus && matchDept && matchQ;
       });
     }
@@ -2017,7 +2419,7 @@
               const isActive = req.status === 'IN_REVIEW' && idx === req.stepIndex;
               const cls = doneItem ? 'done' : isActive ? 'active' : '';
               const label = doneItem
-                ? `Tahap ${idx + 1} • Disetujui (${doneItem.by})`
+                ? `Tahap ${idx + 1} • Disetujui (${cleanText(doneItem.by, 40)})`
                 : isActive
                 ? `Tahap ${idx + 1} • Proses Approval`
                 : `Tahap ${idx + 1}`;
@@ -2056,7 +2458,32 @@
               : 'pending';
 
           const canApprove = req.status === 'IN_REVIEW';
+          const reqIdSafe = escapeHtml(req.id);
 
+          const photoList = Array.isArray(req.photos)
+            ? req.photos.filter(isSafeImageDataUrl)
+            : isSafeImageDataUrl(req.photo)
+            ? [req.photo]
+            : [];
+
+          const thumbsHtml = photoList.length
+            ? `
+              <div class="thumb-group">
+                ${photoList
+                  .map(
+                    (src, i) =>
+                      `<img src="${src}" class="thumb-img" data-view-img="${src}" alt="Foto Pendukung ${i + 1}" />`
+                  )
+                  .join('')}
+              </div>
+            `
+            : '';
+
+          const relationHtml = req.relationNote
+            ? `<div class="req-relation"><strong>Catatan Relasi:</strong> ${escapeHtml(req.relationNote)}</div>`
+            : '';
+
+          const hasSettlePhoto = req.settlement && isSafeImageDataUrl(req.settlement.photo);
           const settleHtml = req.settlement
             ? `
               <div class="settlement-box">
@@ -2064,8 +2491,8 @@
                 <strong>Sisa Dikembalikan:</strong> ${formatRp(req.settlement.returnedAmount)}
                 ${req.settlement.note ? `<br><em>Catatan: ${escapeHtml(req.settlement.note)}</em>` : ''}
                 ${
-                  req.settlement.photo
-                    ? `<br><button type="button" class="btn-xs" style="margin-top:6px;" onclick="openModalImg('${req.settlement.photo}')">Lihat Bukti Realisasi</button>`
+                  hasSettlePhoto
+                    ? `<br><button type="button" class="btn-xs" style="margin-top:6px;" data-view-img="${req.settlement.photo}">Lihat Bukti Realisasi</button>`
                     : ''
                 }
               </div>
@@ -2073,14 +2500,17 @@
             : '';
 
           const auditHtml = (req.audit || [])
-            .map(a => `<div class="audit-item"><strong>[${escapeHtml(formatDateTime(a.timestamp))}]</strong> <strong>${escapeHtml(a.actor)}</strong>: ${escapeHtml(a.detail)}</div>`)
+            .map(
+              a =>
+                `<div class="audit-item"><strong>[${escapeHtml(formatDateTime(a.timestamp))}]</strong> <strong>${escapeHtml(a.actor)}</strong>: ${escapeHtml(a.detail)}</div>`
+            )
             .join('');
 
           return `
             <div class="req-card">
               <div class="req-top">
                 <div class="req-badges">
-                  <span class="badge" style="color:var(--primary);">${escapeHtml(req.id)}</span>
+                  <span class="badge" style="color:var(--primary);">${reqIdSafe}</span>
                   <span class="badge ${badgeClass}">${escapeHtml(req.status)}</span>
                   <span class="badge">${escapeHtml(req.department)}</span>
                   <span class="badge">${escapeHtml(req.need)}</span>
@@ -2095,10 +2525,11 @@
                   <div class="req-meta">
                     Pemohon: <strong>${escapeHtml(req.requester)}</strong> • Tanggal Dibutuhkan: <strong>${escapeHtml(req.neededDate || '-')}</strong>
                   </div>
+                  ${relationHtml}
                   <div class="req-desc">${escapeHtml(req.purpose)}</div>
                   ${settleHtml}
                 </div>
-                ${req.photo ? `<img src="${req.photo}" class="thumb-img" onclick="openModalImg('${req.photo}')" alt="Foto Pendukung" />` : ''}
+                ${thumbsHtml}
               </div>
 
               <div class="req-footer">
@@ -2107,26 +2538,26 @@
                   ${
                     canApprove
                       ? `
-                    <button type="button" class="btn-xs approve" onclick="approveRequest('${req.id}')">Approve</button>
-                    <button type="button" class="btn-xs reject" onclick="rejectRequest('${req.id}')">Reject</button>
+                    <button type="button" class="btn-xs approve" data-action="APPROVE" data-id="${reqIdSafe}">Approve</button>
+                    <button type="button" class="btn-xs reject" data-action="REJECT" data-id="${reqIdSafe}">Reject</button>
                   `
                       : ''
                   }
                   ${
                     req.status === 'APPROVED'
-                      ? `<button type="button" class="btn-xs approve" onclick="disburseCash('${req.id}')">Cairkan Dana</button>`
+                      ? `<button type="button" class="btn-xs approve" data-action="DISBURSE" data-id="${reqIdSafe}">Cairkan Dana</button>`
                       : ''
                   }
                   ${
                     req.status === 'DISBURSED'
-                      ? `<button type="button" class="btn-xs" style="border-color:var(--primary); color:var(--primary);" onclick="openSettleModal('${req.id}')">Catat Realisasi &amp; Sisa</button>`
+                      ? `<button type="button" class="btn-xs" style="border-color:var(--primary); color:var(--primary);" data-action="SETTLE" data-id="${reqIdSafe}">Catat Realisasi &amp; Sisa</button>`
                       : ''
                   }
-                  <button type="button" class="btn-xs" onclick="toggleAudit('${req.id}')">Riwayat Audit (${(req.audit || []).length})</button>
+                  <button type="button" class="btn-xs" data-toggle-audit="${reqIdSafe}">Riwayat Audit (${(req.audit || []).length})</button>
                 </div>
               </div>
 
-              <div class="audit-box" id="audit-${escapeHtml(req.id)}">
+              <div class="audit-box" id="audit-${reqIdSafe}">
                 ${auditHtml}
               </div>
             </div>
@@ -2137,6 +2568,42 @@
       renderPagination(filtered.length, totalPages);
     }
 
+    document.getElementById('requestList').addEventListener('click', function (e) {
+      const viewImgEl = e.target.closest('[data-view-img]');
+      if (viewImgEl) {
+        const src = viewImgEl.getAttribute('data-view-img');
+        if (isSafeImageDataUrl(src)) {
+          document.getElementById('modalImg').src = src;
+          document.getElementById('imgModal').classList.add('active');
+        }
+        return;
+      }
+
+      const actionBtn = e.target.closest('[data-action]');
+      if (actionBtn) {
+        const act = actionBtn.getAttribute('data-action');
+        const id = actionBtn.getAttribute('data-id');
+        if (act === 'SETTLE') {
+          openSettleModal(id);
+        } else if (['APPROVE', 'REJECT', 'DISBURSE'].includes(act)) {
+          openActionModal(act, id);
+        }
+        return;
+      }
+
+      const auditBtn = e.target.closest('[data-toggle-audit]');
+      if (auditBtn) {
+        const id = auditBtn.getAttribute('data-toggle-audit');
+        const box = document.getElementById('audit-' + id);
+        if (box) box.classList.toggle('show');
+      }
+    });
+
+    document.getElementById('imgModal').addEventListener('click', function () {
+      this.classList.remove('active');
+      document.getElementById('modalImg').src = '';
+    });
+
     function renderPagination(totalItems, totalPages) {
       const bar = document.getElementById('paginationBar');
       const btnsEl = document.getElementById('pageBtns');
@@ -2146,50 +2613,55 @@
       const end = Math.min(totalItems, currentPage * pageSize);
       document.getElementById('pageInfoText').textContent = `Menampilkan ${start}–${end} dari ${totalItems}`;
 
-      let html = `<button type="button" class="page-btn" ${currentPage === 1 ? 'disabled' : ''} onclick="changePage(${currentPage - 1})">‹ Prev</button>`;
+      let html = `<button type="button" class="page-btn" data-page="${currentPage - 1}" ${currentPage === 1 ? 'disabled' : ''}>‹ Prev</button>`;
       for (let p = 1; p <= totalPages; p++) {
-        html += `<button type="button" class="page-btn ${p === currentPage ? 'active' : ''}" onclick="changePage(${p})">${p}</button>`;
+        html += `<button type="button" class="page-btn ${p === currentPage ? 'active' : ''}" data-page="${p}">${p}</button>`;
       }
-      html += `<button type="button" class="page-btn" ${currentPage === totalPages ? 'disabled' : ''} onclick="changePage(${currentPage + 1})">Next ›</button>`;
+      html += `<button type="button" class="page-btn" data-page="${currentPage + 1}" ${currentPage === totalPages ? 'disabled' : ''}>Next ›</button>`;
       btnsEl.innerHTML = html;
     }
 
-    function changePage(p) {
-      currentPage = Math.max(1, p);
+    document.getElementById('pageBtns').addEventListener('click', function (e) {
+      const btn = e.target.closest('[data-page]');
+      if (!btn || btn.disabled) return;
+      currentPage = Math.max(1, Number(btn.getAttribute('data-page')));
       renderRequests();
-    }
-
-    function toggleAudit(reqId) {
-      const el = document.getElementById('audit-' + reqId);
-      if (el) el.classList.toggle('show');
-    }
-
-    function openModalImg(src) {
-      document.getElementById('modalImg').src = src;
-      document.getElementById('imgModal').classList.add('active');
-    }
+    });
 
     // ==================== EXPORT & CLEAR STORAGE ====================
+    function sanitizeSpreadsheetCell(val) {
+      const str = String(val ?? '');
+      // Cegah CSV/Formula Injection di Excel/Calc
+      if (/^[=+\-@\t\r]/.test(str)) {
+        return "'" + str;
+      }
+      return str;
+    }
+
     function exportToExcel() {
       if (!requests.length) {
-        alert('Belum ada data permintaan kas untuk diekspor.');
+        pushNotification('Belum ada data permintaan kas untuk diekspor.', true);
         return;
       }
 
       const rows = requests.map(r => ({
-        'ID Pengajuan': r.id,
-        'Departemen': r.department,
-        'Kebutuhan': r.need,
-        'Pemohon': r.requester,
-        'Nominal Pengajuan': r.amount,
-        'Status': r.status,
-        'Tanggal Dibutuhkan': r.neededDate || '-',
-        'Uraian': r.purpose,
+        'ID Pengajuan': sanitizeSpreadsheetCell(r.id),
+        'Departemen': sanitizeSpreadsheetCell(r.department),
+        'Kebutuhan': sanitizeSpreadsheetCell(r.need),
+        'Pemohon': sanitizeSpreadsheetCell(r.requester),
+        'Nominal Pengajuan': Number(r.amount) || 0,
+        'Status': sanitizeSpreadsheetCell(r.status),
+        'Tanggal Dibutuhkan': sanitizeSpreadsheetCell(r.neededDate || '-'),
+        'Catatan Relasi': sanitizeSpreadsheetCell(r.relationNote || '-'),
+        'Uraian': sanitizeSpreadsheetCell(r.purpose),
+        'Jumlah Foto': Array.isArray(r.photos) ? r.photos.length : r.photo ? 1 : 0,
         'Realisasi': r.realizedAmount ?? '-',
         'Pengembalian Sisa': r.returnedAmount ?? 0,
-        'Catatan Realisasi': r.settlement?.note || '-',
-        'Dibuat': formatDateTime(r.createdAt),
-        'Riwayat Audit': (r.audit || []).map(a => `[${formatDateTime(a.timestamp)}] ${a.actor}: ${a.detail}`).join(' | ')
+        'Catatan Realisasi': sanitizeSpreadsheetCell(r.settlement?.note || '-'),
+        'Dibuat': sanitizeSpreadsheetCell(formatDateTime(r.createdAt)),
+        'Riwayat Audit': sanitizeSpreadsheetCell(
+          (r.audit || []).map(a => `[${formatDateTime(a.timestamp)}] ${a.actor}: ${a.detail}`).join(' | ')
+        )
       }));
 
       const stamp = new Date().toISOString().slice(0, 10);
@@ -2202,7 +2674,9 @@
       } else {
         const headers = Object.keys(rows[0]);
         const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-        const csv = '\uFEFF' + [headers.map(esc).join(','), ...rows.map(row => headers.map(h => esc(row[h])).join(','))].join('\n');
+        const csv =
+          '\uFEFF' +
+          [headers.map(esc).join(','), ...rows.map(row => headers.map(h => esc(row[h])).join(','))].join('\n');
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -2217,13 +2691,20 @@
 
     document.getElementById('clearBtn').addEventListener('click', () => {
       if (!confirm('Hapus seluruh data anggaran, pengajuan kas, riwayat audit, dan notifikasi di localStorage?')) return;
-      Object.values(STORAGE_KEYS).forEach(k => localStorage.removeItem(k));
+      Object.values(STORAGE_KEYS).forEach(k => {
+        try {
+          localStorage.removeItem(k);
+        } catch {}
+      });
       budgets = [];
       requests = [];
       notifications = [];
+      reqPhotos = [];
+      settlePhoto = null;
       notifOpen = false;
       currentPage = 1;
       budgetPage = 1;
+      renderReqPhotoGallery();
       renderAll();
     });
 
@@ -2276,7 +2757,7 @@
       validateSubmissionPolicy();
     }
 
-    document.getElementById('neededDateInput').valueAsDate = new Date();
+    enforceNonPastNeededDate(false);
     applyTheme(currentTheme);
     renderAll();
   </script>
