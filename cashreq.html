@@ -418,6 +418,12 @@
       background: var(--success-hover);
     }
 
+    .budget-form-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
     .budget-controls {
       margin-top: 14px;
       padding-top: 12px;
@@ -1132,7 +1138,7 @@
         <!-- Pengaturan Anggaran Admin Finance & Pemantauan Saldo -->
         <div class="card">
           <div class="card-title">
-            <span>🛡️ Setting Anggaran (Admin Finance)</span>
+            <span id="budgetFormTitle">🛡️ Setting Anggaran (Admin Finance)</span>
           </div>
 
           <form id="budgetForm" novalidate>
@@ -1158,7 +1164,10 @@
               </div>
             </div>
 
-            <button type="submit" class="btn-success" style="width:100%;">Submit</button>
+            <div class="budget-form-actions">
+              <button type="submit" class="btn-success" id="budgetSubmitBtn" style="flex:1;">Submit</button>
+              <button type="button" class="btn-secondary" id="budgetCancelEditBtn" style="display:none;">Batal Edit</button>
+            </div>
           </form>
 
           <!-- Pencarian Divisi/Kebutuhan & Pencarian Admin Finance + Tombol Semua + Pagination -->
@@ -1183,7 +1192,7 @@
                     <th>Divisi, Kebutuhan &amp; Admin</th>
                     <th>Anggaran</th>
                     <th>Terpakai</th>
-                    <th>Sisa Saldo</th>
+                    <th>Sisa Saldo &amp; Aksi</th>
                   </tr>
                 </thead>
                 <tbody id="budgetTableBody"></tbody>
@@ -1315,7 +1324,7 @@
     </div>
   </div>
 
-  <!-- Modal Aksi Persetujuan / Penolakan / Pencairan (Aman dari prompt injection / spoofing) -->
+  <!-- Modal Aksi Persetujuan / Penolakan / Pencairan -->
   <div class="modal" id="actionModal" role="dialog" aria-modal="true">
     <div class="dialog">
       <div class="dialog-title" id="actionModalTitle">Konfirmasi Tindakan</div>
@@ -1324,6 +1333,7 @@
         <div class="form-group">
           <label for="actionActorInput" id="actionActorLabel">Nama Petugas</label>
           <input type="text" id="actionActorInput" maxlength="80" required />
+          <div class="field-hint" id="actionActorHint" style="display:none;"></div>
         </div>
         <div class="form-group" id="actionReasonGroup" style="display:none;">
           <label for="actionReasonInput">Alasan Penolakan</label>
@@ -1346,10 +1356,10 @@
     });
 
     const SECURITY_CONFIG = Object.freeze({
-      maxUploadBytes: 2 * 1024 * 1024, // 2 MB per file asli
+      maxUploadBytes: 2 * 1024 * 1024,
       maxPhotosPerRequest: 4,
-      maxImageDimension: 1280,        // mencegah gambar raksasa
-      minImageDimension: 160,         // mencegah gambar terlalu kecil/terpotong
+      maxImageDimension: 1280,
+      minImageDimension: 160,
       jpegQuality: 0.82,
       allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
       maxItemsInStorage: 500
@@ -1372,6 +1382,7 @@
     let notifications = loadJson(STORAGE_KEYS.notifications, []);
     let currentTheme = localStorage.getItem(STORAGE_KEYS.theme) || 'light';
 
+    let editingBudgetId = null;
     let reqPhotos = [];
     let settlePhoto = null;
     let activeSettleId = null;
@@ -1408,7 +1419,7 @@
         const capped = Array.isArray(value) ? value.slice(0, SECURITY_CONFIG.maxItemsInStorage) : value;
         localStorage.setItem(key, JSON.stringify(capped));
         return true;
-      } catch (err) {
+      } catch {
         pushNotification('Penyimpanan browser penuh. Kurangi lampiran foto atau bersihkan data lama.', true);
         return false;
       }
@@ -1468,11 +1479,8 @@
         const buf = await file.slice(0, 16).arrayBuffer();
         const b = new Uint8Array(buf);
         if (b.length < 4) return false;
-        // JPEG: FF D8 FF
         const isJpeg = b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
-        // PNG: 89 50 4E 47
         const isPng = b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47;
-        // WEBP: RIFF .... WEBP
         const isWebp =
           b.length >= 12 &&
           b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 &&
@@ -1501,12 +1509,6 @@
       });
     }
 
-    /**
-     * Menormalkan ukuran gambar agar tidak kebesaran maupun kekecilan:
-     * - Menolak gambar terlalu kecil (< 160px) agar tidak pecah/buram
-     * - Men-downscale gambar terlalu besar (> 1280px) secara proporsional
-     * - Mengompres menjadi JPEG/WEBP yang stabil di localStorage
-     */
     async function normalizeImageFile(file) {
       if (!SECURITY_CONFIG.allowedMimeTypes.includes(file.type)) {
         throw new Error(`Format "${file.name}" tidak didukung. Gunakan JPG, PNG, atau WEBP.`);
@@ -1778,7 +1780,7 @@
       }
     });
 
-    // ==================== ANGGARAN & KEBIJAKAN ====================
+    // ==================== ANGGARAN, EDIT ANGGARAN & KEBIJAKAN ====================
     function findBudget(dept, need) {
       const key = makeBudgetKey(dept, need);
       return budgets.find(b => makeBudgetKey(b.department, b.need) === key) || null;
@@ -1802,6 +1804,34 @@
       const remaining = allocated - committedOrUsed;
       return { allocated, used: committedOrUsed, remaining };
     }
+
+    function setBudgetEditMode(budget) {
+      if (!budget) {
+        editingBudgetId = null;
+        document.getElementById('budgetFormTitle').textContent = '🛡️ Setting Anggaran (Admin Finance)';
+        document.getElementById('budgetSubmitBtn').textContent = 'Submit';
+        document.getElementById('budgetCancelEditBtn').style.display = 'none';
+        document.getElementById('budgetDeptInput').value = '';
+        document.getElementById('budgetNeedInput').value = '';
+        document.getElementById('budgetAmountInput').value = '';
+        document.getElementById('adminNameInput').value = '';
+        return;
+      }
+
+      editingBudgetId = budget.id;
+      document.getElementById('budgetFormTitle').textContent = '✏️ Edit Setting Anggaran (Admin Finance)';
+      document.getElementById('budgetSubmitBtn').textContent = 'Simpan Perubahan';
+      document.getElementById('budgetCancelEditBtn').style.display = 'inline-block';
+      document.getElementById('budgetDeptInput').value = budget.department;
+      document.getElementById('budgetNeedInput').value = budget.need;
+      document.getElementById('budgetAmountInput').value = budget.allocated;
+      document.getElementById('adminNameInput').value = budget.updatedBy || '';
+      document.getElementById('budgetDeptInput').focus();
+    }
+
+    document.getElementById('budgetCancelEditBtn').addEventListener('click', function () {
+      setBudgetEditMode(null);
+    });
 
     function validateSubmissionPolicy() {
       const dept = cleanText(document.getElementById('deptInput').value, 80);
@@ -1969,6 +1999,7 @@
             const u = computeBudgetUsage(b);
             const pct = u.allocated > 0 ? Math.min(100, Math.max(0, Math.round((u.used / u.allocated) * 100))) : 0;
             const highClass = pct >= 85 || u.remaining < 0 ? 'high' : '';
+            const isEditing = editingBudgetId === b.id;
 
             return `
               <tr>
@@ -1982,8 +2013,13 @@
                   ${formatRp(u.used)} (${pct}%)
                   <div class="progress-bar"><div class="progress-fill ${highClass}" style="width:${pct}%;"></div></div>
                 </td>
-                <td style="font-weight:700; color:${u.remaining < 0 ? 'var(--danger)' : 'var(--text)'};">
-                  ${formatRp(u.remaining)}
+                <td>
+                  <div style="font-weight:700; color:${u.remaining < 0 ? 'var(--danger)' : 'var(--text)'};">
+                    ${formatRp(u.remaining)}
+                  </div>
+                  <button type="button" class="btn-xs" style="margin-top:5px;" data-edit-budget="${escapeHtml(b.id)}">
+                    ${isEditing ? 'Sedang Diedit' : '✏️ Edit'}
+                  </button>
                 </td>
               </tr>
             `;
@@ -2016,6 +2052,17 @@
       document.getElementById('sumRemaining').textContent = formatRp(totalRemaining);
       document.getElementById('sumPendingCount').textContent = String(activeCount);
     }
+
+    document.getElementById('budgetTableBody').addEventListener('click', function (e) {
+      const editBtn = e.target.closest('[data-edit-budget]');
+      if (!editBtn) return;
+      const id = editBtn.getAttribute('data-edit-budget');
+      const target = budgets.find(b => b.id === id);
+      if (target) {
+        setBudgetEditMode(target);
+        renderBudgetsAndSummary();
+      }
+    });
 
     document.getElementById('budgetPageBtns').addEventListener('click', function (e) {
       const btn = e.target.closest('[data-bpage]');
@@ -2071,7 +2118,7 @@
       renderBudgetsAndSummary();
     });
 
-    // ==================== ADMIN FINANCE BUDGET SUBMIT ====================
+    // ==================== ADMIN FINANCE BUDGET SUBMIT & EDIT ====================
     document.getElementById('budgetForm').addEventListener('submit', function (e) {
       e.preventDefault();
       const department = cleanText(document.getElementById('budgetDeptInput').value, 80);
@@ -2084,28 +2131,76 @@
         return;
       }
 
-      const existing = findBudget(department, need);
       const now = Date.now();
 
-      if (existing) {
-        existing.allocated = allocated;
-        existing.updatedBy = adminName;
-        existing.updatedAt = now;
-        pushNotification(`Anggaran "${department} - ${need}" diperbarui menjadi ${formatRp(allocated)} oleh ${adminName}.`);
+      if (editingBudgetId) {
+        const target = budgets.find(b => b.id === editingBudgetId);
+        if (!target) {
+          setBudgetEditMode(null);
+          pushNotification('Data anggaran yang diedit tidak ditemukan.', true);
+          return;
+        }
+
+        const duplicate = budgets.find(
+          b => b.id !== target.id && makeBudgetKey(b.department, b.need) === makeBudgetKey(department, need)
+        );
+        if (duplicate) {
+          pushNotification(`Kombinasi "${department} - ${need}" sudah ada di anggaran lain.`, true);
+          return;
+        }
+
+        const usage = computeBudgetUsage(target);
+        if (allocated < usage.used) {
+          pushNotification(
+            `Pagu baru (${formatRp(allocated)}) tidak boleh lebih kecil dari nominal terpakai/terkomitmen (${formatRp(usage.used)}).`,
+            true
+          );
+          return;
+        }
+
+        const prevAllocated = target.allocated;
+        target.department = department;
+        target.need = need;
+        target.allocated = allocated;
+        target.updatedBy = adminName;
+        target.updatedAt = now;
+
+        saveJson(STORAGE_KEYS.budgets, budgets);
+        pushNotification(
+          `Anggaran "${department} - ${need}" diedit dari ${formatRp(prevAllocated)} menjadi ${formatRp(allocated)} oleh ${adminName}.`
+        );
+        setBudgetEditMode(null);
       } else {
-        budgets.unshift({
-          id: 'BDG-' + now + '-' + Math.random().toString(36).slice(2, 5),
-          department,
-          need,
-          allocated,
-          updatedBy: adminName,
-          updatedAt: now
-        });
-        pushNotification(`Anggaran baru "${department} - ${need}" (${formatRp(allocated)}) ditetapkan oleh ${adminName}.`);
+        const existing = findBudget(department, need);
+        if (existing) {
+          const usage = computeBudgetUsage(existing);
+          if (allocated < usage.used) {
+            pushNotification(
+              `Pagu baru (${formatRp(allocated)}) tidak boleh lebih kecil dari nominal terpakai/terkomitmen (${formatRp(usage.used)}).`,
+              true
+            );
+            return;
+          }
+          existing.allocated = allocated;
+          existing.updatedBy = adminName;
+          existing.updatedAt = now;
+          pushNotification(`Anggaran "${department} - ${need}" diperbarui menjadi ${formatRp(allocated)} oleh ${adminName}.`);
+        } else {
+          budgets.unshift({
+            id: 'BDG-' + now + '-' + Math.random().toString(36).slice(2, 5),
+            department,
+            need,
+            allocated,
+            updatedBy: adminName,
+            updatedAt: now
+          });
+          pushNotification(`Anggaran baru "${department} - ${need}" (${formatRp(allocated)}) ditetapkan oleh ${adminName}.`);
+        }
+
+        saveJson(STORAGE_KEYS.budgets, budgets);
+        document.getElementById('budgetAmountInput').value = '';
       }
 
-      saveJson(STORAGE_KEYS.budgets, budgets);
-      document.getElementById('budgetAmountInput').value = '';
       syncDatalistsAndFilters();
       renderBudgetsAndSummary();
       validateSubmissionPolicy();
@@ -2135,7 +2230,8 @@
       const requester = cleanText(document.getElementById('requesterInput').value, 80);
       const level = document.getElementById('levelSelect').value;
       const amount = Number(document.getElementById('amountInput').value);
-      const relationNote = cleanText(document.getElementById('relationNoteInput').value, 160);
+      const relEl = document.getElementById('relationNoteInput');
+      const relationNote = relEl ? cleanText(relEl.value, 160) : '';
       const purpose = cleanText(document.getElementById('purposeInput').value, 600);
 
       if (!requester || !purpose || !Number.isFinite(amount) || amount <= 0) {
@@ -2165,6 +2261,7 @@
         photos: safePhotos.map(p => p.dataUrl),
         status: 'IN_REVIEW',
         disbursedAt: null,
+        disbursedBy: null,
         settlement: null,
         realizedAmount: null,
         returnedAmount: 0,
@@ -2202,6 +2299,7 @@
       const subEl = document.getElementById('actionModalSub');
       const labelEl = document.getElementById('actionActorLabel');
       const actorInput = document.getElementById('actionActorInput');
+      const actorHint = document.getElementById('actionActorHint');
       const reasonGroup = document.getElementById('actionReasonGroup');
       const reasonInput = document.getElementById('actionReasonInput');
       const submitBtn = document.getElementById('actionModalSubmitBtn');
@@ -2209,7 +2307,11 @@
       actorInput.value = '';
       reasonInput.value = '';
       reasonGroup.style.display = 'none';
+      actorHint.style.display = 'none';
+      actorHint.textContent = '';
       submitBtn.className = 'btn-success';
+      submitBtn.style.padding = '8px 13px';
+      submitBtn.style.fontSize = '0.82rem';
 
       if (type === 'APPROVE') {
         titleEl.textContent = `Setujui Pengajuan ${req.id}`;
@@ -2226,9 +2328,19 @@
         submitBtn.style.padding = '8px 13px';
         submitBtn.style.fontSize = '0.82rem';
       } else if (type === 'DISBURSE') {
+        const budget = findBudget(req.department, req.need);
+        const expectedFinance = cleanText(budget?.updatedBy || '', 80);
         titleEl.textContent = `Cairkan Dana ${req.id}`;
         subEl.textContent = `Penerima: ${req.requester} • Nominal: ${formatRp(req.amount)}`;
-        labelEl.textContent = 'Nama Petugas Finance / Kasir';
+        labelEl.textContent = 'Nama Petugas Finance (Harus Sama dengan Admin Setting Anggaran)';
+        if (expectedFinance) {
+          actorInput.value = expectedFinance;
+          actorHint.style.display = 'block';
+          actorHint.textContent = `Admin Finance penyetting anggaran "${req.department} - ${req.need}": ${expectedFinance}`;
+        } else {
+          actorHint.style.display = 'block';
+          actorHint.textContent = 'Peringatan: Nama Admin Finance penyetting anggaran belum ditemukan.';
+        }
         submitBtn.textContent = 'Konfirmasi Pencairan';
       }
 
@@ -2284,14 +2396,34 @@
         req.audit.push({ timestamp: now, actor, detail: `Permintaan kas ditolak: ${reason}` });
         pushNotification(`${req.id} ditolak oleh ${actor} (${reason}).`, true);
       } else if (type === 'DISBURSE' && req.status === 'APPROVED') {
+        const budget = findBudget(req.department, req.need);
+        const budgetAdmin = cleanText(budget?.updatedBy || '', 80);
+
+        if (!budget || !budgetAdmin) {
+          pushNotification(
+            `Pencairan ${req.id} ditolak: Admin Finance penyetting anggaran "${req.department} - ${req.need}" belum tercatat.`,
+            true
+          );
+          return;
+        }
+
+        if (normalizeKeyPart(actor) !== normalizeKeyPart(budgetAdmin)) {
+          pushNotification(
+            `Pencairan ${req.id} gagal: Nama Finance pencair ("${actor}") harus sama dengan nama Admin Finance penyetting anggaran ("${budgetAdmin}").`,
+            true
+          );
+          return;
+        }
+
         req.status = 'DISBURSED';
         req.disbursedAt = now;
+        req.disbursedBy = budgetAdmin;
         req.audit.push({
           timestamp: now,
-          actor,
-          detail: `Dana kas sebesar ${formatRp(req.amount)} telah dicairkan.`
+          actor: budgetAdmin,
+          detail: `Dana kas sebesar ${formatRp(req.amount)} dicairkan oleh ${budgetAdmin} (sesuai Admin Finance penyetting anggaran).`
         });
-        pushNotification(`Dana ${req.id} sebesar ${formatRp(req.amount)} dicairkan oleh ${actor}.`);
+        pushNotification(`Dana ${req.id} sebesar ${formatRp(req.amount)} dicairkan oleh ${budgetAdmin}.`);
       }
 
       saveJson(STORAGE_KEYS.requests, requests);
@@ -2377,6 +2509,7 @@
           r.department,
           r.need,
           r.requester,
+          r.disbursedBy || '',
           r.relationNote || '',
           r.purpose,
           r.status,
@@ -2478,6 +2611,10 @@
             ? `<div class="req-relation"><strong>Catatan Relasi:</strong> ${escapeHtml(req.relationNote)}</div>`
             : '';
 
+          const disbursedByHtml = req.disbursedBy
+            ? `<div class="req-meta">Dicairkan oleh Finance: <strong>${escapeHtml(req.disbursedBy)}</strong></div>`
+            : '';
+
           const hasSettlePhoto = req.settlement && isSafeImageDataUrl(req.settlement.photo);
           const settleHtml = req.settlement
             ? `
@@ -2520,6 +2657,7 @@
                   <div class="req-meta">
                     Pemohon: <strong>${escapeHtml(req.requester)}</strong> • Tanggal Dibutuhkan: <strong>${escapeHtml(req.neededDate || '-')}</strong>
                   </div>
+                  ${disbursedByHtml}
                   ${relationHtml}
                   <div class="req-desc">${escapeHtml(req.purpose)}</div>
                   ${settleHtml}
@@ -2626,7 +2764,6 @@
     // ==================== EXPORT & CLEAR STORAGE ====================
     function sanitizeSpreadsheetCell(val) {
       const str = String(val ?? '');
-      // Cegah CSV/Formula Injection di Excel/Calc
       if (/^[=+\-@\t\r]/.test(str)) {
         return "'" + str;
       }
@@ -2644,6 +2781,7 @@
         'Departemen': sanitizeSpreadsheetCell(r.department),
         'Kebutuhan': sanitizeSpreadsheetCell(r.need),
         'Pemohon': sanitizeSpreadsheetCell(r.requester),
+        'Finance Pencair': sanitizeSpreadsheetCell(r.disbursedBy || '-'),
         'Nominal Pengajuan': Number(r.amount) || 0,
         'Status': sanitizeSpreadsheetCell(r.status),
         'Tanggal Dibutuhkan': sanitizeSpreadsheetCell(r.neededDate || '-'),
@@ -2694,11 +2832,13 @@
       budgets = [];
       requests = [];
       notifications = [];
+      editingBudgetId = null;
       reqPhotos = [];
       settlePhoto = null;
       notifOpen = false;
       currentPage = 1;
       budgetPage = 1;
+      setBudgetEditMode(null);
       renderReqPhotoGallery();
       renderAll();
     });
