@@ -17,7 +17,6 @@
         body { font-family: 'Inter', sans-serif; }
         [x-cloak] { display: none !important; }
 
-        /* Desain Standar Label Aset (Preview & Print) */
         .asset-label-sheet {
             border: 2px solid #000000;
             border-radius: 6px;
@@ -119,7 +118,6 @@
             background: #f9fafb;
         }
 
-        /* Dokumen Berita Acara Modern */
         .bast-sheet {
             background: #ffffff;
             color: #0f172a;
@@ -228,7 +226,6 @@
             .asset-label-sheet.size-70x50 { width: 68mm !important; max-width: 68mm !important; }
         }
 
-        /* Penyesuaian Print khusus layar sempit (HP) vs layar lebar (Komputer) */
         @media print and (max-width: 640px) {
             @page {
                 margin: 5mm;
@@ -297,8 +294,7 @@
         <header class="bg-white border-b border-gray-200 sticky top-0 z-30">
             <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 min-h-16 py-2.5 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
                 <div class="flex items-center space-x-2 sm:space-x-3 min-w-0">
-                    <a :href="homeUrl"
-                       :title="t('backToHome')"
+                    <a :href="homeUrl" :title="t('backToHome')"
                        class="min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-xl border border-gray-300 bg-gray-50 hover:bg-gray-100 text-gray-700 hover:text-gray-900 text-xs sm:text-sm font-semibold transition-all flex items-center space-x-1.5 shrink-0">
                         <i class="fa-solid fa-house text-xs sm:text-sm"></i>
                         <span x-text="t('home')"></span>
@@ -323,14 +319,12 @@
                         <button type="button" @click="switchModule('IT')"
                                 :class="activeModule === 'IT' ? 'bg-indigo-600 text-white shadow-sm' : 'text-gray-600 hover:text-gray-900'"
                                 class="min-h-[34px] px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg transition-all flex items-center space-x-1">
-                            <i class="fa-solid fa-laptop-code"></i>
-                            <span>IT</span>
+                            <i class="fa-solid fa-laptop-code"></i><span>IT</span>
                         </button>
                         <button type="button" @click="switchModule('GA')"
                                 :class="activeModule === 'GA' ? 'bg-teal-600 text-white shadow-sm' : 'text-gray-600 hover:text-gray-900'"
                                 class="min-h-[34px] px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg transition-all flex items-center space-x-1">
-                            <i class="fa-solid fa-couch"></i>
-                            <span>GA</span>
+                            <i class="fa-solid fa-couch"></i><span>GA</span>
                         </button>
                     </div>
 
@@ -372,8 +366,7 @@
 
                 <!-- Quick Action Buttons -->
                 <div class="flex items-center space-x-1.5 sm:space-x-2 shrink-0">
-                    <button type="button" @click="clearStorage()"
-                            :title="t('clearStorageTitle')"
+                    <button type="button" @click="clearStorage()" :title="t('clearStorageTitle')"
                             class="min-h-[38px] bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center space-x-1.5">
                         <i class="fa-solid fa-database"></i>
                         <span class="hidden xl:inline" x-text="t('clearStorage')"></span>
@@ -541,43 +534,26 @@
                                         </td>
                                         <td class="px-4 sm:px-5 py-3.5 text-right no-print whitespace-nowrap">
                                             <div class="inline-flex items-center gap-1">
-                                                <button type="button" @click="openBarcodeModal(asset)"
-                                                        class="text-gray-700 hover:text-gray-900 p-1.5 rounded-lg hover:bg-gray-100"
-                                                        :title="t('viewBarcode')">
+                                                <button type="button" @click="openBarcodeModal(asset)" class="text-gray-700 hover:text-gray-900 p-1.5 rounded-lg hover:bg-gray-100" :title="t('viewBarcode')">
                                                     <i class="fa-solid fa-qrcode"></i>
                                                 </button>
-
-                                                <button type="button" @click="printLetterForAsset(asset)"
-                                                        class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold inline-flex items-center gap-1"
-                                                        :title="t('printLetterBtn')">
-                                                    <i class="fa-solid fa-print"></i>
-                                                    <span x-text="t('printLetterBtn')"></span>
+                                                <button type="button" @click="printLetterForAsset(asset)" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold inline-flex items-center gap-1" :title="t('printLetterBtn')">
+                                                    <i class="fa-solid fa-print"></i><span x-text="t('printLetterBtn')"></span>
                                                 </button>
-
-                                                <button type="button" @click="triggerTableAttach(asset)"
-                                                        class="px-2 py-1 rounded-lg border text-xs font-semibold inline-flex items-center gap-1"
+                                                <button type="button" @click="triggerTableAttach(asset)" class="px-2 py-1 rounded-lg border text-xs font-semibold inline-flex items-center gap-1"
                                                         :class="asset.attachment ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'"
                                                         :title="asset.attachment ? t('replaceAttachment') + ': ' + asset.attachment.name : t('attachTitle')">
-                                                    <i class="fa-solid fa-paperclip"></i>
-                                                    <span x-text="asset.attachment ? t('attachFileLabel') : t('attachBtn')"></span>
+                                                    <i class="fa-solid fa-paperclip"></i><span x-text="asset.attachment ? t('attachFileLabel') : t('attachBtn')"></span>
                                                 </button>
-
                                                 <template x-if="asset.attachment">
-                                                    <button type="button" @click="openAttachmentPreview(asset.attachment)"
-                                                            class="text-emerald-700 hover:text-emerald-900 p-1.5 rounded-lg hover:bg-emerald-50"
-                                                            :title="t('viewAttachment')">
+                                                    <button type="button" @click="openAttachmentPreview(asset.attachment)" class="text-emerald-700 hover:text-emerald-900 p-1.5 rounded-lg hover:bg-emerald-50" :title="t('viewAttachment')">
                                                         <i class="fa-solid fa-eye"></i>
                                                     </button>
                                                 </template>
-
-                                                <button type="button" @click="editAsset(asset)"
-                                                        class="text-indigo-600 hover:text-indigo-900 p-1.5 rounded-lg hover:bg-indigo-50"
-                                                        :title="t('edit')">
+                                                <button type="button" @click="editAsset(asset)" class="text-indigo-600 hover:text-indigo-900 p-1.5 rounded-lg hover:bg-indigo-50" :title="t('edit')">
                                                     <i class="fa-solid fa-pen-to-square"></i>
                                                 </button>
-                                                <button type="button" @click="deleteAsset(asset.id)"
-                                                        class="text-rose-600 hover:text-rose-900 p-1.5 rounded-lg hover:bg-rose-50"
-                                                        :title="t('delete')">
+                                                <button type="button" @click="deleteAsset(asset.id)" class="text-rose-600 hover:text-rose-900 p-1.5 rounded-lg hover:bg-rose-50" :title="t('delete')">
                                                     <i class="fa-solid fa-trash"></i>
                                                 </button>
                                             </div>
@@ -636,13 +612,11 @@
 
                         <button type="button" @click="previewLoanBast()"
                                 class="min-h-[38px] px-4 py-2 rounded-xl border border-purple-200 bg-purple-50 hover:bg-purple-100 text-purple-800 text-xs sm:text-sm font-semibold flex items-center gap-2 transition-colors">
-                            <i class="fa-solid fa-print"></i>
-                            <span x-text="t('printLoanLetter')"></span>
+                            <i class="fa-solid fa-print"></i><span x-text="t('printLoanLetter')"></span>
                         </button>
                     </div>
 
                     <form @submit.prevent="submitLoan" class="space-y-4">
-                        <!-- Nomor Surat Peminjaman -->
                         <div>
                             <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('loanLetterNoLabel')"></label>
                             <div class="flex gap-2">
@@ -655,7 +629,6 @@
                             </div>
                         </div>
 
-                        <!-- Pilih Asset & Status Terkunci -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
                             <div>
                                 <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('selectLoanAsset')"></label>
@@ -675,11 +648,10 @@
                             </div>
                         </div>
 
-                        <!-- Peminjam & Lokasi Pakai -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('borrowerName')"></label>
-                                <input type="text" x-model="loanForm.borrowerName" required maxlength="100" :placeholder="t('borrowerNamePlaceholder')"
+                                <input type="text" x-model="loanForm.borrowerName" @input="onBorrowerNameInput()" required maxlength="100" :placeholder="t('borrowerNamePlaceholder')"
                                        class="w-full min-h-[42px] px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500">
                             </div>
                             <div>
@@ -689,30 +661,28 @@
                             </div>
                         </div>
 
-                        <!-- Tanggal Pinjam & Rencana Kembali -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('borrowDateLabel')"></label>
-                                <input type="date" x-model="loanForm.borrowDate" required
+                                <input type="date" x-model="loanForm.borrowDate" :min="getTodayIsoDate()" required
                                        class="w-full min-h-[42px] px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500">
                             </div>
                             <div>
                                 <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('dueDateLabel')"></label>
-                                <input type="date" x-model="loanForm.dueDate"
+                                <input type="date" x-model="loanForm.dueDate" :min="loanForm.borrowDate || getTodayIsoDate()"
                                        class="w-full min-h-[42px] px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500">
                             </div>
                         </div>
 
-                        <!-- Penandatangan TTD -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 mb-1" x-text="t('itSignerLabel')"></label>
-                                <input type="text" x-model="loanForm.itSigner" required maxlength="100" :placeholder="t('itSignerPlaceholder')"
+                                <input type="text" x-model="loanForm.itSigner" @input="loanForm._itSignerEdited = true" required maxlength="100" :placeholder="t('itSignerPlaceholder')"
                                        class="w-full min-h-[40px] px-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-purple-500">
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 mb-1" x-text="t('userSignerLabel')"></label>
-                                <input type="text" x-model="loanForm.userSigner" maxlength="100" :placeholder="t('borrowerNamePlaceholder')"
+                                <input type="text" x-model="loanForm.userSigner" @input="loanForm._userSignerEdited = true" maxlength="100" :placeholder="t('borrowerNamePlaceholder')"
                                        class="w-full min-h-[40px] px-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-purple-500">
                             </div>
                         </div>
@@ -725,8 +695,7 @@
 
                         <div class="p-4 rounded-xl bg-purple-50/70 border border-purple-200 text-xs text-purple-950 space-y-1.5">
                             <p class="font-bold flex items-center gap-1.5">
-                                <i class="fa-solid fa-shield-halved text-purple-700"></i>
-                                <span x-text="t('loanRulesTitle')"></span>
+                                <i class="fa-solid fa-shield-halved text-purple-700"></i><span x-text="t('loanRulesTitle')"></span>
                             </p>
                             <ul class="list-disc pl-5 space-y-1 text-[11px] sm:text-xs">
                                 <template x-for="rule in getRules('loan')" :key="rule">
@@ -738,12 +707,10 @@
                         <div class="pt-2 flex flex-wrap items-center justify-end gap-3">
                             <button type="button" @click="previewLoanBast()"
                                     class="min-h-[42px] px-4 py-2.5 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-gray-800 text-xs sm:text-sm font-semibold flex items-center gap-2">
-                                <i class="fa-solid fa-file-lines"></i>
-                                <span x-text="t('printLetterBtn')"></span>
+                                <i class="fa-solid fa-file-lines"></i><span x-text="t('printLetterBtn')"></span>
                             </button>
                             <button type="submit" class="min-h-[42px] bg-purple-600 hover:bg-purple-700 text-white px-6 py-2.5 rounded-xl text-xs sm:text-sm font-medium shadow-sm flex items-center gap-2">
-                                <i class="fa-solid fa-check"></i>
-                                <span x-text="t('submitLoan')"></span>
+                                <i class="fa-solid fa-check"></i><span x-text="t('submitLoan')"></span>
                             </button>
                         </div>
                     </form>
@@ -769,13 +736,11 @@
 
                         <button type="button" @click="previewTransferBast()"
                                 class="min-h-[38px] px-4 py-2 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs sm:text-sm font-semibold flex items-center gap-2 transition-colors">
-                            <i class="fa-solid fa-print"></i>
-                            <span x-text="t('printTransferLetter')"></span>
+                            <i class="fa-solid fa-print"></i><span x-text="t('printTransferLetter')"></span>
                         </button>
                     </div>
 
                     <form @submit.prevent="submitTransfer" class="space-y-4">
-                        <!-- Baris 1: Nomor Surat -->
                         <div>
                             <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('transferLetterNoLabel')"></label>
                             <div class="flex gap-2">
@@ -788,7 +753,6 @@
                             </div>
                         </div>
 
-                        <!-- Baris 2: Pilih Asset sejajar dengan Status Asset -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
                             <div>
                                 <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('selectAsset')"></label>
@@ -808,7 +772,6 @@
                             </div>
                         </div>
 
-                        <!-- Lokasi Asal & Tujuan Baru -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('oldLocation')"></label>
@@ -820,7 +783,6 @@
                             </div>
                         </div>
 
-                        <!-- Penanggung Jawab Lama & Baru -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('oldHolder')"></label>
@@ -832,7 +794,6 @@
                             </div>
                         </div>
 
-                        <!-- Penandatangan TTD -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 mb-1" x-text="t('itSignerLabel')"></label>
@@ -853,8 +814,7 @@
 
                         <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200 text-xs text-amber-950 space-y-1.5">
                             <p class="font-bold flex items-center gap-1.5">
-                                <i class="fa-solid fa-shield-halved text-amber-700"></i>
-                                <span x-text="t('transferRulesTitle')"></span>
+                                <i class="fa-solid fa-shield-halved text-amber-700"></i><span x-text="t('transferRulesTitle')"></span>
                             </p>
                             <ul class="list-disc pl-5 space-y-1 text-[11px] sm:text-xs">
                                 <template x-for="rule in getRules('transfer')" :key="rule">
@@ -866,14 +826,12 @@
                         <div class="pt-2 flex flex-wrap items-center justify-end gap-3">
                             <button type="button" @click="previewTransferBast()"
                                     class="min-h-[42px] px-4 py-2.5 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-gray-800 text-xs sm:text-sm font-semibold flex items-center gap-2">
-                                <i class="fa-solid fa-file-lines"></i>
-                                <span x-text="t('printLetterBtn')"></span>
+                                <i class="fa-solid fa-file-lines"></i><span x-text="t('printLetterBtn')"></span>
                             </button>
                             <button type="submit"
                                     :class="activeModule === 'IT' ? 'bg-indigo-600 hover:bg-indigo-700' : 'bg-teal-600 hover:bg-teal-700'"
                                     class="min-h-[42px] text-white px-6 py-2.5 rounded-xl text-xs sm:text-sm font-medium shadow-sm flex items-center gap-2">
-                                <i class="fa-solid fa-paper-plane"></i>
-                                <span x-text="t('submitTransfer')"></span>
+                                <i class="fa-solid fa-paper-plane"></i><span x-text="t('submitTransfer')"></span>
                             </button>
                         </div>
                     </form>
@@ -898,13 +856,11 @@
 
                         <button type="button" @click="previewReturnBast()"
                                 class="min-h-[38px] px-4 py-2 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs sm:text-sm font-semibold flex items-center gap-2 transition-colors">
-                            <i class="fa-solid fa-print"></i>
-                            <span x-text="t('printReturnLetter')"></span>
+                            <i class="fa-solid fa-print"></i><span x-text="t('printReturnLetter')"></span>
                         </button>
                     </div>
 
                     <form @submit.prevent="submitReturn" class="space-y-4">
-                        <!-- Baris 1: Nomor Surat -->
                         <div>
                             <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('returnLetterNoLabel')"></label>
                             <div class="flex gap-2">
@@ -917,7 +873,6 @@
                             </div>
                         </div>
 
-                        <!-- Baris 2: Pilih Asset sejajar dengan Status Asset -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
                             <div>
                                 <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('selectReturnAsset')"></label>
@@ -937,7 +892,6 @@
                             </div>
                         </div>
 
-                        <!-- Baris 3: Peminjam / PJ Saat Ini, Lokasi Tujuan Kembali, Kondisi Saat Kembali -->
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                             <div>
                                 <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1" x-text="t('currentHolder')"></label>
@@ -958,7 +912,6 @@
                             </div>
                         </div>
 
-                        <!-- Baris 4: Petugas IT / Pengelola Aset (TTD) & User / Penerima Aset (TTD) -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 mb-1" x-text="t('itSignerLabel')"></label>
@@ -983,8 +936,7 @@
 
                         <div class="p-4 rounded-xl bg-blue-50/70 border border-blue-200 text-xs text-blue-950 space-y-1.5">
                             <p class="font-bold flex items-center gap-1.5">
-                                <i class="fa-solid fa-clipboard-check text-blue-700"></i>
-                                <span x-text="t('returnRulesTitle')"></span>
+                                <i class="fa-solid fa-clipboard-check text-blue-700"></i><span x-text="t('returnRulesTitle')"></span>
                             </p>
                             <ul class="list-disc pl-5 space-y-1 text-[11px] sm:text-xs">
                                 <template x-for="rule in getRules('return')" :key="rule">
@@ -996,12 +948,10 @@
                         <div class="pt-2 flex flex-wrap items-center justify-end gap-3">
                             <button type="button" @click="previewReturnBast()"
                                     class="min-h-[42px] px-4 py-2.5 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-gray-800 text-xs sm:text-sm font-semibold flex items-center gap-2">
-                                <i class="fa-solid fa-file-lines"></i>
-                                <span x-text="t('printLetterBtn')"></span>
+                                <i class="fa-solid fa-file-lines"></i><span x-text="t('printLetterBtn')"></span>
                             </button>
                             <button type="submit" class="min-h-[42px] bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-xl text-xs sm:text-sm font-medium shadow-sm flex items-center gap-2">
-                                <i class="fa-solid fa-check"></i>
-                                <span x-text="t('confirmReturn')"></span>
+                                <i class="fa-solid fa-check"></i><span x-text="t('confirmReturn')"></span>
                             </button>
                         </div>
                     </form>
@@ -1019,10 +969,10 @@
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <button type="button" @click="exportHistoryToExcel()" :disabled="currentHistories.length === 0" class="min-h-[36px] text-xs text-emerald-700 font-medium px-3 py-1.5 bg-emerald-50 rounded-lg border border-emerald-200 disabled:opacity-40">
-                            <i class="fa-solid fa-file-excel mr-1"></i> <span x-text="t('exportHistory')"></span>
+                            <i class="fa-solid fa-file-excel mr-1"></i><span x-text="t('exportHistory')"></span>
                         </button>
                         <button type="button" @click="clearHistory()" :disabled="currentHistories.length === 0" class="min-h-[36px] text-xs text-rose-600 font-medium px-3 py-1.5 bg-rose-50 rounded-lg border border-rose-200 disabled:opacity-40">
-                            <i class="fa-solid fa-trash-can mr-1"></i> <span x-text="t('clearLog')"></span>
+                            <i class="fa-solid fa-trash-can mr-1"></i><span x-text="t('clearLog')"></span>
                         </button>
                     </div>
                 </div>
@@ -1065,8 +1015,7 @@
                                         <td class="px-4 sm:px-6 py-3.5 whitespace-nowrap text-right">
                                             <template x-if="log.type === 'ADD' || log.type === 'LOAN' || log.type === 'TRANSFER' || log.type === 'RETURN'">
                                                 <button type="button" @click="openBastFromHistory(log)" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-1">
-                                                    <i class="fa-solid fa-print"></i>
-                                                    <span x-text="t('printLetterBtn')"></span>
+                                                    <i class="fa-solid fa-print"></i><span x-text="t('printLetterBtn')"></span>
                                                 </button>
                                             </template>
                                             <template x-if="log.type === 'DELETE'">
@@ -1358,7 +1307,6 @@
                     </table>
                 </div>
 
-                <!-- Ketentuan Standar Umum -->
                 <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-300 text-[11px] sm:text-xs text-slate-700 space-y-1">
                     <div class="font-bold text-slate-900 uppercase tracking-wide"
                          x-text="bastModal.docType === 'RECEIPT' ? t('receiptRulesTitle') : (bastModal.docType === 'LOAN' ? t('loanRulesTitle') : (bastModal.docType === 'TRANSFER' ? t('transferRulesTitle') : t('returnRulesTitle')))"></div>
@@ -1369,7 +1317,6 @@
                     </ul>
                 </div>
 
-                <!-- Kolom Tanda Tangan -->
                 <div class="bast-sign-grid grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 pt-3 text-center text-xs sm:text-sm">
                     <div class="bast-sign-box border border-slate-300 rounded-lg p-3 flex flex-col justify-between min-h-[135px]">
                         <div class="font-semibold text-slate-800" x-text="t('itSignerLabel')"></div>
@@ -1422,7 +1369,8 @@
         const STORAGE_KEYS = Object.freeze({
             ASSETS: 'asset_mgmt_clean_assets_v3',
             HISTORIES: 'asset_mgmt_clean_histories_v3',
-            LANG: 'asset_mgmt_lang_v1'
+            LANG: 'asset_mgmt_lang_v1',
+            IT_OFFICER: 'asset_mgmt_it_officer_v1'
         });
 
         const VALID_MODULES = Object.freeze(['IT', 'GA']);
@@ -1634,6 +1582,7 @@
                 bastRowLoanPeriod: 'Periode Pinjam & Jatuh Tempo',
                 loanSuccess: 'Peminjaman asset berhasil dicatat (Status: Dipinjam & terkunci)!',
                 errLoanFields: 'Pilih asset serta lengkapi nama peminjam dan lokasi pemakaian.',
+                errPastBorrowDate: 'Tanggal pinjam tidak boleh mundur dari hari ini.',
                 transferFormTitle: 'Formulir Perpindahan Asset',
                 transferLockedHint: 'Status setelah dipindah: Pindah (terkunci / tidak bisa diubah)',
                 printTransferLetter: 'Cetak Surat Perpindahan',
@@ -1745,6 +1694,7 @@
                 bastRowLoanPeriod: 'Borrow Date & Due Date',
                 loanSuccess: 'Loan recorded!',
                 errLoanFields: 'Select asset, borrower name & usage location.',
+                errPastBorrowDate: 'Borrow date cannot be earlier than today.',
                 transferFormTitle: 'Asset Transfer Form',
                 transferLockedHint: 'Status after transfer: Transferred (locked / cannot be changed)',
                 printTransferLetter: 'Print Transfer Letter',
@@ -1850,6 +1800,7 @@
                 bastRowLoanPeriod: '借出日期与预计归还日',
                 loanSuccess: '借用已记录！',
                 errLoanFields: '请选择资产并填写借用人姓名与使用位置。',
+                errPastBorrowDate: '借出日期不能早于今天。',
                 transferFormTitle: '资产调拨表单',
                 transferLockedHint: '调拨后状态：已调拨（已锁定，不可修改）',
                 printTransferLetter: '打印调拨单',
@@ -2001,7 +1952,9 @@
                     borrowDate: '',
                     dueDate: '',
                     itSigner: '',
+                    _itSignerEdited: false,
                     userSigner: '',
+                    _userSignerEdited: false,
                     notes: ''
                 },
 
@@ -2084,18 +2037,39 @@
                     return `BAST-${codePrefix}/${this.activeModule}/${datePart}/${seq}`;
                 },
 
+                getExistingItOfficer() {
+                    try {
+                        const saved = localStorage.getItem(STORAGE_KEYS.IT_OFFICER);
+                        if (saved && saved.trim()) return saved.trim();
+                    } catch {}
+
+                    const logs = this.currentHistories || [];
+                    for (const log of logs) {
+                        const signer = log?.bastMeta?.itSigner || log?.bastMeta?.receiverSigner;
+                        if (signer && signer.trim()) return signer.trim();
+                    }
+                    return this.t('defaultItSigner');
+                },
+
                 prepareLoanDefaults() {
+                    const todayIso = this.getTodayIsoDate();
                     if (!this.loanForm.letterNumber) {
                         this.loanForm.letterNumber = this.generateDocumentNumber('LOAN');
                     }
-                    if (!this.loanForm.borrowDate) {
-                        this.loanForm.borrowDate = this.getTodayIsoDate();
+                    if (!this.loanForm.borrowDate || this.loanForm.borrowDate < todayIso) {
+                        this.loanForm.borrowDate = todayIso;
+                    }
+                    if (!this.loanForm._itSignerEdited || !this.loanForm.itSigner) {
+                        this.loanForm.itSigner = this.getExistingItOfficer();
                     }
                 },
 
                 prepareTransferDefaults() {
                     if (!this.transferForm.letterNumber) {
                         this.transferForm.letterNumber = this.generateDocumentNumber('TRF');
+                    }
+                    if (!this.transferForm.itSigner) {
+                        this.transferForm.itSigner = this.getExistingItOfficer();
                     }
                 },
 
@@ -2105,6 +2079,15 @@
                     }
                     if (!this.returnForm.returnLocation) {
                         this.returnForm.returnLocation = this.activeModule === 'IT' ? 'Gudang IT Pusat' : 'Gudang GA Pusat';
+                    }
+                    if (!this.returnForm._signerEdited && !this.returnForm.receiverSigner) {
+                        this.returnForm.receiverSigner = this.getExistingItOfficer();
+                    }
+                },
+
+                onBorrowerNameInput() {
+                    if (!this.loanForm._userSignerEdited) {
+                        this.loanForm.userSigner = this.loanForm.borrowerName;
                     }
                 },
 
@@ -2166,6 +2149,7 @@
 
                 printLetterForAsset(asset) {
                     if (!asset) return;
+                    const existingIt = this.getExistingItOfficer();
                     if (asset.status === 'borrowed') {
                         const log = this.currentHistories.find(h => h.type === 'LOAN' && h.code === asset.code);
                         if (log) return this.openBastFromHistory(log);
@@ -2183,7 +2167,7 @@
                                 loanLocation: asset.location,
                                 borrowDate: this.getTodayIsoDate(),
                                 dueDate: '-',
-                                itSigner: this.t('defaultItSigner'),
+                                itSigner: existingIt,
                                 userSigner: asset.holder,
                                 notes: ''
                             }
@@ -2208,7 +2192,7 @@
                                 newLocation: asset.location,
                                 oldHolder: asset.holder,
                                 newHolder: asset.holder,
-                                itSigner: this.t('defaultItSigner'),
+                                itSigner: existingIt,
                                 userSigner: asset.holder,
                                 notes: ''
                             }
@@ -2231,7 +2215,7 @@
                                 condition: asset.condition,
                                 currentHolder: asset.holder,
                                 targetLocation: asset.location,
-                                receiverSigner: asset.holder || this.t('defaultItSigner'),
+                                receiverSigner: existingIt,
                                 userSigner: asset.holder,
                                 notes: ''
                             }
@@ -2251,7 +2235,7 @@
                             condition: asset.condition,
                             location: asset.location,
                             holder: asset.holder,
-                            itSigner: this.t('defaultItSigner'),
+                            itSigner: existingIt,
                             userSigner: asset.holder,
                             notes: this.t('defaultReceiptNote')
                         }
@@ -2262,7 +2246,7 @@
                     const selected = this.currentAssets.find(a => String(a.id) === String(this.loanForm.assetId));
                     const letterNumber = SecurityGuard.sanitizeText(this.loanForm.letterNumber, 80) || this.generateDocumentNumber('LOAN');
                     const borrower = SecurityGuard.sanitizeText(this.loanForm.borrowerName, 100) || '-';
-                    const location = SecurityGuard.sanitizeText(this.loanForm.loanLocation, 120) || selected?.location || '-';
+                    const location = SecurityGuard.sanitizeText(this.loanForm.loanLocation, 120) || '-';
 
                     this.bastModal = {
                         open: true,
@@ -2278,7 +2262,7 @@
                             loanLocation: location,
                             borrowDate: this.loanForm.borrowDate || this.getTodayIsoDate(),
                             dueDate: this.loanForm.dueDate || '-',
-                            itSigner: this.loanForm.itSigner || this.t('defaultItSigner'),
+                            itSigner: this.loanForm.itSigner || this.getExistingItOfficer(),
                             userSigner: this.loanForm.userSigner || borrower,
                             notes: this.loanForm.notes || ''
                         }
@@ -2302,7 +2286,7 @@
                             newLocation: this.transferForm.newLocation || '-',
                             oldHolder: selected?.holder || this.transferForm.oldHolder || '-',
                             newHolder: this.transferForm.newHolder || '-',
-                            itSigner: this.transferForm.itSigner || this.t('defaultItSigner'),
+                            itSigner: this.transferForm.itSigner || this.getExistingItOfficer(),
                             userSigner: this.transferForm.userSigner || this.transferForm.newHolder || this.t('defaultUserSigner'),
                             notes: this.transferForm.notes || ''
                         }
@@ -2325,7 +2309,7 @@
                             condition: this.returnForm.condition || selected?.condition || 'good',
                             currentHolder: holderName,
                             targetLocation: this.returnForm.returnLocation || (this.activeModule === 'IT' ? 'Gudang IT Pusat' : 'Gudang GA Pusat'),
-                            receiverSigner: this.returnForm.receiverSigner || (holderName !== '-' ? holderName : this.t('defaultItSigner')),
+                            receiverSigner: this.returnForm.receiverSigner || this.getExistingItOfficer(),
                             userSigner: this.returnForm.userSigner || holderName || this.t('defaultUserSigner'),
                             notes: this.returnForm.notes || ''
                         }
@@ -2359,9 +2343,9 @@
                             newHolder: meta.newHolder || '-',
                             currentHolder: meta.currentHolder || '-',
                             targetLocation: meta.targetLocation || (this.activeModule === 'IT' ? 'Gudang IT Pusat' : 'Gudang GA Pusat'),
-                            itSigner: meta.itSigner || this.t('defaultItSigner'),
+                            itSigner: meta.itSigner || this.getExistingItOfficer(),
                             userSigner: meta.userSigner || meta.borrowerName || meta.newHolder || meta.currentHolder || meta.holder || this.t('defaultUserSigner'),
-                            receiverSigner: meta.receiverSigner || meta.currentHolder || this.t('defaultItSigner'),
+                            receiverSigner: meta.receiverSigner || this.getExistingItOfficer(),
                             notes: log.notes || ''
                         }
                     };
@@ -2443,6 +2427,7 @@
                         try {
                             localStorage.removeItem(STORAGE_KEYS.ASSETS);
                             localStorage.removeItem(STORAGE_KEYS.HISTORIES);
+                            localStorage.removeItem(STORAGE_KEYS.IT_OFFICER);
                         } catch {}
                         this.assetsByModule = { IT: [], GA: [] };
                         this.historiesByModule = { IT: [], GA: [] };
@@ -2462,8 +2447,10 @@
                         loanLocation: '',
                         borrowDate: this.getTodayIsoDate(),
                         dueDate: '',
-                        itSigner: '',
+                        itSigner: this.getExistingItOfficer(),
+                        _itSignerEdited: false,
                         userSigner: '',
+                        _userSignerEdited: false,
                         notes: ''
                     };
                 },
@@ -2472,7 +2459,7 @@
                     this.transferForm = {
                         letterNumber: this.generateDocumentNumber('TRF'),
                         assetId: '', oldLocation: '', newLocation: '', oldHolder: '', newHolder: '',
-                        itSigner: '', userSigner: '', notes: ''
+                        itSigner: this.getExistingItOfficer(), userSigner: '', notes: ''
                     };
                 },
 
@@ -2481,7 +2468,7 @@
                         letterNumber: this.generateDocumentNumber('RET'),
                         assetId: '', currentHolder: '',
                         returnLocation: this.activeModule === 'IT' ? 'Gudang IT Pusat' : 'Gudang GA Pusat',
-                        condition: 'good', receiverSigner: '', _signerEdited: false, userSigner: '', notes: ''
+                        condition: 'good', receiverSigner: this.getExistingItOfficer(), _signerEdited: false, userSigner: '', notes: ''
                     };
                 },
 
@@ -2576,7 +2563,7 @@
                                     condition: cleanAsset.condition,
                                     location: cleanAsset.location,
                                     holder: cleanAsset.holder,
-                                    itSigner: this.t('defaultItSigner'),
+                                    itSigner: this.getExistingItOfficer(),
                                     userSigner: cleanAsset.holder
                                 }
                             }
@@ -2629,14 +2616,13 @@
                 },
 
                 onLoanAssetSelect() {
-                    const selected = this.currentAssets.find(a => String(a.id) === String(this.loanForm.assetId));
-                    if (selected) {
-                        if (!this.loanForm.loanLocation) {
-                            this.loanForm.loanLocation = selected.location || '';
-                        }
-                        if (!this.loanForm.borrowDate) {
-                            this.loanForm.borrowDate = this.getTodayIsoDate();
-                        }
+                    const todayIso = this.getTodayIsoDate();
+                    this.loanForm.loanLocation = '';
+                    if (!this.loanForm.borrowDate || this.loanForm.borrowDate < todayIso) {
+                        this.loanForm.borrowDate = todayIso;
+                    }
+                    if (!this.loanForm._itSignerEdited || !this.loanForm.itSigner) {
+                        this.loanForm.itSigner = this.getExistingItOfficer();
                     }
                 },
 
@@ -2645,14 +2631,25 @@
                     const borrowerName = SecurityGuard.sanitizeText(this.loanForm.borrowerName, 100);
                     const loanLocation = SecurityGuard.sanitizeText(this.loanForm.loanLocation, 120);
                     const letterNumber = SecurityGuard.sanitizeText(this.loanForm.letterNumber, 80) || this.generateDocumentNumber('LOAN');
-                    const borrowDate = SecurityGuard.sanitizeText(this.loanForm.borrowDate, 20) || this.getTodayIsoDate();
+                    const todayIso = this.getTodayIsoDate();
+                    const borrowDate = SecurityGuard.sanitizeText(this.loanForm.borrowDate, 20) || todayIso;
+
+                    if (borrowDate < todayIso) {
+                        this.showToast(this.t('errPastBorrowDate'), 'error');
+                        return;
+                    }
+
                     const dueDate = SecurityGuard.sanitizeText(this.loanForm.dueDate, 20) || '-';
                     const notes = SecurityGuard.sanitizeMultiline(this.loanForm.notes, 300);
+                    const itSigner = SecurityGuard.sanitizeText(this.loanForm.itSigner, 100) || this.getExistingItOfficer();
+                    const userSigner = SecurityGuard.sanitizeText(this.loanForm.userSigner, 100) || borrowerName;
 
                     if (!asset || !borrowerName || !loanLocation) {
                         this.showToast(this.t('errLoanFields'), 'error');
                         return;
                     }
+
+                    try { localStorage.setItem(STORAGE_KEYS.IT_OFFICER, itSigner); } catch {}
 
                     const prevHolder = asset.holder;
                     const prevLocation = asset.location;
@@ -2674,8 +2671,8 @@
                             loanLocation,
                             borrowDate,
                             dueDate,
-                            itSigner: SecurityGuard.sanitizeText(this.loanForm.itSigner, 100) || this.t('defaultItSigner'),
-                            userSigner: SecurityGuard.sanitizeText(this.loanForm.userSigner, 100) || borrowerName
+                            itSigner,
+                            userSigner
                         }
                     });
 
@@ -2696,6 +2693,9 @@
                         this.transferForm.oldLocation = '';
                         this.transferForm.oldHolder = '';
                     }
+                    if (!this.transferForm.itSigner) {
+                        this.transferForm.itSigner = this.getExistingItOfficer();
+                    }
                 },
 
                 submitTransfer() {
@@ -2704,11 +2704,14 @@
                     const newHolder = SecurityGuard.sanitizeText(this.transferForm.newHolder, 100);
                     const letterNumber = SecurityGuard.sanitizeText(this.transferForm.letterNumber, 80) || this.generateDocumentNumber('TRF');
                     const notes = SecurityGuard.sanitizeMultiline(this.transferForm.notes, 300);
+                    const itSigner = SecurityGuard.sanitizeText(this.transferForm.itSigner, 100) || this.getExistingItOfficer();
 
                     if (!asset || !newLocation || !newHolder) {
                         this.showToast(this.t('errTransferFields'), 'error');
                         return;
                     }
+
+                    try { localStorage.setItem(STORAGE_KEYS.IT_OFFICER, itSigner); } catch {}
 
                     const oldLocation = asset.location;
                     const oldHolder = asset.holder;
@@ -2728,7 +2731,7 @@
                             newLocation,
                             oldHolder,
                             newHolder,
-                            itSigner: SecurityGuard.sanitizeText(this.transferForm.itSigner, 100) || this.t('defaultItSigner'),
+                            itSigner,
                             userSigner: SecurityGuard.sanitizeText(this.transferForm.userSigner, 100) || newHolder
                         }
                     });
@@ -2743,13 +2746,13 @@
                     this.returnForm.currentHolder = selected ? selected.holder : '';
                     if (selected) {
                         if (!this.returnForm._signerEdited || !this.returnForm.receiverSigner) {
-                            this.returnForm.receiverSigner = selected.holder;
+                            this.returnForm.receiverSigner = this.getExistingItOfficer();
                         }
                         if (!this.returnForm.userSigner) {
                             this.returnForm.userSigner = selected.holder;
                         }
                     } else if (!this.returnForm._signerEdited) {
-                        this.returnForm.receiverSigner = '';
+                        this.returnForm.receiverSigner = this.getExistingItOfficer();
                     }
                 },
 
@@ -2765,6 +2768,9 @@
                     const notes = SecurityGuard.sanitizeMultiline(this.returnForm.notes, 300);
                     const prevHolder = asset.holder;
                     const targetLocation = SecurityGuard.sanitizeText(this.returnForm.returnLocation, 120) || (this.activeModule === 'IT' ? 'Gudang IT Pusat' : 'Gudang GA Pusat');
+                    const receiverSigner = SecurityGuard.sanitizeText(this.returnForm.receiverSigner, 100) || this.getExistingItOfficer();
+
+                    try { localStorage.setItem(STORAGE_KEYS.IT_OFFICER, receiverSigner); } catch {}
 
                     asset.location = targetLocation;
                     asset.holder = prevHolder;
@@ -2781,7 +2787,8 @@
                             condition,
                             currentHolder: prevHolder,
                             targetLocation,
-                            receiverSigner: SecurityGuard.sanitizeText(this.returnForm.receiverSigner, 100) || prevHolder || this.t('defaultItSigner'),
+                            itSigner: receiverSigner,
+                            receiverSigner,
                             userSigner: SecurityGuard.sanitizeText(this.returnForm.userSigner, 100) || prevHolder
                         }
                     });
