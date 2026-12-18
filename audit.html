@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Internal Audit Portal</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand h1 { margin: 0; font-size: 1.1rem; }
+    .brand small { color: var(--muted); display: block; font-size: 0.78rem; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    select, input, textarea, button {
+      font: inherit;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 8px 10px;
+    }
+    button { cursor: pointer; font-weight: 600; }
+    button.primary { background: var(--accent); color: #062033; border-color: transparent; }
+    button.danger { background: rgba(239, 68, 68, 0.16); border-color: var(--danger); color: #fecaca; }
+    button.ghost { background: transparent; }
+    main { max-width: 1280px; margin: 0 auto; padding: 16px; }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      white-space: nowrap;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 8px 8px 0 0;
+      border-bottom: none;
+    }
+    .tab-btn.active { background: var(--accent); color: #062033; border-color: var(--accent); }
+    .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .kpi-val { font-size: 1.6rem; font-weight: 700; margin-top: 4px; }
+    .form-grid {
+      display: grid;
+      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }
+    label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: var(--muted); }
+    textarea { min-height: 76px; resize: vertical; }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 720px; font-size: 0.9rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 10px 8px; text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-size: 0.8rem; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .risk-High, .risk-Critical { background: rgba(239,68,68,.2); color: #fca5a5; }
+    .risk-Medium { background: rgba(245,158,11,.2); color: #fcd34d; }
+    .risk-Low { background: rgba(34,197,94,.2); color: #86efac; }
+    .empty { color: var(--muted); text-align: center; padding: 24px; }
+    .actions-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .guide-list { padding-left: 18px; margin: 8px 0; }
+    @media (max-width: 600px) {
+      .brand h1 { font-size: 1rem; }
+      main { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1 id="t_appTitle"></h1>
+        <small id="t_appSub"></small>
+      </div>
+      <div class="controls">
+        <select id="langSelect" aria-label="Language">
+          <option value="id">Indonesia</option>
+          <option value="en">English</option>
+          <option value="zh">中文 (Mandarin)</option>
+        </select>
+        <button class="ghost" id="exportBtn" type="button"></button>
+        <button class="danger" id="clearBtn" type="button"></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <nav class="tabs" id="tabsBar" role="tablist"></nav>
+    <section id="viewArea"></section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "internal_audit_hr_ga_it_v1";
+
+    const MODULES = [
+      { id: "home", domain: "CORE" },
+      { id: "whistle", domain: "HR" },
+      { id: "asset", domain: "GA" },
+      { id: "vendor", domain: "GA" },
+      { id: "fleet", domain: "GA" },
+      { id: "iam", domain: "IT" },
+      { id: "backup", domain: "IT" },
+      { id: "guide", domain: "HELP" }
+    ];
+
+    const I18N = {
+      id: {
+        appTitle: "Portal Audit Internal (HR • GA • IT)",
+        appSub: "Penyimpanan lokal browser • Tanpa data dummy",
+        export: "Ekspor JSON",
+        clear: "Clear Storage",
+        tabs: {
+          home: "Home",
+          whistle: "Whistleblowing & Case",
+          asset: "Fixed Asset & Opname",
+          vendor: "Vendor Red-Flag",
+          fleet: "Fleet, Fuel & Facility",
+          iam: "IAM & Access Review",
+          backup: "Backup, DR & Change",
+          guide: "Panduan"
+        },
+        kpiTotal: "Total Catatan",
+        kpiHigh: "Risiko Tinggi / Kritis",
+        kpiOpen: "Status Terbuka",
+        kpiStorage: "Kapasitas Terpakai",
+        addTitle: "Tambah Catatan Audit",
+        save: "Simpan Catatan",
+        delete: "Hapus",
+        empty: "Belum ada data. Isi formulir di atas untuk memulai.",
+        clearConfirm1: "Hapus SEMUA data audit di penyimpanan lokal browser?",
+        clearConfirm2: "Konfirmasi terakhir: tindakan ini tidak bisa dibatalkan. Lanjutkan?",
+        cleared: "Penyimpanan lokal berhasil dibersihkan.",
+        fields: {
+          ref: "ID / Referensi",
+          title: "Judul / Objek Audit",
+          risk: "Tingkat Risiko",
+          status: "Status",
+          owner: "PIC / Reviewer",
+          detail: "Temuan / Rekonsiliasi / Bukti",
+          metric1: "Nilai / Selisih / Akun",
+          metric2: "Indikator / Referensi Tiket"
+        },
+        risks: { Low: "Rendah", Medium: "Sedang", High: "Tinggi", Critical: "Kritis" },
+        statuses: { Open: "Terbuka", InReview: "Dalam Tinjauan", Closed: "Selesai" },
+        guideTitle: "Panduan Penggunaan",
+        guideSteps: [
+          "Pilih tab modul (HR, GA, atau IT) sesuai objek pemeriksaan.",
+          "Isi form lalu klik Simpan Catatan; data tersimpan otomatis di localStorage browser.",
+          "Gunakan Ekspor JSON untuk arsip atau serah terima kertas kerja audit.",
+          "Gunakan Clear Storage (2x konfirmasi) untuk menghapus seluruh data lokal di perangkat ini."
+        ],
+        homeHint: "Ringkasan real-time seluruh modul yang sudah Anda input:"
+      },
+      en: {
+        appTitle: "Internal Audit Portal (HR • GA • IT)",
+        appSub: "Browser local storage • Zero dummy data",
+        export: "Export JSON",
+        clear: "Clear Storage",
+        tabs: {
+          home: "Home",
+          whistle: "Whistleblowing & Case",
+          asset: "Fixed Asset & Opname",
+          vendor: "Vendor Red-Flag",
+          fleet: "Fleet, Fuel & Facility",
+          iam: "IAM & Access Review",
+          backup: "Backup, DR & Change",
+          guide: "Guide"
+        },
+        kpiTotal: "Total Records",
+        kpiHigh: "High / Critical Risk",
+        kpiOpen: "Open Items",
+        kpiStorage: "Storage Used",
+        addTitle: "Add Audit Record",
+        save: "Save Record",
+        delete: "Delete",
+        empty: "No records yet. Complete the form above to start.",
+        clearConfirm1: "Delete ALL audit data in browser local storage?",
+        clearConfirm2: "Final confirmation: this cannot be undone. Proceed?",
+        cleared: "Local storage cleared.",
+        fields: {
+          ref: "ID / Reference",
+          title: "Title / Audit Subject",
+          risk: "Risk Level",
+          status: "Status",
+          owner: "Owner / Reviewer",
+          detail: "Findings / Reconciliation / Evidence",
+          metric1: "Value / Variance / Accounts",
+          metric2: "Flag / Ticket Ref"
+        },
+        risks: { Low: "Low", Medium: "Medium", High: "High", Critical: "Critical" },
+        statuses: { Open: "Open", InReview: "In Review", Closed: "Closed" },
+        guideTitle: "User Guide",
+        guideSteps: [
+          "Select an HR, GA, or IT module tab for your audit scope.",
+          "Submit the form; records persist automatically in browser localStorage.",
+          "Use Export JSON for backups or audit workpaper handoff.",
+          "Use Clear Storage (double confirmation) to wipe all local data on this device."
+        ],
+        homeHint: "Live summary across all modules you have entered:"
+      },
+      zh: {
+        appTitle: "内部审计门户（HR • GA • IT）",
+        appSub: "浏览器本地存储 • 无预置模拟数据",
+        export: "导出 JSON",
+        clear: "清除存储",
+        tabs: {
+          home: "首页",
+          whistle: "举报与案件关联",
+          asset: "固定资产与盘点核对",
+          vendor: "供应商红旗筛查",
+          fleet: "车队、燃油与设施审计",
+          iam: "IAM 与特权访问复核",
+          backup: "备份、灾备与变更审计",
+          guide: "使用指南"
+        },
+        kpiTotal: "记录总数",
+        kpiHigh: "高危 / 严重",
+        kpiOpen: "待处理项",
+        kpiStorage: "已用存储",
+        addTitle: "新增审计记录",
+        save: "保存记录",
+        delete: "删除",
+        empty: "暂无数据，请在上方表单录入。",
+        clearConfirm1: "确定要删除浏览器本地存储中的全部审计数据吗？",
+        clearConfirm2: "再次确认：此操作不可恢复，是否继续？",
+        cleared: "本地存储已清除。",
+        fields: {
+          ref: "编号 / 参考",
+          title: "标题 / 审计对象",
+          risk: "风险等级",
+          status: "状态",
+          owner: "负责人 / 复核人",
+          detail: "发现 / 核对说明 / 证据",
+          metric1: "金额 / 差异 / 账号数",
+          metric2: "预警标签 / 工单号"
+        },
+        risks: { Low: "低", Medium: "中", High: "高", Critical: "严重" },
+        statuses: { Open: "未关闭", InReview: "复核中", Closed: "已关闭" },
+        guideTitle: "操作指南",
+        guideSteps: [
+          "切换到对应的 HR、GA 或 IT 审计模块标签页。",
+          "填写表单并保存，数据将自动保存在浏览器 localStorage 中。",
+          "可通过“导出 JSON”备份或移交审计底稿。",
+          "点击“清除存储”（需二次确认）可清空本机全部本地数据。"
+        ],
+        homeHint: "当前已录入模块的实时汇总："
+      }
+    };
+
+    const defaultState = () => ({
+      lang: "id",
+      activeTab: "home",
+      records: {
+        whistle: [],
+        asset: [],
+        vendor: [],
+        fleet: [],
+        iam: [],
+        backup: []
+      }
+    });
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return { ...defaultState(), ...parsed, records: { ...defaultState().records, ...(parsed.records || {}) } };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function escapeHtml(s = "") {
+      return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    function allRecords() {
+      return Object.entries(state.records).flatMap(([mod, list]) => list.map(r => ({ ...r, mod })));
+    }
+
+    function storageKB() {
+      const bytes = new Blob([localStorage.getItem(STORAGE_KEY) || ""]).size;
+      return (bytes / 1024).toFixed(2) + " KB";
+    }
+
+    function renderHeader() {
+      const t = I18N[state.lang];
+      document.documentElement.lang = state.lang === "zh" ? "zh-CN" : state.lang;
+      document.getElementById("t_appTitle").textContent = t.appTitle;
+      document.getElementById("t_appSub").textContent = t.appSub;
+      document.getElementById("langSelect").value = state.lang;
+      document.getElementById("exportBtn").textContent = t.export;
+      document.getElementById("clearBtn").textContent = t.clear;
+    }
+
+    function renderTabs() {
+      const t = I18N[state.lang];
+      const bar = document.getElementById("tabsBar");
+      bar.innerHTML = MODULES.map(m => `
+        <button class="tab-btn ${state.activeTab === m.id ? "active" : ""}" data-tab="${m.id}" type="button">
+          ${escapeHtml(t.tabs[m.id])}
+        </button>
+      `).join("");
+      bar.querySelectorAll("[data-tab]").forEach(btn => {
+        btn.onclick = () => { state.activeTab = btn.dataset.tab; saveState(); render(); };
+      });
+    }
+
+    function renderHome(t) {
+      const rows = allRecords();
+      const highCount = rows.filter(r => r.risk === "High" || r.risk === "Critical").length;
+      const openCount = rows.filter(r => r.status === "Open").length;
+
+      const summaryRows = Object.keys(state.records).map(mod => {
+        const list = state.records[mod];
+        const open = list.filter(x => x.status === "Open").length;
+        return `<tr><td>${escapeHtml(t.tabs[mod])}</td><td>${list.length}</td><td>${open}</td></tr>`;
+      }).join("");
+
+      return `
+        <div class="grid">
+          <div class="card"><div>${escapeHtml(t.kpiTotal)}</div><div class="kpi-val">${rows.length}</div></div>
+          <div class="card"><div>${escapeHtml(t.kpiHigh)}</div><div class="kpi-val">${highCount}</div></div>
+          <div class="card"><div>${escapeHtml(t.kpiOpen)}</div><div class="kpi-val">${openCount}</div></div>
+          <div class="card"><div>${escapeHtml(t.kpiStorage)}</div><div class="kpi-val">${storageKB()}</div></div>
+        </div>
+        <div class="card">
+          <p>${escapeHtml(t.homeHint)}</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Module</th><th>Total</th><th>Open</th></tr></thead>
+              <tbody>${summaryRows}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderGuide(t) {
+      return `
+        <div class="card">
+          <h2>${escapeHtml(t.guideTitle)}</h2>
+          <ol class="guide-list">
+            ${t.guideSteps.map(s => `<li>${escapeHtml(s)}</li>`).join("")}
+          </ol>
+        </div>
+      `;
+    }
+
+    function renderModule(modId, t) {
+      const f = t.fields;
+      const list = state.records[modId] || [];
+      const tableBody = list.length ? list.map(r => `
+        <tr>
+          <td>${escapeHtml(r.ref)}</td>
+          <td><strong>${escapeHtml(r.title)}</strong></td>
+          <td>${escapeHtml(r.metric1 || "")}<br><small style="color:var(--muted)">${escapeHtml(r.metric2 || "")}</small></td>
+          <td><span class="badge risk-${escapeHtml(r.risk)}">${escapeHtml(t.risks[r.risk] || r.risk)}</span></td>
+          <td>${escapeHtml(t.statuses[r.status] || r.status)}</td>
+          <td>${escapeHtml(r.owner)}</td>
+          <td>${escapeHtml(r.detail)}</td>
+          <td><button class="danger" data-del="${escapeHtml(r.id)}" type="button">${escapeHtml(t.delete)}</button></td>
+        </tr>
+      `).join("") : `<tr><td colspan="8" class="empty">${escapeHtml(t.empty)}</td></tr>`;
+
+      return `
+        <div class="card">
+          <h2>${escapeHtml(t.tabs[modId])} — ${escapeHtml(t.addTitle)}</h2>
+          <form id="auditForm" class="form-grid">
+            <label>${escapeHtml(f.ref)}<input name="ref" required /></label>
+            <label>${escapeHtml(f.title)}<input name="title" required /></label>
+            <label>${escapeHtml(f.metric1)}<input name="metric1" /></label>
+            <label>${escapeHtml(f.metric2)}<input name="metric2" /></label>
+            <label>${escapeHtml(f.owner)}<input name="owner" required /></label>
+            <label>${escapeHtml(f.risk)}
+              <select name="risk">
+                <option value="Low">${escapeHtml(t.risks.Low)}</option>
+                <option value="Medium">${escapeHtml(t.risks.Medium)}</option>
+                <option value="High">${escapeHtml(t.risks.High)}</option>
+                <option value="Critical">${escapeHtml(t.risks.Critical)}</option>
+              </select>
+            </label>
+            <label>${escapeHtml(f.status)}
+              <select name="status">
+                <option value="Open">${escapeHtml(t.statuses.Open)}</option>
+                <option value="InReview">${escapeHtml(t.statuses.InReview)}</option>
+                <option value="Closed">${escapeHtml(t.statuses.Closed)}</option>
+              </select>
+            </label>
+            <label style="grid-column: 1 / -1">${escapeHtml(f.detail)}<textarea name="detail" required></textarea></label>
+            <div class="actions-row" style="grid-column: 1 / -1; margin-top: 0;">
+              <button class="primary" type="submit">${escapeHtml(t.save)}</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>${escapeHtml(f.ref)}</th>
+                  <th>${escapeHtml(f.title)}</th>
+                  <th>${escapeHtml(f.metric1)}</th>
+                  <th>${escapeHtml(f.risk)}</th>
+                  <th>${escapeHtml(f.status)}</th>
+                  <th>${escapeHtml(f.owner)}</th>
+                  <th>${escapeHtml(f.detail)}</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>${tableBody}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const t = I18N[state.lang];
+      renderHeader();
+      renderTabs();
+      const area = document.getElementById("viewArea");
+
+      if (state.activeTab === "home") area.innerHTML = renderHome(t);
+      else if (state.activeTab === "guide") area.innerHTML = renderGuide(t);
+      else area.innerHTML = renderModule(state.activeTab, t);
+
+      const form = document.getElementById("auditForm");
+      if (form) {
+        form.onsubmit = (e) => {
+          e.preventDefault();
+          const fd = new FormData(form);
+          const item = {
+            id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+            ref: fd.get("ref").trim(),
+            title: fd.get("title").trim(),
+            metric1: fd.get("metric1").trim(),
+            metric2: fd.get("metric2").trim(),
+            owner: fd.get("owner").trim(),
+            risk: fd.get("risk"),
+            status: fd.get("status"),
+            detail: fd.get("detail").trim(),
+            createdAt: new Date().toISOString()
+          };
+          state.records[state.activeTab].unshift(item);
+          saveState();
+          render();
+        };
+      }
+
+      area.querySelectorAll("[data-del]").forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.del;
+          state.records[state.activeTab] = state.records[state.activeTab].filter(x => x.id !== id);
+          saveState();
+          render();
+        };
+      });
+    }
+
+    document.getElementById("langSelect").onchange = (e) => {
+      state.lang = e.target.value;
+      saveState();
+      render();
+    };
+
+    document.getElementById("exportBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify(state.records, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `internal-audit-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    document.getElementById("clearBtn").onclick = () => {
+      const t = I18N[state.lang];
+      if (!confirm(t.clearConfirm1)) return;
+      if (!confirm(t.clearConfirm2)) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = defaultState();
+      render();
+      alert(t.cleared);
+    };
+
+    render();
+  </script>
+</body>
+</html>
