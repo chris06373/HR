@@ -4,261 +4,132 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Internal Audit Portal</title>
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     :root {
-      --bg: #0b1120;
-      --surface: #131c31;
-      --surface-2: #080d19;
-      --surface-hover: #1b2844;
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #0b1220;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --border: rgba(148, 163, 184, 0.2);
+      --border: #334155;
       --accent: #38bdf8;
-      --accent-2: #818cf8;
       --ok: #22c55e;
       --warn: #f59e0b;
       --danger: #ef4444;
-      --radius: 14px;
+      --radius: 12px;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans SC", sans-serif;
-      background:
-        radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.14), transparent 36%),
-        radial-gradient(circle at 88% 8%, rgba(129, 140, 248, 0.12), transparent 34%),
-        var(--bg);
+      background: var(--bg);
       color: var(--text);
-      line-height: 1.55;
-      min-height: 100vh;
+      line-height: 1.5;
     }
     header {
       position: sticky;
       top: 0;
-      z-index: 30;
-      background: rgba(11, 17, 32, 0.88);
-      backdrop-filter: blur(12px);
+      z-index: 20;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
       padding: 12px 16px;
     }
     .header-inner {
-      max-width: 1320px;
+      max-width: 1280px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
       align-items: center;
       justify-content: space-between;
     }
-    .brand-group {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 12px;
-    }
-    .home-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 0.9rem;
-      padding: 8px 13px;
-      border-radius: 10px;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      background: rgba(56, 189, 248, 0.12);
-      color: #e0f2fe;
-      transition: all 0.2s ease;
-    }
-    .home-link:hover {
-      background: var(--accent);
-      color: #062033;
-      border-color: transparent;
-    }
-    .brand h1 { margin: 0; font-size: 1.12rem; letter-spacing: -0.01em; }
+    .brand h1 { margin: 0; font-size: 1.1rem; }
     .brand small { color: var(--muted); display: block; font-size: 0.78rem; }
     .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     select, input, textarea, button {
       font: inherit;
-      border-radius: 10px;
+      border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
-      padding: 8px 11px;
-      transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
-    }
-    select:focus, input:focus, textarea:focus {
-      outline: none;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+      padding: 8px 10px;
     }
     button { cursor: pointer; font-weight: 600; }
-    button:hover { border-color: rgba(148, 163, 184, 0.45); }
-    button.primary {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #061426;
-      border-color: transparent;
-    }
-    button.success {
-      background: rgba(34, 197, 94, 0.15);
-      border-color: rgba(34, 197, 94, 0.45);
-      color: #bbf7d0;
-    }
-    button.danger {
-      background: rgba(239, 68, 68, 0.14);
-      border-color: rgba(239, 68, 68, 0.45);
-      color: #fecaca;
-    }
-    button.ghost { background: rgba(255, 255, 255, 0.03); }
-    main { max-width: 1320px; margin: 0 auto; padding: 18px 16px 36px; }
+    button.primary { background: var(--accent); color: #062033; border-color: transparent; }
+    button.danger { background: rgba(239, 68, 68, 0.16); border-color: var(--danger); color: #fecaca; }
+    button.ghost { background: transparent; }
+    main { max-width: 1280px; margin: 0 auto; padding: 16px; }
     .tabs {
       display: flex;
-      gap: 7px;
+      gap: 6px;
       overflow-x: auto;
-      padding-bottom: 8px;
-      margin-bottom: 18px;
+      padding-bottom: 6px;
+      margin-bottom: 16px;
       border-bottom: 1px solid var(--border);
     }
     .tab-btn {
       white-space: nowrap;
       background: var(--surface);
       border: 1px solid var(--border);
-      padding: 9px 14px;
-      border-radius: 10px;
-      font-size: 0.88rem;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
+      padding: 8px 12px;
+      border-radius: 8px 8px 0 0;
+      border-bottom: none;
     }
-    .tab-btn .pill {
-      font-size: 0.7rem;
-      padding: 1px 6px;
-      border-radius: 999px;
-      background: rgba(148, 163, 184, 0.18);
-      color: var(--muted);
-    }
-    .tab-btn.active {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #061426;
-      border-color: transparent;
-    }
-    .tab-btn.active .pill {
-      background: rgba(6, 20, 38, 0.2);
-      color: #061426;
-    }
-    .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+    .tab-btn.active { background: var(--accent); color: #062033; border-color: var(--accent); }
+    .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
     .card {
-      background: linear-gradient(180deg, rgba(255,255,255,0.025), rgba(255,255,255,0.005)), var(--surface);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 18px;
+      padding: 16px;
       margin-bottom: 16px;
-      box-shadow: 0 10px 28px rgba(2, 6, 23, 0.28);
     }
-    .kpi-val { font-size: 1.7rem; font-weight: 800; margin-top: 4px; }
-    .cat-banner {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .cat-meta { max-width: 780px; }
-    .cat-kicker {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--accent);
-      margin-bottom: 4px;
-    }
-    .cat-desc { margin: 6px 0 10px; color: #cbd5e1; font-size: 0.94rem; }
-    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
-    .chip {
-      font-size: 0.76rem;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.1);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      color: #bae6fd;
-    }
-    .form-drawer {
-      display: none;
-      margin-top: 14px;
-      padding-top: 16px;
-      border-top: 1px dashed var(--border);
-      animation: fadeSlide 0.22s ease;
-    }
-    .form-drawer.open { display: block; }
-    @keyframes fadeSlide {
-      from { opacity: 0; transform: translateY(-6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    .kpi-val { font-size: 1.6rem; font-weight: 700; margin-top: 4px; }
     .form-grid {
       display: grid;
-      gap: 12px;
+      gap: 10px;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     }
-    label { display: flex; flex-direction: column; gap: 5px; font-size: 0.84rem; color: var(--muted); }
-    label small.hint { font-size: 0.74rem; color: #64748b; }
-    textarea { min-height: 82px; resize: vertical; }
+    label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: var(--muted); }
+    textarea { min-height: 76px; resize: vertical; }
     .table-wrap { width: 100%; overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 760px; font-size: 0.9rem; }
-    th, td { border-bottom: 1px solid var(--border); padding: 11px 9px; text-align: left; vertical-align: top; }
-    th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.03em; }
+    table { width: 100%; border-collapse: collapse; min-width: 720px; font-size: 0.9rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 10px 8px; text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-size: 0.8rem; }
     .badge {
       display: inline-block;
-      padding: 3px 9px;
+      padding: 2px 8px;
       border-radius: 999px;
-      font-size: 0.74rem;
+      font-size: 0.75rem;
       font-weight: 700;
     }
     .risk-High, .risk-Critical { background: rgba(239,68,68,.2); color: #fca5a5; }
     .risk-Medium { background: rgba(245,158,11,.2); color: #fcd34d; }
     .risk-Low { background: rgba(34,197,94,.2); color: #86efac; }
-    .empty { color: var(--muted); text-align: center; padding: 26px; }
+    .empty { color: var(--muted); text-align: center; padding: 24px; }
     .actions-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     .guide-list { padding-left: 18px; margin: 8px 0; }
-    .guide-grid {
-      display: grid;
-      gap: 12px;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      margin-top: 14px;
-    }
-    .guide-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-    }
-    @media (max-width: 640px) {
+    @media (max-width: 600px) {
       .brand h1 { font-size: 1rem; }
-      main { padding: 12px 12px 32px; }
+      main { padding: 12px; }
     }
   </style>
 </head>
 <body>
   <header>
     <div class="header-inner">
-      <div class="brand-group">
-        <a class="home-link" id="homeLink" href="index.html">← Home</a>
-        <div class="brand">
-          <h1 id="t_appTitle"></h1>
-          <small id="t_appSub"></small>
-        </div>
+      <div class="brand">
+        <h1 id="t_appTitle"></h1>
+        <small id="t_appSub"></small>
       </div>
       <div class="controls">
-        <select id="langSelect" aria-label="Language & Guide">
+        <select id="langSelect" aria-label="Language">
           <option value="id">Indonesia</option>
-          <option value="__GUIDE__">Panduan</option>
           <option value="en">English</option>
           <option value="zh">中文 (Mandarin)</option>
         </select>
-        <button class="success" id="exportBtn" type="button"></button>
+        <button class="ghost" id="exportBtn" type="button"></button>
         <button class="danger" id="clearBtn" type="button"></button>
       </div>
     </div>
@@ -283,237 +154,10 @@
       { id: "guide", domain: "HELP" }
     ];
 
-    const CATEGORY_META = {
-      id: {
-        whistle: {
-          desc: "Pencatatan laporan pelanggaran etika, konflik kepentingan, fraud, dan investigasi kasus HR.",
-          chips: ["Anonimitas Pelapor", "Rantai Bukti", "Investigasi HR/Legal"],
-          placeholders: {
-            ref: "WB-2026-001",
-            title: "Dugaan konflik kepentingan pengadaan",
-            metric1: "Estimasi dampak Rp 0 / 2 pihak",
-            metric2: "CASE-HR-44",
-            owner: "Tim Etika & HRBP",
-            detail: "Ringkasan kronologi, saksi, dokumen pendukung, dan rekomendasi tindak lanjut."
-          }
-        },
-        asset: {
-          desc: "Rekonsiliasi aset tetap antara buku akuntansi dan hasil stock opname fisik di lokasi.",
-          chips: ["Tagging Aset", "Selisih Fisik", "Berita Acara Opname"],
-          placeholders: {
-            ref: "FA-2026-012",
-            title: "Opname Laptop & Server Cabang",
-            metric1: "Selisih -1 unit / Rp 14.500.000",
-            metric2: "BA-OPNAME-09",
-            owner: "GA Asset Lead",
-            detail: "Lokasi pemeriksaan, nomor seri yang belum teridentifikasi, dan rencana mutasi."
-          }
-        },
-        vendor: {
-          desc: "Skrining red-flag pemasok: duplikasi rekening, alamat fiktif, afiliasi karyawan, atau sanksi.",
-          chips: ["Due Diligence", "Duplikasi Data", "Daftar Hitam"],
-          placeholders: {
-            ref: "VND-2026-019",
-            title: "PT Mitra Sejahtera Abadi",
-            metric1: "Nilai kontrak Rp 420.000.000",
-            metric2: "FLAG-DUP-BANK",
-            owner: "Procurement Audit",
-            detail: "Indikator red-flag yang ditemukan, hasil verifikasi NPWP/NIB, dan status blokir."
-          }
-        },
-        fleet: {
-          desc: "Audit penggunaan kendaraan operasional, konsumsi BBM, voucher, dan kelayakan fasilitas.",
-          chips: ["Rasio KM/Liter", "Log Perjalanan", "Pemeliharaan Fasilitas"],
-          placeholders: {
-            ref: "FLT-2026-007",
-            title: "Anomali BBM Kendaraan Operasional",
-            metric1: "Selisih 180 L / Rp 2.340.000",
-            metric2: "LOG-FLEET-18",
-            owner: "GA Facility & Fleet",
-            detail: "Perbandingan odometer vs transaksi SPBU, rute di luar jam kerja, dan bukti foto."
-          }
-        },
-        iam: {
-          desc: "Review hak akses pengguna, akun dorman, segregasi tugas (SoD), dan privileged access (PAM).",
-          chips: ["Least Privilege", "Akun Eks-Karyawan", "MFA & PAM"],
-          placeholders: {
-            ref: "IAM-2026-031",
-            title: "Akun Admin Aktif Eks-Staf IT",
-            metric1: "3 akun berisiko / SoD conflict",
-            metric2: "SEC-TICKET-882",
-            owner: "IAM Security Lead",
-            detail: "Sistem terdampak, waktu pencabutan akses sementara, dan bukti log persetujuan."
-          }
-        },
-        backup: {
-          desc: "Verifikasi keandalan backup, uji restore (RPO/RTO), rencana disaster recovery, dan change log.",
-          chips: ["Restore Test", "RPO / RTO", "Change Advisory Board"],
-          placeholders: {
-            ref: "BDR-2026-014",
-            title: "Uji Restore Database ERP Produksi",
-            metric1: "RTO 4.2 jam (target 4 jam)",
-            metric2: "CHG-2026-509",
-            owner: "Infra & DR Auditor",
-            detail: "Hasil checksum, kegagalan snapshot jika ada, dan jadwal perbaikan konfigurasi."
-          }
-        }
-      },
-      en: {
-        whistle: {
-          desc: "Track ethics reports, conflicts of interest, fraud alerts, and HR case investigations.",
-          chips: ["Confidentiality", "Evidence Chain", "HR/Legal Review"],
-          placeholders: {
-            ref: "WB-2026-001",
-            title: "Potential procurement conflict",
-            metric1: "Est. impact $0 / 2 parties",
-            metric2: "CASE-HR-44",
-            owner: "Ethics & HRBP",
-            detail: "Timeline summary, witnesses, supporting records, and remediation notes."
-          }
-        },
-        asset: {
-          desc: "Reconcile fixed asset registers against physical count results across sites.",
-          chips: ["Asset Tagging", "Variance Check", "Count Sign-off"],
-          placeholders: {
-            ref: "FA-2026-012",
-            title: "Branch Laptop & Rack Count",
-            metric1: "Variance -1 unit / $1,200",
-            metric2: "COUNT-09",
-            owner: "GA Asset Lead",
-            detail: "Site audited, missing serial numbers, and transfer/write-off actions."
-          }
-        },
-        vendor: {
-          desc: "Screen vendor red flags: shared bank details, shell addresses, employee ties, or sanctions.",
-          chips: ["Due Diligence", "Duplicate Match", "Watchlist"],
-          placeholders: {
-            ref: "VND-2026-019",
-            title: "Acme Supplies Ltd.",
-            metric1: "Contract $85,000",
-            metric2: "FLAG-DUP-BANK",
-            owner: "Procurement Audit",
-            detail: "Triggered red flags, registry verification results, and hold status."
-          }
-        },
-        fleet: {
-          desc: "Audit company vehicles, fuel burn anomalies, vouchers, and facility maintenance.",
-          chips: ["KM/L Ratio", "Trip Logs", "Facility Care"],
-          placeholders: {
-            ref: "FLT-2026-007",
-            title: "Fuel Card Spike - Zone B",
-            metric1: "Variance 180 L / $190",
-            metric2: "LOG-FLEET-18",
-            owner: "GA Fleet Lead",
-            detail: "Odometer vs fuel receipts, off-hours usage, and inspection evidence."
-          }
-        },
-        iam: {
-          desc: "Review user access, dormant accounts, Segregation of Duties (SoD), and privileged access.",
-          chips: ["Least Privilege", "Terminated IDs", "MFA & PAM"],
-          placeholders: {
-            ref: "IAM-2026-031",
-            title: "Privileged ID Left Active",
-            metric1: "3 accounts / SoD mismatch",
-            metric2: "SEC-882",
-            owner: "IAM Security Lead",
-            detail: "Affected systems, revocation timestamp, and approval evidence."
-          }
-        },
-        backup: {
-          desc: "Verify backup integrity, restore drills (RPO/RTO), DR readiness, and emergency changes.",
-          chips: ["Restore Drill", "RPO / RTO", "Change Control"],
-          placeholders: {
-            ref: "BDR-2026-014",
-            title: "ERP Database Restore Test",
-            metric1: "RTO 4.2h (SLA 4.0h)",
-            metric2: "CHG-509",
-            owner: "Infra Auditor",
-            detail: "Checksum results, failed snapshots, and tuning follow-ups."
-          }
-        }
-      },
-      zh: {
-        whistle: {
-          desc: "记录违规举报、利益冲突、舞弊线索及 HR 案件调查进展。",
-          chips: ["匿名保护", "证据链", "HR/法务复核"],
-          placeholders: {
-            ref: "WB-2026-001",
-            title: "采购利益冲突线索",
-            metric1: "预估影响 / 关联方",
-            metric2: "CASE-HR-44",
-            owner: "道德与 HRBP",
-            detail: "时间线、证人说明、证据材料与处置建议。"
-          }
-        },
-        asset: {
-          desc: "核对固定资产账面与各厂区/分支机构实物盘点差异。",
-          chips: ["资产标签", "盘点差异", "盘点签收"],
-          placeholders: {
-            ref: "FA-2026-012",
-            title: "分支机构笔记本盘点",
-            metric1: "差异 -1 台",
-            metric2: "COUNT-09",
-            owner: "行政资产负责人",
-            detail: "盘点地点、缺失序列号及调拨/核销计划。"
-          }
-        },
-        vendor: {
-          desc: "筛查供应商红旗：重复银行账户、空壳地址、员工关联或制裁名单。",
-          chips: ["尽职调查", "重复比对", "观察名单"],
-          placeholders: {
-            ref: "VND-2026-019",
-            title: "某供应商红旗筛查",
-            metric1: "合同金额",
-            metric2: "FLAG-DUP-BANK",
-            owner: "采购审计",
-            detail: "触发的红旗指标、工商核验结果与冻结状态。"
-          }
-        },
-        fleet: {
-          desc: "审计公务车辆、油耗异常、油卡凭证及设施维护状况。",
-          chips: ["油耗比率", "行程记录", "设施巡检"],
-          placeholders: {
-            ref: "FLT-2026-007",
-            title: "油耗异常核查",
-            metric1: "差异 180L",
-            metric2: "LOG-FLEET-18",
-            owner: "车队与设施审计",
-            detail: "里程与加油票据比对、非工时用车及现场证据。"
-          }
-        },
-        iam: {
-          desc: "复核账号权限、休眠账号、职责分离（SoD）及特权访问（PAM）。",
-          chips: ["最小权限", "离职回收", "MFA/PAM"],
-          placeholders: {
-            ref: "IAM-2026-031",
-            title: "离职人员特权账号未回收",
-            metric1: "3 个账号 / SoD 冲突",
-            metric2: "SEC-882",
-            owner: "IAM 安全负责人",
-            detail: "受影响系统、回收时间及审批留痕。"
-          }
-        },
-        backup: {
-          desc: "验证备份有效性、恢复演练（RPO/RTO）、灾备就绪度与变更记录。",
-          chips: ["恢复演练", "RPO / RTO", "变更管控"],
-          placeholders: {
-            ref: "BDR-2026-014",
-            title: "ERP 数据库恢复演练",
-            metric1: "RTO 4.2h（目标 4h）",
-            metric2: "CHG-509",
-            owner: "基础设施审计",
-            detail: "校验结果、失败快照及优化项。"
-          }
-        }
-      }
-    };
-
     const I18N = {
       id: {
         appTitle: "Portal Audit Internal (HR • GA • IT)",
-        appSub: "Penyimpanan lokal browser • Ekspor Excel multi-sheet • Form dinamis per kategori",
-        homeBtn: "← Home",
-        export: "Download (Excel)",
+        appSub: "Penyimpanan lokal browser,
         clear: "Clear Storage",
         tabs: {
           home: "Home",
@@ -529,17 +173,13 @@
         kpiHigh: "Risiko Tinggi / Kritis",
         kpiOpen: "Status Terbuka",
         kpiStorage: "Kapasitas Terpakai",
-        openForm: "+ Buka Form Kategori",
-        closeForm: "− Tutup Form",
-        formHiddenHint: "Form disembunyikan agar tampilan tetap ringkas. Klik tombol di samping untuk membuka form sesuai kategori ini.",
-        addTitle: "Form Input Kategori",
+        addTitle: "Tambah Catatan Audit",
         save: "Simpan Catatan",
         delete: "Hapus",
-        empty: "Belum ada data pada kategori ini. Klik \"Buka Form Kategori\" untuk menambahkan.",
+        empty: "Belum ada data. Isi formulir di atas untuk memulai.",
         clearConfirm1: "Hapus SEMUA data audit di penyimpanan lokal browser?",
         clearConfirm2: "Konfirmasi terakhir: tindakan ini tidak bisa dibatalkan. Lanjutkan?",
         cleared: "Penyimpanan lokal berhasil dibersihkan.",
-        excelDone: "File Excel berhasil diunduh.",
         fields: {
           ref: "ID / Referensi",
           title: "Judul / Objek Audit",
@@ -552,20 +192,18 @@
         },
         risks: { Low: "Rendah", Medium: "Sedang", High: "Tinggi", Critical: "Kritis" },
         statuses: { Open: "Terbuka", InReview: "Dalam Tinjauan", Closed: "Selesai" },
-        guideTitle: "Panduan Penggunaan Portal Audit",
+        guideTitle: "Panduan Penggunaan",
         guideSteps: [
-          "Klik tombol Home di sebelah Portal Audit untuk kembali ke index.html.",
-          "Pilih dropdown Panduan di sebelah Indonesia untuk membuka panduan kapan saja, atau pilih bahasa lain.",
-          "Masuk ke tab kategori (HR, GA, atau IT), lalu klik \"Buka Form Kategori\" untuk menampilkan form dinamis.",
-          "Simpan catatan (otomatis masuk localStorage) lalu klik Download (Excel) untuk mengunduh kertas kerja .xlsx."
+          "Pilih tab modul (HR, GA, atau IT) sesuai objek pemeriksaan.",
+          "Isi form lalu klik Simpan Catatan; data tersimpan otomatis di localStorage browser.",
+          "Gunakan Ekspor JSON untuk arsip atau serah terima kertas kerja audit.",
+          "Gunakan Clear Storage (2x konfirmasi) untuk menghapus seluruh data lokal di perangkat ini."
         ],
-        homeHint: "Ringkasan real-time seluruh kategori yang sudah Anda input:"
+        homeHint: "Ringkasan real-time seluruh modul yang sudah Anda input:"
       },
       en: {
         appTitle: "Internal Audit Portal (HR • GA • IT)",
-        appSub: "Browser local storage • Multi-sheet Excel export • Dynamic category forms",
-        homeBtn: "← Home",
-        export: "Download (Excel)",
+        appSub: "Browser local storage • Zero dummy data",
         clear: "Clear Storage",
         tabs: {
           home: "Home",
@@ -581,17 +219,13 @@
         kpiHigh: "High / Critical Risk",
         kpiOpen: "Open Items",
         kpiStorage: "Storage Used",
-        openForm: "+ Open Category Form",
-        closeForm: "− Hide Form",
-        formHiddenHint: "Form is collapsed by default. Click the button to open the dynamic form for this category.",
-        addTitle: "Category Input Form",
+        addTitle: "Add Audit Record",
         save: "Save Record",
         delete: "Delete",
-        empty: "No records in this category yet. Click \"Open Category Form\" to add one.",
+        empty: "No records yet. Complete the form above to start.",
         clearConfirm1: "Delete ALL audit data in browser local storage?",
         clearConfirm2: "Final confirmation: this cannot be undone. Proceed?",
         cleared: "Local storage cleared.",
-        excelDone: "Excel workbook downloaded.",
         fields: {
           ref: "ID / Reference",
           title: "Title / Audit Subject",
@@ -604,20 +238,19 @@
         },
         risks: { Low: "Low", Medium: "Medium", High: "High", Critical: "Critical" },
         statuses: { Open: "Open", InReview: "In Review", Closed: "Closed" },
-        guideTitle: "Audit Portal User Guide",
+        guideTitle: "User Guide",
         guideSteps: [
-          "Click Home next to Portal Audit to navigate back to index.html.",
-          "Pick Guide next to Indonesia in the selector to jump straight to this manual.",
-          "Open an HR, GA, or IT tab and click \"Open Category Form\" to reveal the dynamic form.",
-          "Save entries to localStorage and click Download (Excel) to export an .xlsx workbook."
+          "Select an HR, GA, or IT module tab for your audit scope.",
+          "Submit the form; records persist automatically in browser localStorage.",
+          "Use Export JSON for backups or audit workpaper handoff.",
+          "Use Clear Storage (double confirmation) to wipe all local data on this device."
         ],
         homeHint: "Live summary across all modules you have entered:"
       },
       zh: {
         appTitle: "内部审计门户（HR • GA • IT）",
-        appSub: "浏览器本地存储 • 多工作表 Excel 导出 • 动态分类表单",
-        homeBtn: "← Home",
-        export: "Download (Excel)",
+        appSub: "浏览器本地存储 • 无预置模拟数据",
+        export: "导出 JSON",
         clear: "清除存储",
         tabs: {
           home: "首页",
@@ -633,17 +266,13 @@
         kpiHigh: "高危 / 严重",
         kpiOpen: "待处理项",
         kpiStorage: "已用存储",
-        openForm: "+ 展开分类表单",
-        closeForm: "− 收起表单",
-        formHiddenHint: "默认隐藏表单以保持界面清爽，点击按钮展开当前分类表单。",
-        addTitle: "分类录入表单",
+        addTitle: "新增审计记录",
         save: "保存记录",
         delete: "删除",
-        empty: "该分类暂无记录，请点击“展开分类表单”添加。",
+        empty: "暂无数据，请在上方表单录入。",
         clearConfirm1: "确定要删除浏览器本地存储中的全部审计数据吗？",
         clearConfirm2: "再次确认：此操作不可恢复，是否继续？",
         cleared: "本地存储已清除。",
-        excelDone: "Excel 文件已下载。",
         fields: {
           ref: "编号 / 参考",
           title: "标题 / 审计对象",
@@ -656,12 +285,12 @@
         },
         risks: { Low: "低", Medium: "中", High: "高", Critical: "严重" },
         statuses: { Open: "未关闭", InReview: "复核中", Closed: "已关闭" },
-        guideTitle: "审计门户操作指南",
+        guideTitle: "操作指南",
         guideSteps: [
-          "点击 Portal Audit 旁的 Home 可返回 index.html。",
-          "在语言下拉框中 Indonesia 旁的“指南”可随时打开本说明。",
-          "切换到 HR、GA 或 IT 分类后，点击“展开分类表单”进行录入。",
-          "数据自动保存至 localStorage，点击 Download (Excel) 导出多表 .xlsx。"
+          "切换到对应的 HR、GA 或 IT 审计模块标签页。",
+          "填写表单并保存，数据将自动保存在浏览器 localStorage 中。",
+          "可通过“导出 JSON”备份或移交审计底稿。",
+          "点击“清除存储”（需二次确认）可清空本机全部本地数据。"
         ],
         homeHint: "当前已录入模块的实时汇总："
       }
@@ -670,7 +299,6 @@
     const defaultState = () => ({
       lang: "id",
       activeTab: "home",
-      openForms: {},
       records: {
         whistle: [],
         asset: [],
@@ -686,12 +314,7 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return defaultState();
         const parsed = JSON.parse(raw);
-        return {
-          ...defaultState(),
-          ...parsed,
-          openForms: { ...(parsed.openForms || {}) },
-          records: { ...defaultState().records, ...(parsed.records || {}) }
-        };
+        return { ...defaultState(), ...parsed, records: { ...defaultState().records, ...(parsed.records || {}) } };
       } catch {
         return defaultState();
       }
@@ -704,9 +327,7 @@
     }
 
     function escapeHtml(s = "") {
-      return String(s).replace(/[&<>"']/g, m => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
+      return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
     }
 
     function allRecords() {
@@ -721,10 +342,9 @@
     function renderHeader() {
       const t = I18N[state.lang];
       document.documentElement.lang = state.lang === "zh" ? "zh-CN" : state.lang;
-      document.getElementById("homeLink").textContent = t.homeBtn;
       document.getElementById("t_appTitle").textContent = t.appTitle;
       document.getElementById("t_appSub").textContent = t.appSub;
-      document.getElementById("langSelect").value = state.activeTab === "guide" ? "__GUIDE__" : state.lang;
+      document.getElementById("langSelect").value = state.lang;
       document.getElementById("exportBtn").textContent = t.export;
       document.getElementById("clearBtn").textContent = t.clear;
     }
@@ -732,21 +352,13 @@
     function renderTabs() {
       const t = I18N[state.lang];
       const bar = document.getElementById("tabsBar");
-      bar.innerHTML = MODULES.map(m => {
-        const count = state.records[m.id]?.length;
-        const badge = typeof count === "number" ? `<span class="pill">${count}</span>` : "";
-        return `
-          <button class="tab-btn ${state.activeTab === m.id ? "active" : ""}" data-tab="${m.id}" type="button">
-            ${escapeHtml(t.tabs[m.id])} ${badge}
-          </button>
-        `;
-      }).join("");
+      bar.innerHTML = MODULES.map(m => `
+        <button class="tab-btn ${state.activeTab === m.id ? "active" : ""}" data-tab="${m.id}" type="button">
+          ${escapeHtml(t.tabs[m.id])}
+        </button>
+      `).join("");
       bar.querySelectorAll("[data-tab]").forEach(btn => {
-        btn.onclick = () => {
-          state.activeTab = btn.dataset.tab;
-          saveState();
-          render();
-        };
+        btn.onclick = () => { state.activeTab = btn.dataset.tab; saveState(); render(); };
       });
     }
 
@@ -758,15 +370,7 @@
       const summaryRows = Object.keys(state.records).map(mod => {
         const list = state.records[mod];
         const open = list.filter(x => x.status === "Open").length;
-        const meta = CATEGORY_META[state.lang]?.[mod];
-        return `
-          <tr>
-            <td><strong>${escapeHtml(t.tabs[mod])}</strong><br><small style="color:var(--muted)">${escapeHtml(meta?.desc || "")}</small></td>
-            <td>${list.length}</td>
-            <td>${open}</td>
-            <td><button class="ghost" data-jump="${mod}" type="button">Buka</button></td>
-          </tr>
-        `;
+        return `<tr><td>${escapeHtml(t.tabs[mod])}</td><td>${list.length}</td><td>${open}</td></tr>`;
       }).join("");
 
       return `
@@ -780,7 +384,7 @@
           <p>${escapeHtml(t.homeHint)}</p>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Module</th><th>Total</th><th>Open</th><th>Aksi</th></tr></thead>
+              <thead><tr><th>Module</th><th>Total</th><th>Open</th></tr></thead>
               <tbody>${summaryRows}</tbody>
             </table>
           </div>
@@ -789,35 +393,19 @@
     }
 
     function renderGuide(t) {
-      const catCards = Object.keys(state.records).map(mod => {
-        const meta = CATEGORY_META[state.lang]?.[mod] || CATEGORY_META.id[mod];
-        return `
-          <div class="guide-box">
-            <strong>${escapeHtml(t.tabs[mod])}</strong>
-            <p class="cat-desc">${escapeHtml(meta.desc)}</p>
-            <div class="chip-row">${meta.chips.map(c => `<span class="chip">${escapeHtml(c)}</span>`).join("")}</div>
-          </div>
-        `;
-      }).join("");
-
       return `
         <div class="card">
           <h2>${escapeHtml(t.guideTitle)}</h2>
           <ol class="guide-list">
             ${t.guideSteps.map(s => `<li>${escapeHtml(s)}</li>`).join("")}
           </ol>
-          <div class="guide-grid">${catCards}</div>
         </div>
       `;
     }
 
     function renderModule(modId, t) {
       const f = t.fields;
-      const meta = CATEGORY_META[state.lang]?.[modId] || CATEGORY_META.id[modId];
-      const ph = meta.placeholders;
-      const isOpen = Boolean(state.openForms[modId]);
       const list = state.records[modId] || [];
-
       const tableBody = list.length ? list.map(r => `
         <tr>
           <td>${escapeHtml(r.ref)}</td>
@@ -833,52 +421,33 @@
 
       return `
         <div class="card">
-          <div class="cat-banner">
-            <div class="cat-meta">
-              <div class="cat-kicker">Kategori • ${escapeHtml(MODULES.find(m => m.id === modId)?.domain || "")}</div>
-              <h2 style="margin:0">${escapeHtml(t.tabs[modId])}</h2>
-              <p class="cat-desc">${escapeHtml(meta.desc)}</p>
-              <div class="chip-row">${meta.chips.map(c => `<span class="chip">${escapeHtml(c)}</span>`).join("")}</div>
+          <h2>${escapeHtml(t.tabs[modId])} — ${escapeHtml(t.addTitle)}</h2>
+          <form id="auditForm" class="form-grid">
+            <label>${escapeHtml(f.ref)}<input name="ref" required /></label>
+            <label>${escapeHtml(f.title)}<input name="title" required /></label>
+            <label>${escapeHtml(f.metric1)}<input name="metric1" /></label>
+            <label>${escapeHtml(f.metric2)}<input name="metric2" /></label>
+            <label>${escapeHtml(f.owner)}<input name="owner" required /></label>
+            <label>${escapeHtml(f.risk)}
+              <select name="risk">
+                <option value="Low">${escapeHtml(t.risks.Low)}</option>
+                <option value="Medium">${escapeHtml(t.risks.Medium)}</option>
+                <option value="High">${escapeHtml(t.risks.High)}</option>
+                <option value="Critical">${escapeHtml(t.risks.Critical)}</option>
+              </select>
+            </label>
+            <label>${escapeHtml(f.status)}
+              <select name="status">
+                <option value="Open">${escapeHtml(t.statuses.Open)}</option>
+                <option value="InReview">${escapeHtml(t.statuses.InReview)}</option>
+                <option value="Closed">${escapeHtml(t.statuses.Closed)}</option>
+              </select>
+            </label>
+            <label style="grid-column: 1 / -1">${escapeHtml(f.detail)}<textarea name="detail" required></textarea></label>
+            <div class="actions-row" style="grid-column: 1 / -1; margin-top: 0;">
+              <button class="primary" type="submit">${escapeHtml(t.save)}</button>
             </div>
-            <button class="${isOpen ? "ghost" : "primary"}" id="toggleFormBtn" type="button">
-              ${escapeHtml(isOpen ? t.closeForm : t.openForm)}
-            </button>
-          </div>
-
-          <div class="form-drawer ${isOpen ? "open" : ""}" id="formDrawer">
-            <h3 style="margin:0 0 10px">${escapeHtml(t.addTitle)}</h3>
-            <form id="auditForm" class="form-grid">
-              <label>${escapeHtml(f.ref)}<input name="ref" placeholder="${escapeHtml(ph.ref)}" required /></label>
-              <label>${escapeHtml(f.title)}<input name="title" placeholder="${escapeHtml(ph.title)}" required /></label>
-              <label>${escapeHtml(f.metric1)}<input name="metric1" placeholder="${escapeHtml(ph.metric1)}" /></label>
-              <label>${escapeHtml(f.metric2)}<input name="metric2" placeholder="${escapeHtml(ph.metric2)}" /></label>
-              <label>${escapeHtml(f.owner)}<input name="owner" placeholder="${escapeHtml(ph.owner)}" required /></label>
-              <label>${escapeHtml(f.risk)}
-                <select name="risk">
-                  <option value="Low">${escapeHtml(t.risks.Low)}</option>
-                  <option value="Medium">${escapeHtml(t.risks.Medium)}</option>
-                  <option value="High">${escapeHtml(t.risks.High)}</option>
-                  <option value="Critical">${escapeHtml(t.risks.Critical)}</option>
-                </select>
-              </label>
-              <label>${escapeHtml(f.status)}
-                <select name="status">
-                  <option value="Open">${escapeHtml(t.statuses.Open)}</option>
-                  <option value="InReview">${escapeHtml(t.statuses.InReview)}</option>
-                  <option value="Closed">${escapeHtml(t.statuses.Closed)}</option>
-                </select>
-              </label>
-              <label style="grid-column: 1 / -1">
-                ${escapeHtml(f.detail)}
-                <textarea name="detail" placeholder="${escapeHtml(ph.detail)}" required></textarea>
-              </label>
-              <div class="actions-row" style="grid-column: 1 / -1; margin-top: 0;">
-                <button class="primary" type="submit">${escapeHtml(t.save)}</button>
-                <button class="ghost" id="cancelFormBtn" type="button">${escapeHtml(t.closeForm)}</button>
-              </div>
-            </form>
-          </div>
-          ${!isOpen ? `<p style="margin:12px 0 0;color:var(--muted);font-size:0.84rem">${escapeHtml(t.formHiddenHint)}</p>` : ""}
+          </form>
         </div>
 
         <div class="card">
@@ -903,65 +472,6 @@
       `;
     }
 
-    function downloadExcel() {
-      const t = I18N[state.lang];
-      const dateStr = new Date().toISOString().slice(0, 10);
-      const rows = allRecords();
-
-      if (typeof XLSX !== "undefined") {
-        const wb = XLSX.utils.book_new();
-
-        const summaryData = Object.keys(state.records).map(mod => {
-          const list = state.records[mod];
-          return {
-            Kategori: t.tabs[mod],
-            Total: list.length,
-            Terbuka: list.filter(x => x.status === "Open").length,
-            Risiko_Tinggi_Kritis: list.filter(x => x.risk === "High" || x.risk === "Critical").length
-          };
-        });
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summaryData), "Summary");
-
-        Object.keys(state.records).forEach(mod => {
-          const list = state.records[mod];
-          const sheetRows = list.length ? list.map(r => ({
-            ID_Referensi: r.ref,
-            Judul_Objek: r.title,
-            Nilai_Selisih_Akun: r.metric1 || "",
-            Indikator_Tiket: r.metric2 || "",
-            Risiko: t.risks[r.risk] || r.risk,
-            Status: t.statuses[r.status] || r.status,
-            PIC_Reviewer: r.owner,
-            Temuan_Bukti: r.detail,
-            Dibuat: r.createdAt || ""
-          })) : [{ Catatan: "Belum ada data" }];
-          const safeName = t.tabs[mod].replace(/[\\/?*[\]:]/g, "").slice(0, 31) || mod;
-          XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheetRows), safeName);
-        });
-
-        XLSX.writeFile(wb, `internal-audit-${dateStr}.xlsx`);
-        alert(t.excelDone);
-        return;
-      }
-
-      // Fallback CSV (buka langsung di Excel) jika CDN XLSX tidak tersedia
-      const headers = ["Modul", "ID", "Judul", "Nilai/Selisih", "Tiket", "Risiko", "Status", "PIC", "Detail", "Dibuat"];
-      const csvLines = [
-        headers.join(";"),
-        ...rows.map(r => [
-          t.tabs[r.mod] || r.mod, r.ref, r.title, r.metric1, r.metric2, r.risk, r.status, r.owner, r.detail, r.createdAt
-        ].map(v => `"${String(v || "").replace(/"/g, '""')}"`).join(";"))
-      ];
-      const blob = new Blob(["\uFEFF" + csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `internal-audit-${dateStr}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-      alert(t.excelDone);
-    }
-
     function render() {
       const t = I18N[state.lang];
       renderHeader();
@@ -971,24 +481,6 @@
       if (state.activeTab === "home") area.innerHTML = renderHome(t);
       else if (state.activeTab === "guide") area.innerHTML = renderGuide(t);
       else area.innerHTML = renderModule(state.activeTab, t);
-
-      area.querySelectorAll("[data-jump]").forEach(btn => {
-        btn.onclick = () => {
-          state.activeTab = btn.dataset.jump;
-          saveState();
-          render();
-        };
-      });
-
-      const toggleBtn = document.getElementById("toggleFormBtn");
-      const cancelBtn = document.getElementById("cancelFormBtn");
-      const toggleCurrentForm = () => {
-        state.openForms[state.activeTab] = !state.openForms[state.activeTab];
-        saveState();
-        render();
-      };
-      if (toggleBtn) toggleBtn.onclick = toggleCurrentForm;
-      if (cancelBtn) cancelBtn.onclick = toggleCurrentForm;
 
       const form = document.getElementById("auditForm");
       if (form) {
@@ -1024,18 +516,20 @@
     }
 
     document.getElementById("langSelect").onchange = (e) => {
-      const val = e.target.value;
-      if (val === "__GUIDE__") {
-        state.activeTab = "guide";
-      } else {
-        state.lang = val;
-        if (state.activeTab === "guide") state.activeTab = "home";
-      }
+      state.lang = e.target.value;
       saveState();
       render();
     };
 
-    document.getElementById("exportBtn").onclick = downloadExcel;
+    document.getElementById("exportBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify(state.records, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `internal-audit-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    };
 
     document.getElementById("clearBtn").onclick = () => {
       const t = I18N[state.lang];
