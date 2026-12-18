@@ -3,590 +3,541 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Internal Audit Portal</title>
+  <title>Audit Internal Perusahaan (HR, IT, GA)</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-2: #0b1220;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: #334155;
-      --accent: #38bdf8;
-      --ok: #22c55e;
-      --warn: #f59e0b;
-      --danger: #ef4444;
-      --radius: 12px;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #0f4c81;
+      --primary-hover: #0b3860;
+      --border: #d1d5db;
+      --danger: #b91c1c;
+      --success: #15803d;
+      --guide-bg: #eef6ff;
     }
+
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans SC", sans-serif;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.45;
     }
+
     header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgba(15, 23, 42, 0.94);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
+      background: var(--primary);
+      color: #fff;
+      padding: 16px 20px;
     }
-    .header-inner {
-      max-width: 1280px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
+
+    header h1 {
+      margin: 0 0 4px;
+      font-size: 1.25rem;
     }
-    .brand-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
+
+    header p {
+      margin: 0;
+      font-size: 0.9rem;
+      opacity: 0.9;
     }
-    .brand h1 { margin: 0; font-size: 1.1rem; }
-    .brand small { color: var(--muted); display: block; font-size: 0.78rem; }
-    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    select, input, textarea, button {
-      font: inherit;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      padding: 8px 10px;
+
+    .container {
+      max-width: 1180px;
+      margin: 18px auto;
+      padding: 0 14px 36px;
     }
-    button { cursor: pointer; font-weight: 600; }
-    button.primary { background: var(--accent); color: #062033; border-color: transparent; }
-    button.danger { background: rgba(239, 68, 68, 0.16); border-color: var(--danger); color: #fecaca; }
-    button.ghost { background: transparent; }
-    button.guide-btn {
-      background: rgba(56, 189, 248, 0.14);
-      border-color: rgba(56, 189, 248, 0.45);
-      color: #bae6fd;
-    }
-    main { max-width: 1280px; margin: 0 auto; padding: 16px; }
+
     .tabs {
       display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 16px;
-      border-bottom: 1px solid var(--border);
-    }
-    .tab-btn {
-      white-space: nowrap;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 8px 12px;
-      border-radius: 8px 8px 0 0;
-      border-bottom: none;
-    }
-    .tab-btn.active { background: var(--accent); color: #062033; border-color: var(--accent); }
-    .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-    .form-grid {
-      display: grid;
-      gap: 10px;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    }
-    label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: var(--muted); }
-    textarea { min-height: 76px; resize: vertical; }
-    .table-wrap { width: 100%; overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 720px; font-size: 0.9rem; }
-    th, td { border-bottom: 1px solid var(--border); padding: 10px 8px; text-align: left; vertical-align: top; }
-    th { color: var(--muted); font-size: 0.8rem; }
-    .badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 700;
-    }
-    .risk-High, .risk-Critical { background: rgba(239,68,68,.2); color: #fca5a5; }
-    .risk-Medium { background: rgba(245,158,11,.2); color: #fcd34d; }
-    .risk-Low { background: rgba(34,197,94,.2); color: #86efac; }
-    .empty { color: var(--muted); text-align: center; padding: 24px; }
-    .actions-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    .guide-list { padding-left: 20px; margin: 8px 0 0; }
-    .guide-list li { margin-bottom: 6px; }
-    .guide-panel {
-      border-left: 4px solid var(--accent);
-      background: rgba(11, 18, 32, 0.72);
-    }
-    .guide-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
       gap: 8px;
       flex-wrap: wrap;
+      margin-bottom: 14px;
     }
-    .pill {
-      font-size: 0.74rem;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.16);
-      color: #7dd3fc;
-      font-weight: 700;
-    }
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: rgba(2, 6, 23, 0.75);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-card {
-      width: min(780px, 100%);
-      max-height: 85vh;
-      overflow-y: auto;
-      background: var(--surface);
+
+    .tab-btn {
       border: 1px solid var(--border);
-      border-radius: var(--radius);
+      background: var(--card);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .guide {
+      background: var(--guide-bg);
+      border-left: 4px solid var(--primary);
+      padding: 10px 14px;
+      border-radius: 6px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+    }
+
+    .guide strong { display: block; margin-bottom: 4px; }
+    .guide ol { margin: 0; padding-left: 18px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.92rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    textarea { min-height: 70px; resize: vertical; }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    button {
+      border: none;
+      border-radius: 7px;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-excel { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-secondary { background: #e5e7eb; color: var(--text); }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f9fafb;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
       padding: 20px;
     }
-    .modal-section {
-      margin-top: 16px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
+
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: #e5e7eb;
     }
-    @media (max-width: 600px) {
-      .brand h1 { font-size: 1rem; }
-      main { padding: 12px; }
+
+    .status-msg {
+      font-size: 0.86rem;
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    @media (max-width: 640px) {
+      header h1 { font-size: 1.08rem; }
+      .card { padding: 12px; }
+      button, .tab-btn { width: 100%; text-align: center; }
+      .toolbar-group, .actions { width: 100%; }
     }
   </style>
 </head>
 <body>
   <header>
-    <div class="header-inner">
-      <div class="brand-row">
-        <div class="brand">
-          <h1 id="t_appTitle"></h1>
-          <small id="t_appSub"></small>
-        </div>
-      </div>
-      <div class="controls">
-        <select id="langSelect" aria-label="Language">
-          <option value="id">Indonesia</option>
-          <option value="en">English</option>
-          <option value="zh">中文 (Mandarin)</option>
-        </select>
-        <button class="guide-btn" id="guideBtn" type="button"></button>
-        <button class="ghost" id="exportBtn" type="button"></button>
-        <button class="danger" id="clearBtn" type="button"></button>
-      </div>
-    </div>
+    <h1>Form Audit Internal Perusahaan</h1>
+    <p>Divisi HR, IT, &amp; GA — Penyimpanan lokal browser (tanpa data dummy) &amp; ekspor Excel</p>
   </header>
 
-  <main>
-    <nav class="tabs" id="tabsBar" role="tablist"></nav>
-    <section id="dynamicGuideArea"></section>
-    <section id="viewArea"></section>
+  <main class="container">
+    <nav class="tabs" aria-label="Pilih Divisi Audit">
+      <button class="tab-btn active" data-tab="hr">Audit HR</button>
+      <button class="tab-btn" data-tab="it">Audit IT</button>
+      <button class="tab-btn" data-tab="ga">Audit GA</button>
+    </nav>
+
+    <section class="toolbar">
+      <div class="toolbar-group">
+        <span class="badge" id="count-badge">Total data aktif: 0</span>
+        <span class="status-msg" id="status-msg"></span>
+      </div>
+      <div class="toolbar-group">
+        <button class="btn-excel" id="export-current-btn" type="button">Download Excel (Divisi Aktif)</button>
+        <button class="btn-excel" id="export-all-btn" type="button">Download Excel (Semua Divisi)</button>
+        <button class="btn-danger" id="clear-current-btn" type="button">Clear Storage (Divisi Aktif)</button>
+        <button class="btn-danger" id="clear-all-btn" type="button">Clear Storage (Semua)</button>
+      </div>
+    </section>
+
+    <!-- PANEL HR -->
+    <section class="panel active" id="panel-hr">
+      <div class="card">
+        <div class="guide">
+          <strong>Panduan Singkat Audit HR</strong>
+          <ol>
+            <li>Isi tanggal audit, auditor, unit/departemen, dan item kepatuhan SDM.</li>
+            <li>Pilih status temuan serta tingkat risiko, lalu klik <em>Simpan Temuan HR</em>.</li>
+            <li>Periksa tabel di bawah; gunakan <em>Download Excel</em> untuk pelaporan atau <em>Clear Storage</em> setelah arsip aman.</li>
+          </ol>
+        </div>
+
+        <form id="form-hr">
+          <div class="grid">
+            <div class="field">
+              <label for="hr-tanggal">Tanggal Audit *</label>
+              <input type="date" id="hr-tanggal" required />
+            </div>
+            <div class="field">
+              <label for="hr-auditor">Nama Auditor *</label>
+              <input type="text" id="hr-auditor" required />
+            </div>
+            <div class="field">
+              <label for="hr-area">Unit / Departemen *</label>
+              <input type="text" id="hr-area" required />
+            </div>
+            <div class="field">
+              <label for="hr-kategori">Aspek HR *</label>
+              <select id="hr-kategori" required>
+                <option value="">-- Pilih --</option>
+                <option value="Kontrak & Legalitas">Kontrak &amp; Legalitas</option>
+                <option value="Absensi & Lembur">Absensi &amp; Lembur</option>
+                <option value="Payroll & BPJS">Payroll &amp; BPJS</option>
+                <option value="Disiplin & SOP">Disiplin &amp; SOP</option>
+                <option value="Onboarding / Offboarding">Onboarding / Offboarding</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="hr-status">Status Audit *</label>
+              <select id="hr-status" required>
+                <option value="">-- Pilih --</option>
+                <option value="Sesuai">Sesuai</option>
+                <option value="Temuan Minor">Temuan Minor</option>
+                <option value="Temuan Mayor">Temuan Mayor</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="hr-pic">PIC Tindak Lanjut *</label>
+              <input type="text" id="hr-pic" required />
+            </div>
+            <div class="field">
+              <label for="hr-target">Target Penyelesaian</label>
+              <input type="date" id="hr-target" />
+            </div>
+            <div class="field full">
+              <label for="hr-catatan">Temuan / Bukti / Rekomendasi *</label>
+              <textarea id="hr-catatan" required></textarea>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn-primary" type="submit">Simpan Temuan HR</button>
+            <button class="btn-secondary" type="reset">Reset Form</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Rekap Audit HR</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th><th>Auditor</th><th>Unit</th><th>Aspek</th>
+                <th>Status</th><th>PIC</th><th>Target</th><th>Catatan</th><th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-hr"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL IT -->
+    <section class="panel" id="panel-it">
+      <div class="card">
+        <div class="guide">
+          <strong>Panduan Singkat Audit IT</strong>
+          <ol>
+            <li>Catat tanggal pemeriksaan, auditor, aset/sistem, dan domain kontrol TI.</li>
+            <li>Tentukan status kepatuhan, PIC teknis, dan tenggat perbaikan, lalu simpan.</li>
+            <li>Ekspor ke Excel untuk dokumentasi keamanan/ITGC atau bersihkan storage lokal bila selesai.</li>
+          </ol>
+        </div>
+
+        <form id="form-it">
+          <div class="grid">
+            <div class="field">
+              <label for="it-tanggal">Tanggal Audit *</label>
+              <input type="date" id="it-tanggal" required />
+            </div>
+            <div class="field">
+              <label for="it-auditor">Nama Auditor *</label>
+              <input type="text" id="it-auditor" required />
+            </div>
+            <div class="field">
+              <label for="it-aset">Sistem / Aset / Lokasi *</label>
+              <input type="text" id="it-aset" required />
+            </div>
+            <div class="field">
+              <label for="it-domain">Domain IT *</label>
+              <select id="it-domain" required>
+                <option value="">-- Pilih --</option>
+                <option value="Access Control & IAM">Access Control &amp; IAM</option>
+                <option value="Backup & Recovery">Backup &amp; Recovery</option>
+                <option value="Patch & Vulnerability">Patch &amp; Vulnerability</option>
+                <option value="Inventaris Hardware/License">Inventaris Hardware/License</option>
+                <option value="Network & Endpoint Security">Network &amp; Endpoint Security</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="it-status">Status Audit *</label>
+              <select id="it-status" required>
+                <option value="">-- Pilih --</option>
+                <option value="Sesuai">Sesuai</option>
+                <option value="Temuan Minor">Temuan Minor</option>
+                <option value="Temuan Mayor">Temuan Mayor</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="it-pic">PIC IT *</label>
+              <input type="text" id="it-pic" required />
+            </div>
+            <div class="field">
+              <label for="it-target">Target Penyelesaian</label>
+              <input type="date" id="it-target" />
+            </div>
+            <div class="field full">
+              <label for="it-catatan">Temuan / Log / Rekomendasi *</label>
+              <textarea id="it-catatan" required></textarea>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn-primary" type="submit">Simpan Temuan IT</button>
+            <button class="btn-secondary" type="reset">Reset Form</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Rekap Audit IT</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th><th>Auditor</th><th>Sistem/Aset</th><th>Domain</th>
+                <th>Status</th><th>PIC</th><th>Target</th><th>Catatan</th><th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-it"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL GA -->
+    <section class="panel" id="panel-ga">
+      <div class="card">
+        <div class="guide">
+          <strong>Panduan Singkat Audit GA</strong>
+          <ol>
+            <li>Masukkan tanggal audit, auditor, lokasi/fasilitas, dan kategori operasional GA.</li>
+            <li>Pilih kondisi/status temuan, tetapkan PIC GA, lalu simpan ke penyimpanan lokal.</li>
+            <li>Unduh file Excel untuk laporan fasilitas atau gunakan Clear Storage untuk mengosongkan data.</li>
+          </ol>
+        </div>
+
+        <form id="form-ga">
+          <div class="grid">
+            <div class="field">
+              <label for="ga-tanggal">Tanggal Audit *</label>
+              <input type="date" id="ga-tanggal" required />
+            </div>
+            <div class="field">
+              <label for="ga-auditor">Nama Auditor *</label>
+              <input type="text" id="ga-auditor" required />
+            </div>
+            <div class="field">
+              <label for="ga-lokasi">Lokasi / Fasilitas *</label>
+              <input type="text" id="ga-lokasi" required />
+            </div>
+            <div class="field">
+              <label for="ga-kategori">Kategori GA *</label>
+              <select id="ga-kategori" required>
+                <option value="">-- Pilih --</option>
+                <option value="K3 & APAR/Evakuasi">K3 &amp; APAR/Evakuasi</option>
+                <option value="Aset Gedung & Kendaraan">Aset Gedung &amp; Kendaraan</option>
+                <option value="Vendor & Kontrak Layanan">Vendor &amp; Kontrak Layanan</option>
+                <option value="Kebersihan & Utilitas">Kebersihan &amp; Utilitas</option>
+                <option value="Perizinan & Keamanan">Perizinan &amp; Keamanan</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ga-status">Status Audit *</label>
+              <select id="ga-status" required>
+                <option value="">-- Pilih --</option>
+                <option value="Sesuai">Sesuai</option>
+                <option value="Temuan Minor">Temuan Minor</option>
+                <option value="Temuan Mayor">Temuan Mayor</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ga-pic">PIC GA *</label>
+              <input type="text" id="ga-pic" required />
+            </div>
+            <div class="field">
+              <label for="ga-target">Target Penyelesaian</label>
+              <input type="date" id="ga-target" />
+            </div>
+            <div class="field full">
+              <label for="ga-catatan">Temuan / Kondisi Fisik / Rekomendasi *</label>
+              <textarea id="ga-catatan" required></textarea>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn-primary" type="submit">Simpan Temuan GA</button>
+            <button class="btn-secondary" type="reset">Reset Form</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Rekap Audit GA</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th><th>Auditor</th><th>Lokasi</th><th>Kategori</th>
+                <th>Status</th><th>PIC</th><th>Target</th><th>Catatan</th><th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-ga"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <div class="modal-backdrop" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal-card">
-      <div class="guide-head">
-        <div>
-          <span class="pill" id="modalBadge"></span>
-          <h2 id="modalTitle" style="margin:6px 0 0;"></h2>
-        </div>
-        <button class="ghost" id="closeModalBtn" type="button">✕</button>
-      </div>
-      <p id="modalDesc" style="color:var(--muted); margin-top:8px;"></p>
-      <ol class="guide-list" id="modalSteps"></ol>
-
-      <div class="modal-section">
-        <h3 id="modalAllTitle" style="margin:0 0 10px; font-size:1rem;"></h3>
-        <div class="grid" id="modalAllModules"></div>
-      </div>
-
-      <div class="actions-row">
-        <button class="primary" id="modalOkBtn" type="button"></button>
-      </div>
-    </div>
-  </div>
-
   <script>
-    const STORAGE_KEY = "internal_audit_hr_ga_it_v1";
-
-    const MODULES = [
-      { id: "whistle", domain: "HR" },
-      { id: "asset", domain: "GA" },
-      { id: "vendor", domain: "GA" },
-      { id: "fleet", domain: "GA" },
-      { id: "iam", domain: "IT" },
-      { id: "backup", domain: "IT" }
-    ];
-
-    const I18N = {
-      id: {
-        appTitle: "Portal Audit Internal (HR • GA • IT)",
-        appSub: "Penyimpanan lokal browser • Tanpa data dummy",
-        guideBtn: "Panduan",
-        exportExcel: "Download (Excel)",
-        clear: "Clear Storage",
-        close: "Tutup",
-        dynamicGuideLabel: "Panduan Dinamis",
-        stepBadge: "5 Langkah",
-        allGuidesTitle: "Ringkasan Panduan Semua Modul",
-        tabs: {
-          whistle: "Whistleblowing & Case",
-          asset: "Fixed Asset & Opname",
-          vendor: "Vendor Red-Flag",
-          fleet: "Fleet, Fuel & Facility",
-          iam: "IAM & Access Review",
-          backup: "Backup, DR & Change"
-        },
-        addTitle: "Tambah Catatan Audit",
-        save: "Simpan Catatan",
-        delete: "Hapus",
-        empty: "Belum ada data. Isi formulir di atas untuk memulai.",
-        clearConfirm1: "Hapus SEMUA data audit di penyimpanan lokal browser?",
-        clearConfirm2: "Konfirmasi terakhir: tindakan ini tidak bisa dibatalkan. Lanjutkan?",
-        cleared: "Penyimpanan lokal berhasil dibersihkan.",
-        fields: {
-          ref: "ID / Referensi",
-          title: "Judul / Objek Audit",
-          risk: "Tingkat Risiko",
-          status: "Status",
-          owner: "PIC / Reviewer",
-          detail: "Temuan / Rekonsiliasi / Bukti",
-          metric1: "Nilai / Selisih / Akun",
-          metric2: "Indikator / Referensi Tiket"
-        },
-        risks: { Low: "Rendah", Medium: "Sedang", High: "Tinggi", Critical: "Kritis" },
-        statuses: { Open: "Terbuka", InReview: "Dalam Tinjauan", Closed: "Selesai" },
-        moduleGuides: {
-          whistle: {
-            desc: "Catat laporan pelanggaran, konflik kepentingan, dan keterkaitan kasus HR secara rahasia.",
-            steps: [
-              "Masukkan nomor referensi anonim atau ID tiket investigasi pada ID / Referensi.",
-              "Tuliskan ringkasan kasus dan unit kerja terkait pada Judul / Objek Audit.",
-              "Isi estimasi dampak finansial/karyawan serta kode kategori pelanggaran.",
-              "Tetapkan Tingkat Risiko, Status, dan PIC / Reviewer independen.",
-              "Lampirkan ringkasan bukti awal lalu klik Simpan Catatan."
-            ]
-          },
-          asset: {
-            desc: "Rekonsiliasi aset tetap, hasil stock opname fisik, dan selisih kartu inventaris.",
-            steps: [
-              "Catat kode tag aset atau berita acara opname pada ID / Referensi.",
-              "Cantumkan nama aset dan lokasi fisik pada Judul / Objek Audit.",
-              "Isi selisih nilai buku/unit dan nomor dokumen opname di kolom metrik.",
-              "Pilih Tingkat Risiko sesuai signifikansi selisih serta PIC verifikasi.",
-              "Uraikan hasil pencocokan fisik vs sistem lalu klik Simpan Catatan."
-            ]
-          },
-          vendor: {
-            desc: "Skrining red-flag pemasok, duplikasi rekening/alamat, dan kepatuhan pengadaan.",
-            steps: [
-              "Masukkan kode vendor atau nomor PO pada ID / Referensi.",
-              "Tuliskan nama pemasok dan indikator red-flag utama pada Judul / Objek Audit.",
-              "Isi nilai kontrak/transaksi serta flag (mis. NPWP/rekening kembar).",
-              "Tentukan Tingkat Risiko, Status klarifikasi, dan PIC / Reviewer.",
-              "Catat bukti dokumen legal/invoice lalu klik Simpan Catatan."
-            ]
-          },
-          fleet: {
-            desc: "Audit penggunaan kendaraan operasional, konsumsi BBM, dan pemeliharaan fasilitas.",
-            steps: [
-              "Masukkan nomor polisi, ID rute, atau kode fasilitas pada ID / Referensi.",
-              "Isi objek pemeriksaan (kendaraan/BBM/gedung) pada Judul / Objek Audit.",
-              "Catat selisih liter/biaya dan nomor bon/tiket servis pada kolom metrik.",
-              "Pilih Tingkat Risiko, Status tindak lanjut, dan PIC / Reviewer.",
-              "Dokumentasikan anomali odometer atau bukti servis lalu klik Simpan Catatan."
-            ]
-          },
-          iam: {
-            desc: "Review hak akses pengguna, akun privileged, dan revokasi akses mantan karyawan.",
-            steps: [
-              "Masukkan ID review akses atau tiket UAR pada ID / Referensi.",
-              "Tuliskan sistem/aplikasi dan kelompok akun pada Judul / Objek Audit.",
-              "Isi jumlah akun aktif/berlebih serta referensi tiket persetujuan.",
-              "Tetapkan Tingkat Risiko (khususnya SoD/privileged), Status, dan PIC.",
-              "Catat hasil rekonsiliasi HR offboarding vs akses lalu klik Simpan Catatan."
-            ]
-          },
-          backup: {
-            desc: "Verifikasi keberhasilan backup, uji pemulihan (DR), dan kepatuhan change management.",
-            steps: [
-              "Masukkan ID job backup, RFC change, atau jadwal DR pada ID / Referensi.",
-              "Tuliskan sistem/database target pada Judul / Objek Audit.",
-              "Isi RPO/RTO aktual atau selisih durasi serta nomor tiket perubahan.",
-              "Pilih Tingkat Risiko, Status remediasi, dan PIC / Reviewer.",
-              "Sertakan log verifikasi atau hasil restore test lalu klik Simpan Catatan."
-            ]
-          }
-        }
-      },
-      en: {
-        appTitle: "Internal Audit Portal (HR • GA • IT)",
-        appSub: "Browser local storage • Zero dummy data",
-        guideBtn: "Guide",
-        exportExcel: "Download (Excel)",
-        clear: "Clear Storage",
-        close: "Close",
-        dynamicGuideLabel: "Dynamic Guide",
-        stepBadge: "5 Steps",
-        allGuidesTitle: "All Modules Guide Summary",
-        tabs: {
-          whistle: "Whistleblowing & Case",
-          asset: "Fixed Asset & Opname",
-          vendor: "Vendor Red-Flag",
-          fleet: "Fleet, Fuel & Facility",
-          iam: "IAM & Access Review",
-          backup: "Backup, DR & Change"
-        },
-        addTitle: "Add Audit Record",
-        save: "Save Record",
-        delete: "Delete",
-        empty: "No records yet. Complete the form above to start.",
-        clearConfirm1: "Delete ALL audit data in browser local storage?",
-        clearConfirm2: "Final confirmation: this cannot be undone. Proceed?",
-        cleared: "Local storage cleared.",
-        fields: {
-          ref: "ID / Reference",
-          title: "Title / Audit Subject",
-          risk: "Risk Level",
-          status: "Status",
-          owner: "Owner / Reviewer",
-          detail: "Findings / Reconciliation / Evidence",
-          metric1: "Value / Variance / Accounts",
-          metric2: "Flag / Ticket Ref"
-        },
-        risks: { Low: "Low", Medium: "Medium", High: "High", Critical: "Critical" },
-        statuses: { Open: "Open", InReview: "In Review", Closed: "Closed" },
-        moduleGuides: {
-          whistle: {
-            desc: "Track ethics reports, conflicts of interest, and HR case linkages confidentially.",
-            steps: [
-              "Enter an anonymous reference ID or case code in ID / Reference.",
-              "Summarize the allegation and affected unit in Title / Audit Subject.",
-              "Record estimated impact and violation category in the metric fields.",
-              "Assign Risk Level, Status, and an independent Owner / Reviewer.",
-              "Document initial evidence and click Save Record."
-            ]
-          },
-          asset: {
-            desc: "Reconcile fixed assets, physical opname counts, and register variances.",
-            steps: [
-              "Enter the asset tag or stocktake sheet ID in ID / Reference.",
-              "Specify the asset name and location in Title / Audit Subject.",
-              "Record book/unit variance and count sheet reference in metric fields.",
-              "Set Risk Level based on materiality, Status, and Owner / Reviewer.",
-              "Note physical vs. ledger findings and click Save Record."
-            ]
-          },
-          vendor: {
-            desc: "Screen vendor red flags, duplicate bank/address records, and procurement rules.",
-            steps: [
-              "Enter vendor code or PO number in ID / Reference.",
-              "State supplier name and key red flag in Title / Audit Subject.",
-              "Add contract value and mismatch flag (e.g., duplicate bank/tax ID).",
-              "Select Risk Level, clarification Status, and Owner / Reviewer.",
-              "Summarize invoice/KYC evidence and click Save Record."
-            ]
-          },
-          fleet: {
-            desc: "Audit company vehicles, fuel consumption, and facility maintenance.",
-            steps: [
-              "Enter plate number, route ID, or facility code in ID / Reference.",
-              "Describe the vehicle, fuel log, or site in Title / Audit Subject.",
-              "Record fuel/cost variance and receipt or work-order reference.",
-              "Assign Risk Level, remediation Status, and Owner / Reviewer.",
-              "Log odometer anomalies or service proof and click Save Record."
-            ]
-          },
-          iam: {
-            desc: "Review user entitlements, privileged accounts, and leaver revocations.",
-            steps: [
-              "Enter the UAR cycle ID or access ticket in ID / Reference.",
-              "Specify the target system and account scope in Title / Audit Subject.",
-              "Record excess/active account counts and approval ticket reference.",
-              "Set Risk Level (especially SoD/admin), Status, and Owner / Reviewer.",
-              "Document HR offboarding reconciliation and click Save Record."
-            ]
-          },
-          backup: {
-            desc: "Verify backup jobs, disaster recovery tests, and change control compliance.",
-            steps: [
-              "Enter backup job ID, RFC number, or DR run ID in ID / Reference.",
-              "Identify the target system or database in Title / Audit Subject.",
-              "Record actual RPO/RTO variance and change ticket reference.",
-              "Select Risk Level, remediation Status, and Owner / Reviewer.",
-              "Attach restore verification notes and click Save Record."
-            ]
-          }
-        }
-      },
-      zh: {
-        appTitle: "内部审计门户（HR • GA • IT）",
-        appSub: "浏览器本地存储 • 无预置模拟数据",
-        guideBtn: "指南",
-        exportExcel: "下载 (Excel)",
-        clear: "清除存储",
-        close: "关闭",
-        dynamicGuideLabel: "动态指南",
-        stepBadge: "5 步",
-        allGuidesTitle: "全部模块指南汇总",
-        tabs: {
-          whistle: "举报与案件关联",
-          asset: "固定资产与盘点核对",
-          vendor: "供应商红旗筛查",
-          fleet: "车队、燃油与设施审计",
-          iam: "IAM 与特权访问复核",
-          backup: "备份、灾备与变更审计"
-        },
-        addTitle: "新增审计记录",
-        save: "保存记录",
-        delete: "删除",
-        empty: "暂无数据，请在上方表单录入。",
-        clearConfirm1: "确定要删除浏览器本地存储中的全部审计数据吗？",
-        clearConfirm2: "再次确认：此操作不可恢复，是否继续？",
-        cleared: "本地存储已清除。",
-        fields: {
-          ref: "编号 / 参考",
-          title: "标题 / 审计对象",
-          risk: "风险等级",
-          status: "状态",
-          owner: "负责人 / 复核人",
-          detail: "发现 / 核对说明 / 证据",
-          metric1: "金额 / 差异 / 账号数",
-          metric2: "预警标签 / 工单号"
-        },
-        risks: { Low: "低", Medium: "中", High: "高", Critical: "严重" },
-        statuses: { Open: "未关闭", InReview: "复核中", Closed: "已关闭" },
-        moduleGuides: {
-          whistle: {
-            desc: "保密记录违规举报、利益冲突及 HR 案件关联。",
-            steps: [
-              "在“编号 / 参考”填写匿名编号或调查单号。",
-              "在“标题 / 审计对象”概述事件与涉及部门。",
-              "填写预估影响金额/人数及违规分类标签。",
-              "设定风险等级、状态及独立负责人/复核人。",
-              "补充初步证据说明后点击“保存记录”。"
-            ]
-          },
-          asset: {
-            desc: "核对固定资产、实物盘点结果与账实差异。",
-            steps: [
-              "在“编号 / 参考”填写资产标签或盘点表编号。",
-              "在“标题 / 审计对象”填写资产名称与存放位置。",
-              "录入账实差异金额/数量及盘点单号。",
-              "按重要性选择风险等级、状态与负责人。",
-              "记录盘点核对结果后点击“保存记录”。"
-            ]
-          },
-          vendor: {
-            desc: "筛查供应商红旗、重复账户/地址及采购合规。",
-            steps: [
-              "在“编号 / 参考”填写供应商编码或采购单号。",
-              "在“标题 / 审计对象”填写供应商名称与主要红旗。",
-              "录入合同金额及异常标签（如银行/税号重复）。",
-              "设置风险等级、核查状态与负责人/复核人。",
-              "记录发票或资质核验依据后点击“保存记录”。"
-            ]
-          },
-          fleet: {
-            desc: "审计公务车辆、油耗异常及设施维护记录。",
-            steps: [
-              "在“编号 / 参考”填写车牌、线路或设施编号。",
-              "在“标题 / 审计对象”说明车辆、油耗或设施项。",
-              "填写油耗/费用差异及票据或工单编号。",
-              "选择风险等级、整改状态与负责人/复核人。",
-              "记录里程或维保核查说明后点击“保存记录”。"
-            ]
-          },
-          iam: {
-            desc: "复核用户权限、特权账号及离职权限回收。",
-            steps: [
-              "在“编号 / 参考”填写权限复核批次或工单号。",
-              "在“标题 / 审计对象”填写系统名称与账号范围。",
-              "填写超权/活跃账号数及审批工单参考。",
-              "设定风险等级（尤其是职责分离/管理员）、状态与负责人。",
-              "记录与 HR 离职名单核对结果后点击“保存记录”。"
-            ]
-          },
-          backup: {
-            desc: "验证备份任务、灾备演练及变更管理合规性。",
-            steps: [
-              "在“编号 / 参考”填写备份任务 ID、变更单号或演练编号。",
-              "在“标题 / 审计对象”填写目标系统或数据库。",
-              "记录实际 RPO/RTO 差异及变更工单号。",
-              "选择风险等级、修复状态与负责人/复核人。",
-              "附上恢复测试说明后点击“保存记录”。"
-            ]
-          }
-        }
-      }
+    const STORAGE_KEYS = {
+      hr: "audit_internal_hr_v1",
+      it: "audit_internal_it_v1",
+      ga: "audit_internal_ga_v1"
     };
 
-    const defaultState = () => ({
-      lang: "id",
-      activeTab: "whistle",
-      records: {
-        whistle: [],
-        asset: [],
-        vendor: [],
-        fleet: [],
-        iam: [],
-        backup: []
-      }
-    });
+    const HEADERS = {
+      hr: ["Tanggal", "Auditor", "Unit/Departemen", "Aspek HR", "Status", "PIC", "Target", "Catatan"],
+      it: ["Tanggal", "Auditor", "Sistem/Aset", "Domain IT", "Status", "PIC", "Target", "Catatan"],
+      ga: ["Tanggal", "Auditor", "Lokasi/Fasilitas", "Kategori GA", "Status", "PIC", "Target", "Catatan"]
+    };
 
-    function loadState() {
+    let activeTab = "hr";
+
+    function loadData(div) {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return defaultState();
-        const parsed = JSON.parse(raw);
-        const validTabs = MODULES.map(m => m.id);
-        const activeTab = validTabs.includes(parsed.activeTab) ? parsed.activeTab : "whistle";
-        return {
-          ...defaultState(),
-          ...parsed,
-          activeTab,
-          records: { ...defaultState().records, ...(parsed.records || {}) }
-        };
+        const raw = localStorage.getItem(STORAGE_KEYS[div]);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
       } catch {
-        return defaultState();
+        return [];
       }
     }
 
-    let state = loadState();
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    function saveData(div, rows) {
+      localStorage.setItem(STORAGE_KEYS[div], JSON.stringify(rows));
     }
 
-    function escapeHtml(s = "") {
-      return String(s).replace(/[&<>"']/g, m => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-      }[m]));
+    function notify(msg) {
+      const el = document.getElementById("status-msg");
+      el.textContent = msg;
+      clearTimeout(notify._t);
+      notify._t = setTimeout(() => { el.textContent = ""; }, 3500);
     }
 
-    function escapeXml(s = "") {
-      return String(s)
-        .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "")
+    function escapeXml(val) {
+      return String(val ?? "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
@@ -594,287 +545,162 @@
         .replace(/'/g, "&apos;");
     }
 
-    function sanitizeSheetName(name) {
-      return String(name).replace(/[\\/?*[\]:]/g, "-").slice(0, 31) || "Sheet";
-    }
+    function renderTable(div) {
+      const tbody = document.getElementById(`tbody-${div}`);
+      const rows = loadData(div);
+      tbody.innerHTML = "";
 
-    function getModuleGuide(t, tabId) {
-      return t.moduleGuides[tabId] || t.moduleGuides.whistle;
-    }
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="9" class="empty">Belum ada data audit ${div.toUpperCase()}.</td></tr>`;
+        return;
+      }
 
-    function renderHeader() {
-      const t = I18N[state.lang];
-      document.documentElement.lang = state.lang === "zh" ? "zh-CN" : state.lang;
-      document.getElementById("t_appTitle").textContent = t.appTitle;
-      document.getElementById("t_appSub").textContent = t.appSub;
-      document.getElementById("langSelect").value = state.lang;
-      document.getElementById("guideBtn").textContent = t.guideBtn;
-      document.getElementById("exportBtn").textContent = t.exportExcel;
-      document.getElementById("clearBtn").textContent = t.clear;
-    }
-
-    function renderTabs() {
-      const t = I18N[state.lang];
-      const bar = document.getElementById("tabsBar");
-      bar.innerHTML = MODULES.map(m => `
-        <button class="tab-btn ${state.activeTab === m.id ? "active" : ""}" data-tab="${m.id}" type="button">
-          ${escapeHtml(t.tabs[m.id])}
-        </button>
-      `).join("");
-      bar.querySelectorAll("[data-tab]").forEach(btn => {
-        btn.onclick = () => {
-          state.activeTab = btn.dataset.tab;
-          saveState();
-          render();
-        };
+      rows.forEach((r, idx) => {
+        const tr = document.createElement("tr");
+        const cells = [
+          r.tanggal, r.auditor, r.scope, r.kategori,
+          r.status, r.pic, r.target || "-", r.catatan
+        ];
+        cells.forEach(val => {
+          const td = document.createElement("td");
+          td.textContent = val;
+          tr.appendChild(td);
+        });
+        const actionTd = document.createElement("td");
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn-danger";
+        delBtn.textContent = "Hapus";
+        delBtn.style.padding = "5px 9px";
+        delBtn.style.fontSize = "0.78rem";
+        delBtn.addEventListener("click", () => {
+          const updated = loadData(div).filter((_, i) => i !== idx);
+          saveData(div, updated);
+          renderAll();
+          notify(`Baris audit ${div.toUpperCase()} dihapus.`);
+        });
+        actionTd.appendChild(delBtn);
+        tr.appendChild(actionTd);
+        tbody.appendChild(tr);
       });
     }
 
-    function renderDynamicGuide(t) {
-      const guide = getModuleGuide(t, state.activeTab);
-      const area = document.getElementById("dynamicGuideArea");
-      area.innerHTML = `
-        <div class="card guide-panel">
-          <div class="guide-head">
-            <strong>${escapeHtml(t.dynamicGuideLabel)}: ${escapeHtml(t.tabs[state.activeTab])}</strong>
-            <span class="pill">${escapeHtml(t.stepBadge)}</span>
-          </div>
-          <p style="margin:6px 0 8px; color:var(--muted); font-size:0.9rem;">${escapeHtml(guide.desc)}</p>
-          <ol class="guide-list">
-            ${guide.steps.map(s => `<li>${escapeHtml(s)}</li>`).join("")}
-          </ol>
-        </div>
-      `;
+    function updateBadge() {
+      const total = ["hr", "it", "ga"].reduce((sum, d) => sum + loadData(d).length, 0);
+      document.getElementById("count-badge").textContent = `Total data aktif: ${total}`;
     }
 
-    function renderModule(modId, t) {
-      const f = t.fields;
-      const list = state.records[modId] || [];
-      const tableBody = list.length ? list.map(r => `
-        <tr>
-          <td>${escapeHtml(r.ref)}</td>
-          <td><strong>${escapeHtml(r.title)}</strong></td>
-          <td>${escapeHtml(r.metric1 || "")}<br><small style="color:var(--muted)">${escapeHtml(r.metric2 || "")}</small></td>
-          <td><span class="badge risk-${escapeHtml(r.risk)}">${escapeHtml(t.risks[r.risk] || r.risk)}</span></td>
-          <td>${escapeHtml(t.statuses[r.status] || r.status)}</td>
-          <td>${escapeHtml(r.owner)}</td>
-          <td>${escapeHtml(r.detail)}</td>
-          <td><button class="danger" data-del="${escapeHtml(r.id)}" type="button">${escapeHtml(t.delete)}</button></td>
-        </tr>
-      `).join("") : `<tr><td colspan="8" class="empty">${escapeHtml(t.empty)}</td></tr>`;
+    function renderAll() {
+      ["hr", "it", "ga"].forEach(renderTable);
+      updateBadge();
+    }
+
+    function buildWorksheetXml(sheetName, headers, rows) {
+      const headerXml = headers.map(h => `<Cell><Data ss:Type="String">${escapeXml(h)}</Data></Cell>`).join("");
+      const bodyXml = rows.map(r => {
+        const vals = [r.tanggal, r.auditor, r.scope, r.kategori, r.status, r.pic, r.target || "", r.catatan];
+        const cells = vals.map(v => `<Cell><Data ss:Type="String">${escapeXml(v)}</Data></Cell>`).join("");
+        return `<Row>${cells}</Row>`;
+      }).join("");
 
       return `
-        <div class="card">
-          <h2>${escapeHtml(t.tabs[modId])} — ${escapeHtml(t.addTitle)}</h2>
-          <form id="auditForm" class="form-grid">
-            <label>${escapeHtml(f.ref)}<input name="ref" required /></label>
-            <label>${escapeHtml(f.title)}<input name="title" required /></label>
-            <label>${escapeHtml(f.metric1)}<input name="metric1" /></label>
-            <label>${escapeHtml(f.metric2)}<input name="metric2" /></label>
-            <label>${escapeHtml(f.owner)}<input name="owner" required /></label>
-            <label>${escapeHtml(f.risk)}
-              <select name="risk">
-                <option value="Low">${escapeHtml(t.risks.Low)}</option>
-                <option value="Medium">${escapeHtml(t.risks.Medium)}</option>
-                <option value="High">${escapeHtml(t.risks.High)}</option>
-                <option value="Critical">${escapeHtml(t.risks.Critical)}</option>
-              </select>
-            </label>
-            <label>${escapeHtml(f.status)}
-              <select name="status">
-                <option value="Open">${escapeHtml(t.statuses.Open)}</option>
-                <option value="InReview">${escapeHtml(t.statuses.InReview)}</option>
-                <option value="Closed">${escapeHtml(t.statuses.Closed)}</option>
-              </select>
-            </label>
-            <label style="grid-column: 1 / -1">${escapeHtml(f.detail)}<textarea name="detail" required></textarea></label>
-            <div class="actions-row" style="grid-column: 1 / -1; margin-top: 0;">
-              <button class="primary" type="submit">${escapeHtml(t.save)}</button>
-            </div>
-          </form>
-        </div>
-
-        <div class="card">
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>${escapeHtml(f.ref)}</th>
-                  <th>${escapeHtml(f.title)}</th>
-                  <th>${escapeHtml(f.metric1)}</th>
-                  <th>${escapeHtml(f.risk)}</th>
-                  <th>${escapeHtml(f.status)}</th>
-                  <th>${escapeHtml(f.owner)}</th>
-                  <th>${escapeHtml(f.detail)}</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>${tableBody}</tbody>
-            </table>
-          </div>
-        </div>
-      `;
+        <Worksheet ss:Name="${escapeXml(sheetName)}">
+          <Table>
+            <Row>${headerXml}</Row>
+            ${bodyXml}
+          </Table>
+        </Worksheet>`;
     }
 
-    function openGuideModal() {
-      const t = I18N[state.lang];
-      const g = getModuleGuide(t, state.activeTab);
-      document.getElementById("modalBadge").textContent = t.dynamicGuideLabel;
-      document.getElementById("modalTitle").textContent = t.tabs[state.activeTab];
-      document.getElementById("modalDesc").textContent = g.desc;
-      document.getElementById("modalSteps").innerHTML = g.steps.map(s => `<li>${escapeHtml(s)}</li>`).join("");
-
-      document.getElementById("modalAllTitle").textContent = t.allGuidesTitle;
-      document.getElementById("modalAllModules").innerHTML = MODULES.map(m => {
-        const mg = t.moduleGuides[m.id];
-        return `
-          <div class="card" style="margin-bottom:0; background:var(--surface-2);">
-            <span class="pill">${escapeHtml(t.tabs[m.id])}</span>
-            <p style="color:var(--muted); font-size:0.84rem; margin:8px 0;">${escapeHtml(mg.desc)}</p>
-            <ol class="guide-list" style="font-size:0.85rem;">
-              ${mg.steps.map(s => `<li>${escapeHtml(s)}</li>`).join("")}
-            </ol>
-          </div>
-        `;
-      }).join("");
-
-      document.getElementById("modalOkBtn").textContent = t.close;
-      document.getElementById("guideModal").classList.add("open");
-    }
-
-    function closeGuideModal() {
-      document.getElementById("guideModal").classList.remove("open");
-    }
-
-    function downloadExcel() {
-      const t = I18N[state.lang];
-      const f = t.fields;
-      const headers = [
-        "Module",
-        f.ref,
-        f.title,
-        f.metric1,
-        f.metric2,
-        f.risk,
-        f.status,
-        f.owner,
-        f.detail,
-        "CreatedAt"
-      ];
-
-      const worksheetsXml = MODULES.map(m => {
-        const list = state.records[m.id] || [];
-        const headerRow = `<Row>${headers.map(h => `<Cell><Data ss:Type="String">${escapeXml(h)}</Data></Cell>`).join("")}</Row>`;
-        const dataRows = list.map(r => {
-          const cells = [
-            t.tabs[m.id],
-            r.ref || "",
-            r.title || "",
-            r.metric1 || "",
-            r.metric2 || "",
-            t.risks[r.risk] || r.risk || "",
-            t.statuses[r.status] || r.status || "",
-            r.owner || "",
-            r.detail || "",
-            r.createdAt || ""
-          ];
-          return `<Row>${cells.map(v => `<Cell><Data ss:Type="String">${escapeXml(v)}</Data></Cell>`).join("")}</Row>`;
-        }).join("");
-
-        return `
-          <Worksheet ss:Name="${escapeXml(sanitizeSheetName(t.tabs[m.id]))}">
-            <Table>
-              ${headerRow}
-              ${dataRows}
-            </Table>
-          </Worksheet>
-        `;
-      }).join("");
+    function exportExcel(divisions, filename) {
+      const worksheets = divisions.map(div =>
+        buildWorksheetXml(`Audit_${div.toUpperCase()}`, HEADERS[div], loadData(div))
+      ).join("");
 
       const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <?mso-application progid="Excel.Sheet"?>
 <Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
   xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
-  ${worksheetsXml}
+  ${worksheets}
 </Workbook>`;
 
-      const blob = new Blob(["\uFEFF", xml], { type: "application/vnd.ms-excel;charset=utf-8;" });
+      const blob = new Blob([xml], { type: "application/vnd.ms-excel;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `internal-audit-${new Date().toISOString().slice(0, 10)}.xls`;
+      a.download = filename;
+      document.body.appendChild(a);
       a.click();
+      a.remove();
       URL.revokeObjectURL(url);
+      notify(`File ${filename} diunduh.`);
     }
 
-    function render() {
-      const t = I18N[state.lang];
-      renderHeader();
-      renderTabs();
-      renderDynamicGuide(t);
-
-      const area = document.getElementById("viewArea");
-      area.innerHTML = renderModule(state.activeTab, t);
-
-      const form = document.getElementById("auditForm");
-      if (form) {
-        form.onsubmit = (e) => {
-          e.preventDefault();
-          const fd = new FormData(form);
-          const item = {
-            id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
-            ref: fd.get("ref").trim(),
-            title: fd.get("title").trim(),
-            metric1: fd.get("metric1").trim(),
-            metric2: fd.get("metric2").trim(),
-            owner: fd.get("owner").trim(),
-            risk: fd.get("risk"),
-            status: fd.get("status"),
-            detail: fd.get("detail").trim(),
-            createdAt: new Date().toISOString()
-          };
-          state.records[state.activeTab].unshift(item);
-          saveState();
-          render();
-        };
-      }
-
-      area.querySelectorAll("[data-del]").forEach(btn => {
-        btn.onclick = () => {
-          const id = btn.dataset.del;
-          state.records[state.activeTab] = state.records[state.activeTab].filter(x => x.id !== id);
-          saveState();
-          render();
-        };
+    // Tab switching
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeTab = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === `panel-${activeTab}`));
       });
-    }
+    });
 
-    document.getElementById("guideBtn").onclick = openGuideModal;
-    document.getElementById("closeModalBtn").onclick = closeGuideModal;
-    document.getElementById("modalOkBtn").onclick = closeGuideModal;
-    document.getElementById("guideModal").onclick = (e) => {
-      if (e.target.id === "guideModal") closeGuideModal();
+    // Form submit handlers
+    const formConfig = {
+      hr: "hr-area",
+      it: "it-aset",
+      ga: "ga-lokasi"
     };
 
-    document.getElementById("langSelect").onchange = (e) => {
-      state.lang = e.target.value;
-      saveState();
-      render();
-    };
+    Object.entries(formConfig).forEach(([div, scopeId]) => {
+      const form = document.getElementById(`form-${div}`);
+      form.addEventListener("submit", e => {
+        e.preventDefault();
+        const entry = {
+          tanggal: document.getElementById(`${div}-tanggal`).value,
+          auditor: document.getElementById(`${div}-auditor`).value.trim(),
+          scope: document.getElementById(scopeId).value.trim(),
+          kategori: document.getElementById(`${div}-kategori`).value,
+          status: document.getElementById(`${div}-status`).value,
+          pic: document.getElementById(`${div}-pic`).value.trim(),
+          target: document.getElementById(`${div}-target`).value,
+          catatan: document.getElementById(`${div}-catatan`).value.trim()
+        };
+        const rows = loadData(div);
+        rows.push(entry);
+        saveData(div, rows);
+        form.reset();
+        renderAll();
+        notify(`Temuan audit ${div.toUpperCase()} tersimpan.`);
+      });
+    });
 
-    document.getElementById("exportBtn").onclick = downloadExcel;
+    // Export & Clear Storage
+    document.getElementById("export-current-btn").addEventListener("click", () => {
+      const stamp = new Date().toISOString().slice(0, 10);
+      exportExcel([activeTab], `audit_internal_${activeTab}_${stamp}.xls`);
+    });
 
-    document.getElementById("clearBtn").onclick = () => {
-      const t = I18N[state.lang];
-      if (!confirm(t.clearConfirm1)) return;
-      if (!confirm(t.clearConfirm2)) return;
-      localStorage.removeItem(STORAGE_KEY);
-      state = defaultState();
-      render();
-      alert(t.cleared);
-    };
+    document.getElementById("export-all-btn").addEventListener("click", () => {
+      const stamp = new Date().toISOString().slice(0, 10);
+      exportExcel(["hr", "it", "ga"], `audit_internal_hr_it_ga_${stamp}.xls`);
+    });
 
-    render();
+    document.getElementById("clear-current-btn").addEventListener("click", () => {
+      if (!confirm(`Hapus semua data audit ${activeTab.toUpperCase()} di browser ini?`)) return;
+      localStorage.removeItem(STORAGE_KEYS[activeTab]);
+      renderAll();
+      notify(`Storage ${activeTab.toUpperCase()} dibersihkan.`);
+    });
+
+    document.getElementById("clear-all-btn").addEventListener("click", () => {
+      if (!confirm("Hapus SEMUA data audit (HR, IT, GA) di browser ini?")) return;
+      Object.values(STORAGE_KEYS).forEach(k => localStorage.removeItem(k));
+      renderAll();
+      notify("Semua storage audit dibersihkan.");
+    });
+
+    renderAll();
   </script>
 </body>
 </html>
