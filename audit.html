@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Audit Internal Perusahaan</title>
+  <title id="page-title">Audit Internal Perusahaan</title>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -23,7 +23,7 @@
 
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.45;
@@ -35,8 +35,66 @@
       padding: 16px 20px;
     }
 
-    header h1 { margin: 0 0 4px; font-size: 1.25rem; }
-    header p { margin: 0; font-size: 0.9rem; opacity: 0.9; }
+    .header-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .header-brand h1 { margin: 0 0 4px; font-size: 1.25rem; }
+    .header-brand p { margin: 0; font-size: 0.9rem; opacity: 0.9; }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 3px;
+      border-radius: 8px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      background: transparent;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .lang-btn.active {
+      background: #ffffff;
+      color: var(--primary);
+    }
+
+    .btn-home {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      border-radius: 7px;
+      padding: 9px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      background: #ffffff;
+      color: var(--primary);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      white-space: nowrap;
+    }
+
+    .btn-home:hover { background: #eef6ff; }
 
     .container {
       max-width: 1220px;
@@ -141,10 +199,7 @@
 
     textarea { min-height: 70px; resize: vertical; }
 
-    .hint {
-      font-size: 0.76rem;
-      color: var(--muted);
-    }
+    .hint { font-size: 0.76rem; color: var(--muted); }
 
     .actions {
       display: flex;
@@ -163,7 +218,7 @@
       transition: opacity 0.15s ease, background 0.15s ease;
     }
 
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button:disabled { opacity: 0.42; cursor: not-allowed; pointer-events: none; }
 
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
@@ -176,7 +231,6 @@
       border: 1px solid var(--primary);
     }
 
-    /* Table controls (search, filter, pagination) */
     .table-header {
       display: flex;
       gap: 10px;
@@ -195,14 +249,8 @@
       align-items: center;
     }
 
-    .search-box {
-      position: relative;
-      min-width: 230px;
-    }
-
-    .search-box input {
-      padding-left: 32px;
-    }
+    .search-box { position: relative; min-width: 230px; }
+    .search-box input { padding-left: 32px; }
 
     .search-icon {
       position: absolute;
@@ -214,10 +262,7 @@
       pointer-events: none;
     }
 
-    .filter-select {
-      width: auto;
-      min-width: 150px;
-    }
+    .filter-select { width: auto; min-width: 150px; }
 
     .table-wrap {
       width: 100%;
@@ -240,19 +285,10 @@
       vertical-align: top;
     }
 
-    th {
-      background: #f9fafb;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
+    th { background: #f9fafb; font-weight: 700; white-space: nowrap; }
     tbody tr:hover { background: #f8fafc; }
 
-    .empty {
-      text-align: center;
-      color: var(--muted);
-      padding: 22px;
-    }
+    .empty { text-align: center; color: var(--muted); padding: 22px; }
 
     .badge {
       display: inline-block;
@@ -269,17 +305,8 @@
     .badge-minor { background: #fef3c7; color: var(--warning); }
     .badge-mayor { background: #fee2e2; color: var(--danger); }
 
-    .action-btns {
-      display: flex;
-      gap: 6px;
-      white-space: nowrap;
-    }
-
-    .btn-sm {
-      padding: 5px 10px;
-      font-size: 0.78rem;
-      border-radius: 6px;
-    }
+    .action-btns { display: flex; gap: 6px; white-space: nowrap; }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; border-radius: 6px; }
 
     .pagination {
       display: flex;
@@ -292,12 +319,7 @@
       color: var(--muted);
     }
 
-    .page-buttons {
-      display: flex;
-      gap: 5px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
+    .page-buttons { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
 
     .page-btn {
       min-width: 34px;
@@ -315,23 +337,13 @@
       border-color: var(--primary);
     }
 
-    .status-msg {
-      font-size: 0.86rem;
-      color: var(--success);
-      font-weight: 600;
-    }
-
-    .error-msg {
-      font-size: 0.84rem;
-      color: var(--danger);
-      font-weight: 600;
-      margin-top: 6px;
-    }
+    .status-msg { font-size: 0.86rem; color: var(--success); font-weight: 600; }
+    .error-msg { font-size: 0.84rem; color: var(--danger); font-weight: 600; margin-top: 6px; }
 
     .panel { display: none; }
     .panel.active { display: block; }
 
-    /* Modal View / Edit */
+    /* Modal View / Edit / Confirm */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -356,6 +368,8 @@
       box-shadow: 0 20px 45px rgba(0, 0, 0, 0.22);
     }
 
+    .modal.modal-sm { max-width: 460px; }
+
     .modal-header {
       display: flex;
       justify-content: space-between;
@@ -366,6 +380,8 @@
 
     .modal-header h3 { margin: 0; font-size: 1.05rem; }
     .modal-body { padding: 16px 18px; }
+
+    .confirm-text { margin: 0 0 14px; font-size: 0.95rem; color: var(--text); }
 
     .view-grid {
       display: grid;
@@ -385,65 +401,41 @@
     .view-value { font-size: 0.92rem; white-space: pre-wrap; word-break: break-word; }
 
     @media (max-width: 640px) {
-      header h1 { font-size: 1.08rem; }
+      .header-brand h1 { font-size: 1.08rem; }
+      .header-actions { width: 100%; justify-content: space-between; }
       .card { padding: 12px; }
-      button, .tab-btn { width: 100%; text-align: center; }
+      button, .tab-btn, .btn-home { width: 100%; text-align: center; }
+      .lang-switch { width: 100%; justify-content: space-between; }
+      .lang-btn { flex: 1; }
       .page-btn { width: auto; }
       .toolbar-group, .actions, .table-controls { width: 100%; }
       .search-box, .filter-select { width: 100%; min-width: 0; }
     }
-
-    .header-inner {
-  max-width: 1220px;
-  margin: 0 auto;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.btn-home {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
-  border-radius: 7px;
-  padding: 9px 14px;
-  font-size: 0.9rem;
-  font-weight: 600;
-  background: #ffffff;
-  color: var(--primary);
-  border: 1px solid var(--border);
-}
-
-.btn-home:hover {
-  background: #eef6ff;
-}
-
-@media (max-width: 640px) {
-  .btn-home {
-    width: 100%;
-  }
-}
   </style>
 </head>
 <body>
   <header>
-  <div class="header-inner">
-    <div>
-      <a href="index.html" class="btn-home">Home</a>
-      <h1>Form Audit Internal Perusahaan</h1>
-      <p>Divisi HR, IT, & GA — Penyimpanan lokal browser</p>
+    <div class="header-inner">
+      <div class="header-brand">
+        <h1 id="app-title">Form Audit Internal Perusahaan</h1>
+        <p id="app-subtitle">Divisi HR, IT, &amp; GA — Penyimpanan lokal browser</p>
+      </div>
+      <div class="header-actions">
+        <div class="lang-switch" role="group" aria-label="Language Switcher">
+          <button type="button" class="lang-btn active" data-lang="id">ID</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="zh">中文</button>
+        </div>
+        <a href="index.html" class="btn-home" id="home-btn">Home</a>
+      </div>
     </div>
-  </div>
-</header>
+  </header>
 
   <main class="container">
-    <nav class="tabs" aria-label="Pilih Divisi Audit">
-      <button class="tab-btn active" data-tab="hr">Audit HR</button>
-      <button class="tab-btn" data-tab="it">Audit IT</button>
-      <button class="tab-btn" data-tab="ga">Audit GA</button>
+    <nav class="tabs" id="division-tabs" aria-label="Division Tabs">
+      <button class="tab-btn active" data-tab="hr" id="tab-hr">Audit HR</button>
+      <button class="tab-btn" data-tab="it" id="tab-it">Audit IT</button>
+      <button class="tab-btn" data-tab="ga" id="tab-ga">Audit GA</button>
     </nav>
 
     <section class="toolbar">
@@ -452,245 +444,161 @@
         <span class="status-msg" id="status-msg"></span>
       </div>
       <div class="toolbar-group">
-        <button class="btn-excel" id="export-all-btn" type="button">Download</button>
-        <button class="btn-danger" id="clear-all-btn" type="button">Clear Storage</button>
+        <button class="btn-excel" id="export-all-btn" type="button" disabled>Download</button>
+        <button class="btn-danger" id="clear-all-btn" type="button" disabled>Clear Storage</button>
       </div>
     </section>
 
     <!-- PANEL HR -->
     <section class="panel active" id="panel-hr">
       <div class="card">
-        <div class="guide">
-          <strong>Panduan Singkat Audit HR</strong>
-          <ol>
-            <li>Isi tanggal audit (tahun maks. 4 digit), pilih Unit/Departemen atau Aspek HR (otomatis tersinkronisasi dua arah).</li>
-            <li>Pastikan Target Penyelesaian tidak lebih kecil dari Tanggal Audit, lalu klik <em>Simpan Temuan HR</em>.</li>
-            <li>Gunakan pencarian, filter, dan pagination di tabel untuk melihat (<em>View</em>) atau mengubah (<em>Edit</em>) data.</li>
-          </ol>
-        </div>
-
+        <div class="guide" id="guide-hr"></div>
         <form id="form-hr">
           <div class="grid">
             <div class="field">
-              <label for="hr-tanggal">Tanggal Audit *</label>
+              <label for="hr-tanggal" data-i18n="lbl_date"></label>
               <input type="date" id="hr-tanggal" max="9999-12-31" required />
-              <span class="hint">Tahun maksimal 4 digit (YYYY).</span>
+              <span class="hint" data-i18n="hint_year"></span>
             </div>
             <div class="field">
-              <label for="hr-auditor">Nama Auditor *</label>
+              <label for="hr-auditor" data-i18n="lbl_auditor"></label>
               <input type="text" id="hr-auditor" required />
             </div>
             <div class="field">
-              <label for="hr-area">Unit / Departemen *</label>
-              <select id="hr-area" required>
-                <option value="">-- Pilih Unit / Departemen --</option>
-                <option value="HR - Legal & Industrial Relations">HR - Legal &amp; Industrial Relations</option>
-                <option value="HR - Time & Attendance">HR - Time &amp; Attendance</option>
-                <option value="HR - Compensation & Benefits">HR - Compensation &amp; Benefits</option>
-                <option value="HR - People Operations">HR - People Operations</option>
-                <option value="HR - Talent Lifecycle">HR - Talent Lifecycle</option>
-              </select>
+              <label for="hr-area" data-i18n="lbl_scope_hr"></label>
+              <select id="hr-area" required></select>
             </div>
             <div class="field">
-              <label for="hr-kategori">Aspek HR *</label>
-              <select id="hr-kategori" required>
-                <option value="">-- Pilih --</option>
-                <option value="Kontrak & Legalitas">Kontrak &amp; Legalitas</option>
-                <option value="Absensi & Lembur">Absensi &amp; Lembur</option>
-                <option value="Payroll & BPJS">Payroll &amp; BPJS</option>
-                <option value="Disiplin & SOP">Disiplin &amp; SOP</option>
-                <option value="Onboarding / Offboarding">Onboarding / Offboarding</option>
-              </select>
+              <label for="hr-kategori" data-i18n="lbl_aspect_hr"></label>
+              <select id="hr-kategori" required></select>
             </div>
             <div class="field">
-              <label for="hr-status">Status Audit *</label>
-              <select id="hr-status" required>
-                <option value="">-- Pilih --</option>
-                <option value="Sesuai">Sesuai</option>
-                <option value="Temuan Minor">Temuan Minor</option>
-                <option value="Temuan Mayor">Temuan Mayor</option>
-              </select>
+              <label for="hr-status" data-i18n="lbl_status"></label>
+              <select id="hr-status" class="status-select" required></select>
             </div>
             <div class="field">
-              <label for="hr-pic">PIC Tindak Lanjut *</label>
+              <label for="hr-pic" data-i18n="lbl_pic_hr"></label>
               <input type="text" id="hr-pic" required />
             </div>
             <div class="field">
-              <label for="hr-target">Target Penyelesaian</label>
+              <label for="hr-target" data-i18n="lbl_target"></label>
               <input type="date" id="hr-target" max="9999-12-31" />
-              <span class="hint">Tidak boleh lebih kecil dari Tanggal Audit.</span>
+              <span class="hint" data-i18n="hint_target"></span>
             </div>
             <div class="field full">
-              <label for="hr-catatan">Temuan / Bukti / Rekomendasi *</label>
+              <label for="hr-catatan" data-i18n="lbl_notes_hr"></label>
               <textarea id="hr-catatan" required></textarea>
             </div>
           </div>
           <div class="error-msg" id="err-hr"></div>
           <div class="actions">
-            <button class="btn-primary" type="submit">Simpan Temuan HR</button>
-            <button class="btn-secondary" type="reset">Reset Form</button>
+            <button class="btn-primary" type="submit" data-i18n="btn_save_hr"></button>
+            <button class="btn-secondary" type="reset" data-i18n="btn_reset"></button>
           </div>
         </form>
       </div>
-
       <div class="card" id="table-card-hr"></div>
     </section>
 
     <!-- PANEL IT -->
     <section class="panel" id="panel-it">
       <div class="card">
-        <div class="guide">
-          <strong>Panduan Singkat Audit IT</strong>
-          <ol>
-            <li>Catat tanggal pemeriksaan (tahun maks. 4 digit), lalu pilih Unit/Departemen IT atau Domain IT (sinkron dua arah).</li>
-            <li>Pastikan Target Penyelesaian tidak lebih kecil dari Tanggal Audit, lalu simpan.</li>
-            <li>Kelola data melalui pencarian, filter, pagination, serta tombol View/Edit.</li>
-          </ol>
-        </div>
-
+        <div class="guide" id="guide-it"></div>
         <form id="form-it">
           <div class="grid">
             <div class="field">
-              <label for="it-tanggal">Tanggal Audit *</label>
+              <label for="it-tanggal" data-i18n="lbl_date"></label>
               <input type="date" id="it-tanggal" max="9999-12-31" required />
-              <span class="hint">Tahun maksimal 4 digit (YYYY).</span>
+              <span class="hint" data-i18n="hint_year"></span>
             </div>
             <div class="field">
-              <label for="it-auditor">Nama Auditor *</label>
+              <label for="it-auditor" data-i18n="lbl_auditor"></label>
               <input type="text" id="it-auditor" required />
             </div>
             <div class="field">
-              <label for="it-aset">Unit / Departemen / Aset IT *</label>
-              <select id="it-aset" required>
-                <option value="">-- Pilih Unit / Departemen IT --</option>
-                <option value="IT - Identity & Access">IT - Identity &amp; Access</option>
-                <option value="IT - Infrastructure & Backup">IT - Infrastructure &amp; Backup</option>
-                <option value="IT - Security Operations">IT - Security Operations</option>
-                <option value="IT - Asset Management">IT - Asset Management</option>
-                <option value="IT - Network Engineering">IT - Network Engineering</option>
-              </select>
+              <label for="it-aset" data-i18n="lbl_scope_it"></label>
+              <select id="it-aset" required></select>
             </div>
             <div class="field">
-              <label for="it-domain">Domain IT *</label>
-              <select id="it-domain" required>
-                <option value="">-- Pilih --</option>
-                <option value="Access Control & IAM">Access Control &amp; IAM</option>
-                <option value="Backup & Recovery">Backup &amp; Recovery</option>
-                <option value="Patch & Vulnerability">Patch &amp; Vulnerability</option>
-                <option value="Inventaris Hardware/License">Inventaris Hardware/License</option>
-                <option value="Network & Endpoint Security">Network &amp; Endpoint Security</option>
-              </select>
+              <label for="it-domain" data-i18n="lbl_aspect_it"></label>
+              <select id="it-domain" required></select>
             </div>
             <div class="field">
-              <label for="it-status">Status Audit *</label>
-              <select id="it-status" required>
-                <option value="">-- Pilih --</option>
-                <option value="Sesuai">Sesuai</option>
-                <option value="Temuan Minor">Temuan Minor</option>
-                <option value="Temuan Mayor">Temuan Mayor</option>
-              </select>
+              <label for="it-status" data-i18n="lbl_status"></label>
+              <select id="it-status" class="status-select" required></select>
             </div>
             <div class="field">
-              <label for="it-pic">PIC IT *</label>
+              <label for="it-pic" data-i18n="lbl_pic_it"></label>
               <input type="text" id="it-pic" required />
             </div>
             <div class="field">
-              <label for="it-target">Target Penyelesaian</label>
+              <label for="it-target" data-i18n="lbl_target"></label>
               <input type="date" id="it-target" max="9999-12-31" />
-              <span class="hint">Tidak boleh lebih kecil dari Tanggal Audit.</span>
+              <span class="hint" data-i18n="hint_target"></span>
             </div>
             <div class="field full">
-              <label for="it-catatan">Temuan / Log / Rekomendasi *</label>
+              <label for="it-catatan" data-i18n="lbl_notes_it"></label>
               <textarea id="it-catatan" required></textarea>
             </div>
           </div>
           <div class="error-msg" id="err-it"></div>
           <div class="actions">
-            <button class="btn-primary" type="submit">Simpan Temuan IT</button>
-            <button class="btn-secondary" type="reset">Reset Form</button>
+            <button class="btn-primary" type="submit" data-i18n="btn_save_it"></button>
+            <button class="btn-secondary" type="reset" data-i18n="btn_reset"></button>
           </div>
         </form>
       </div>
-
       <div class="card" id="table-card-it"></div>
     </section>
 
     <!-- PANEL GA -->
     <section class="panel" id="panel-ga">
       <div class="card">
-        <div class="guide">
-          <strong>Panduan Singkat Audit GA</strong>
-          <ol>
-            <li>Masukkan tanggal audit (tahun maks. 4 digit), lalu pilih Unit/Departemen GA atau Kategori GA (sinkron dua arah).</li>
-            <li>Pastikan Target Penyelesaian tidak lebih kecil dari Tanggal Audit, lalu simpan.</li>
-            <li>Gunakan fitur filter, pencarian, pagination, View, dan Edit pada tabel rekap.</li>
-          </ol>
-        </div>
-
+        <div class="guide" id="guide-ga"></div>
         <form id="form-ga">
           <div class="grid">
             <div class="field">
-              <label for="ga-tanggal">Tanggal Audit *</label>
+              <label for="ga-tanggal" data-i18n="lbl_date"></label>
               <input type="date" id="ga-tanggal" max="9999-12-31" required />
-              <span class="hint">Tahun maksimal 4 digit (YYYY).</span>
+              <span class="hint" data-i18n="hint_year"></span>
             </div>
             <div class="field">
-              <label for="ga-auditor">Nama Auditor *</label>
+              <label for="ga-auditor" data-i18n="lbl_auditor"></label>
               <input type="text" id="ga-auditor" required />
             </div>
             <div class="field">
-              <label for="ga-lokasi">Unit / Departemen / Fasilitas GA *</label>
-              <select id="ga-lokasi" required>
-                <option value="">-- Pilih Unit / Departemen GA --</option>
-                <option value="GA - EHS & Safety">GA - EHS &amp; Safety</option>
-                <option value="GA - Facility & Fleet">GA - Facility &amp; Fleet</option>
-                <option value="GA - Procurement & Vendor">GA - Procurement &amp; Vendor</option>
-                <option value="GA - Housekeeping & Utilities">GA - Housekeeping &amp; Utilities</option>
-                <option value="GA - Security & Licensing">GA - Security &amp; Licensing</option>
-              </select>
+              <label for="ga-lokasi" data-i18n="lbl_scope_ga"></label>
+              <select id="ga-lokasi" required></select>
             </div>
             <div class="field">
-              <label for="ga-kategori">Kategori GA *</label>
-              <select id="ga-kategori" required>
-                <option value="">-- Pilih --</option>
-                <option value="K3 & APAR/Evakuasi">K3 &amp; APAR/Evakuasi</option>
-                <option value="Aset Gedung & Kendaraan">Aset Gedung &amp; Kendaraan</option>
-                <option value="Vendor & Kontrak Layanan">Vendor &amp; Kontrak Layanan</option>
-                <option value="Kebersihan & Utilitas">Kebersihan &amp; Utilitas</option>
-                <option value="Perizinan & Keamanan">Perizinan &amp; Keamanan</option>
-              </select>
+              <label for="ga-kategori" data-i18n="lbl_aspect_ga"></label>
+              <select id="ga-kategori" required></select>
             </div>
             <div class="field">
-              <label for="ga-status">Status Audit *</label>
-              <select id="ga-status" required>
-                <option value="">-- Pilih --</option>
-                <option value="Sesuai">Sesuai</option>
-                <option value="Temuan Minor">Temuan Minor</option>
-                <option value="Temuan Mayor">Temuan Mayor</option>
-              </select>
+              <label for="ga-status" data-i18n="lbl_status"></label>
+              <select id="ga-status" class="status-select" required></select>
             </div>
             <div class="field">
-              <label for="ga-pic">PIC GA *</label>
+              <label for="ga-pic" data-i18n="lbl_pic_ga"></label>
               <input type="text" id="ga-pic" required />
             </div>
             <div class="field">
-              <label for="ga-target">Target Penyelesaian</label>
+              <label for="ga-target" data-i18n="lbl_target"></label>
               <input type="date" id="ga-target" max="9999-12-31" />
-              <span class="hint">Tidak boleh lebih kecil dari Tanggal Audit.</span>
+              <span class="hint" data-i18n="hint_target"></span>
             </div>
             <div class="field full">
-              <label for="ga-catatan">Temuan / Kondisi Fisik / Rekomendasi *</label>
+              <label for="ga-catatan" data-i18n="lbl_notes_ga"></label>
               <textarea id="ga-catatan" required></textarea>
             </div>
           </div>
           <div class="error-msg" id="err-ga"></div>
           <div class="actions">
-            <button class="btn-primary" type="submit">Simpan Temuan GA</button>
-            <button class="btn-secondary" type="reset">Reset Form</button>
+            <button class="btn-primary" type="submit" data-i18n="btn_save_ga"></button>
+            <button class="btn-secondary" type="reset" data-i18n="btn_reset"></button>
           </div>
         </form>
       </div>
-
       <div class="card" id="table-card-ga"></div>
     </section>
   </main>
@@ -706,6 +614,23 @@
     </div>
   </div>
 
+  <!-- MODAL CONFIRMATION -->
+  <div class="modal-backdrop" id="confirm-backdrop" aria-hidden="true">
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <div class="modal-header">
+        <h3 id="confirm-title">Konfirmasi</h3>
+        <button type="button" class="btn-secondary btn-sm" id="confirm-x-btn">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="confirm-text" id="confirm-message"></p>
+        <div class="actions">
+          <button type="button" class="btn-primary" id="confirm-ok-btn">Ya</button>
+          <button type="button" class="btn-secondary" id="confirm-cancel-btn">Batal</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const STORAGE_KEYS = {
       hr: "audit_internal_hr_v1",
@@ -713,73 +638,433 @@
       ga: "audit_internal_ga_v1"
     };
 
-    const DIV_META = {
-      hr: {
-        title: "Rekap Audit HR",
-        scopeId: "hr-area",
-        aspectId: "hr-kategori",
-        headers: ["Tanggal", "Auditor", "Unit/Departemen", "Aspek HR", "Status", "PIC", "Target", "Catatan"],
-        scopeLabel: "Unit / Departemen",
-        aspectLabel: "Aspek HR",
-        mapUnitToAspect: {
-          "HR - Legal & Industrial Relations": "Kontrak & Legalitas",
-          "HR - Time & Attendance": "Absensi & Lembur",
-          "HR - Compensation & Benefits": "Payroll & BPJS",
-          "HR - People Operations": "Disiplin & SOP",
-          "HR - Talent Lifecycle": "Onboarding / Offboarding"
+    const I18N = {
+      id: {
+        pageTitle: "Audit Internal Perusahaan",
+        appTitle: "Form Audit Internal Perusahaan",
+        appSubtitle: "Divisi HR, IT, & GA — Penyimpanan lokal browser",
+        home: "Home",
+        tabHr: "Audit HR",
+        tabIt: "Audit IT",
+        tabGa: "Audit GA",
+        totalBadge: "Total data aktif",
+        download: "Download",
+        clearStorage: "Clear Storage",
+        lbl_date: "Tanggal Audit *",
+        lbl_auditor: "Nama Auditor *",
+        lbl_scope_hr: "Unit / Departemen *",
+        lbl_aspect_hr: "Aspek HR *",
+        lbl_scope_it: "Unit / Departemen / Aset IT *",
+        lbl_aspect_it: "Domain IT *",
+        lbl_scope_ga: "Unit / Departemen / Fasilitas GA *",
+        lbl_aspect_ga: "Kategori GA *",
+        lbl_status: "Status Audit *",
+        lbl_pic_hr: "PIC Tindak Lanjut *",
+        lbl_pic_it: "PIC IT *",
+        lbl_pic_ga: "PIC GA *",
+        lbl_target: "Target Penyelesaian",
+        lbl_notes_hr: "Temuan / Bukti / Rekomendasi *",
+        lbl_notes_it: "Temuan / Log / Rekomendasi *",
+        lbl_notes_ga: "Temuan / Kondisi Fisik / Rekomendasi *",
+        hint_year: "Tahun maksimal 4 digit (YYYY).",
+        hint_target: "Tidak boleh lebih kecil dari Tanggal Audit.",
+        btn_save_hr: "Simpan Temuan HR",
+        btn_save_it: "Simpan Temuan IT",
+        btn_save_ga: "Simpan Temuan GA",
+        btn_reset: "Reset Form",
+        selectPlaceholder: "-- Pilih --",
+        selectUnitPlaceholder: "-- Pilih Unit / Departemen --",
+        allStatus: "Semua Status",
+        allUnit: "Semua Unit",
+        searchPlaceholder: "Cari auditor, unit, PIC, catatan...",
+        perPage: "/ hal",
+        showing: "Menampilkan",
+        of: "dari",
+        records: "data",
+        prev: "‹ Prev",
+        next: "Next ›",
+        noMatch: "Tidak ada data yang cocok dengan pencarian/filter.",
+        noDataDiv: "Belum ada data audit",
+        action: "Aksi",
+        view: "View",
+        edit: "Edit",
+        close: "Tutup",
+        cancel: "Batal",
+        yes: "Ya",
+        saveChanges: "Simpan Perubahan",
+        editData: "Edit Data",
+        viewTitle: "View Audit",
+        editTitle: "Edit Audit",
+        confirmTitle: "Konfirmasi Tindakan",
+        confirmDownload: "Terdapat {count} data audit tersimpan. Unduh file rekap Excel (.xls) sekarang?",
+        confirmClear: "Terdapat {count} data audit tersimpan. Apakah Anda yakin ingin menghapus SEMUA data (HR, IT, GA) di browser ini?",
+        noDataWarning: "Belum ada data audit untuk diproses.",
+        savedMsg: "Temuan audit {div} tersimpan.",
+        updatedMsg: "Perubahan audit {div} tersimpan.",
+        downloadedMsg: "File {file} berhasil diunduh.",
+        clearedMsg: "Semua penyimpanan lokal audit telah dibersihkan.",
+        errDate: "Tanggal Audit tidak valid. Tahun harus 1–4 digit (maks. 9999).",
+        errTargetInvalid: "Target Penyelesaian tidak valid. Tahun harus 1–4 digit (maks. 9999).",
+        errTargetBefore: "Target Penyelesaian tidak boleh lebih kecil dari Tanggal Audit.",
+        statusOptions: [
+          { value: "Sesuai", label: "Sesuai" },
+          { value: "Temuan Minor", label: "Temuan Minor" },
+          { value: "Temuan Mayor", label: "Temuan Mayor" }
+        ],
+        guides: {
+          hr: {
+            title: "Panduan Singkat Audit HR",
+            steps: [
+              "Isi tanggal audit (tahun maks. 4 digit), pilih Unit/Departemen atau Aspek HR (sinkronisasi dua arah).",
+              "Pastikan Target Penyelesaian tidak lebih kecil dari Tanggal Audit, lalu klik Simpan Temuan HR.",
+              "Gunakan pencarian, filter, dan pagination untuk melihat (View) atau mengubah (Edit) data."
+            ]
+          },
+          it: {
+            title: "Panduan Singkat Audit IT",
+            steps: [
+              "Catat tanggal pemeriksaan (tahun maks. 4 digit), pilih Unit/Departemen IT atau Domain IT (sinkron dua arah).",
+              "Pastikan Target Penyelesaian tidak lebih kecil dari Tanggal Audit, lalu simpan.",
+              "Kelola data melalui pencarian, filter, pagination, serta tombol View/Edit."
+            ]
+          },
+          ga: {
+            title: "Panduan Singkat Audit GA",
+            steps: [
+              "Masukkan tanggal audit (tahun maks. 4 digit), pilih Unit/Departemen GA atau Kategori GA (sinkron dua arah).",
+              "Pastikan Target Penyelesaian tidak lebih kecil dari Tanggal Audit, lalu simpan.",
+              "Gunakan fitur filter, pencarian, pagination, View, dan Edit pada tabel rekap."
+            ]
+          }
         },
-        mapAspectToUnit: {
-          "Kontrak & Legalitas": "HR - Legal & Industrial Relations",
-          "Absensi & Lembur": "HR - Time & Attendance",
-          "Payroll & BPJS": "HR - Compensation & Benefits",
-          "Disiplin & SOP": "HR - People Operations",
-          "Onboarding / Offboarding": "HR - Talent Lifecycle"
+        divisions: {
+          hr: {
+            title: "Rekap Audit HR",
+            scopeLabel: "Unit / Departemen",
+            aspectLabel: "Aspek HR",
+            headers: ["Tanggal", "Auditor", "Unit/Departemen", "Aspek HR", "Status", "PIC", "Target", "Catatan"],
+            pairs: [
+              ["HR - Legal & Industrial Relations", "Kontrak & Legalitas"],
+              ["HR - Time & Attendance", "Absensi & Lembur"],
+              ["HR - Compensation & Benefits", "Payroll & BPJS"],
+              ["HR - People Operations", "Disiplin & SOP"],
+              ["HR - Talent Lifecycle", "Onboarding / Offboarding"]
+            ]
+          },
+          it: {
+            title: "Rekap Audit IT",
+            scopeLabel: "Unit / Departemen / Aset IT",
+            aspectLabel: "Domain IT",
+            headers: ["Tanggal", "Auditor", "Unit/Aset IT", "Domain IT", "Status", "PIC", "Target", "Catatan"],
+            pairs: [
+              ["IT - Identity & Access", "Access Control & IAM"],
+              ["IT - Infrastructure & Backup", "Backup & Recovery"],
+              ["IT - Security Operations", "Patch & Vulnerability"],
+              ["IT - Asset Management", "Inventaris Hardware/License"],
+              ["IT - Network Engineering", "Network & Endpoint Security"]
+            ]
+          },
+          ga: {
+            title: "Rekap Audit GA",
+            scopeLabel: "Unit / Departemen / Fasilitas GA",
+            aspectLabel: "Kategori GA",
+            headers: ["Tanggal", "Auditor", "Unit/Fasilitas GA", "Kategori GA", "Status", "PIC", "Target", "Catatan"],
+            pairs: [
+              ["GA - EHS & Safety", "K3 & APAR/Evakuasi"],
+              ["GA - Facility & Fleet", "Aset Gedung & Kendaraan"],
+              ["GA - Procurement & Vendor", "Vendor & Kontrak Layanan"],
+              ["GA - Housekeeping & Utilities", "Kebersihan & Utilitas"],
+              ["GA - Security & Licensing", "Perizinan & Keamanan"]
+            ]
+          }
         }
       },
-      it: {
-        title: "Rekap Audit IT",
-        scopeId: "it-aset",
-        aspectId: "it-domain",
-        headers: ["Tanggal", "Auditor", "Unit/Aset IT", "Domain IT", "Status", "PIC", "Target", "Catatan"],
-        scopeLabel: "Unit / Departemen / Aset IT",
-        aspectLabel: "Domain IT",
-        mapUnitToAspect: {
-          "IT - Identity & Access": "Access Control & IAM",
-          "IT - Infrastructure & Backup": "Backup & Recovery",
-          "IT - Security Operations": "Patch & Vulnerability",
-          "IT - Asset Management": "Inventaris Hardware/License",
-          "IT - Network Engineering": "Network & Endpoint Security"
+      en: {
+        pageTitle: "Corporate Internal Audit",
+        appTitle: "Corporate Internal Audit Form",
+        appSubtitle: "HR, IT, & GA Divisions — Browser Local Storage",
+        home: "Home",
+        tabHr: "HR Audit",
+        tabIt: "IT Audit",
+        tabGa: "GA Audit",
+        totalBadge: "Active records",
+        download: "Download",
+        clearStorage: "Clear Storage",
+        lbl_date: "Audit Date *",
+        lbl_auditor: "Auditor Name *",
+        lbl_scope_hr: "Unit / Department *",
+        lbl_aspect_hr: "HR Aspect *",
+        lbl_scope_it: "Unit / Department / IT Asset *",
+        lbl_aspect_it: "IT Domain *",
+        lbl_scope_ga: "Unit / Department / GA Facility *",
+        lbl_aspect_ga: "GA Category *",
+        lbl_status: "Audit Status *",
+        lbl_pic_hr: "Action Owner (PIC) *",
+        lbl_pic_it: "IT PIC *",
+        lbl_pic_ga: "GA PIC *",
+        lbl_target: "Target Resolution Date",
+        lbl_notes_hr: "Findings / Evidence / Recommendations *",
+        lbl_notes_it: "Findings / Logs / Recommendations *",
+        lbl_notes_ga: "Findings / Physical Condition / Recommendations *",
+        hint_year: "Maximum 4-digit year (YYYY).",
+        hint_target: "Must not be earlier than the Audit Date.",
+        btn_save_hr: "Save HR Finding",
+        btn_save_it: "Save IT Finding",
+        btn_save_ga: "Save GA Finding",
+        btn_reset: "Reset Form",
+        selectPlaceholder: "-- Select --",
+        selectUnitPlaceholder: "-- Select Unit / Department --",
+        allStatus: "All Statuses",
+        allUnit: "All Units",
+        searchPlaceholder: "Search auditor, unit, PIC, notes...",
+        perPage: "/ page",
+        showing: "Showing",
+        of: "of",
+        records: "records",
+        prev: "‹ Prev",
+        next: "Next ›",
+        noMatch: "No records match the current search or filter.",
+        noDataDiv: "No audit records yet for",
+        action: "Action",
+        view: "View",
+        edit: "Edit",
+        close: "Close",
+        cancel: "Cancel",
+        yes: "Yes",
+        saveChanges: "Save Changes",
+        editData: "Edit Record",
+        viewTitle: "View Audit",
+        editTitle: "Edit Audit",
+        confirmTitle: "Action Confirmation",
+        confirmDownload: "{count} audit records are stored. Download the Excel summary file (.xls) now?",
+        confirmClear: "{count} audit records are stored. Are you sure you want to permanently delete ALL data (HR, IT, GA) in this browser?",
+        noDataWarning: "No audit data available to process.",
+        savedMsg: "{div} audit finding saved.",
+        updatedMsg: "{div} audit record updated.",
+        downloadedMsg: "File {file} downloaded successfully.",
+        clearedMsg: "All local audit storage has been cleared.",
+        errDate: "Invalid Audit Date. Year must be 1–4 digits (max. 9999).",
+        errTargetInvalid: "Invalid Target Resolution Date. Year must be 1–4 digits (max. 9999).",
+        errTargetBefore: "Target Resolution Date cannot be earlier than the Audit Date.",
+        statusOptions: [
+          { value: "Sesuai", label: "Compliant" },
+          { value: "Temuan Minor", label: "Minor Finding" },
+          { value: "Temuan Mayor", label: "Major Finding" }
+        ],
+        guides: {
+          hr: {
+            title: "HR Audit Quick Guide",
+            steps: [
+              "Enter the audit date (max. 4-digit year), select Unit/Department or HR Aspect (two-way sync).",
+              "Ensure Target Resolution Date is not earlier than Audit Date, then click Save HR Finding.",
+              "Use search, filters, and pagination to View or Edit records."
+            ]
+          },
+          it: {
+            title: "IT Audit Quick Guide",
+            steps: [
+              "Enter the inspection date (max. 4-digit year), select IT Unit/Department or IT Domain (two-way sync).",
+              "Ensure Target Resolution Date is not earlier than Audit Date, then save.",
+              "Manage records with search, filters, pagination, and View/Edit actions."
+            ]
+          },
+          ga: {
+            title: "GA Audit Quick Guide",
+            steps: [
+              "Enter the audit date (max. 4-digit year), select GA Unit/Department or GA Category (two-way sync).",
+              "Ensure Target Resolution Date is not earlier than Audit Date, then save.",
+              "Use filters, search, pagination, View, and Edit on the summary table."
+            ]
+          }
         },
-        mapAspectToUnit: {
-          "Access Control & IAM": "IT - Identity & Access",
-          "Backup & Recovery": "IT - Infrastructure & Backup",
-          "Patch & Vulnerability": "IT - Security Operations",
-          "Inventaris Hardware/License": "IT - Asset Management",
-          "Network & Endpoint Security": "IT - Network Engineering"
+        divisions: {
+          hr: {
+            title: "HR Audit Summary",
+            scopeLabel: "Unit / Department",
+            aspectLabel: "HR Aspect",
+            headers: ["Date", "Auditor", "Unit/Department", "HR Aspect", "Status", "PIC", "Target", "Notes"],
+            pairs: [
+              ["HR - Legal & Industrial Relations", "Contracts & Legal Compliance"],
+              ["HR - Time & Attendance", "Attendance & Overtime"],
+              ["HR - Compensation & Benefits", "Payroll & Statutory Benefits"],
+              ["HR - People Operations", "Discipline & SOP"],
+              ["HR - Talent Lifecycle", "Onboarding / Offboarding"]
+            ]
+          },
+          it: {
+            title: "IT Audit Summary",
+            scopeLabel: "Unit / Department / IT Asset",
+            aspectLabel: "IT Domain",
+            headers: ["Date", "Auditor", "Unit/IT Asset", "IT Domain", "Status", "PIC", "Target", "Notes"],
+            pairs: [
+              ["IT - Identity & Access", "Access Control & IAM"],
+              ["IT - Infrastructure & Backup", "Backup & Recovery"],
+              ["IT - Security Operations", "Patch & Vulnerability"],
+              ["IT - Asset Management", "Hardware/License Inventory"],
+              ["IT - Network Engineering", "Network & Endpoint Security"]
+            ]
+          },
+          ga: {
+            title: "GA Audit Summary",
+            scopeLabel: "Unit / Department / GA Facility",
+            aspectLabel: "GA Category",
+            headers: ["Date", "Auditor", "Unit/GA Facility", "GA Category", "Status", "PIC", "Target", "Notes"],
+            pairs: [
+              ["GA - EHS & Safety", "EHS, Fire Extinguisher & Evacuation"],
+              ["GA - Facility & Fleet", "Building & Fleet Assets"],
+              ["GA - Procurement & Vendor", "Vendor & Service Contracts"],
+              ["GA - Housekeeping & Utilities", "Housekeeping & Utilities"],
+              ["GA - Security & Licensing", "Licensing & Security"]
+            ]
+          }
         }
       },
-      ga: {
-        title: "Rekap Audit GA",
-        scopeId: "ga-lokasi",
-        aspectId: "ga-kategori",
-        headers: ["Tanggal", "Auditor", "Unit/Fasilitas GA", "Kategori GA", "Status", "PIC", "Target", "Catatan"],
-        scopeLabel: "Unit / Departemen / Fasilitas GA",
-        aspectLabel: "Kategori GA",
-        mapUnitToAspect: {
-          "GA - EHS & Safety": "K3 & APAR/Evakuasi",
-          "GA - Facility & Fleet": "Aset Gedung & Kendaraan",
-          "GA - Procurement & Vendor": "Vendor & Kontrak Layanan",
-          "GA - Housekeeping & Utilities": "Kebersihan & Utilitas",
-          "GA - Security & Licensing": "Perizinan & Keamanan"
+      zh: {
+        pageTitle: "企业内部审计系统",
+        appTitle: "企业内部审计表单",
+        appSubtitle: "人力资源 (HR)、信息技术 (IT)、行政总务 (GA) — 浏览器本地存储",
+        home: "首页",
+        tabHr: "人力资源审计",
+        tabIt: "信息技术审计",
+        tabGa: "行政总务审计",
+        totalBadge: "有效记录总数",
+        download: "下载",
+        clearStorage: "清除存储",
+        lbl_date: "审计日期 *",
+        lbl_auditor: "审计员姓名 *",
+        lbl_scope_hr: "部门 / 单元 *",
+        lbl_aspect_hr: "HR 审计领域 *",
+        lbl_scope_it: "部门 / 单元 / IT 资产 *",
+        lbl_aspect_it: "IT 审计域 *",
+        lbl_scope_ga: "部门 / 单元 / GA 设施 *",
+        lbl_aspect_ga: "GA 审计类别 *",
+        lbl_status: "审计状态 *",
+        lbl_pic_hr: "整改负责人 (PIC) *",
+        lbl_pic_it: "IT 负责人 *",
+        lbl_pic_ga: "GA 负责人 *",
+        lbl_target: "计划完成日期",
+        lbl_notes_hr: "审计发现 / 凭证 / 建议 *",
+        lbl_notes_it: "审计发现 / 日志 / 建议 *",
+        lbl_notes_ga: "审计发现 / 现场状况 / 建议 *",
+        hint_year: "年份最多 4 位数字 (YYYY)。",
+        hint_target: "不得早于审计日期。",
+        btn_save_hr: "保存 HR 审计记录",
+        btn_save_it: "保存 IT 审计记录",
+        btn_save_ga: "保存 GA 审计记录",
+        btn_reset: "重置表单",
+        selectPlaceholder: "-- 请选择 --",
+        selectUnitPlaceholder: "-- 请选择部门 / 单元 --",
+        allStatus: "全部状态",
+        allUnit: "全部部门",
+        searchPlaceholder: "搜索审计员、部门、负责人、备注...",
+        perPage: "/ 页",
+        showing: "显示",
+        of: "共",
+        records: "条记录",
+        prev: "‹ 上一页",
+        next: "下一页 ›",
+        noMatch: "没有符合搜索或筛选条件的记录。",
+        noDataDiv: "暂无审计记录：",
+        action: "操作",
+        view: "查看",
+        edit: "编辑",
+        close: "关闭",
+        cancel: "取消",
+        yes: "确认",
+        saveChanges: "保存修改",
+        editData: "编辑记录",
+        viewTitle: "查看审计记录",
+        editTitle: "编辑审计记录",
+        confirmTitle: "操作确认",
+        confirmDownload: "当前共有 {count} 条审计记录。是否立即下载 Excel 汇总文件 (.xls)？",
+        confirmClear: "当前共有 {count} 条审计记录。确定要永久清除本浏览器中所有审计数据（HR、IT、GA）吗？",
+        noDataWarning: "暂无可处理的审计数据。",
+        savedMsg: "{div} 审计记录已保存。",
+        updatedMsg: "{div} 审计记录已更新。",
+        downloadedMsg: "文件 {file} 已成功下载。",
+        clearedMsg: "所有本地审计存储已清除。",
+        errDate: "审计日期无效，年份须为 1–4 位数字（最大 9999）。",
+        errTargetInvalid: "计划完成日期无效，年份须为 1–4 位数字（最大 9999）。",
+        errTargetBefore: "计划完成日期不得早于审计日期。",
+        statusOptions: [
+          { value: "Sesuai", label: "符合规范" },
+          { value: "Temuan Minor", label: "轻微不符合项" },
+          { value: "Temuan Mayor", label: "严重不符合项" }
+        ],
+        guides: {
+          hr: {
+            title: "HR 审计操作指南",
+            steps: [
+              "填写审计日期（最多 4 位年份），选择部门/单元或 HR 领域（支持双向联动）。",
+              "确保计划完成日期不早于审计日期，然后点击保存 HR 审计记录。",
+              "可通过搜索、筛选、分页以及“查看/编辑”按钮管理数据。"
+            ]
+          },
+          it: {
+            title: "IT 审计操作指南",
+            steps: [
+              "填写检查日期（最多 4 位年份），选择 IT 部门/单元或 IT 域（支持双向联动）。",
+              "确保计划完成日期不早于审计日期，然后保存。",
+              "通过搜索、筛选、分页及“查看/编辑”维护审计记录。"
+            ]
+          },
+          ga: {
+            title: "GA 审计操作指南",
+            steps: [
+              "填写审计日期（最多 4 位年份），选择 GA 部门/单元或 GA 类别（支持双向联动）。",
+              "确保计划完成日期不早于审计日期，然后保存。",
+              "使用筛选、搜索、分页、查看与编辑功能管理汇总表。"
+            ]
+          }
         },
-        mapAspectToUnit: {
-          "K3 & APAR/Evakuasi": "GA - EHS & Safety",
-          "Aset Gedung & Kendaraan": "GA - Facility & Fleet",
-          "Vendor & Kontrak Layanan": "GA - Procurement & Vendor",
-          "Kebersihan & Utilitas": "GA - Housekeeping & Utilities",
-          "Perizinan & Keamanan": "GA - Security & Licensing"
+        divisions: {
+          hr: {
+            title: "HR 审计汇总",
+            scopeLabel: "部门 / 单元",
+            aspectLabel: "HR 审计领域",
+            headers: ["日期", "审计员", "部门/单元", "HR 领域", "状态", "负责人", "计划日期", "备注"],
+            pairs: [
+              ["HR - Legal & Industrial Relations", "劳动合同与合规"],
+              ["HR - Time & Attendance", "考勤与加班管理"],
+              ["HR - Compensation & Benefits", "薪酬与社保福利"],
+              ["HR - People Operations", "纪律与 SOP"],
+              ["HR - Talent Lifecycle", "入离职管理"]
+            ]
+          },
+          it: {
+            title: "IT 审计汇总",
+            scopeLabel: "部门 / 单元 / IT 资产",
+            aspectLabel: "IT 审计域",
+            headers: ["日期", "审计员", "部门/IT资产", "IT 域", "状态", "负责人", "计划日期", "备注"],
+            pairs: [
+              ["IT - Identity & Access", "访问控制与身份认证"],
+              ["IT - Infrastructure & Backup", "备份与灾难恢复"],
+              ["IT - Security Operations", "补丁与漏洞管理"],
+              ["IT - Asset Management", "软硬件资产台账"],
+              ["IT - Network Engineering", "网络与终端安全"]
+            ]
+          },
+          ga: {
+            title: "GA 审计汇总",
+            scopeLabel: "部门 / 单元 / GA 设施",
+            aspectLabel: "GA 类别",
+            headers: ["日期", "审计员", "部门/GA设施", "GA 类别", "状态", "负责人", "计划日期", "备注"],
+            pairs: [
+              ["GA - EHS & Safety", "安全环保与消防疏散"],
+              ["GA - Facility & Fleet", "楼宇与车辆资产"],
+              ["GA - Procurement & Vendor", "供应商与服务合同"],
+              ["GA - Housekeeping & Utilities", "保洁与能耗管理"],
+              ["GA - Security & Licensing", "证照与安保管理"]
+            ]
+          }
         }
       }
+    };
+
+    const DIV_FIELDS = {
+      hr: { scopeId: "hr-area", aspectId: "hr-kategori", statusId: "hr-status" },
+      it: { scopeId: "it-aset", aspectId: "it-domain", statusId: "it-status" },
+      ga: { scopeId: "ga-lokasi", aspectId: "ga-kategori", statusId: "ga-status" }
     };
 
     const tableState = {
@@ -788,8 +1073,29 @@
       ga: { search: "", status: "", scope: "", page: 1, pageSize: 5 }
     };
 
+    let currentLang = "id";
     let activeTab = "hr";
-    let modalContext = null; // { div, id }
+    let pendingConfirmAction = null;
+
+    function t() {
+      return I18N[currentLang];
+    }
+
+    function getMaps(div) {
+      const pairs = t().divisions[div].pairs;
+      const unitToAspect = {};
+      const aspectToUnit = {};
+      pairs.forEach(([u, a]) => {
+        unitToAspect[u] = a;
+        aspectToUnit[a] = u;
+      });
+      return { unitToAspect, aspectToUnit, pairs };
+    }
+
+    function getStatusLabel(value) {
+      const found = t().statusOptions.find(o => o.value === value);
+      return found ? found.label : value;
+    }
 
     function loadData(div) {
       try {
@@ -815,11 +1121,15 @@
       localStorage.setItem(STORAGE_KEYS[div], JSON.stringify(rows));
     }
 
+    function getTotalRecords() {
+      return ["hr", "it", "ga"].reduce((sum, d) => sum + loadData(d).length, 0);
+    }
+
     function notify(msg) {
       const el = document.getElementById("status-msg");
       el.textContent = msg;
       clearTimeout(notify._t);
-      notify._t = setTimeout(() => { el.textContent = ""; }, 3500);
+      notify._t = setTimeout(() => { el.textContent = ""; }, 3800);
     }
 
     function escapeXml(val) {
@@ -831,7 +1141,6 @@
         .replace(/'/g, "&apos;");
     }
 
-    // Validasi tahun <= 4 digit pada input type="date"
     function sanitizeDateMax4Digits(input) {
       const val = input.value;
       if (!val) return;
@@ -862,35 +1171,12 @@
     }
 
     function validateDates(tanggal, target) {
-      if (!isValidDate4Digit(tanggal)) {
-        return "Tanggal Audit tidak valid. Tahun harus 1–4 digit (maks. 9999).";
-      }
+      if (!isValidDate4Digit(tanggal)) return t().errDate;
       if (target) {
-        if (!isValidDate4Digit(target)) {
-          return "Target Penyelesaian tidak valid. Tahun harus 1–4 digit (maks. 9999).";
-        }
-        if (target < tanggal) {
-          return "Target Penyelesaian tidak boleh lebih kecil dari Tanggal Audit.";
-        }
+        if (!isValidDate4Digit(target)) return t().errTargetInvalid;
+        if (target < tanggal) return t().errTargetBefore;
       }
       return "";
-    }
-
-    // Sinkronisasi 2 arah Unit/Departemen <-> Aspek/Domain/Kategori
-    function bindTwoWaySync(div) {
-      const meta = DIV_META[div];
-      const unitEl = document.getElementById(meta.scopeId);
-      const aspectEl = document.getElementById(meta.aspectId);
-
-      unitEl.addEventListener("change", () => {
-        const mapped = meta.mapUnitToAspect[unitEl.value];
-        if (mapped) aspectEl.value = mapped;
-      });
-
-      aspectEl.addEventListener("change", () => {
-        const mapped = meta.mapAspectToUnit[aspectEl.value];
-        if (mapped) unitEl.value = mapped;
-      });
     }
 
     function statusBadgeClass(status) {
@@ -900,41 +1186,214 @@
       return "badge";
     }
 
+    // Confirmation Modal
+    const confirmBackdrop = document.getElementById("confirm-backdrop");
+    function openConfirm(message, onOk) {
+      pendingConfirmAction = onOk;
+      document.getElementById("confirm-title").textContent = t().confirmTitle;
+      document.getElementById("confirm-message").textContent = message;
+      document.getElementById("confirm-ok-btn").textContent = t().yes;
+      document.getElementById("confirm-cancel-btn").textContent = t().cancel;
+      confirmBackdrop.classList.add("open");
+      confirmBackdrop.setAttribute("aria-hidden", "false");
+    }
+
+    function closeConfirm() {
+      confirmBackdrop.classList.remove("open");
+      confirmBackdrop.setAttribute("aria-hidden", "true");
+      pendingConfirmAction = null;
+    }
+
+    document.getElementById("confirm-x-btn").addEventListener("click", closeConfirm);
+    document.getElementById("confirm-cancel-btn").addEventListener("click", closeConfirm);
+    confirmBackdrop.addEventListener("click", e => {
+      if (e.target === confirmBackdrop) closeConfirm();
+    });
+    document.getElementById("confirm-ok-btn").addEventListener("click", () => {
+      const fn = pendingConfirmAction;
+      closeConfirm();
+      if (typeof fn === "function") fn();
+    });
+
+    // View / Edit Modal
+    const modalBackdrop = document.getElementById("modal-backdrop");
+    function closeModal() {
+      modalBackdrop.classList.remove("open");
+      modalBackdrop.setAttribute("aria-hidden", "true");
+    }
+    document.getElementById("modal-close-btn").addEventListener("click", closeModal);
+    modalBackdrop.addEventListener("click", e => {
+      if (e.target === modalBackdrop) closeModal();
+    });
+
+    function openViewModal(div, id) {
+      const row = loadData(div).find(r => r.id === id);
+      if (!row) return;
+      const meta = t().divisions[div];
+      document.getElementById("modal-title").textContent = `${t().viewTitle} ${div.toUpperCase()}`;
+      document.getElementById("modal-close-btn").textContent = t().close;
+
+      document.getElementById("modal-body").innerHTML = `
+        <div class="view-grid">
+          <div class="view-item"><div class="view-label">${escapeXml(meta.headers[0])}</div><div class="view-value">${escapeXml(row.tanggal)}</div></div>
+          <div class="view-item"><div class="view-label">${escapeXml(meta.headers[1])}</div><div class="view-value">${escapeXml(row.auditor)}</div></div>
+          <div class="view-item"><div class="view-label">${escapeXml(meta.scopeLabel)}</div><div class="view-value">${escapeXml(row.scope)}</div></div>
+          <div class="view-item"><div class="view-label">${escapeXml(meta.aspectLabel)}</div><div class="view-value">${escapeXml(row.kategori)}</div></div>
+          <div class="view-item"><div class="view-label">${escapeXml(meta.headers[4])}</div><div class="view-value"><span class="${statusBadgeClass(row.status)}">${escapeXml(getStatusLabel(row.status))}</span></div></div>
+          <div class="view-item"><div class="view-label">${escapeXml(meta.headers[5])}</div><div class="view-value">${escapeXml(row.pic)}</div></div>
+          <div class="view-item"><div class="view-label">${escapeXml(meta.headers[6])}</div><div class="view-value">${escapeXml(row.target || "-")}</div></div>
+          <div class="view-item full"><div class="view-label">${escapeXml(meta.headers[7])}</div><div class="view-value">${escapeXml(row.catatan)}</div></div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn-primary" id="switch-to-edit-btn">${t().editData}</button>
+          <button type="button" class="btn-secondary" id="view-done-btn">${t().close}</button>
+        </div>
+      `;
+
+      document.getElementById("switch-to-edit-btn").addEventListener("click", () => openEditModal(div, id));
+      document.getElementById("view-done-btn").addEventListener("click", closeModal);
+      modalBackdrop.classList.add("open");
+      modalBackdrop.setAttribute("aria-hidden", "false");
+    }
+
+    function openEditModal(div, id) {
+      const row = loadData(div).find(r => r.id === id);
+      if (!row) return;
+      const meta = t().divisions[div];
+      const maps = getMaps(div);
+      document.getElementById("modal-title").textContent = `${t().editTitle} ${div.toUpperCase()}`;
+      document.getElementById("modal-close-btn").textContent = t().close;
+
+      const unitOptions = meta.pairs
+        .map(([u]) => `<option value="${escapeXml(u)}" ${row.scope === u ? "selected" : ""}>${escapeXml(u)}</option>`)
+        .join("");
+
+      const aspectOptions = meta.pairs
+        .map(([, a]) => `<option value="${escapeXml(a)}" ${row.kategori === a ? "selected" : ""}>${escapeXml(a)}</option>`)
+        .join("");
+
+      const statusOptions = t().statusOptions
+        .map(o => `<option value="${escapeXml(o.value)}" ${row.status === o.value ? "selected" : ""}>${escapeXml(o.label)}</option>`)
+        .join("");
+
+      document.getElementById("modal-body").innerHTML = `
+        <form id="edit-modal-form">
+          <div class="grid">
+            <div class="field">
+              <label for="edit-tanggal">${escapeXml(t().lbl_date)}</label>
+              <input type="date" id="edit-tanggal" max="9999-12-31" value="${escapeXml(row.tanggal)}" required />
+            </div>
+            <div class="field">
+              <label for="edit-auditor">${escapeXml(t().lbl_auditor)}</label>
+              <input type="text" id="edit-auditor" value="${escapeXml(row.auditor)}" required />
+            </div>
+            <div class="field">
+              <label for="edit-scope">${escapeXml(meta.scopeLabel)} *</label>
+              <select id="edit-scope" required>${unitOptions}</select>
+            </div>
+            <div class="field">
+              <label for="edit-kategori">${escapeXml(meta.aspectLabel)} *</label>
+              <select id="edit-kategori" required>${aspectOptions}</select>
+            </div>
+            <div class="field">
+              <label for="edit-status">${escapeXml(t().lbl_status)}</label>
+              <select id="edit-status" required>${statusOptions}</select>
+            </div>
+            <div class="field">
+              <label for="edit-pic">${escapeXml(meta.headers[5])} *</label>
+              <input type="text" id="edit-pic" value="${escapeXml(row.pic)}" required />
+            </div>
+            <div class="field">
+              <label for="edit-target">${escapeXml(t().lbl_target)}</label>
+              <input type="date" id="edit-target" max="9999-12-31" min="${escapeXml(row.tanggal)}" value="${escapeXml(row.target || "")}" />
+            </div>
+            <div class="field full">
+              <label for="edit-catatan">${escapeXml(meta.headers[7])} *</label>
+              <textarea id="edit-catatan" required>${escapeXml(row.catatan)}</textarea>
+            </div>
+          </div>
+          <div class="error-msg" id="edit-error"></div>
+          <div class="actions">
+            <button type="submit" class="btn-primary">${t().saveChanges}</button>
+            <button type="button" class="btn-secondary" id="edit-cancel-btn">${t().cancel}</button>
+          </div>
+        </form>
+      `;
+
+      const editTgl = document.getElementById("edit-tanggal");
+      const editTarget = document.getElementById("edit-target");
+      const editScope = document.getElementById("edit-scope");
+      const editAspect = document.getElementById("edit-kategori");
+
+      editTgl.addEventListener("input", () => {
+        sanitizeDateMax4Digits(editTgl);
+        syncTargetMin(editTgl, editTarget);
+      });
+      editTarget.addEventListener("input", () => sanitizeDateMax4Digits(editTarget));
+
+      editScope.addEventListener("change", () => {
+        if (maps.unitToAspect[editScope.value]) editAspect.value = maps.unitToAspect[editScope.value];
+      });
+      editAspect.addEventListener("change", () => {
+        if (maps.aspectToUnit[editAspect.value]) editScope.value = maps.aspectToUnit[editAspect.value];
+      });
+
+      document.getElementById("edit-cancel-btn").addEventListener("click", closeModal);
+      document.getElementById("edit-modal-form").addEventListener("submit", e => {
+        e.preventDefault();
+        sanitizeDateMax4Digits(editTgl);
+        sanitizeDateMax4Digits(editTarget);
+
+        const err = validateDates(editTgl.value, editTarget.value);
+        if (err) {
+          document.getElementById("edit-error").textContent = err;
+          return;
+        }
+
+        const updatedRows = loadData(div).map(item => item.id === id ? {
+          ...item,
+          tanggal: editTgl.value,
+          auditor: document.getElementById("edit-auditor").value.trim(),
+          scope: editScope.value,
+          kategori: editAspect.value,
+          status: document.getElementById("edit-status").value,
+          pic: document.getElementById("edit-pic").value.trim(),
+          target: editTarget.value,
+          catatan: document.getElementById("edit-catatan").value.trim()
+        } : item);
+
+        saveData(div, updatedRows);
+        closeModal();
+        renderAll();
+        notify(t().updatedMsg.replace("{div}", div.toUpperCase()));
+      });
+
+      modalBackdrop.classList.add("open");
+      modalBackdrop.setAttribute("aria-hidden", "false");
+    }
+
     function buildTableShell(div) {
-      const meta = DIV_META[div];
       const card = document.getElementById(`table-card-${div}`);
       card.innerHTML = `
         <div class="table-header">
-          <h3>${meta.title}</h3>
+          <h3 id="table-title-${div}"></h3>
           <div class="table-controls">
             <div class="search-box">
               <span class="search-icon">🔍</span>
-              <input type="search" id="search-${div}" placeholder="Cari auditor, unit, PIC, catatan..." />
+              <input type="search" id="search-${div}" />
             </div>
-            <select class="filter-select" id="filter-status-${div}" aria-label="Filter Status">
-              <option value="">Semua Status</option>
-              <option value="Sesuai">Sesuai</option>
-              <option value="Temuan Minor">Temuan Minor</option>
-              <option value="Temuan Mayor">Temuan Mayor</option>
-            </select>
-            <select class="filter-select" id="filter-scope-${div}" aria-label="Filter Unit">
-              <option value="">Semua Unit</option>
-            </select>
-            <select class="filter-select" id="pagesize-${div}" style="min-width:105px" aria-label="Baris per halaman">
-              <option value="5" selected>5 / hal</option>
-              <option value="10">10 / hal</option>
-              <option value="20">20 / hal</option>
+            <select class="filter-select" id="filter-status-${div}"></select>
+            <select class="filter-select" id="filter-scope-${div}"></select>
+            <select class="filter-select" id="pagesize-${div}" style="min-width:105px">
+              <option value="5" selected>5</option>
+              <option value="10">10</option>
+              <option value="20">20</option>
             </select>
           </div>
         </div>
         <div class="table-wrap">
           <table>
-            <thead>
-              <tr>
-                ${meta.headers.map(h => `<th>${h}</th>`).join("")}
-                <th>Aksi</th>
-              </tr>
-            </thead>
+            <thead><tr id="thead-${div}"></tr></thead>
             <tbody id="tbody-${div}"></tbody>
           </table>
         </div>
@@ -971,15 +1430,26 @@
       });
     }
 
-    function refreshScopeFilterOptions(div, rows) {
-      const select = document.getElementById(`filter-scope-${div}`);
-      if (!select) return;
-      const current = tableState[div].scope;
+    function refreshFilterControls(div, rows) {
+      const statusSel = document.getElementById(`filter-status-${div}`);
+      const scopeSel = document.getElementById(`filter-scope-${div}`);
+      const pageSizeSel = document.getElementById(`pagesize-${div}`);
+
+      const curStatus = tableState[div].status;
+      statusSel.innerHTML = `<option value="">${escapeXml(t().allStatus)}</option>` +
+        t().statusOptions.map(o => `<option value="${escapeXml(o.value)}">${escapeXml(o.label)}</option>`).join("");
+      statusSel.value = curStatus;
+
+      const curScope = tableState[div].scope;
       const scopes = [...new Set(rows.map(r => r.scope).filter(Boolean))].sort();
-      select.innerHTML = `<option value="">Semua Unit</option>` +
+      scopeSel.innerHTML = `<option value="">${escapeXml(t().allUnit)}</option>` +
         scopes.map(s => `<option value="${escapeXml(s)}">${escapeXml(s)}</option>`).join("");
-      select.value = scopes.includes(current) ? current : "";
-      tableState[div].scope = select.value;
+      scopeSel.value = scopes.includes(curScope) ? curScope : "";
+      tableState[div].scope = scopeSel.value;
+
+      [...pageSizeSel.options].forEach(opt => {
+        opt.textContent = `${opt.value} ${t().perPage}`;
+      });
     }
 
     function getFilteredRows(div) {
@@ -991,7 +1461,7 @@
         if (st.search) {
           const hay = [
             r.tanggal, r.auditor, r.scope, r.kategori,
-            r.status, r.pic, r.target || "", r.catatan
+            r.status, getStatusLabel(r.status), r.pic, r.target || "", r.catatan
           ].join(" ").toLowerCase();
           if (!hay.includes(st.search)) return false;
         }
@@ -1000,8 +1470,14 @@
     }
 
     function renderTable(div) {
+      const meta = t().divisions[div];
+      document.getElementById(`table-title-${div}`).textContent = meta.title;
+      document.getElementById(`search-${div}`).placeholder = t().searchPlaceholder;
+      document.getElementById(`thead-${div}`).innerHTML =
+        meta.headers.map(h => `<th>${escapeXml(h)}</th>`).join("") + `<th>${escapeXml(t().action)}</th>`;
+
       const allRows = loadData(div);
-      refreshScopeFilterOptions(div, allRows);
+      refreshFilterControls(div, allRows);
 
       const filtered = getFilteredRows(div);
       const st = tableState[div];
@@ -1015,14 +1491,11 @@
       tbody.innerHTML = "";
 
       if (!pageRows.length) {
-        const msg = allRows.length
-          ? "Tidak ada data yang cocok dengan pencarian/filter."
-          : `Belum ada data audit ${div.toUpperCase()}.`;
-        tbody.innerHTML = `<tr><td colspan="9" class="empty">${msg}</td></tr>`;
+        const msg = allRows.length ? t().noMatch : `${t().noDataDiv} ${div.toUpperCase()}.`;
+        tbody.innerHTML = `<tr><td colspan="9" class="empty">${escapeXml(msg)}</td></tr>`;
       } else {
         pageRows.forEach(r => {
           const tr = document.createElement("tr");
-
           const cells = [
             r.tanggal, r.auditor, r.scope, r.kategori,
             null, r.pic, r.target || "-", r.catatan
@@ -1033,7 +1506,7 @@
             if (idx === 4) {
               const span = document.createElement("span");
               span.className = statusBadgeClass(r.status);
-              span.textContent = r.status;
+              span.textContent = getStatusLabel(r.status);
               td.appendChild(span);
             } else {
               td.textContent = val;
@@ -1048,13 +1521,13 @@
           const viewBtn = document.createElement("button");
           viewBtn.type = "button";
           viewBtn.className = "btn-secondary btn-sm";
-          viewBtn.textContent = "View";
+          viewBtn.textContent = t().view;
           viewBtn.addEventListener("click", () => openViewModal(div, r.id));
 
           const editBtn = document.createElement("button");
           editBtn.type = "button";
           editBtn.className = "btn-outline btn-sm";
-          editBtn.textContent = "Edit";
+          editBtn.textContent = t().edit;
           editBtn.addEventListener("click", () => openEditModal(div, r.id));
 
           wrap.appendChild(viewBtn);
@@ -1065,33 +1538,20 @@
         });
       }
 
-      renderPagination(div, filtered.length, startIdx, pageRows.length, totalPages);
-    }
-
-    function renderPagination(div, totalFiltered, startIdx, shownCount, totalPages) {
-      const container = document.getElementById(`pagination-${div}`);
-      const st = tableState[div];
-      const from = totalFiltered ? startIdx + 1 : 0;
-      const to = startIdx + shownCount;
-
-      let buttonsHtml = `
-        <button type="button" class="page-btn" ${st.page <= 1 ? "disabled" : ""} data-page="${st.page - 1}">‹ Prev</button>
-      `;
-
+      const from = filtered.length ? startIdx + 1 : 0;
+      const to = startIdx + pageRows.length;
+      let buttonsHtml = `<button type="button" class="page-btn" ${st.page <= 1 ? "disabled" : ""} data-page="${st.page - 1}">${t().prev}</button>`;
       for (let p = 1; p <= totalPages; p++) {
         buttonsHtml += `<button type="button" class="page-btn ${p === st.page ? "active" : ""}" data-page="${p}">${p}</button>`;
       }
+      buttonsHtml += `<button type="button" class="page-btn" ${st.page >= totalPages ? "disabled" : ""} data-page="${st.page + 1}">${t().next}</button>`;
 
-      buttonsHtml += `
-        <button type="button" class="page-btn" ${st.page >= totalPages ? "disabled" : ""} data-page="${st.page + 1}">Next ›</button>
-      `;
-
-      container.innerHTML = `
-        <div>Menampilkan <strong>${from}–${to}</strong> dari <strong>${totalFiltered}</strong> data</div>
+      const pag = document.getElementById(`pagination-${div}`);
+      pag.innerHTML = `
+        <div>${t().showing} <strong>${from}–${to}</strong> ${t().of} <strong>${filtered.length}</strong> ${t().records}</div>
         <div class="page-buttons">${buttonsHtml}</div>
       `;
-
-      container.querySelectorAll("button[data-page]").forEach(btn => {
+      pag.querySelectorAll("button[data-page]").forEach(btn => {
         btn.addEventListener("click", () => {
           const nextPage = Number(btn.dataset.page);
           if (nextPage >= 1 && nextPage <= totalPages) {
@@ -1102,190 +1562,78 @@
       });
     }
 
-    // Modal View & Edit
-    const modalBackdrop = document.getElementById("modal-backdrop");
-    const modalTitle = document.getElementById("modal-title");
-    const modalBody = document.getElementById("modal-body");
+    function applyLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang === "zh" ? "zh-CN" : lang;
+      document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
 
-    function closeModal() {
-      modalBackdrop.classList.remove("open");
-      modalBackdrop.setAttribute("aria-hidden", "true");
-      modalContext = null;
+      const tr = t();
+      document.getElementById("page-title").textContent = tr.pageTitle;
+      document.getElementById("app-title").textContent = tr.appTitle;
+      document.getElementById("app-subtitle").textContent = tr.appSubtitle;
+      document.getElementById("home-btn").textContent = tr.home;
+      document.getElementById("tab-hr").textContent = tr.tabHr;
+      document.getElementById("tab-it").textContent = tr.tabIt;
+      document.getElementById("tab-ga").textContent = tr.tabGa;
+      document.getElementById("export-all-btn").textContent = tr.download;
+      document.getElementById("clear-all-btn").textContent = tr.clearStorage;
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (tr[key]) el.textContent = tr[key];
+      });
+
+      ["hr", "it", "ga"].forEach(div => {
+        const g = tr.guides[div];
+        document.getElementById(`guide-${div}`).innerHTML =
+          `<strong>${escapeXml(g.title)}</strong><ol>${g.steps.map(s => `<li>${escapeXml(s)}</li>`).join("")}</ol>`;
+
+        const fields = DIV_FIELDS[div];
+        const scopeEl = document.getElementById(fields.scopeId);
+        const aspectEl = document.getElementById(fields.aspectId);
+        const statusEl = document.getElementById(fields.statusId);
+        const meta = tr.divisions[div];
+
+        const curScope = scopeEl.value;
+        const curAspect = aspectEl.value;
+        const curStatus = statusEl.value;
+
+        scopeEl.innerHTML = `<option value="">${escapeXml(tr.selectUnitPlaceholder)}</option>` +
+          meta.pairs.map(([u]) => `<option value="${escapeXml(u)}">${escapeXml(u)}</option>`).join("");
+        scopeEl.value = curScope;
+
+        aspectEl.innerHTML = `<option value="">${escapeXml(tr.selectPlaceholder)}</option>` +
+          meta.pairs.map(([, a]) => `<option value="${escapeXml(a)}">${escapeXml(a)}</option>`).join("");
+        aspectEl.value = curAspect;
+
+        statusEl.innerHTML = `<option value="">${escapeXml(tr.selectPlaceholder)}</option>` +
+          tr.statusOptions.map(o => `<option value="${escapeXml(o.value)}">${escapeXml(o.label)}</option>`).join("");
+        statusEl.value = curStatus;
+      });
+
+      renderAll();
     }
 
-    document.getElementById("modal-close-btn").addEventListener("click", closeModal);
-    modalBackdrop.addEventListener("click", e => {
-      if (e.target === modalBackdrop) closeModal();
-    });
-
-    function openViewModal(div, id) {
-      const row = loadData(div).find(r => r.id === id);
-      if (!row) return;
-      const meta = DIV_META[div];
-      modalContext = { div, id };
-      modalTitle.textContent = `View Audit ${div.toUpperCase()}`;
-
-      modalBody.innerHTML = `
-        <div class="view-grid">
-          <div class="view-item"><div class="view-label">Tanggal Audit</div><div class="view-value">${escapeXml(row.tanggal)}</div></div>
-          <div class="view-item"><div class="view-label">Auditor</div><div class="view-value">${escapeXml(row.auditor)}</div></div>
-          <div class="view-item"><div class="view-label">${escapeXml(meta.scopeLabel)}</div><div class="view-value">${escapeXml(row.scope)}</div></div>
-          <div class="view-item"><div class="view-label">${escapeXml(meta.aspectLabel)}</div><div class="view-value">${escapeXml(row.kategori)}</div></div>
-          <div class="view-item"><div class="view-label">Status</div><div class="view-value"><span class="${statusBadgeClass(row.status)}">${escapeXml(row.status)}</span></div></div>
-          <div class="view-item"><div class="view-label">PIC</div><div class="view-value">${escapeXml(row.pic)}</div></div>
-          <div class="view-item"><div class="view-label">Target Penyelesaian</div><div class="view-value">${escapeXml(row.target || "-")}</div></div>
-          <div class="view-item full"><div class="view-label">Catatan / Temuan</div><div class="view-value">${escapeXml(row.catatan)}</div></div>
-        </div>
-        <div class="actions">
-          <button type="button" class="btn-primary" id="switch-to-edit-btn">Edit Data</button>
-          <button type="button" class="btn-secondary" id="view-done-btn">Tutup</button>
-        </div>
-      `;
-
-      document.getElementById("switch-to-edit-btn").addEventListener("click", () => openEditModal(div, id));
-      document.getElementById("view-done-btn").addEventListener("click", closeModal);
-
-      modalBackdrop.classList.add("open");
-      modalBackdrop.setAttribute("aria-hidden", "false");
-    }
-
-    function openEditModal(div, id) {
-      const row = loadData(div).find(r => r.id === id);
-      if (!row) return;
-      const meta = DIV_META[div];
-      modalContext = { div, id };
-      modalTitle.textContent = `Edit Audit ${div.toUpperCase()}`;
-
-      const unitOptions = Object.keys(meta.mapUnitToAspect)
-        .map(u => `<option value="${escapeXml(u)}" ${row.scope === u ? "selected" : ""}>${escapeXml(u)}</option>`)
-        .join("");
-
-      const aspectOptions = Object.keys(meta.mapAspectToUnit)
-        .map(a => `<option value="${escapeXml(a)}" ${row.kategori === a ? "selected" : ""}>${escapeXml(a)}</option>`)
-        .join("");
-
-      modalBody.innerHTML = `
-        <form id="edit-modal-form">
-          <div class="grid">
-            <div class="field">
-              <label for="edit-tanggal">Tanggal Audit *</label>
-              <input type="date" id="edit-tanggal" max="9999-12-31" value="${escapeXml(row.tanggal)}" required />
-            </div>
-            <div class="field">
-              <label for="edit-auditor">Auditor *</label>
-              <input type="text" id="edit-auditor" value="${escapeXml(row.auditor)}" required />
-            </div>
-            <div class="field">
-              <label for="edit-scope">${escapeXml(meta.scopeLabel)} *</label>
-              <select id="edit-scope" required>
-                <option value="">-- Pilih --</option>
-                ${unitOptions}
-              </select>
-            </div>
-            <div class="field">
-              <label for="edit-kategori">${escapeXml(meta.aspectLabel)} *</label>
-              <select id="edit-kategori" required>
-                <option value="">-- Pilih --</option>
-                ${aspectOptions}
-              </select>
-            </div>
-            <div class="field">
-              <label for="edit-status">Status *</label>
-              <select id="edit-status" required>
-                <option value="Sesuai" ${row.status === "Sesuai" ? "selected" : ""}>Sesuai</option>
-                <option value="Temuan Minor" ${row.status === "Temuan Minor" ? "selected" : ""}>Temuan Minor</option>
-                <option value="Temuan Mayor" ${row.status === "Temuan Mayor" ? "selected" : ""}>Temuan Mayor</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="edit-pic">PIC *</label>
-              <input type="text" id="edit-pic" value="${escapeXml(row.pic)}" required />
-            </div>
-            <div class="field">
-              <label for="edit-target">Target Penyelesaian</label>
-              <input type="date" id="edit-target" max="9999-12-31" min="${escapeXml(row.tanggal)}" value="${escapeXml(row.target || "")}" />
-            </div>
-            <div class="field full">
-              <label for="edit-catatan">Catatan *</label>
-              <textarea id="edit-catatan" required>${escapeXml(row.catatan)}</textarea>
-            </div>
-          </div>
-          <div class="error-msg" id="edit-error"></div>
-          <div class="actions">
-            <button type="submit" class="btn-primary">Simpan Perubahan</button>
-            <button type="button" class="btn-secondary" id="edit-cancel-btn">Batal</button>
-          </div>
-        </form>
-      `;
-
-      const editTgl = document.getElementById("edit-tanggal");
-      const editTarget = document.getElementById("edit-target");
-      const editScope = document.getElementById("edit-scope");
-      const editAspect = document.getElementById("edit-kategori");
-
-      editTgl.addEventListener("input", () => {
-        sanitizeDateMax4Digits(editTgl);
-        syncTargetMin(editTgl, editTarget);
-      });
-      editTarget.addEventListener("input", () => sanitizeDateMax4Digits(editTarget));
-
-      editScope.addEventListener("change", () => {
-        const mapped = meta.mapUnitToAspect[editScope.value];
-        if (mapped) editAspect.value = mapped;
-      });
-      editAspect.addEventListener("change", () => {
-        const mapped = meta.mapAspectToUnit[editAspect.value];
-        if (mapped) editScope.value = mapped;
-      });
-
-      document.getElementById("edit-cancel-btn").addEventListener("click", closeModal);
-      document.getElementById("edit-modal-form").addEventListener("submit", e => {
-        e.preventDefault();
-        sanitizeDateMax4Digits(editTgl);
-        sanitizeDateMax4Digits(editTarget);
-
-        const err = validateDates(editTgl.value, editTarget.value);
-        if (err) {
-          document.getElementById("edit-error").textContent = err;
-          return;
-        }
-
-        const updatedRows = loadData(div).map(item => item.id === id ? {
-          ...item,
-          tanggal: editTgl.value,
-          auditor: document.getElementById("edit-auditor").value.trim(),
-          scope: editScope.value,
-          kategori: editAspect.value,
-          status: document.getElementById("edit-status").value,
-          pic: document.getElementById("edit-pic").value.trim(),
-          target: editTarget.value,
-          catatan: document.getElementById("edit-catatan").value.trim()
-        } : item);
-
-        saveData(div, updatedRows);
-        closeModal();
-        renderAll();
-        notify(`Perubahan audit ${div.toUpperCase()} tersimpan.`);
-      });
-
-      modalBackdrop.classList.add("open");
-      modalBackdrop.setAttribute("aria-hidden", "false");
-    }
-
-    function updateBadge() {
-      const total = ["hr", "it", "ga"].reduce((sum, d) => sum + loadData(d).length, 0);
-      document.getElementById("count-badge").textContent = `Total data aktif: ${total}`;
+    function updateToolbarState() {
+      const total = getTotalRecords();
+      const hasData = total > 0;
+      document.getElementById("count-badge").textContent = `${t().totalBadge}: ${total}`;
+      document.getElementById("export-all-btn").disabled = !hasData;
+      document.getElementById("clear-all-btn").disabled = !hasData;
     }
 
     function renderAll() {
       ["hr", "it", "ga"].forEach(renderTable);
-      updateBadge();
+      updateToolbarState();
     }
 
     function buildWorksheetXml(sheetName, headers, rows) {
       const headerXml = headers.map(h => `<Cell><Data ss:Type="String">${escapeXml(h)}</Data></Cell>`).join("");
       const bodyXml = rows.map(r => {
-        const vals = [r.tanggal, r.auditor, r.scope, r.kategori, r.status, r.pic, r.target || "", r.catatan];
+        const vals = [
+          r.tanggal, r.auditor, r.scope, r.kategori,
+          getStatusLabel(r.status), r.pic, r.target || "", r.catatan
+        ];
         const cells = vals.map(v => `<Cell><Data ss:Type="String">${escapeXml(v)}</Data></Cell>`).join("");
         return `<Row>${cells}</Row>`;
       }).join("");
@@ -1301,7 +1649,7 @@
 
     function exportExcel(divisions, filename) {
       const worksheets = divisions.map(div =>
-        buildWorksheetXml(`Audit_${div.toUpperCase()}`, DIV_META[div].headers, loadData(div))
+        buildWorksheetXml(`Audit_${div.toUpperCase()}`, t().divisions[div].headers, loadData(div))
       ).join("");
 
       const xml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -1320,8 +1668,13 @@
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      notify(`File ${filename} diunduh.`);
+      notify(t().downloadedMsg.replace("{file}", filename));
     }
+
+    // Language switcher events
+    document.querySelectorAll(".lang-btn").forEach(btn => {
+      btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
+    });
 
     // Tab switching
     document.querySelectorAll(".tab-btn").forEach(btn => {
@@ -1332,10 +1685,22 @@
       });
     });
 
-    // Init forms, sync, date guard, and tables
+    // Init forms
     ["hr", "it", "ga"].forEach(div => {
       buildTableShell(div);
-      bindTwoWaySync(div);
+
+      const fields = DIV_FIELDS[div];
+      const unitEl = document.getElementById(fields.scopeId);
+      const aspectEl = document.getElementById(fields.aspectId);
+
+      unitEl.addEventListener("change", () => {
+        const mapped = getMaps(div).unitToAspect[unitEl.value];
+        if (mapped) aspectEl.value = mapped;
+      });
+      aspectEl.addEventListener("change", () => {
+        const mapped = getMaps(div).aspectToUnit[aspectEl.value];
+        if (mapped) unitEl.value = mapped;
+      });
 
       const form = document.getElementById(`form-${div}`);
       const tglInput = document.getElementById(`${div}-tanggal`);
@@ -1365,14 +1730,13 @@
         }
         errEl.textContent = "";
 
-        const meta = DIV_META[div];
         const entry = {
           id: `${div}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
           tanggal: tglInput.value,
           auditor: document.getElementById(`${div}-auditor`).value.trim(),
-          scope: document.getElementById(meta.scopeId).value,
-          kategori: document.getElementById(meta.aspectId).value,
-          status: document.getElementById(`${div}-status`).value,
+          scope: unitEl.value,
+          kategori: aspectEl.value,
+          status: document.getElementById(fields.statusId).value,
           pic: document.getElementById(`${div}-pic`).value.trim(),
           target: targetInput.value,
           catatan: document.getElementById(`${div}-catatan`).value.trim()
@@ -1384,36 +1748,41 @@
         form.reset();
         tableState[div].page = 1;
         renderAll();
-        notify(`Temuan audit ${div.toUpperCase()} tersimpan.`);
+        notify(t().savedMsg.replace("{div}", div.toUpperCase()));
       });
     });
 
-    // Export & Clear Storage
-    document.getElementById("export-current-btn").addEventListener("click", () => {
-      const stamp = new Date().toISOString().slice(0, 10);
-      exportExcel([activeTab], `audit_internal_${activeTab}_${stamp}.xls`);
-    });
-
+    // Toolbar Download & Clear Storage with guard + confirmation modal
     document.getElementById("export-all-btn").addEventListener("click", () => {
-      const stamp = new Date().toISOString().slice(0, 10);
-      exportExcel(["hr", "it", "ga"], `audit_internal_hr_it_ga_${stamp}.xls`);
-    });
-
-    document.getElementById("clear-current-btn").addEventListener("click", () => {
-      if (!confirm(`Hapus semua data audit ${activeTab.toUpperCase()} di browser ini?`)) return;
-      localStorage.removeItem(STORAGE_KEYS[activeTab]);
-      renderAll();
-      notify(`Storage ${activeTab.toUpperCase()} dibersihkan.`);
+      const total = getTotalRecords();
+      if (total === 0) {
+        notify(t().noDataWarning);
+        updateToolbarState();
+        return;
+      }
+      const msg = t().confirmDownload.replace("{count}", total);
+      openConfirm(msg, () => {
+        const stamp = new Date().toISOString().slice(0, 10);
+        exportExcel(["hr", "it", "ga"], `audit_internal_hr_it_ga_${stamp}.xls`);
+      });
     });
 
     document.getElementById("clear-all-btn").addEventListener("click", () => {
-      if (!confirm("Hapus SEMUA data audit (HR, IT, GA) di browser ini?")) return;
-      Object.values(STORAGE_KEYS).forEach(k => localStorage.removeItem(k));
-      renderAll();
-      notify("Semua storage audit dibersihkan.");
+      const total = getTotalRecords();
+      if (total === 0) {
+        notify(t().noDataWarning);
+        updateToolbarState();
+        return;
+      }
+      const msg = t().confirmClear.replace("{count}", total);
+      openConfirm(msg, () => {
+        Object.values(STORAGE_KEYS).forEach(k => localStorage.removeItem(k));
+        renderAll();
+        notify(t().clearedMsg);
+      });
     });
 
-    renderAll();
+    applyLanguage("id");
   </script>
 </body>
 </html>
