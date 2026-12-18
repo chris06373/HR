@@ -44,8 +44,28 @@
       align-items: center;
       justify-content: space-between;
     }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
     .brand h1 { margin: 0; font-size: 1.1rem; }
     .brand small { color: var(--muted); display: block; font-size: 0.78rem; }
+    .home-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .home-link:hover { border-color: var(--accent); color: var(--accent); }
     .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     select, input, textarea, button {
       font: inherit;
@@ -59,6 +79,11 @@
     button.primary { background: var(--accent); color: #062033; border-color: transparent; }
     button.danger { background: rgba(239, 68, 68, 0.16); border-color: var(--danger); color: #fecaca; }
     button.ghost { background: transparent; }
+    button.guide-btn {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #bae6fd;
+    }
     main { max-width: 1280px; margin: 0 auto; padding: 16px; }
     .tabs {
       display: flex;
@@ -109,7 +134,48 @@
     .risk-Low { background: rgba(34,197,94,.2); color: #86efac; }
     .empty { color: var(--muted); text-align: center; padding: 24px; }
     .actions-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    .guide-list { padding-left: 18px; margin: 8px 0; }
+    .guide-list { padding-left: 20px; margin: 8px 0 0; }
+    .guide-list li { margin-bottom: 6px; }
+    .guide-panel {
+      border-left: 4px solid var(--accent);
+      background: rgba(11, 18, 32, 0.72);
+    }
+    .guide-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      font-weight: 700;
+    }
+    /* Modal Panduan */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 6, 23, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: min(680px, 100%);
+      max-height: 85vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
     @media (max-width: 600px) {
       .brand h1 { font-size: 1rem; }
       main { padding: 12px; }
@@ -119,9 +185,12 @@
 <body>
   <header>
     <div class="header-inner">
-      <div class="brand">
-        <h1 id="t_appTitle"></h1>
-        <small id="t_appSub"></small>
+      <div class="brand-row">
+        <a class="home-link" id="homeLink" href="index.html">← Home</a>
+        <div class="brand">
+          <h1 id="t_appTitle"></h1>
+          <small id="t_appSub"></small>
+        </div>
       </div>
       <div class="controls">
         <select id="langSelect" aria-label="Language">
@@ -129,6 +198,7 @@
           <option value="en">English</option>
           <option value="zh">中文 (Mandarin)</option>
         </select>
+        <button class="guide-btn" id="guideBtn" type="button"></button>
         <button class="ghost" id="exportBtn" type="button"></button>
         <button class="danger" id="clearBtn" type="button"></button>
       </div>
@@ -137,8 +207,26 @@
 
   <main>
     <nav class="tabs" id="tabsBar" role="tablist"></nav>
+    <section id="dynamicGuideArea"></section>
     <section id="viewArea"></section>
   </main>
+
+  <div class="modal-backdrop" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="guide-head">
+        <div>
+          <span class="pill" id="modalBadge"></span>
+          <h2 id="modalTitle" style="margin:6px 0 0;"></h2>
+        </div>
+        <button class="ghost" id="closeModalBtn" type="button">✕</button>
+      </div>
+      <p id="modalDesc" style="color:var(--muted); margin-top:8px;"></p>
+      <ol class="guide-list" id="modalSteps"></ol>
+      <div class="actions-row">
+        <button class="primary" id="modalOkBtn" type="button"></button>
+      </div>
+    </div>
+  </div>
 
   <script>
     const STORAGE_KEY = "internal_audit_hr_ga_it_v1";
@@ -156,9 +244,14 @@
 
     const I18N = {
       id: {
+        homeLink: "Home",
         appTitle: "Portal Audit Internal (HR • GA • IT)",
-        appSub: "Penyimpanan lokal browser,
+        appSub: "Penyimpanan lokal browser • Tanpa data dummy",
+        guideBtn: "Panduan",
+        export: "Ekspor JSON",
         clear: "Clear Storage",
+        close: "Tutup",
+        dynamicGuideLabel: "Panduan Dinamis",
         tabs: {
           home: "Home",
           whistle: "Whistleblowing & Case",
@@ -192,19 +285,100 @@
         },
         risks: { Low: "Rendah", Medium: "Sedang", High: "Tinggi", Critical: "Kritis" },
         statuses: { Open: "Terbuka", InReview: "Dalam Tinjauan", Closed: "Selesai" },
-        guideTitle: "Panduan Penggunaan",
-        guideSteps: [
-          "Pilih tab modul (HR, GA, atau IT) sesuai objek pemeriksaan.",
-          "Isi form lalu klik Simpan Catatan; data tersimpan otomatis di localStorage browser.",
-          "Gunakan Ekspor JSON untuk arsip atau serah terima kertas kerja audit.",
-          "Gunakan Clear Storage (2x konfirmasi) untuk menghapus seluruh data lokal di perangkat ini."
-        ],
-        homeHint: "Ringkasan real-time seluruh modul yang sudah Anda input:"
+        guideTitle: "Panduan Penggunaan per Modul",
+        homeHint: "Ringkasan real-time seluruh modul yang sudah Anda input:",
+        moduleGuides: {
+          home: {
+            desc: "Pantau metrik utama, distribusi temuan terbuka, dan kapasitas penyimpanan lokal.",
+            steps: [
+              "Periksa KPI Total Catatan, Risiko Tinggi/Kritis, dan Status Terbuka.",
+              "Bandingkan jumlah temuan terbuka antar modul HR, GA, dan IT.",
+              "Klik tombol Panduan di header kapan saja untuk melihat 5 langkah modul aktif.",
+              "Gunakan Ekspor JSON untuk mengarsipkan kertas kerja audit secara berkala.",
+              "Gunakan Clear Storage (2x konfirmasi) hanya saat membersihkan perangkat."
+            ]
+          },
+          whistle: {
+            desc: "Catat laporan pelanggaran, konflik kepentingan, dan keterkaitan kasus HR secara rahasia.",
+            steps: [
+              "Masukkan nomor referensi anonim atau ID tiket investigasi pada ID / Referensi.",
+              "Tuliskan ringkasan kasus dan unit kerja terkait pada Judul / Objek Audit.",
+              "Isi estimasi dampak finansial/karyawan serta kode kategori pelanggaran.",
+              "Tetapkan Tingkat Risiko, Status, dan PIC / Reviewer independen.",
+              "Lampirkan ringkasan bukti awal lalu klik Simpan Catatan."
+            ]
+          },
+          asset: {
+            desc: "Rekonsiliasi aset tetap, hasil stock opname fisik, dan selisih kartu inventaris.",
+            steps: [
+              "Catat kode tag aset atau berita acara opname pada ID / Referensi.",
+              "Cantumkan nama aset dan lokasi fisik pada Judul / Objek Audit.",
+              "Isi selisih nilai buku/unit dan nomor dokumen opname di kolom metrik.",
+              "Pilih Tingkat Risiko sesuai signifikansi selisih serta PIC verifikasi.",
+              "Uraikan hasil pencocokan fisik vs sistem lalu klik Simpan Catatan."
+            ]
+          },
+          vendor: {
+            desc: "Skrining red-flag pemasok, duplikasi rekening/alamat, dan kepatuhan pengadaan.",
+            steps: [
+              "Masukkan kode vendor atau nomor PO pada ID / Referensi.",
+              "Tuliskan nama pemasok dan indikator red-flag utama pada Judul / Objek Audit.",
+              "Isi nilai kontrak/transaksi serta flag (mis. NPWP/rekening kembar).",
+              "Tentukan Tingkat Risiko, Status klarifikasi, dan PIC / Reviewer.",
+              "Catat bukti dokumen legal/invoice lalu klik Simpan Catatan."
+            ]
+          },
+          fleet: {
+            desc: "Audit penggunaan kendaraan operasional, konsumsi BBM, dan pemeliharaan fasilitas.",
+            steps: [
+              "Masukkan nomor polisi, ID rute, atau kode fasilitas pada ID / Referensi.",
+              "Isi objek pemeriksaan (kendaraan/BBM/gedung) pada Judul / Objek Audit.",
+              "Catat selisih liter/biaya dan nomor bon/tiket servis pada kolom metrik.",
+              "Pilih Tingkat Risiko, Status tindak lanjut, dan PIC / Reviewer.",
+              "Dokumentasikan anomali odometer atau bukti servis lalu klik Simpan Catatan."
+            ]
+          },
+          iam: {
+            desc: "Review hak akses pengguna, akun privileged, dan revokasi akses mantan karyawan.",
+            steps: [
+              "Masukkan ID review akses atau tiket UAR pada ID / Referensi.",
+              "Tuliskan sistem/aplikasi dan kelompok akun pada Judul / Objek Audit.",
+              "Isi jumlah akun aktif/berlebih serta referensi tiket persetujuan.",
+              "Tetapkan Tingkat Risiko (khususnya SoD/privileged), Status, dan PIC.",
+              "Catat hasil rekonsiliasi HR offboarding vs akses lalu klik Simpan Catatan."
+            ]
+          },
+          backup: {
+            desc: "Verifikasi keberhasilan backup, uji pemulihan (DR), dan kepatuhan change management.",
+            steps: [
+              "Masukkan ID job backup, RFC change, atau jadwal DR pada ID / Referensi.",
+              "Tuliskan sistem/database target pada Judul / Objek Audit.",
+              "Isi RPO/RTO aktual atau selisih durasi serta nomor tiket perubahan.",
+              "Pilih Tingkat Risiko, Status remediasi, dan PIC / Reviewer.",
+              "Sertakan log verifikasi atau hasil restore test lalu klik Simpan Catatan."
+            ]
+          },
+          guide: {
+            desc: "Referensi cepat alur kerja portal audit internal lintas domain HR, GA, dan IT.",
+            steps: [
+              "Gunakan tautan Home di kiri atas untuk kembali ke index.html.",
+              "Pilih tab modul sesuai ruang lingkup pemeriksaan yang sedang berjalan.",
+              "Ikuti 5 langkah panduan dinamis yang tampil tepat di atas setiap form.",
+              "Ekspor JSON secara rutin untuk backup atau serah terima kertas kerja.",
+              "Bersihkan penyimpanan lokal hanya setelah data dipindahkan ke arsip resmi."
+            ]
+          }
+        }
       },
       en: {
+        homeLink: "Home",
         appTitle: "Internal Audit Portal (HR • GA • IT)",
         appSub: "Browser local storage • Zero dummy data",
+        guideBtn: "Guide",
+        export: "Export JSON",
         clear: "Clear Storage",
+        close: "Close",
+        dynamicGuideLabel: "Dynamic Guide",
         tabs: {
           home: "Home",
           whistle: "Whistleblowing & Case",
@@ -238,20 +412,100 @@
         },
         risks: { Low: "Low", Medium: "Medium", High: "High", Critical: "Critical" },
         statuses: { Open: "Open", InReview: "In Review", Closed: "Closed" },
-        guideTitle: "User Guide",
-        guideSteps: [
-          "Select an HR, GA, or IT module tab for your audit scope.",
-          "Submit the form; records persist automatically in browser localStorage.",
-          "Use Export JSON for backups or audit workpaper handoff.",
-          "Use Clear Storage (double confirmation) to wipe all local data on this device."
-        ],
-        homeHint: "Live summary across all modules you have entered:"
+        guideTitle: "Module Usage Guide",
+        homeHint: "Live summary across all modules you have entered:",
+        moduleGuides: {
+          home: {
+            desc: "Monitor headline KPIs, open findings, and local storage footprint.",
+            steps: [
+              "Review Total Records, High/Critical Risk, and Open Items KPIs.",
+              "Compare open counts across HR, GA, and IT modules.",
+              "Click Guide in the header anytime to view the 5 steps for the active tab.",
+              "Export JSON regularly for workpaper backups and handoffs.",
+              "Use Clear Storage (double confirmation) only when wiping this device."
+            ]
+          },
+          whistle: {
+            desc: "Track ethics reports, conflicts of interest, and HR case linkages confidentially.",
+            steps: [
+              "Enter an anonymous reference ID or case code in ID / Reference.",
+              "Summarize the allegation and affected unit in Title / Audit Subject.",
+              "Record estimated impact and violation category in the metric fields.",
+              "Assign Risk Level, Status, and an independent Owner / Reviewer.",
+              "Document initial evidence and click Save Record."
+            ]
+          },
+          asset: {
+            desc: "Reconcile fixed assets, physical opname counts, and register variances.",
+            steps: [
+              "Enter the asset tag or stocktake sheet ID in ID / Reference.",
+              "Specify the asset name and location in Title / Audit Subject.",
+              "Record book/unit variance and count sheet reference in metric fields.",
+              "Set Risk Level based on materiality, Status, and Owner / Reviewer.",
+              "Note physical vs. ledger findings and click Save Record."
+            ]
+          },
+          vendor: {
+            desc: "Screen vendor red flags, duplicate bank/address records, and procurement rules.",
+            steps: [
+              "Enter vendor code or PO number in ID / Reference.",
+              "State supplier name and key red flag in Title / Audit Subject.",
+              "Add contract value and mismatch flag (e.g., duplicate bank/tax ID).",
+              "Select Risk Level, clarification Status, and Owner / Reviewer.",
+              "Summarize invoice/KYC evidence and click Save Record."
+            ]
+          },
+          fleet: {
+            desc: "Audit company vehicles, fuel consumption, and facility maintenance.",
+            steps: [
+              "Enter plate number, route ID, or facility code in ID / Reference.",
+              "Describe the vehicle, fuel log, or site in Title / Audit Subject.",
+              "Record fuel/cost variance and receipt or work-order reference.",
+              "Assign Risk Level, remediation Status, and Owner / Reviewer.",
+              "Log odometer anomalies or service proof and click Save Record."
+            ]
+          },
+          iam: {
+            desc: "Review user entitlements, privileged accounts, and leaver revocations.",
+            steps: [
+              "Enter the UAR cycle ID or access ticket in ID / Reference.",
+              "Specify the target system and account scope in Title / Audit Subject.",
+              "Record excess/active account counts and approval ticket reference.",
+              "Set Risk Level (especially SoD/admin), Status, and Owner / Reviewer.",
+              "Document HR offboarding reconciliation and click Save Record."
+            ]
+          },
+          backup: {
+            desc: "Verify backup jobs, disaster recovery tests, and change control compliance.",
+            steps: [
+              "Enter backup job ID, RFC number, or DR run ID in ID / Reference.",
+              "Identify the target system or database in Title / Audit Subject.",
+              "Record actual RPO/RTO variance and change ticket reference.",
+              "Select Risk Level, remediation Status, and Owner / Reviewer.",
+              "Attach restore verification notes and click Save Record."
+            ]
+          },
+          guide: {
+            desc: "Quick reference for internal audit workflows across HR, GA, and IT.",
+            steps: [
+              "Use the Home link at top-left to return to index.html.",
+              "Switch to the module tab matching your current audit scope.",
+              "Follow the 5 dynamic steps shown directly above each form.",
+              "Export JSON periodically to archive audit workpapers.",
+              "Clear local storage only after archiving records elsewhere."
+            ]
+          }
+        }
       },
       zh: {
+        homeLink: "首页",
         appTitle: "内部审计门户（HR • GA • IT）",
         appSub: "浏览器本地存储 • 无预置模拟数据",
+        guideBtn: "指南",
         export: "导出 JSON",
         clear: "清除存储",
+        close: "关闭",
+        dynamicGuideLabel: "动态指南",
         tabs: {
           home: "首页",
           whistle: "举报与案件关联",
@@ -285,14 +539,90 @@
         },
         risks: { Low: "低", Medium: "中", High: "高", Critical: "严重" },
         statuses: { Open: "未关闭", InReview: "复核中", Closed: "已关闭" },
-        guideTitle: "操作指南",
-        guideSteps: [
-          "切换到对应的 HR、GA 或 IT 审计模块标签页。",
-          "填写表单并保存，数据将自动保存在浏览器 localStorage 中。",
-          "可通过“导出 JSON”备份或移交审计底稿。",
-          "点击“清除存储”（需二次确认）可清空本机全部本地数据。"
-        ],
-        homeHint: "当前已录入模块的实时汇总："
+        guideTitle: "分模块使用指南",
+        homeHint: "当前已录入模块的实时汇总：",
+        moduleGuides: {
+          home: {
+            desc: "查看核心指标、未关闭问题分布及本地存储占用。",
+            steps: [
+              "检查记录总数、高危/严重及待处理项 KPI。",
+              "对比 HR、GA、IT 各模块未关闭事项数量。",
+              "随时点击顶部“指南”查看当前标签页的 5 步说明。",
+              "定期导出 JSON 备份审计底稿。",
+              "仅在完成归档后使用“清除存储”（需二次确认）。"
+            ]
+          },
+          whistle: {
+            desc: "保密记录违规举报、利益冲突及 HR 案件关联。",
+            steps: [
+              "在“编号 / 参考”填写匿名编号或调查单号。",
+              "在“标题 / 审计对象”概述事件与涉及部门。",
+              "填写预估影响金额/人数及违规分类标签。",
+              "设定风险等级、状态及独立负责人/复核人。",
+              "补充初步证据说明后点击“保存记录”。"
+            ]
+          },
+          asset: {
+            desc: "核对固定资产、实物盘点结果与账实差异。",
+            steps: [
+              "在“编号 / 参考”填写资产标签或盘点表编号。",
+              "在“标题 / 审计对象”填写资产名称与存放位置。",
+              "录入账实差异金额/数量及盘点单号。",
+              "按重要性选择风险等级、状态与负责人。",
+              "记录盘点核对结果后点击“保存记录”。"
+            ]
+          },
+          vendor: {
+            desc: "筛查供应商红旗、重复账户/地址及采购合规。",
+            steps: [
+              "在“编号 / 参考”填写供应商编码或采购单号。",
+              "在“标题 / 审计对象”填写供应商名称与主要红旗。",
+              "录入合同金额及异常标签（如银行/税号重复）。",
+              "设置风险等级、核查状态与负责人/复核人。",
+              "记录发票或资质核验依据后点击“保存记录”。"
+            ]
+          },
+          fleet: {
+            desc: "审计公务车辆、油耗异常及设施维护记录。",
+            steps: [
+              "在“编号 / 参考”填写车牌、线路或设施编号。",
+              "在“标题 / 审计对象”说明车辆、油耗或设施项。",
+              "填写油耗/费用差异及票据或工单编号。",
+              "选择风险等级、整改状态与负责人/复核人。",
+              "记录里程或维保核查说明后点击“保存记录”。"
+            ]
+          },
+          iam: {
+            desc: "复核用户权限、特权账号及离职权限回收。",
+            steps: [
+              "在“编号 / 参考”填写权限复核批次或工单号。",
+              "在“标题 / 审计对象”填写系统名称与账号范围。",
+              "填写超权/活跃账号数及审批工单参考。",
+              "设定风险等级（尤其是职责分离/管理员）、状态与负责人。",
+              "记录与 HR 离职名单核对结果后点击“保存记录”。"
+            ]
+          },
+          backup: {
+            desc: "验证备份任务、灾备演练及变更管理合规性。",
+            steps: [
+              "在“编号 / 参考”填写备份任务 ID、变更单号或演练编号。",
+              "在“标题 / 审计对象”填写目标系统或数据库。",
+              "记录实际 RPO/RTO 差异及变更工单号。",
+              "选择风险等级、修复状态与负责人/复核人。",
+              "附上恢复测试说明后点击“保存记录”。"
+            ]
+          },
+          guide: {
+            desc: "跨 HR、GA、IT 内部审计门户的快速操作参考。",
+            steps: [
+              "点击左上角“首页”可返回 index.html。",
+              "切换到对应审计范围的模块标签页。",
+              "按表单上方显示的 5 步动态指南完成录入。",
+              "定期导出 JSON 留存底稿。",
+              "确认已归档后再清理浏览器本地存储。"
+            ]
+          }
+        }
       }
     };
 
@@ -339,12 +669,18 @@
       return (bytes / 1024).toFixed(2) + " KB";
     }
 
+    function getModuleGuide(t, tabId) {
+      return t.moduleGuides[tabId] || t.moduleGuides.home;
+    }
+
     function renderHeader() {
       const t = I18N[state.lang];
       document.documentElement.lang = state.lang === "zh" ? "zh-CN" : state.lang;
+      document.getElementById("homeLink").textContent = `← ${t.homeLink}`;
       document.getElementById("t_appTitle").textContent = t.appTitle;
       document.getElementById("t_appSub").textContent = t.appSub;
       document.getElementById("langSelect").value = state.lang;
+      document.getElementById("guideBtn").textContent = t.guideBtn;
       document.getElementById("exportBtn").textContent = t.export;
       document.getElementById("clearBtn").textContent = t.clear;
     }
@@ -360,6 +696,27 @@
       bar.querySelectorAll("[data-tab]").forEach(btn => {
         btn.onclick = () => { state.activeTab = btn.dataset.tab; saveState(); render(); };
       });
+    }
+
+    function renderDynamicGuide(t) {
+      const guide = getModuleGuide(t, state.activeTab);
+      const area = document.getElementById("dynamicGuideArea");
+      if (state.activeTab === "guide") {
+        area.innerHTML = "";
+        return;
+      }
+      area.innerHTML = `
+        <div class="card guide-panel">
+          <div class="guide-head">
+            <strong>${escapeHtml(t.dynamicGuideLabel)}: ${escapeHtml(t.tabs[state.activeTab])}</strong>
+            <span class="pill">5 Langkah</span>
+          </div>
+          <p style="margin:6px 0 8px; color:var(--muted); font-size:0.9rem;">${escapeHtml(guide.desc)}</p>
+          <ol class="guide-list">
+            ${guide.steps.map(s => `<li>${escapeHtml(s)}</li>`).join("")}
+          </ol>
+        </div>
+      `;
     }
 
     function renderHome(t) {
@@ -393,12 +750,25 @@
     }
 
     function renderGuide(t) {
+      const moduleCards = ["whistle", "asset", "vendor", "fleet", "iam", "backup"].map(modId => {
+        const g = t.moduleGuides[modId];
+        return `
+          <div class="card" style="margin-bottom:0;">
+            <span class="pill">${escapeHtml(t.tabs[modId])}</span>
+            <p style="color:var(--muted); font-size:0.88rem; margin:8px 0;">${escapeHtml(g.desc)}</p>
+            <ol class="guide-list">
+              ${g.steps.map(s => `<li>${escapeHtml(s)}</li>`).join("")}
+            </ol>
+          </div>
+        `;
+      }).join("");
+
       return `
         <div class="card">
           <h2>${escapeHtml(t.guideTitle)}</h2>
-          <ol class="guide-list">
-            ${t.guideSteps.map(s => `<li>${escapeHtml(s)}</li>`).join("")}
-          </ol>
+          <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));">
+            ${moduleCards}
+          </div>
         </div>
       `;
     }
@@ -472,10 +842,26 @@
       `;
     }
 
+    function openGuideModal() {
+      const t = I18N[state.lang];
+      const g = getModuleGuide(t, state.activeTab);
+      document.getElementById("modalBadge").textContent = t.dynamicGuideLabel;
+      document.getElementById("modalTitle").textContent = t.tabs[state.activeTab];
+      document.getElementById("modalDesc").textContent = g.desc;
+      document.getElementById("modalSteps").innerHTML = g.steps.map(s => `<li>${escapeHtml(s)}</li>`).join("");
+      document.getElementById("modalOkBtn").textContent = t.close;
+      document.getElementById("guideModal").classList.add("open");
+    }
+
+    function closeGuideModal() {
+      document.getElementById("guideModal").classList.remove("open");
+    }
+
     function render() {
       const t = I18N[state.lang];
       renderHeader();
       renderTabs();
+      renderDynamicGuide(t);
       const area = document.getElementById("viewArea");
 
       if (state.activeTab === "home") area.innerHTML = renderHome(t);
@@ -514,6 +900,13 @@
         };
       });
     }
+
+    document.getElementById("guideBtn").onclick = openGuideModal;
+    document.getElementById("closeModalBtn").onclick = closeGuideModal;
+    document.getElementById("modalOkBtn").onclick = closeGuideModal;
+    document.getElementById("guideModal").onclick = (e) => {
+      if (e.target.id === "guideModal") closeGuideModal();
+    };
 
     document.getElementById("langSelect").onchange = (e) => {
       state.lang = e.target.value;
