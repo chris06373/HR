@@ -52,6 +52,20 @@
     }
     .brand h1 { margin: 0; font-size: 1.1rem; }
     .brand small { color: var(--muted); display: block; font-size: 0.78rem; }
+    .home-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .home-link:hover { border-color: var(--accent); color: var(--accent); }
     .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     select, input, textarea, button {
       font: inherit;
@@ -88,7 +102,7 @@
       border-bottom: none;
     }
     .tab-btn.active { background: var(--accent); color: #062033; border-color: var(--accent); }
-    .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+    .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -96,6 +110,7 @@
       padding: 16px;
       margin-bottom: 16px;
     }
+    .kpi-val { font-size: 1.6rem; font-weight: 700; margin-top: 4px; }
     .form-grid {
       display: grid;
       gap: 10px;
@@ -140,6 +155,7 @@
       color: #7dd3fc;
       font-weight: 700;
     }
+    /* Modal Panduan */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -152,18 +168,13 @@
     }
     .modal-backdrop.open { display: flex; }
     .modal-card {
-      width: min(780px, 100%);
+      width: min(680px, 100%);
       max-height: 85vh;
       overflow-y: auto;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 20px;
-    }
-    .modal-section {
-      margin-top: 16px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
     }
     @media (max-width: 600px) {
       .brand h1 { font-size: 1rem; }
@@ -175,6 +186,7 @@
   <header>
     <div class="header-inner">
       <div class="brand-row">
+        <a class="home-link" id="homeLink" href="index.html">← Home</a>
         <div class="brand">
           <h1 id="t_appTitle"></h1>
           <small id="t_appSub"></small>
@@ -210,12 +222,6 @@
       </div>
       <p id="modalDesc" style="color:var(--muted); margin-top:8px;"></p>
       <ol class="guide-list" id="modalSteps"></ol>
-
-      <div class="modal-section">
-        <h3 id="modalAllTitle" style="margin:0 0 10px; font-size:1rem;"></h3>
-        <div class="grid" id="modalAllModules"></div>
-      </div>
-
       <div class="actions-row">
         <button class="primary" id="modalOkBtn" type="button"></button>
       </div>
@@ -226,33 +232,39 @@
     const STORAGE_KEY = "internal_audit_hr_ga_it_v1";
 
     const MODULES = [
+      { id: "home", domain: "CORE" },
       { id: "whistle", domain: "HR" },
       { id: "asset", domain: "GA" },
       { id: "vendor", domain: "GA" },
       { id: "fleet", domain: "GA" },
       { id: "iam", domain: "IT" },
-      { id: "backup", domain: "IT" }
+      { id: "backup", domain: "IT" },
+      { id: "guide", domain: "HELP" }
     ];
 
     const I18N = {
       id: {
+        homeLink: "Home",
         appTitle: "Portal Audit Internal (HR • GA • IT)",
-        appSub: "Penyimpanan lokal browser • Tanpa data dummy",
+        appSub: "Penyimpanan lokal browser,
         guideBtn: "Panduan",
-        exportExcel: "Download (Excel)",
         clear: "Clear Storage",
         close: "Tutup",
         dynamicGuideLabel: "Panduan Dinamis",
-        stepBadge: "5 Langkah",
-        allGuidesTitle: "Ringkasan Panduan Semua Modul",
         tabs: {
+          home: "Home",
           whistle: "Whistleblowing & Case",
           asset: "Fixed Asset & Opname",
           vendor: "Vendor Red-Flag",
           fleet: "Fleet, Fuel & Facility",
           iam: "IAM & Access Review",
-          backup: "Backup, DR & Change"
+          backup: "Backup, DR & Change",
+          guide: "Panduan"
         },
+        kpiTotal: "Total Catatan",
+        kpiHigh: "Risiko Tinggi / Kritis",
+        kpiOpen: "Status Terbuka",
+        kpiStorage: "Kapasitas Terpakai",
         addTitle: "Tambah Catatan Audit",
         save: "Simpan Catatan",
         delete: "Hapus",
@@ -272,7 +284,19 @@
         },
         risks: { Low: "Rendah", Medium: "Sedang", High: "Tinggi", Critical: "Kritis" },
         statuses: { Open: "Terbuka", InReview: "Dalam Tinjauan", Closed: "Selesai" },
+        guideTitle: "Panduan Penggunaan per Modul",
+        homeHint: "Ringkasan real-time seluruh modul yang sudah Anda input:",
         moduleGuides: {
+          home: {
+            desc: "Pantau metrik utama, distribusi temuan terbuka, dan kapasitas penyimpanan lokal.",
+            steps: [
+              "Periksa KPI Total Catatan, Risiko Tinggi/Kritis, dan Status Terbuka.",
+              "Bandingkan jumlah temuan terbuka antar modul HR, GA, dan IT.",
+              "Klik tombol Panduan di header kapan saja untuk melihat 5 langkah modul aktif.",
+              "Gunakan Ekspor JSON untuk mengarsipkan kertas kerja audit secara berkala.",
+              "Gunakan Clear Storage (2x konfirmasi) hanya saat membersihkan perangkat."
+            ]
+          },
           whistle: {
             desc: "Catat laporan pelanggaran, konflik kepentingan, dan keterkaitan kasus HR secara rahasia.",
             steps: [
@@ -332,27 +356,42 @@
               "Pilih Tingkat Risiko, Status remediasi, dan PIC / Reviewer.",
               "Sertakan log verifikasi atau hasil restore test lalu klik Simpan Catatan."
             ]
+          },
+          guide: {
+            desc: "Referensi cepat alur kerja portal audit internal lintas domain HR, GA, dan IT.",
+            steps: [
+              "Gunakan tautan Home di kiri atas untuk kembali ke index.html.",
+              "Pilih tab modul sesuai ruang lingkup pemeriksaan yang sedang berjalan.",
+              "Ikuti 5 langkah panduan dinamis yang tampil tepat di atas setiap form.",
+              "Ekspor JSON secara rutin untuk backup atau serah terima kertas kerja.",
+              "Bersihkan penyimpanan lokal hanya setelah data dipindahkan ke arsip resmi."
+            ]
           }
         }
       },
       en: {
+        homeLink: "Home",
         appTitle: "Internal Audit Portal (HR • GA • IT)",
         appSub: "Browser local storage • Zero dummy data",
         guideBtn: "Guide",
-        exportExcel: "Download (Excel)",
+        export: "Export JSON",
         clear: "Clear Storage",
         close: "Close",
         dynamicGuideLabel: "Dynamic Guide",
-        stepBadge: "5 Steps",
-        allGuidesTitle: "All Modules Guide Summary",
         tabs: {
+          home: "Home",
           whistle: "Whistleblowing & Case",
           asset: "Fixed Asset & Opname",
           vendor: "Vendor Red-Flag",
           fleet: "Fleet, Fuel & Facility",
           iam: "IAM & Access Review",
-          backup: "Backup, DR & Change"
+          backup: "Backup, DR & Change",
+          guide: "Guide"
         },
+        kpiTotal: "Total Records",
+        kpiHigh: "High / Critical Risk",
+        kpiOpen: "Open Items",
+        kpiStorage: "Storage Used",
         addTitle: "Add Audit Record",
         save: "Save Record",
         delete: "Delete",
@@ -372,7 +411,19 @@
         },
         risks: { Low: "Low", Medium: "Medium", High: "High", Critical: "Critical" },
         statuses: { Open: "Open", InReview: "In Review", Closed: "Closed" },
+        guideTitle: "Module Usage Guide",
+        homeHint: "Live summary across all modules you have entered:",
         moduleGuides: {
+          home: {
+            desc: "Monitor headline KPIs, open findings, and local storage footprint.",
+            steps: [
+              "Review Total Records, High/Critical Risk, and Open Items KPIs.",
+              "Compare open counts across HR, GA, and IT modules.",
+              "Click Guide in the header anytime to view the 5 steps for the active tab.",
+              "Export JSON regularly for workpaper backups and handoffs.",
+              "Use Clear Storage (double confirmation) only when wiping this device."
+            ]
+          },
           whistle: {
             desc: "Track ethics reports, conflicts of interest, and HR case linkages confidentially.",
             steps: [
@@ -432,27 +483,42 @@
               "Select Risk Level, remediation Status, and Owner / Reviewer.",
               "Attach restore verification notes and click Save Record."
             ]
+          },
+          guide: {
+            desc: "Quick reference for internal audit workflows across HR, GA, and IT.",
+            steps: [
+              "Use the Home link at top-left to return to index.html.",
+              "Switch to the module tab matching your current audit scope.",
+              "Follow the 5 dynamic steps shown directly above each form.",
+              "Export JSON periodically to archive audit workpapers.",
+              "Clear local storage only after archiving records elsewhere."
+            ]
           }
         }
       },
       zh: {
+        homeLink: "首页",
         appTitle: "内部审计门户（HR • GA • IT）",
         appSub: "浏览器本地存储 • 无预置模拟数据",
         guideBtn: "指南",
-        exportExcel: "下载 (Excel)",
+        export: "导出 JSON",
         clear: "清除存储",
         close: "关闭",
         dynamicGuideLabel: "动态指南",
-        stepBadge: "5 步",
-        allGuidesTitle: "全部模块指南汇总",
         tabs: {
+          home: "首页",
           whistle: "举报与案件关联",
           asset: "固定资产与盘点核对",
           vendor: "供应商红旗筛查",
           fleet: "车队、燃油与设施审计",
           iam: "IAM 与特权访问复核",
-          backup: "备份、灾备与变更审计"
+          backup: "备份、灾备与变更审计",
+          guide: "使用指南"
         },
+        kpiTotal: "记录总数",
+        kpiHigh: "高危 / 严重",
+        kpiOpen: "待处理项",
+        kpiStorage: "已用存储",
         addTitle: "新增审计记录",
         save: "保存记录",
         delete: "删除",
@@ -472,7 +538,19 @@
         },
         risks: { Low: "低", Medium: "中", High: "高", Critical: "严重" },
         statuses: { Open: "未关闭", InReview: "复核中", Closed: "已关闭" },
+        guideTitle: "分模块使用指南",
+        homeHint: "当前已录入模块的实时汇总：",
         moduleGuides: {
+          home: {
+            desc: "查看核心指标、未关闭问题分布及本地存储占用。",
+            steps: [
+              "检查记录总数、高危/严重及待处理项 KPI。",
+              "对比 HR、GA、IT 各模块未关闭事项数量。",
+              "随时点击顶部“指南”查看当前标签页的 5 步说明。",
+              "定期导出 JSON 备份审计底稿。",
+              "仅在完成归档后使用“清除存储”（需二次确认）。"
+            ]
+          },
           whistle: {
             desc: "保密记录违规举报、利益冲突及 HR 案件关联。",
             steps: [
@@ -532,6 +610,16 @@
               "选择风险等级、修复状态与负责人/复核人。",
               "附上恢复测试说明后点击“保存记录”。"
             ]
+          },
+          guide: {
+            desc: "跨 HR、GA、IT 内部审计门户的快速操作参考。",
+            steps: [
+              "点击左上角“首页”可返回 index.html。",
+              "切换到对应审计范围的模块标签页。",
+              "按表单上方显示的 5 步动态指南完成录入。",
+              "定期导出 JSON 留存底稿。",
+              "确认已归档后再清理浏览器本地存储。"
+            ]
           }
         }
       }
@@ -539,7 +627,7 @@
 
     const defaultState = () => ({
       lang: "id",
-      activeTab: "whistle",
+      activeTab: "home",
       records: {
         whistle: [],
         asset: [],
@@ -555,14 +643,7 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return defaultState();
         const parsed = JSON.parse(raw);
-        const validTabs = MODULES.map(m => m.id);
-        const activeTab = validTabs.includes(parsed.activeTab) ? parsed.activeTab : "whistle";
-        return {
-          ...defaultState(),
-          ...parsed,
-          activeTab,
-          records: { ...defaultState().records, ...(parsed.records || {}) }
-        };
+        return { ...defaultState(), ...parsed, records: { ...defaultState().records, ...(parsed.records || {}) } };
       } catch {
         return defaultState();
       }
@@ -575,41 +656,31 @@
     }
 
     function escapeHtml(s = "") {
-      return String(s).replace(/[&<>"']/g, m => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-      }[m]));
+      return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
     }
 
-    function escapeXml(s = "") {
-      return String(s)
-        .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&apos;");
+    function allRecords() {
+      return Object.entries(state.records).flatMap(([mod, list]) => list.map(r => ({ ...r, mod })));
     }
 
-    function sanitizeSheetName(name) {
-      return String(name).replace(/[\\/?*[\]:]/g, "-").slice(0, 31) || "Sheet";
+    function storageKB() {
+      const bytes = new Blob([localStorage.getItem(STORAGE_KEY) || ""]).size;
+      return (bytes / 1024).toFixed(2) + " KB";
     }
 
     function getModuleGuide(t, tabId) {
-      return t.moduleGuides[tabId] || t.moduleGuides.whistle;
+      return t.moduleGuides[tabId] || t.moduleGuides.home;
     }
 
     function renderHeader() {
       const t = I18N[state.lang];
       document.documentElement.lang = state.lang === "zh" ? "zh-CN" : state.lang;
+      document.getElementById("homeLink").textContent = `← ${t.homeLink}`;
       document.getElementById("t_appTitle").textContent = t.appTitle;
       document.getElementById("t_appSub").textContent = t.appSub;
       document.getElementById("langSelect").value = state.lang;
       document.getElementById("guideBtn").textContent = t.guideBtn;
-      document.getElementById("exportBtn").textContent = t.exportExcel;
+      document.getElementById("exportBtn").textContent = t.export;
       document.getElementById("clearBtn").textContent = t.clear;
     }
 
@@ -622,27 +693,81 @@
         </button>
       `).join("");
       bar.querySelectorAll("[data-tab]").forEach(btn => {
-        btn.onclick = () => {
-          state.activeTab = btn.dataset.tab;
-          saveState();
-          render();
-        };
+        btn.onclick = () => { state.activeTab = btn.dataset.tab; saveState(); render(); };
       });
     }
 
     function renderDynamicGuide(t) {
       const guide = getModuleGuide(t, state.activeTab);
       const area = document.getElementById("dynamicGuideArea");
+      if (state.activeTab === "guide") {
+        area.innerHTML = "";
+        return;
+      }
       area.innerHTML = `
         <div class="card guide-panel">
           <div class="guide-head">
             <strong>${escapeHtml(t.dynamicGuideLabel)}: ${escapeHtml(t.tabs[state.activeTab])}</strong>
-            <span class="pill">${escapeHtml(t.stepBadge)}</span>
+            <span class="pill">5 Langkah</span>
           </div>
           <p style="margin:6px 0 8px; color:var(--muted); font-size:0.9rem;">${escapeHtml(guide.desc)}</p>
           <ol class="guide-list">
             ${guide.steps.map(s => `<li>${escapeHtml(s)}</li>`).join("")}
           </ol>
+        </div>
+      `;
+    }
+
+    function renderHome(t) {
+      const rows = allRecords();
+      const highCount = rows.filter(r => r.risk === "High" || r.risk === "Critical").length;
+      const openCount = rows.filter(r => r.status === "Open").length;
+
+      const summaryRows = Object.keys(state.records).map(mod => {
+        const list = state.records[mod];
+        const open = list.filter(x => x.status === "Open").length;
+        return `<tr><td>${escapeHtml(t.tabs[mod])}</td><td>${list.length}</td><td>${open}</td></tr>`;
+      }).join("");
+
+      return `
+        <div class="grid">
+          <div class="card"><div>${escapeHtml(t.kpiTotal)}</div><div class="kpi-val">${rows.length}</div></div>
+          <div class="card"><div>${escapeHtml(t.kpiHigh)}</div><div class="kpi-val">${highCount}</div></div>
+          <div class="card"><div>${escapeHtml(t.kpiOpen)}</div><div class="kpi-val">${openCount}</div></div>
+          <div class="card"><div>${escapeHtml(t.kpiStorage)}</div><div class="kpi-val">${storageKB()}</div></div>
+        </div>
+        <div class="card">
+          <p>${escapeHtml(t.homeHint)}</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Module</th><th>Total</th><th>Open</th></tr></thead>
+              <tbody>${summaryRows}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderGuide(t) {
+      const moduleCards = ["whistle", "asset", "vendor", "fleet", "iam", "backup"].map(modId => {
+        const g = t.moduleGuides[modId];
+        return `
+          <div class="card" style="margin-bottom:0;">
+            <span class="pill">${escapeHtml(t.tabs[modId])}</span>
+            <p style="color:var(--muted); font-size:0.88rem; margin:8px 0;">${escapeHtml(g.desc)}</p>
+            <ol class="guide-list">
+              ${g.steps.map(s => `<li>${escapeHtml(s)}</li>`).join("")}
+            </ol>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="card">
+          <h2>${escapeHtml(t.guideTitle)}</h2>
+          <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));">
+            ${moduleCards}
+          </div>
         </div>
       `;
     }
@@ -723,21 +848,6 @@
       document.getElementById("modalTitle").textContent = t.tabs[state.activeTab];
       document.getElementById("modalDesc").textContent = g.desc;
       document.getElementById("modalSteps").innerHTML = g.steps.map(s => `<li>${escapeHtml(s)}</li>`).join("");
-
-      document.getElementById("modalAllTitle").textContent = t.allGuidesTitle;
-      document.getElementById("modalAllModules").innerHTML = MODULES.map(m => {
-        const mg = t.moduleGuides[m.id];
-        return `
-          <div class="card" style="margin-bottom:0; background:var(--surface-2);">
-            <span class="pill">${escapeHtml(t.tabs[m.id])}</span>
-            <p style="color:var(--muted); font-size:0.84rem; margin:8px 0;">${escapeHtml(mg.desc)}</p>
-            <ol class="guide-list" style="font-size:0.85rem;">
-              ${mg.steps.map(s => `<li>${escapeHtml(s)}</li>`).join("")}
-            </ol>
-          </div>
-        `;
-      }).join("");
-
       document.getElementById("modalOkBtn").textContent = t.close;
       document.getElementById("guideModal").classList.add("open");
     }
@@ -746,75 +856,16 @@
       document.getElementById("guideModal").classList.remove("open");
     }
 
-    function downloadExcel() {
-      const t = I18N[state.lang];
-      const f = t.fields;
-      const headers = [
-        "Module",
-        f.ref,
-        f.title,
-        f.metric1,
-        f.metric2,
-        f.risk,
-        f.status,
-        f.owner,
-        f.detail,
-        "CreatedAt"
-      ];
-
-      const worksheetsXml = MODULES.map(m => {
-        const list = state.records[m.id] || [];
-        const headerRow = `<Row>${headers.map(h => `<Cell><Data ss:Type="String">${escapeXml(h)}</Data></Cell>`).join("")}</Row>`;
-        const dataRows = list.map(r => {
-          const cells = [
-            t.tabs[m.id],
-            r.ref || "",
-            r.title || "",
-            r.metric1 || "",
-            r.metric2 || "",
-            t.risks[r.risk] || r.risk || "",
-            t.statuses[r.status] || r.status || "",
-            r.owner || "",
-            r.detail || "",
-            r.createdAt || ""
-          ];
-          return `<Row>${cells.map(v => `<Cell><Data ss:Type="String">${escapeXml(v)}</Data></Cell>`).join("")}</Row>`;
-        }).join("");
-
-        return `
-          <Worksheet ss:Name="${escapeXml(sanitizeSheetName(t.tabs[m.id]))}">
-            <Table>
-              ${headerRow}
-              ${dataRows}
-            </Table>
-          </Worksheet>
-        `;
-      }).join("");
-
-      const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<?mso-application progid="Excel.Sheet"?>
-<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
-  xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
-  ${worksheetsXml}
-</Workbook>`;
-
-      const blob = new Blob(["\uFEFF", xml], { type: "application/vnd.ms-excel;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `internal-audit-${new Date().toISOString().slice(0, 10)}.xls`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
     function render() {
       const t = I18N[state.lang];
       renderHeader();
       renderTabs();
       renderDynamicGuide(t);
-
       const area = document.getElementById("viewArea");
-      area.innerHTML = renderModule(state.activeTab, t);
+
+      if (state.activeTab === "home") area.innerHTML = renderHome(t);
+      else if (state.activeTab === "guide") area.innerHTML = renderGuide(t);
+      else area.innerHTML = renderModule(state.activeTab, t);
 
       const form = document.getElementById("auditForm");
       if (form) {
@@ -862,7 +913,15 @@
       render();
     };
 
-    document.getElementById("exportBtn").onclick = downloadExcel;
+    document.getElementById("exportBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify(state.records, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `internal-audit-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    };
 
     document.getElementById("clearBtn").onclick = () => {
       const t = I18N[state.lang];
